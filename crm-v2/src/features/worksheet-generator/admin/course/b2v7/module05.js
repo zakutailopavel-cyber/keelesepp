@@ -212,7 +212,7 @@ const mine1 = purpose(B.planning('021_d_mine', 'Minu laused.', 'Kirjuta kolm lau
 'Õpilane kasutab sõnajärge kohe oma töö kohta — need laused lähevad sõnumisse Kristile.');
 const calc1 = purpose(block('021_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mis meie väsimus maksab?',
-  instruction: `Arvuta iga kuu kohta. Ületund maksab ${OT_RATE} € (1,5 × ${HOUR_PAY} €). Haiguspäeva hind on artiklis.`,
+  instruction: `Arvuta iga kuu kohta. Ületund maksab ${OT_RATE} € (1,5 × ${HOUR_PAY} €), üks haiguspäev maksab firmale umbes ${SICK_COST} € (artikkel, 3. lõik).`,
   columns: CALC_MONTHS.map((m) => m.label),
   rows: [
     { label: 'Ületunde (tundi)', values: CALC_MONTHS.map((m) => m.ot), unit: 'h' },
@@ -220,7 +220,8 @@ const calc1 = purpose(block('021_p_calc', 'calc', 'blue', 'g_use', {
   ],
   ask: [
     { key: 'ot', label: `Ületunnid × ${OT_RATE} €`, answers: CALC_MONTHS.map((m) => costOf('otCost', m.label)), unit: '€' },
-    { key: 'sick', label: 'Haiguspäevad × päeva hind', answers: CALC_MONTHS.map((m) => costOf('sickCost', m.label)), unit: '€' },
+    { key: 'sick', label: `Haiguspäevad × ${SICK_COST} €`, answers: CALC_MONTHS.map((m) => costOf('sickCost', m.label)), unit: '€' },
+    { key: 'total', label: 'Kokku kuus', answers: CALC_MONTHS.map((m) => costOf('total', m.label)), unit: '€' },
   ],
   unit: '€',
 }), 'Õpilane muudab väsimuse rahaks — see on argument, mida juhatus kuulab.');
@@ -230,7 +231,7 @@ const hr1 = stage(purpose(teach(block('021_p_hr', 'infogap', 'white', 'g_use', {
   instruction: 'Õpetaja annab ühele teist personalispetsialisti kaardi B. Ära näita oma kaarti. Individuaaltunnis on personalispetsialist õpetaja. Seejärel vahetage rollid.',
   roleA: 'Sa valmistad ette tiimi seisukohta. **Sinu eesmärk:** saada teada, miks kaks kolleegi lahkusid, miks vabu kohti ei ole täidetud ja kas tabelis on kõik ületunnid. Mõtle ise välja vähemalt neli küsimust. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina personalispetsialist. Helistab teise tiimi töötaja ja küsib, kas ületunde võib hüvitada vaba ajaga. Sinu kaart: jah, kui töötaja ja juht lepivad selles kirjalikult kokku; vaba aeg tuleb võtta kahe kuu jooksul. Vasta ainult sellele, mida küsitakse.',
   roleB: `Sa oled personalispetsialist Evelin. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Mõlemad lahkunud kolleegid ütlesid lahkumisvestlusel, et **töökoormus oli liiga suur**. Vabu kohti ei ole täidetud, sest juhatus otsustas oodata aasta tulemusi — uut otsust ei ole. Tabelis on ainult registreeritud ületunnid; töötajate sõnul tehakse kuus veel umbes **${UNREG} tundi**, mida keegi kirja ei pane. Kahe vaba koha pealt säästab firma palgalt **${money(VACANT * SALARY)} kuus**. Kui küsitakse: anonüümse küsitluse saab tiimis teha, see võtab nädala.\n\n**Rollivahetus:** nüüd oled sina töötaja. Sa tegid eelmisel kuul ületunde. Küsi, kas võid raha asemel vaba aega saada ja mis tingimusel.`,
-  foundPrompt: 'Seisukoha ettevalmistaja: mida sa personaliosakonnast teada said?',
+  foundPrompt: 'Märkmed: mida sa personaliosakonnast teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe personalispetsialisti vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — Эвелин по карточке B. Факты — только на вопрос. Если ученик не спросил «kas tabelis on kõik ületunnid?», спросите в конце «Kas tahate veel midagi teada?». Ключевое для экономики: фирма «экономит» 5 200 € на пустых местах, а платит за усталость почти столько же (расчёт).'),
 'Infolünk: lahkumise põhjus, registreerimata tunnid ja „sääst” vabadelt kohtadelt selguvad ainult küsides.'), 5, 30, 'Kasuta', 'decide');
@@ -275,7 +276,7 @@ const crit1 = criteria('021_p_criteria', [
 ]);
 const desk1 = answersAtHome('021_t_desk', 'Personaliosakonna vastused, uudis ja võti', [
   `Personalispetsialist (kaart B): mõlemad lahkunud ütlesid, et töökoormus oli liiga suur. Vabu kohti ei ole täidetud, sest juhatus ootas aasta tulemusi. Tabelis on ainult registreeritud ületunnid; kuus tehakse veel umbes ${UNREG} tundi, mida kirja ei panda. Kahe vaba koha pealt säästab firma palgalt ${money(VACANT * SALARY)} kuus. Anonüümse küsitluse saab teha, see võtab nädala.`,
-  `Uudis (Kristi): juhatuse koosolek on ${estDate(MEETING, { case: 'l' })}, iga tiim räägib ühe minuti. Juhatuse liige arvab, et „talvel on alati raske”. Andmed: ka eelmisel talvel oli rohkem ületunde, aga ${WINTER[2].otLast} tundi, mitte ${WINTER[2].ot} (detsember).`,
+  `Uudis (Kristi): juhatuse koosolek on ${estDate(MEETING, { case: 'l' })}, iga tiim räägib ühe minuti. Juhatuse liige arvab, et „talvel on alati raske”. Andmed näitavad: ka eelmisel talvel oli detsembris rohkem ületunde kui sügisel, aga ${WINTER[2].otLast} tundi, mitte ${WINTER[2].ot}.`,
   `Arvutus: ${COST_ROWS.map((r) => `${r.branch} — ületunnid ${money(r.otCost)}, haiguspäevad ${money(r.sickCost)}, kokku ${money(r.total)}`).join('; ')}.`,
   `Lühivastused: 1 iga kolmas · 2 uni · 3 vigu · 4 vaba ajaga · 5 poolteist korda · 6 ${SICK_COST} eurot · 7 ${WEEK_LIMIT} tundi · 8 arvud.`,
 ]);
@@ -406,8 +407,8 @@ const finance2 = stage(purpose(teach(block('022_p_finance', 'infogap', 'white', 
   title: 'Räägi finantsjuhiga.',
   instruction: 'Õpetaja annab ühele teist finantsjuhi kaardi B. Ära näita oma kaarti. Individuaaltunnis on finantsjuht õpetaja. Seejärel vahetage rollid.',
   roleA: 'Sa valmistad ette tiimi ettepanekut. **Sinu eesmärk:** saada teada, kui kiiresti iga võimalus tegelikult toimib ja mida juhatus raha juures kõige rohkem vaatab. Küsi iga võimaluse kohta eraldi. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina finantsjuht. Helistab teise tiimi juht ja küsib, kas tiim võib osta uued kõrvaklapid. Sinu kaart: jah, kui ost on alla piiri, mille juhatus on igale tiimile andnud; arve tuleb saata sinule. Vasta ainult sellele, mida küsitakse.',
-  roleB: `Sa oled finantsjuht Urmas. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Uue töötaja värbamine võtab umbes **${HIRE_WEEKS} nädalat**, väljaõpe veel **${TRAIN_WEEKS} nädalat** — esimesel kahel kuul ületunnid ei vähene, lisaks tuleb maksta palka. Agentuuri töötaja tuleb nädalaga, väljaõpe nädal; leping on vähemalt **${AGENCY_MIN_MONTHS} kuud**. Palgad ja ületunnid on samas eelarves: juhatus vaatab, kas **kulu kokku** kasvab, mitte ainult meetme hinda. Koosolekuvabad hommikud ei ole sinu teema — küsi tiimijuhilt.\n\n**Rollivahetus:** nüüd oled sina teise tiimi juht. Sinu tiim tahab osta kõrvaklapid, sest kontoris on lärmakas. Küsi, kas see on võimalik ja kuidas.`,
-  foundPrompt: 'Ettepaneku tegija: mida sa finantsjuhilt teada said?',
+  roleB: `Sa oled finantsjuht Urmas. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Uue töötaja värbamine võtab umbes **${HIRE_WEEKS} nädalat**, väljaõpe veel **${TRAIN_WEEKS} nädalat** — esimesel kahel kuul ületunnid ei vähene, lisaks tuleb maksta palka. Agentuuri töötaja tuleb nädalaga ja vajab nädala väljaõpet; leping on vähemalt **${AGENCY_MIN_MONTHS} kuud**. Palgad ja ületunnid on samas eelarves: juhatus vaatab, kas **kulu kokku** kasvab, mitte ainult meetme hinda. Koosolekuvabad hommikud ei ole sinu teema — küsi tiimijuhilt.\n\n**Rollivahetus:** nüüd oled sina teise tiimi juht. Sinu tiim tahab osta kõrvaklapid, sest kontoris on lärmakas. Küsi, kas see on võimalik ja kuidas.`,
+  foundPrompt: 'Märkmed: mida sa finantsjuhilt teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe finantsjuhi vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — Урмас по карточке B. Сроки — только на вопрос «kui kiiresti?». Главное: правление смотрит на общий расход (мера + оставшиеся сверхурочные) — это и есть расчёт Harjuta.'),
 'Infolünk: kui kiiresti iga meede toimib ja mida juhatus vaatab, selgub ainult küsides.'), 5, 30, 'Kasuta', 'decide');
@@ -451,7 +452,7 @@ const crit2 = criteria('022_p_criteria', [
   { name: 'Keel', d0: 'Sidusvahendeid ei olnud.', d1: 'Kasutasin sidusvahendeid, aga sõnajärg oli osaliselt vale.', d2: 'Kasutasin vähemalt kaht sidusvahendit õige sõnajärjega (Samas ei …, Seetõttu on …).' },
 ]);
 const desk2 = answersAtHome('022_t_desk', 'Finantsjuhi vastused, uudis ja võti', [
-  `Finantsjuht (kaart B): värbamine umbes ${HIRE_WEEKS} nädalat, väljaõpe ${TRAIN_WEEKS} nädalat — esimesel kahel kuul ületunnid ei vähene. Agentuuri töötaja tuleb nädalaga, väljaõpe nädal, leping vähemalt ${AGENCY_MIN_MONTHS} kuud. Juhatus vaatab kogukulu (meede + ületunnid).`,
+  `Finantsjuht (kaart B): värbamine umbes ${HIRE_WEEKS} nädalat, väljaõpe ${TRAIN_WEEKS} nädalat — esimesel kahel kuul ületunnid ei vähene. Agentuuri töötaja tuleb nädalaga ja vajab nädala väljaõpet; leping on vähemalt ${AGENCY_MIN_MONTHS} kuud. Juhatus vaatab kogukulu (meede + ületunnid).`,
   `Uudis (personaliosakond): kuni ${estDate(FREEZE_UNTIL, { case: 'ni' })} uusi töötajaid ei võeta; agentuuri kohta otsust ei ole. A on võimalik alles aprillist.`,
   `Arvutus: ületunde alles — ${Object.keys(OPTIONS).map((id) => `${id}: ${opt('left')[id]} h`).join(', ')}; kuu kokku — ${Object.keys(OPTIONS).map((id) => `${id}: ${money(opt('total')[id])}`).join(', ')}. Praegu: ${money(NOW_COST)}.`,
   'Lünktekst: 1 proovinud · 2 Samas · 3 keskenduda · 4 näitab · 5 Pealegi · 6 kuid · 7 loomulikult · 8 aega · 9 esialgu · 10 võrreldakse · 11 Kokkuvõttes · 12 see.',
@@ -535,7 +536,7 @@ const notice3 = block('023_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia rõhk.',
   lines: [
     '1) Probleem on ületunnid. — **Just** ületunnid on probleem.',
-    '2) Meil on puudu aega, mitte raha. — **Mitte** raha, **vaid** aeg on meil puudu.',
+    '2) Meil jääb puudu aega, mitte raha. — **Mitte** raha, **vaid** aega jääb meil puudu.',
     '3) Väsimus suurendab vigade arvu. — Vigade arvu suurendab **väsimus**.',
     'Mida rõhutab iga teine lause? Kuhu on rõhutatud sõna pandud: lause algusesse või lõppu? Mis juhtus lauses 3 tegusõnaga?',
   ].join('\n'),
@@ -545,13 +546,14 @@ const rule3 = block('023_d_rule', 'hints', 'white', '', {
   steps: [
     '**Lause lõpp on tugev koht:** sinna pane uus ja kõige tähtsam info. Vigade arvu suurendab **väsimus**.',
     '**Rõhusõnad:** just, nimelt, isegi, ainult, ka — sõna, mida rõhutad, tuleb kohe nende järele: **just ületunnid**.',
-    '**Mitte … vaid:** vastandab kaks asja. Mitte raha, **vaid aeg**.',
+    '**Mitte … vaid:** vastandab kaks asja. Mitte raha, **vaid aega** jääb puudu.',
     'Kui lause algab sihitise või muu sõnaga (Vigade arvu …), on tegusõna ikka teisel kohal: Vigade arvu **suurendab** väsimus.',
     'Vene keeles: *Именно сверхурочные — проблема · Не деньги, а время*',
   ],
 }, 'half');
-const mine3 = purpose(B.planning('023_d_mine', 'Minu rõhulaused.', 'Kirjuta kolm lauset oma ettepaneku kohta. Rõhuta igas lauses üht asja.',
+const mine3 = purpose(teach(B.planning('023_d_mine', 'Minu rõhulaused.', 'Kirjuta kolm lauset oma ettepaneku kohta. Rõhuta igas lauses üht asja. Siis loe laused paarilisele ette: ta ütleb, mis sõna oli rõhutatud, ja vastab ühe vastuväitega.',
   ['Just …', 'Mitte …, vaid …', 'Kõige rohkem aitab …'], 1),
+'Один на один: ученик читает вам свои фразы; вы называете выделенное слово и отвечаете одним возражением.'),
 'Õpilane harjutab rõhku — need laused lähevad vastusesse Rasmusele ja sõnavõttu.');
 const args3 = purpose(teach(B.planning('023_p_args', 'Minu kolm argumenti.',
   'Kirjuta oma ettepaneku poolt kolm argumenti. Igal argumendil on tõend: arv, raadiost kuuldu või näide. Pane kõige tähtsam info lause lõppu.',
@@ -564,7 +566,7 @@ const rasmus3 = stage(purpose(teach(block('023_p_rasmus', 'infogap', 'white', 'g
   instruction: 'Õpetaja annab ühele teist Rasmuse kaardi B. Ära näita oma kaarti. Individuaaltunnis on Rasmus õpetaja. Seejärel vahetage rollid.',
   roleA: 'Sa tutvustad Rasmusele oma ettepanekut. **Sinu eesmärk:** kuulda tema vastuväiteid enne koosolekut ja proovida neile vastata. Ütle oma ettepanek ja küsi: mida ta sellest arvab, mis võib valesti minna ja mis tingimusel ta oleks nõus. Kirjuta tema kõige tugevam vastuväide üles.\n\n**Rollivahetus:** nüüd oled sina skeptik. Paariline pakub, et tiim sööks reedeti koos lõunat. Sinu kaart: sa kardad, et lõuna venib ja kliendid ootavad. Ütle see ja kuula, mida ta vastab.',
   roleB: `Sa oled kolleeg Rasmus, skeptik. Vasta **ainult sellele, mida küsitakse**, ja ütle vastuväide selle ettepaneku kohta, mida paariline teeb.\n\n**Kaart B:** — Vaba koht: „Värbamine võtab kuid ja uue inimese õpetamine jääb meie kaela. Ja enne aprilli ei võeta nagunii kedagi.” — Agentuuri töötaja: „Eelmisel talvel oli meil agentuurist töötaja: kahe kuu jooksul tuli tema vigade pärast **${AGENCY_COMPLAINTS} kliendikaebust**.” — Koosolekuvabad hommikud: „Tiim B proovis seda **2025. aasta** kevadel. Kolme nädala pärast pandi koosolekud jälle hommikuks, sest juht ise ei pidanud reeglist kinni.” — Kombinatsioon: „Kaks muudatust korraga — siis ei tea keegi, mis aitas.” **Sa oled nõus, kui** ettepanek on katse kindla lõpuga ja keegi vastutab, et reeglist peetakse kinni.\n\n**Rollivahetus:** nüüd pakud sina, et tiim sööks reedeti koos lõunat. Põhjenda ja vasta kolleegi vastuväitele.`,
-  foundPrompt: 'Ettepaneku tegija: mis oli Rasmuse kõige tugevam vastuväide? Mida sa vastasid?',
+  foundPrompt: 'Märkmed: mis oli Rasmuse kõige tugevam vastuväide? Mida sa vastasid?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Rasmuse vastuväiteid töölehelt „Kodus”.',
 }), 'Один на один: вы — Расмус по карточке B. Говорите возражение только к той мере, которую предлагает ученик; условие согласия («проба с концом + ответственный») — только если ученик спросит «Mis tingimusel oleksid nõus?».'),
 'Infolünk: vastuväide oma meetmele ja nõusoleku tingimus selguvad ainult küsides.'), 5, 30, 'Kasuta', 'decide');
@@ -655,8 +657,8 @@ const L4 = 'b2v7-024';
 const KRISTI_24 = 'Tere! Ma rääkisin juhatusega. Reedel on igal tiimil üks minut, siis esitab juhatuse liige ühe küsimuse. Ma tahaksin, et meie tiimi eest räägiksid sina, sest sa oled andmed kõige paremini läbi töötanud. Mõtle, milline on sinu kõige tugevam argument. Homme räägime, mida juhatus kindlasti kuulda tahab.';
 const MODEL_24 = [
   'Viimastel aastatel töötab üha rohkem inimesi osaliselt kodus. Kas see on töötajale ja firmale kasulik? Minu arvates küll, kuid ainult teatud tingimustel.',
-  'Esiteks säästab kodukontor aega. Kes elab linnast väljas, sõidab tööle sageli tund aega ühes suunas. Seda aega saab kasutada töö või puhkuse jaoks. Pealegi on kodus vähem katkestusi: keegi ei tule laua juurde küsima, kas lähed kohvi jooma.',
-  'Teisest küljest kannatab kodus suhtlemine. Uus töötaja ei näe, kuidas kogenumad kolleegid probleeme lahendavad. Näiteks ühes Tartu firmas lahkus kahest uuest töötajast üks juba esimesel kuul, sest ta tundis end üksikuna.',
+  'Ühelt poolt säästab kodukontor aega. Kes elab linnast väljas, sõidab tööle sageli tund aega ühes suunas. Seda aega saab kasutada töö või puhkuse jaoks. Pealegi on kodus vähem katkestusi: keegi ei tule laua juurde küsima, kas lähed kohvi jooma.',
+  'Teiselt poolt kannatab kodus suhtlemine. Uus töötaja ei näe, kuidas kogenumad kolleegid probleeme lahendavad. Näiteks ühes Tartu firmas lahkus kahest uuest töötajast üks juba esimesel kuul, sest ta tundis end üksikuna.',
   'Kokkuvõttes sobib kodukontor neile, kes tunnevad oma tööd hästi. Uutele töötajatele tuleks seevastu anda esimestel kuudel võimalus töötada kontoris. Just nii saab firma kasu mõlemast.',
 ];
 const recall4 = purpose(B.planning('024_d_recall', 'Mida sa vastasid vastuväitele?',
@@ -680,9 +682,9 @@ const model4 = block('024_d_model', 'text', 'white', '', {
 const parts4 = purpose(teach(B.planning('024_d_parts', 'Kuidas arutlus on üles ehitatud?',
   'Arutage paaris või õpetajaga, mida teeb iga lõik. Siis kirjuta iga osa kohta lühidalt, ka sõnad, millega lõik algab.',
   ['Seisukoht (1. lõik)', 'Argument poolt + näide (2. lõik)', 'Vastuargument + näide (3. lõik)', 'Järeldus (4. lõik)', 'Sõnad, mis juhatavad uue osa sisse'], 1),
-'Один на один: обсуждаете вы. Структура: позиция «Minu arvates küll, kuid …» → «Esiteks … Pealegi …» → «Teisest küljest … Näiteks …» → «Kokkuvõttes … seevastu … Just nii …». Это структура W2b и минутной речи.'),
+'Один на один: обсуждаете вы. Структура: позиция «Minu arvates küll, kuid …» → «Ühelt poolt … Pealegi …» → «Teiselt poolt … Näiteks …» → «Kokkuvõttes … seevastu … Just nii …». Это структура W2b и минутной речи.'),
 'Õpilane näeb arutluse ülesehitust (Harno W2b) — sama ülesehitus läheb tema sõnavõttu ja koduarutlusse.');
-const help4 = help('024_d_help', ['Seisukoht on 1. lõigu viimases lauses.', 'Leia sõnad: esiteks, pealegi, teisest küljest, näiteks, kokkuvõttes, seevastu.', 'Mille poolest erineb järeldus seisukohast? Mis on juurde tulnud?']);
+const help4 = help('024_d_help', ['Seisukoht on 1. lõigu viimases lauses.', 'Leia sõnad: ühelt poolt, pealegi, teiselt poolt, näiteks, kokkuvõttes, seevastu.', 'Mille poolest erineb järeldus seisukohast? Mis on juurde tulnud?']);
 const notice4 = block('024_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Millele viitab?',
   lines: [
@@ -715,7 +717,7 @@ const link4 = purpose(teach(B.gaps('024_p_link', 'Seo minu sõnavõtu laused.',
 'Один на один: ученик заполняет сам; потом прочитайте текст вслух целиком — это скелет его минуты. Лишние: näiteks, vastupidi.'),
 'Õpilane seob sõnavõtu laused sidusvahenditega — sellest saab tema 1-minutilise kõne kava.');
 const plan4 = purpose(B.planning('024_p_plan', 'Minu sõnavõtu kava.', 'Kirjuta märksõnad, mitte laused. Pane kõige tugevam argument lõppu.',
-  ['Probleem ühe lausega', 'Meede ja kulu kuus', 'Argument 1', 'Kõige tugevam argument', 'Vastus vastuväitele'], 1),
+  ['Probleem (märksõnad)', 'Meede ja kulu kuus', 'Argument 1', 'Vastus vastuväitele', 'Kõige tugevam argument (lõpus)'], 1),
 'Õpilane paneb argumendid järjekorda — kava läheb kõnesse Kristiga.');
 const kristiTalk4 = stage(purpose(teach(block('024_p_kristi', 'infogap', 'white', 'g_use', {
   title: 'Räägi tiimijuht Kristiga.',
@@ -753,7 +755,7 @@ const analyse4 = stage(purpose(block('024_p_analyse', 'decision', 'blue', 'g_use
   ],
   askBackup: false, reasonPrompt: 'Millised sõnad seovad teise lõigu laused (samas, sest, seetõttu, just)? Paranda üks oma kava lause samamoodi.', minWords: 20, carry: '',
 }), 'Õpilane näeb sidususe vahet — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
-const newCase4 = block('024_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Liina küsib nõu', text: 'Liina firma kaalub neljapäevast töönädalat: neli päeva kümme tundi, palk jääb samaks. Liina: „Kas see on hea mõte? Meil on kolm last ja lasteaed on lahti kella kuueni.” Ta palub sinu arvamust.' }, 'half');
+const newCase4 = block('024_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Liina küsib nõu', text: 'Liina mees töötab firmas, mis kaalub neljapäevast töönädalat: neli päeva kümme tundi, palk jääb samaks. Liina: „Kas see on meile hea mõte? Meil on kolm last ja lasteaed on lahti kella kuueni.” Ta palub sinu arvamust.' }, 'half');
 const newCaseTalk4 = purpose({ ...B.speaking('024_p_newcase_talk', 'Arutle Liinaga.',
   'Räägi 2 minutit, ilma paberita: üks argument poolt, üks vastu (näitega) ja sinu järeldus. Kasuta teejuhte: ühelt poolt, teiselt poolt, kokkuvõttes.',
   ['Poolt', 'Vastu', 'Järeldus'], [120, 180]), inLesson: true, width: 'half', span: 6 },
@@ -792,7 +794,7 @@ const TEACHER_PAGE_4 = {
     '72–80: Analüüsi — какой абзац о школьном обеде связнее.',
     '80–90: Kontrolli — Лийна и 4-дневная неделя, 2 минуты без бумаги → самооценка.',
   ],
-  sources: `Структура образца: позиция «Minu arvates küll, kuid ainult teatud tingimustel» → «Esiteks … Pealegi …» (время, меньше помех) → «Teisest küljest … Näiteks …» (общение, тартуская фирма) → «Kokkuvõttes … seevastu … Just nii …». Пропуски: Seetõttu · Pealegi · Samas · Esiteks · Teiseks · Kokkuvõttes (лишние: näiteks, vastupidi). Карточка B (Кристи): правление хочет 4 вещи — проблема одной фразой, одна мера, стоимость в месяц, как измерим через ${TRIAL_MONTHS} месяца; только проба ${TRIAL_MONTHS} месяца; Кристи поддерживает до ${KRISTI_LIMIT} € в месяц, не поддерживает 4-дневную неделю; отвечает за соблюдение правил. Для веток: A (вакансия) ${opt('cost').A} € — в пределе, но только с апреля; B (полное агентство) ${opt('cost').B} € — выше предела → ${PART_TIME} ч × ${AGENCY_RATE} = ${AGENCY_RATE * PART_TIME} € или комбинация, или обоснованная просьба выше предела; C 0 € — в пределе. Новость: ожидание ${waitText(WAIT.now)} против ${waitText(WAIT.last)} год назад; правлению важнее всего. Все варианты допустимы при обосновании: A — здоровье (больничные ${WINTER[3].sick} против ${WINTER[3].sickLast}); B — деньги (${money(NOW_COST)} в месяц, «экономия» на пустых местах съедена); C — время ожидания клиентов (новость) или своё; сильнее всего — связать с клиентами, т.к. это язык правления. Мера измерения: сверхурочные, больничные, ожидание клиента. Лийна: «за» — длинные выходные; «против» — 10-часовой день и детский сад до 18; вывод — подходит не всем, проба или выбор.`,
+  sources: `Структура образца: позиция «Minu arvates küll, kuid ainult teatud tingimustel» → «Ühelt poolt … Pealegi …» (время, меньше помех) → «Teiselt poolt … Näiteks …» (общение, тартуская фирма) → «Kokkuvõttes … seevastu … Just nii …». Пропуски: Seetõttu · Pealegi · Samas · Esiteks · Teiseks · Kokkuvõttes (лишние: näiteks, vastupidi). Карточка B (Кристи): правление хочет 4 вещи — проблема одной фразой, одна мера, стоимость в месяц, как измерим через ${TRIAL_MONTHS} месяца; только проба ${TRIAL_MONTHS} месяца; Кристи поддерживает до ${KRISTI_LIMIT} € в месяц, не поддерживает 4-дневную неделю; отвечает за соблюдение правил. Для веток: A (вакансия) ${opt('cost').A} € — в пределе, но только с апреля; B (полное агентство) ${opt('cost').B} € — выше предела → ${PART_TIME} ч × ${AGENCY_RATE} = ${AGENCY_RATE * PART_TIME} € или комбинация, или обоснованная просьба выше предела; C 0 € — в пределе. Новость: ожидание ${waitText(WAIT.now)} против ${waitText(WAIT.last)} год назад; правлению важнее всего. Все варианты допустимы при обосновании: A — здоровье (больничные ${WINTER[3].sick} против ${WINTER[3].sickLast}); B — деньги (${money(NOW_COST)} в месяц, «экономия» на пустых местах съедена); C — время ожидания клиентов (новость) или своё; сильнее всего — связать с клиентами, т.к. это язык правления. Мера измерения: сверхурочные, больничные, ожидание клиента. Лийна: «за» — длинные выходные; «против» — 10-часовой день и детский сад до 18; вывод — подходит не всем, проба или выбор.`,
   groups: 'Пара: A — выступающий, B — Кристи (карточка в ключе), затем смена ролей (кофемашина). Один на один: вы — Кристи. Группа 3–4: Кристи + выступающий + наблюдатель проверяет, стоит ли сильнейший аргумент в конце.',
   errors: [
     '«Kokkuvõttes me pakume» — Kokkuvõttes pakume (или Kokkuvõttes pakume me …).',
@@ -825,7 +827,15 @@ const kristi5 = block('025_d_kristi', 'chat', 'white', 'g_read', {
   people: [{ id: 'k', name: 'Kristi, tiimijuht', initials: 'K' }],
   messages: [{ from: 'k', text: '', time: '17:30', audio: voice(L5, 'kristi-25.mp3', 18), transcript: KRISTI_25 }],
 }, 'half');
-const stats5 = B.chart('025_d_stats', 'Meie tiim veebruaris: see aasta ja eelmine aasta', { kind: 'bar', unit: '', series: ['See aasta', 'Eelmine aasta'], rows: [`Ületunnid (tundi) | ${WINTER[4].ot} | ${WINTER[4].otLast}`, `Haiguspäevad | ${WINTER[4].sick} | ${WINTER[4].sickLast}`, `Kliendi ooteaeg (sekundit) | ${WAIT.now} | ${WAIT.last}`], source: `Firma andmed (õppenäide). Ületunnid maksavad praegu umbes ${money(NOW_COST)} kuus.` });
+const stats5 = block('025_d_stats', 'text', 'white', '', {
+  heading: 'Meie tiim veebruaris: see aasta ja eelmine aasta',
+  text: [
+    `**Ületunnid:** ${WINTER[4].ot} tundi (eelmisel aastal ${WINTER[4].otLast}) — maksavad praegu umbes ${money(NOW_COST)} kuus.`,
+    `**Haiguspäevad:** ${WINTER[4].sick} (eelmisel aastal ${WINTER[4].sickLast}).`,
+    `**Kliendi ooteaeg telefonil:** ${waitText(WAIT.now)} (eelmisel aastal ${waitText(WAIT.last)}).`,
+    `*${NOTE}*`,
+  ].join('\n\n'),
+}, 'half');
 const card5 = block('025_d_card', 'text', 'white', '', {
   heading: 'Teemakaart (nagu Harno B2 rääkimise 1. osas)',
   text: [
@@ -964,7 +974,7 @@ const listen5 = purpose(B.examListen('025_t_listen', 'Kuulamine: raadio „Rahak
 ], 'g_read', 2), 'Mooduli lõpp (L2, uus intervjuu, kaks korda): kuulamise hinne 25-st, võrdlus eelmise kaitsega.');
 const module5 = purpose(B.planning('025_t_module', 'Mooduli 5 lõpp: sinu hinded.', 'Õpetaja paneb igale osale punktid 25-st. Võrdle neid eelmise mooduli kaitsega. Siht on igas osas vähemalt 20 punkti 25-st. Kui saad vähem, aruta vead õpetajaga läbi ja proovi uut ülesannet.',
   ['Lugemine: täna … / 25 (eelmine kaitse … / 25)', 'Kuulamine: täna … / 25 (eelmine kaitse … / 25)', 'Kirjutamine: täna … / 25 (eelmine kaitse … / 25)', 'Rääkimine: täna … / 25 (eelmine kaitse … / 25)', 'Kus läks paremini kui eelmisel korral?', 'Mida proovin uuesti?'], 1), 'Õpilane näeb oma edenemist eksami skaalal.');
-const questions5 = purpose(B.planning('025_t_questions', 'Kui õppisid üksi: vasta juhatuse küsimustele.', 'Ava all „Juhatuse küsimused” ja vasta igale küsimusele 2–3 lausega. Kasuta oma arve.', ['Küsimus 1', 'Küsimus 2', 'Küsimus 3'], 1), 'Üksi õppija vastab juhatuse küsimustele kirjalikult.');
+const questions5 = purpose(B.planning('025_t_questions', 'Kui õppisid üksi: vasta juhatuse küsimustele.', 'Vasta igale küsimusele 2–3 lausega. Kasuta oma arve.', ['1. „Kui palju see meie firmale kuus maksab — täpselt?”', `2. „Kuidas te ${TRIAL_MONTHS} kuu pärast teate, et see töötas?”`, '3. „Miks peaksime aitama just teie tiimi, kui raske on kõigil?”'], 1), 'Üksi õppija vastab juhatuse küsimustele kirjalikult.');
 const vocab5 = vocab('025_t_vocab', 'sõnavõtt, juhatuse koosolek, tutvustama, ettepanek, katse, heaks kiitma, värbamispaus, mõõtma, tulemus, kokkuvõtlikult, veenma, veenev, tugev argument', ['ooteaeg', 'kulu', 'vastuväide']);
 const TEACHER_PAGE_5 = {
   goal: 'Защита модуля: Harno S1 — минутное выступление на собрании правления (проблема, мера, стоимость, как измерим, сильнейший аргумент в конце), вопрос члена правления по карточке B, решение правления и 30-секундное сообщение команде; дома W2b рассуждение ≈ 180 слов с таймером 45 минут, новый S1, R3 и L2 на новом материале. Повтор: порядок слов, выделение и связки всего модуля.',
