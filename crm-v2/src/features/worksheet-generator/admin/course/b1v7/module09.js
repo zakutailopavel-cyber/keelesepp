@@ -293,7 +293,7 @@ const ARTICLE42 = [
   'Tiina (45) töötas kakskümmend aastat poes müüjana. „Olen alati arvutitest huvitunud, aga ma ei julgenud midagi muuta,” räägib ta. Kaks aastat tagasi osales ta õhtusel IT-kursusel. Kursus kestis üheksa kuud ja oli raske: pärast tööd tuli kolm õhtut nädalas arvuti taga istuda. „Mitu korda tahtsin loobuda. Aga ma pole kordagi kahetsenud, et lõpetasin.” Nüüd töötab Tiina ühe firma IT-toes.',
   'Marek (38) unistas kokaametist juba noorena. Ta õppis kutsekoolis sessioonõppes: üks nädal kuus oli ta koolis, ülejäänud aja käis tööl. „Kõige raskem oli praktika. Köögis oled kümme tundi jalgadel,” ütleb Marek. „Enne kui kooli lähed, proovi mõni päev päris köögis töötada.”',
   'Ljudmila (52) ei teadnud, millega ta tegeleda tahab. Ta osales kõigepealt kolmel lühikursusel: fotograafia, kokandus ja aiandus. „Lühikursus on odav viis proovida. Kui midagi ei meeldi, ei ole sa palju kaotanud.” Nüüd õpib ta aednikuks.',
-  'Täiskasvanute koolitaja Anne Kask soovitab: „Enne kui õppima lähed, küsi endalt kolm küsimust: mis mind tõesti huvitab, kui palju aega mul nädalas on ja kes mind toetab.”',
+  'Täiskasvanute koolitaja Anne Kask soovitab enne õppima minekut küsida endalt kolm küsimust. „Mis mind tõesti huvitab? Kui palju aega mul nädalas on? Kes mind toetab?”',
 ];
 
 const recall42 = purpose(B.planning('042_d_recall', 'Minu sügiskursus.',
@@ -317,10 +317,8 @@ const options42 = purpose(block('042_d_options', 'text', 'white', '', {
     `*${NOTE}*`,
   ].join('\n\n'),
 }, 'half'), 'Võimalused on arvutuse ja nõuande alus; artikkel annab kogemused (raske õhtukursus, praktika köögis, lühikursus proovimiseks).');
-const article42 = purpose(B.reading('042_d_article', 'Loe artiklit.', 'Artur saatis sulle selle artikli. Loe see läbi. Vasta kõigepealt valikküsimustele (järgmine ülesanne), siis sellele küsimusele.',
-  'Õppida ei ole kunagi hilja', [...ARTICLE42, NOTE].join('\n\n'), [
-    ['Kellega artikli kolmest inimesest on Artur kõige sarnasem? Miks?', ''],
-  ]), 'Harno R2: artikkel üle 200 sõna; kolm inimest = kolm Arturi võimalust (IT õhtuti, kokk sessioonõppes, lühikursus).');
+const article42 = purpose(B.reading('042_d_article', 'Loe artiklit.', 'Artur saatis sulle selle artikli. Loe see läbi.',
+  'Õppida ei ole kunagi hilja', [...ARTICLE42, NOTE].join('\n\n'), []), 'Harno R2: artikkel üle 200 sõna; kolm inimest = kolm Arturi võimalust (IT õhtuti, kokk sessioonõppes, lühikursus).');
 const read42 = purpose(teach(B.choice('042_d_read', 'Vasta artikli järgi.',
   'Loe artikkel läbi. Vali igale küsimusele üks õige vastus.', [
     ['Mis on artikli peamine mõte?', 'Ka täiskasvanu saab uut ametit õppida, kui ta mõtleb aja ja raha peale.', 'Täiskasvanul on õppida liiga raske.', 'Kõik täiskasvanud peaksid õppima IT-d.'],
@@ -331,7 +329,7 @@ const read42 = purpose(teach(B.choice('042_d_read', 'Vasta artikli järgi.',
   ]), 'Harno R2: сначала вопросы, потом текст; ответ ищем по ключевому слову (Tiina → kolm õhtut nädalas). Вопрос 5 — с отрицанием: внимательно.'),
 'Harno R2 vorming: valikvastused; iga küsimus on ühtlasi nõuanne Arturile.');
 const fit42 = purpose(teach(halfOf(B.planning('042_d_fit', 'Mis sobib Arturile?',
-  'Arutage paaris või õpetajaga. Kirjuta iga võimaluse kohta pluss ja miinus. Kasuta artiklit ja Arturi sõnumit. Siis kirjuta, mida pead Arturilt küsima.',
+  'Kellega artiklist on Artur kõige sarnasem? Arutage paaris, siis kirjuta iga võimaluse kohta pluss ja miinus. Siis kirjuta, mida pead Arturilt küsima.',
   ['K · pluss ja miinus', 'I · pluss ja miinus', 'L · pluss ja miinus', 'Mida pean Arturilt küsima?'], 1)),
 'Один на один: обсуждаете. Связь со статьёй: I ≈ Tiina (3 вечера в неделю — тяжело), K ≈ Marek (практика на ногах), L ≈ Ljudmila (попробовать дёшево). Последняя строка готовит звонок.'),
 'Õpilane seob artikli kogemused Arturi olukorraga; viimane rida valmistab ette kõne.');
@@ -419,7 +417,7 @@ const analyse42 = stage(purpose(block('042_p_analyse', 'decision', 'blue', 'g_us
 }), 'Õpilane näeb hea nõuande osi (huvi, aeg, raha, varuplaan) teisel juhul.'), 6, 18, 'Analüüsi ja kontrolli');
 const ivan42 = block('042_p_ivan', 'text', 'white', '', {
   heading: 'Uus olukord: Ivan kardab, et on liiga vana',
-  text: `Ivan kursuselt kirjutab: „Olen 50-aastane bussijuht. Tahaksin õppida inglise keelt, aga kardan, et olen liiga vana. Kas see on mõistlik?”\n\n*${NOTE}*`,
+  text: `Kursusekaaslane Ivan kirjutab: „Olen 50-aastane bussijuht. Tahaksin õppida inglise keelt, aga kardan, et olen liiga vana. Kas see on mõistlik?”\n\n*${NOTE}*`,
 }, 'half');
 const ivanTalk42 = purpose(teach({ ...B.speaking('042_p_ivan_talk', 'Nõusta Ivanit.',
   'Räägi 2 minutit, ilma paberita: mida artikkel ütleb täiskasvanud õppijate kohta, mida Ivan võiks teha ja kust alustada. Kasuta kolme tegusõna: huvituma, osalema, tegelema.',
@@ -788,7 +786,7 @@ const call44 = stage(purpose(teach(block('044_p_call', 'infogap', 'white', 'g_us
   title: 'Helista Kadrile.',
   instruction: 'Õpetaja annab ühele teist Kadri kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja Kadri. Seejärel vahetage rollid: Mari küsib sinult nõu.',
   roleA: 'Helista Kadrile. Räägi lühidalt oma kursusest (olen käinud …). Küsi: **mis päevadel ja mis kellani ta töötab**, **miks ta tahab hispaania keelt õppida**, **kui palju ta praegu liigub ja millist sporti on varem teinud**, **palju ta saab kursusele kulutada**. Siis anna nõu.',
-  roleB: `Sa oled Kadri. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** teisipäeviti oled tööl kella ${KADRI_B.tueUntil}-ni, teistel päevadel kella 17-ni. Kevadel sõidad kaheks nädalaks Hispaaniasse ja tahaksid seal natuke rääkida. Tööl istud terve päeva arvuti taga, liikumist on vähe. Sporti oled kunagi teinud: koolis käisid võrkpallis. Kursusele saad kulutada kuni ${KADRI_B.spend} €.\n\n**Rollivahetus (Mari):** tahab õppida kitarri või laulmist, vaba on ainult pühapäeviti, raha 80 €. Laulnud on ta lapsena kooris.`,
+  roleB: `Sa oled Kadri. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** teisipäeviti oled tööl kella ${KADRI_B.tueUntil}-ni, teistel päevadel kella 17-ni. Kevadel sõidad kaheks nädalaks Hispaaniasse ja tahaksid seal natuke rääkida. Tööl istud terve päeva arvuti taga, liikumist on vähe. Sporti oled kunagi teinud: koolis käisid võrkpallis. Kursusele saad kulutada kuni ${KADRI_B.spend} €.\n\n**Rollivahetus (Mari):** tahab õppida laulmist või joonistamist, vaba on ainult pühapäeviti, raha 80 €. Laulnud on ta lapsena kooris.`,
   foundPrompt: 'Mida sa Kadrilt teada said? (töö, põhjus, sport, raha)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Kadri vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — Кадри. Вторник до 19.00 (H по вторникам в 18.00 — не успевает), поездка в Испанию, сидячая работа, бюджет до 150 € — только если спросил. Следите: ученик рассказывает о своём курсе в täisminevik.'),
@@ -818,7 +816,7 @@ const analyse44 = stage(purpose(block('044_p_analyse', 'decision', 'blue', 'g_us
 }), 'Õpilane näeb W2b kirja osi (tervitus, vastused igale küsimusele, küsimus sõbrale, lõpetus) teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
 const igor44 = block('044_p_igor', 'text', 'white', '', {
   heading: 'Uus olukord: Igor küsib sinu kogemust',
-  text: `Igor kursuselt küsib: „Kas sa oled kunagi olnud kursusel, mis sulle üldse ei meeldinud? Mida sa siis tegid?”\n\n*${NOTE}*`,
+  text: `Kursusekaaslane Igor küsib: „Kas sa oled kunagi olnud kursusel, mis sulle üldse ei meeldinud? Mida sa siis tegid?”\n\n*${NOTE}*`,
 }, 'half');
 const igorTalk44 = purpose(teach({ ...B.speaking('044_p_igor_talk', 'Räägi oma kogemusest.',
   'Räägi 2 minutit, ilma paberita: mis kursus see oli, mis ei meeldinud, mida tegid ja mida sellest õppisid. Kui sellist kogemust ei ole, räägi kursusest, mis meeldis.',
@@ -834,10 +832,10 @@ const crit44 = criteria('044_p_criteria', [
 ]);
 const desk44 = answersAtHome('044_t_desk', 'Kadri vastused ja võti', [
   `Kadri: teisipäeviti tööl kella ${KADRI_B.tueUntil}-ni, teistel päevadel kella 17-ni; kevadel sõidab kaheks nädalaks Hispaaniasse; istub terve päeva; koolis käis võrkpallis; saab kulutada kuni ${KADRI_B.spend} €.`,
-  'Uudis (loe pärast kõnet): firma maksab keelekursuse, mitte spordi eest; teisipäeviti on Kadri tööl kella 19.00-ni.',
+  'Uudis (loe pärast kõnet): firma maksab keelekursuse, mitte spordi eest; teisipäeviti on Kadri tööl kella 19.00-ni → H on tasuta, aga teisipäeviti Kadri ei jõua: küsi teist rühma või soovita J / M.',
   `Tunde kokku: ${keyLine(ROWS44, 'hours', { scenario: 'enne', format: (n) => `${num(n)} h` })}. Ühe tunni hind: ${keyLine(ROWS44, 'perHour', { scenario: 'enne' })}. Pärast uudist maksab Kadri ise: ${keyLine(ROWS44, 'pay', { scenario: 'uudis' })} (J kuus).`,
   'Kiri: Kadri tahab õppida, sest õhtuti on igav; huvitavad hispaania keel ja jooga; hispaania keelt on natuke õppinud, joogat pole proovinud; küsib kolme asja.',
-  'Rollivahetus (Mari): kitarr või laulmine, ainult pühapäeviti, 80 €, laulis lapsena kooris.',
+  'Rollivahetus (Mari): laulmine või joonistamine, ainult pühapäeviti, 80 €, laulis lapsena kooris.',
 ]);
 const letterHome44 = purpose(teach(B.examWriting('044_t_letter', 'Kiri Kadrile.',
   'Kirjuta Kadrile umbes 100 sõna. Vasta kõigile tema küsimustele.', 'kiri', {
@@ -864,7 +862,7 @@ const TEACHER_PAGE_44 = {
     `Расчёт: часов ${keyLine(ROWS44, 'hours', { scenario: 'enne', format: (n) => `${num(n)} h` })}; цена часа ${keyLine(ROWS44, 'perHour', { scenario: 'enne' })}. После новости Кадри платит сама: ${keyLine(ROWS44, 'pay', { scenario: 'uudis' })} (J — в месяц).`,
     `Карточка B: вторник до ${KADRI_B.tueUntil} (H по вторникам и четвергам в 18.00 — каждый вторник пропускает), другие дни до 17; весной Испания (мотивация для H); сидячая работа (плюс для J); бюджет до ${KADRI_B.spend} €.`,
     'Все ветки: H — после новости бесплатно и мотивация (Испания), но вторники: сильный ответ — «спроси, можно ли по вторникам уходить раньше» или «пропуски по вторникам — учи по материалам». J — сидячая работа, дни подходят (пн/ср 19.00), 45 € в месяц сама. M — посоветовать свой осенний курс на следующий раз (объяснить, почему да/нет, даже если сам отказался). O — подождать до весны: обоснованно с причиной. Не выяснил рабочий график Кадри — «Suhtlus» максимум 1; «Otsus» оценивается по выполнимости совета с учётом полученной информации.',
-    'Письмо: 1 — õhtuti on igav · 2 — hispaania keel ja jooga · 3 — hispaania keelt natuke õppinud, joogat pole proovinud · 4 — kuidas kursus on läinud; mis meeldib / ei meeldi; mida soovitad · 5 — «Tere!» … «Ootan su kirja! Kadri». Смена ролей (Мари): гитара или пение, только воскресенье, 80 €, пела в хоре.',
+    'Письмо: 1 — õhtuti on igav · 2 — hispaania keel ja jooga · 3 — hispaania keelt natuke õppinud, joogat pole proovinud · 4 — kuidas kursus on läinud; mis meeldib / ei meeldi; mida soovitad · 5 — «Tere!» … «Ootan su kirja! Kadri». Смена ролей (Мари): пение или рисование, только воскресенье, 80 €, пела в хоре.',
   ].join('\n'),
   groups: 'Пара: A звонит, B — Кадри (карточка в ключе), потом смена ролей: Мари. Группа: двое советуют по-разному, Кадри выбирает и объясняет.',
   errors: [
@@ -1116,7 +1114,7 @@ export const LESSONS = {
       stage(notice42, 3, 8, 'Märka'), rule42, mine42,
     ],
     practice: [stage(calc42, 4, 12, 'Harjuta'), calcHelp42, call42, twist42, choice42, carry42, analyse42, ivan42, ivanTalk42, crit42],
-    transfer: [desk42, msg42, voice42, vocab('042_t_vocab', 'amet, ladu, vahetus, kutsekool, sessioonõpe, praktika, kokk, IT-tugi, õppemaks, säästud, huvituma, unistama, osalema, tegelema, loobuma, sõltuma', ['kogemus', 'olen käinud', 'soodustus']), harjuta('042_t_harjuta', 'rektsioon (huvituma millest, osalema milles, tegelema millega)')],
+    transfer: [desk42, msg42, voice42, vocab('042_t_vocab', 'amet, ladu, vahetus, kutsekool, sessioonõpe, praktika, kokk, IT-tugi, õppemaks, säästud, huvituma, unistama, osalema, tegelema, loobuma, sõltuma', ['kogemus', 'olen käinud', 'soodustus']), harjuta('042_t_harjuta', 'rektsioon (huvituma millest, osalema kus, tegelema millega)')],
   },
   [L43]: {
     noGames: true,
