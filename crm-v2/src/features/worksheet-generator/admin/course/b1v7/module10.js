@@ -70,10 +70,10 @@ const voiceChat = (id, lesson, title, name, initials, file, seconds, transcript,
 }, 'half');
 const NOTE = 'Õppematerjal: firmad, palgad, hinnad ja inimesed on välja mõeldud.';
 const halfOf = (b) => ({ ...b, width: 'half', span: 6 });
-const span = (a, b) => `${Number(a.slice(8))}.–${estDate(b)}`; // '2027-03-17', '2027-03-19' → „17.–19. märts”
+const span = (a, b, c = '') => `${Number(a.slice(8))}.–${estDate(b, { case: c })}`; // ('2027-03-17', '2027-03-19', 'l') → „17.–19. märtsil”
 const num = (n) => (Number.isInteger(n) ? String(n) : Number(n).toFixed(2).replace('.', ','));
 const WEEKS = 4; // a month = 4 weeks in every calculation of the module (said in every instruction)
-const minLine = (rows, field, opts) => keyLine(rows, field, { ...opts, format: (m) => duration(m) });
+const minLine = (rows, field, opts) => keyLine(rows, field, { ...opts, format: (m) => (m >= 60 ? `${m} min (${duration(m)})` : `${m} min`) });
 const hLine = (rows, field, opts) => keyLine(rows, field, { ...opts, format: (h) => `${num(h)} h` });
 
 // the learner's situation in 046–048 and 050 (one source)
@@ -217,9 +217,9 @@ const oleg46 = block('046_p_oleg', 'text', 'white', '', {
   text: `Oleg kirjutab: „Mul on kaks pakkumist: kokaabi restoranis (hommikuti, 9 €/h) või kuller (õhtuti, oma autoga, 11 €/h). Mul on kaks väikest last. Mida sa soovitad?”\n\n*${NOTE}*`,
 }, 'half');
 const olegTalk46 = purpose(teach({ ...B.speaking('046_p_oleg_talk', 'Nõusta Olegit.',
-  'Räägi 2 minutit, ilma paberita: mida ta peaks valima ja miks. Kasuta -na ja -ks (töötada kullerina, saada kokaks).',
-  ['Mis on plussid?', 'Mis on miinused?', 'Mida soovitan?'], [120, 180]), inLesson: true, width: 'half', span: 6 },
-'Вы — Олег; на 60-й секунде: «Kulleril tuleb ise bensiini eest maksta.» — ученик отвечает, меняется ли совет. Считайте формы -na / -ks.'),
+  'Räägi umbes poolteist minutit, ilma paberita: mida ta peaks valima ja miks. Kasuta -na ja -ks (töötada kullerina, saada kokaks).',
+  ['Mis on plussid?', 'Mis on miinused?', 'Mida soovitan?'], [60, 90]), inLesson: true, width: 'half', span: 6 },
+'Вы — Олег; на 45-й секунде: «Kulleril tuleb ise bensiini eest maksta.» — ученик отвечает, меняется ли совет. Считайте формы -na / -ks.'),
 'Ülekanne tunnis: teine inimene, teised tööd, ilma tabelita.');
 const crit46 = criteria('046_p_criteria', [
   { name: 'Otsus', d0: 'Otsust ei ole.', d1: 'Otsus on, aga ilma tundide või rahata.', d2: 'Otsus (ka „ei kandideeri praegu”) on põhjendatud tundide, raha, sõidu ja kursusega.' },
@@ -296,7 +296,7 @@ const recall47 = purpose(B.planning('047_d_recall', 'Minu töö.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
   ['Kuhu ma kandideerin (või miks mitte praegu)?', 'Kellena töötaksin ja palju teeniksin kuus?', 'Mida firma telefonis ütles?'], 1),
   'Tunni 46 otsus on tänase küsimustiku sisend; E-haru täidab küsimustiku töö jaoks, mis sobis kõige rohkem.');
-const missed47 = missed('047', 46, `Näide: kandideerin hotelli hommikuseks administraatoriks (C). Töötaksin administraatorina 20 tundi nädalas, ${euro(byBranch(ROWS46, 'month', { scenario: 'kuulutus' }).C)} kuus. Hotell maksab sõidukaardi.`);
+const missed47 = missed('047', 46, `Näide: kandideerin hotelli hommikuseks administraatoriks (C). Töötaksin administraatorina ${num(byBranch(ROWS46, 'week', { scenario: 'kaart' }).C)} tundi nädalas (kaks hommikut kella ${CARD46.until}-ni), ${euro(byBranch(ROWS46, 'month', { scenario: 'kaart' }).C)} kuus. Hotell maksab sõidukaardi.`);
 const goal47 = block('047_d_goal', 'text', 'white', '', {
   heading: 'Küsimustik ja soovitaja',
   text: `Täna on reede, ${estDate(TODAY47)}. Firma, kuhu sa kandideerid, saatis kirja. Täida küsimustik ja vali üks soovitaja. Kui sa eelmises tunnis ei kandideerinud, täida küsimustik selle töö jaoks, mis sulle kõige rohkem meeldis. Loe kõigepealt kirja ja oma andmeid, siis kuula Marit.`,
@@ -371,7 +371,7 @@ const call47 = stage(purpose(teach(block('047_p_call', 'infogap', 'white', 'g_us
   title: 'Helista Marinale.',
   instruction: 'Õpetaja annab ühele teist Marina kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja Marina. Siis vahetage rollid.',
   roleA: 'Helista oma endisele juhatajale Marinale. Tervita ja ütle, kuhu kandideerid. Küsi: **kas ta on nõus olema soovitaja**, **mida ta sinu tööst ütleks**, **kuidas ja millal teda kätte saab**. Lõpus täna.',
-  roleB: `Sa oled Marina, toidupoe Kodupood juhataja. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** sa oled nõus. Sa ütleksid, et see inimene oli täpne ja sõbralik ning õppis kassa kiiresti selgeks. Viimasel aastal vastutas ta ka ${MARINA_B.also}. Sa oled puhkusel ${estDate(MARINA_B.off, { case: 'st' })} kuni ${estDate(MARINA_B.back, { case: 'ni' })}: siis sa telefonile ei vasta, aga e-kirjadele vastad õhtuti. Palun saada sulle kuulutus.\n\n**Rollivahetus:** nüüd helistab Oleg, kes töötas sinuga laos. Ta palub sind soovitajaks. Vastus: oled nõus, sa ütleksid, et ta vastutas kaubaautode eest.`,
+  roleB: `Sa oled Marina, toidupoe Kodupood juhataja. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** sa oled nõus. Sa ütleksid, et see inimene oli täpne ja sõbralik ning õppis kassa kiiresti selgeks. Viimasel aastal vastutas ta ka ${MARINA_B.also}. Sa oled puhkusel ${estDate(MARINA_B.off, { case: 'st' })} kuni ${estDate(MARINA_B.back, { case: 'ni' })}: siis sa telefonile ei vasta, aga e-kirjadele vastad õhtuti. Palun saada sulle kuulutus.\n\n**Rollivahetus:** nüüd helistab Oleg, kes töötas Kodupoes laotöötajana. Ta palub sind soovitajaks. Vastus: oled nõus, sa ütleksid, et ta vastutas kaubaautode eest.`,
   foundPrompt: 'Mida sa Marinalt teada said? (nõus või ei, mida ta ütleks, kuidas teda kätte saab)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Marina vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — Марина. Отпуск 16.–29.03 и «только e-mail» — только если спросил «как и когда связаться». Следите за вежливой формой: «Kas te oleksite nõus …?»'),
@@ -402,12 +402,12 @@ const analyse47 = stage(purpose(block('047_p_analyse', 'decision', 'blue', 'g_us
 }), 'Õpilane näeb hea vastuse osi (põhjus, kogemus, seos tööga) ja parandab oma vastust.'), 6, 18, 'Analüüsi ja kontrolli');
 const oleg47 = block('047_p_oleg', 'text', 'white', '', {
   heading: 'Uus olukord: Oleg palub sind soovitajaks',
-  text: `Oleg töötas sinuga koos kaks aastat laos. Ta kandideerib nüüd kulleriks. Firma helistab sulle ja küsib Olegi kohta.\n\n*${NOTE}*`,
+  text: `Oleg töötas sinuga koos Kodupoes laotöötajana. Ta kandideerib nüüd kulleriks. Firma helistab sulle ja küsib Olegi kohta.\n\n*${NOTE}*`,
 }, 'half');
 const olegTalk47 = purpose(teach({ ...B.speaking('047_p_oleg_talk', 'Räägi Olegist.',
-  'Räägi 2 minutit, ilma paberita: kellena Oleg töötas, mille eest ta vastutas, milline töötaja ta on. Too üks näide.',
-  ['Kellena ta töötas?', 'Mille eest vastutas?', 'Näide'], [120, 180]), inLesson: true, width: 'half', span: 6 },
-'Вы — работодатель; на 60-й секунде: «Kas Oleg jäi kunagi hiljaks?» — ученик отвечает честно. Считайте -na и eest.'),
+  'Räägi umbes poolteist minutit, ilma paberita: kellena Oleg töötas, mille eest ta vastutas, milline töötaja ta on. Too üks näide.',
+  ['Kellena ta töötas?', 'Mille eest vastutas?', 'Näide'], [60, 90]), inLesson: true, width: 'half', span: 6 },
+'Вы — работодатель; на 45-й секунде: «Kas Oleg jäi kunagi hiljaks?» — ученик отвечает честно. Считайте -na и eest.'),
 'Ülekanne tunnis: õpilane on ise soovitaja; samad vormid teisest küljest.');
 const crit47 = criteria('047_p_criteria', [
   { name: 'Otsus', d0: 'Soovitajat ei ole.', d1: 'Soovitaja on, aga ilma põhjenduseta.', d2: 'Soovitaja (ka „nimetan hiljem”) on põhjendatud: mida ta teab ja kuidas teda kätte saab.' },
@@ -416,8 +416,8 @@ const crit47 = criteria('047_p_criteria', [
   { name: 'Keel', d0: 'Vorme ei ole.', d1: 'Mõned vormid on õiged.', d2: '-na ja „eest” õigesti (töötasin müüjana, vastutasin kassa eest); viisakas palve.' },
 ]);
 const desk47 = answersAtHome('047_t_desk', 'Marina vastused ja võti', [
-  `Marina: on nõus; ütleks, et olid täpne ja sõbralik, õppisid kassa kiiresti; viimasel aastal vastutasid ka ${MARINA_B.also}. Puhkusel ${span(MARINA_B.off, MARINA_B.back)}: telefonile ei vasta, e-kirjadele vastab.`,
-  `Uudis (loe pärast kõnet): firma helistab soovitajale ${span(CALLS47.from, CALLS47.to)}.`,
+  `Marina: on nõus; ütleks, et olid täpne ja sõbralik, õppisid kassa kiiresti; viimasel aastal vastutasid ka ${MARINA_B.also}. Puhkusel ${span(MARINA_B.off, MARINA_B.back, 'ni')}: telefonile ei vasta, e-kirjadele vastab.`,
+  `Uudis (loe pärast kõnet): firma helistab soovitajale ${span(CALLS47.from, CALLS47.to, 'l')}.`,
   'Võimalikud lahendused: J — anna firmale Marina e-post ja selgita, et ta on puhkusel; K — Mari teab sinu õppimisest; N — Helgi saab rääkida, milline inimene sa oled; H — kirjuta, millal nimetad.',
   'Rollivahetus (Oleg): oled nõus, Oleg vastutas kaubaautode eest.',
 ]);
@@ -550,8 +550,8 @@ const mine48 = purpose(B.planning('048_d_mine', 'Minu tugev külg.', 'Kirjuta ka
   ['Olen inimene, kes …', 'Mulle sobib töö, mis …'], 1),
 'Õpilane kasutab kes/mis-lauset enda kohta; see on vestluse esimene vastus.');
 const answers48 = stage(purpose(teach(B.speaking('048_p_answers', 'Vasta näitega.',
-  'Vasta igale küsimusele 30–60 sekundit: väide + näide + seos tööga (Olen täpne. Näiteks … Seepärast …).',
-  ['Rääkige endast.', 'Mille eest te eelmisel töökohal vastutasite?', 'Mis on teie nõrk külg?', 'Miks te tahate saada just selleks töötajaks?'], [30, 60]),
+  'Vasta neljale küsimusele, igaühele 30–60 sekundit: väide + näide + seos tööga (Olen täpne. Näiteks … Seepärast …).',
+  ['Rääkige endast.', 'Mille eest te eelmisel töökohal vastutasite?', 'Mis on teie nõrk külg?', 'Miks te tahate saada just selleks töötajaks?'], [120, 240]),
 'Harno B1 rääkimine 1 (küsimustele vastamine): väide + näide + seos. Пары: один спрашивает, другой отвечает, потом смена. Отмечайте -na/-ks, eest, kes/mis.'),
 'Harno S1a: õpilane harjutab vastust väite, näite ja seosega enne päris vestlust.'), 4, 12, 'Harjuta');
 const answersHelp48 = help('048_p_help', ['Väide: Olen … · Näide: Näiteks eelmisel aastal … · Seos: Seepärast sobin …', 'Nõrk külg: ütle ausalt ja lisa, mida sa selle heaks teed.', 'Viimane küsimus: kasuta -ks (saada teenindajaks).']);
@@ -575,10 +575,10 @@ const choice48 = purpose(block('048_p_choice', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta vestluse ja uue infoga. Mida sa vastad?',
   options: Object.entries(OFFER48).map(([id, o]) => ({ id, label: o.label })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida vastad, palju teenid katseajal kuus ja miks see on sulle parim. Kasuta üht kes- või mis-lauset.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida vastad, mida uus info muudab ja miks see vastus on sulle parim. Kasuta üht kes- või mis-lauset.',
   minWords: 30, carry: 'pakkumine', carryLabel: 'Minu vastus pakkumisele',
 }), 'Õpilane arvutab palga katseajal ja vastab; iga põhjendatud vastus sobib, ka viisakas keeldumine.');
-const carry48 = carryF('048', 'Tunni 49', 'Kui palusid mõtlemisaega, kirjuta, millal vastad.', ['Mida vastasin pakkumisele?', 'Palju teeniksin katseajal kuus?', 'Millal alustan (või miks mitte)?', 'Mida küsisin personalijuhilt?']);
+const carry48 = carryF('048', 'Tunni 49', 'Kui palusid mõtlemisaega, kirjuta, millal vastad.', ['Mida vastasin pakkumisele?', 'Mis muutus pärast uut infot? (raha, aeg)', 'Millal alustan (või miks mitte)?', 'Mida küsisin personalijuhilt?']);
 const analyse48 = stage(purpose(block('048_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb vastus on parem?',
   instruction: 'Kaks kandidaati vastasid küsimusele „Mis on teie nõrk külg?”. Kumb vastus on parem ja miks?',
@@ -593,20 +593,20 @@ const ivan48 = block('048_p_ivan', 'text', 'white', '', {
   text: `Ivan kirjutab: „Mul on homme vestlus raamatukogus. Ma kandideerin raamatukoguhoidja abiks. Mida minult küsitakse ja kuidas ma vastan?”\n\n*${NOTE}*`,
 }, 'half');
 const ivanTalk48 = purpose(teach({ ...B.speaking('048_p_ivan_talk', 'Nõusta Ivanit.',
-  'Räägi 2 minutit, ilma paberita: mida Ivanilt küsitakse ja kuidas hästi vastata. Too üks näidisvastus.',
-  ['Mida küsitakse?', 'Kuidas vastata?', 'Näidisvastus'], [120, 180]), inLesson: true, width: 'half', span: 6 },
-'Вы — Иван; на 60-й секунде: «Aga ma ei ole kunagi raamatukogus töötanud.» — ученик советует, какой опыт назвать. Считайте väide + näide + seos.'),
+  'Räägi umbes poolteist minutit, ilma paberita: mida Ivanilt küsitakse ja kuidas hästi vastata. Too üks näidisvastus.',
+  ['Mida küsitakse?', 'Kuidas vastata?', 'Näidisvastus'], [60, 90]), inLesson: true, width: 'half', span: 6 },
+'Вы — Иван; на 45-й секунде: «Aga ma ei ole kunagi raamatukogus töötanud.» — ученик советует, какой опыт назвать. Считайте väide + näide + seos.'),
 'Ülekanne tunnis: õpilane õpetab teisele sama oskust.');
 const crit48 = criteria('048_p_criteria', [
   { name: 'Vastused', d0: 'Vastasin ühe sõnaga.', d1: 'Vastasin lausega, aga ilma näiteta.', d2: 'Vastasin väite, näite ja seosega.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei arvutanud.', d2: 'Arvutasin palga katseajal ja põhjendasin oma vastust.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin arvudega, kas uus info muudab minu vastust, ja põhjendasin.' },
   { name: 'Suhtlus', d0: 'Ei küsinud midagi.', d1: 'Küsisin ühe asja.', d2: 'Küsisin katseaja, väljaõppe ja otsuse kohta ning jätsin viisakalt hüvasti.' },
   { name: 'Keel', d0: 'Vorme ei ole.', d1: 'Mõned vormid on õiged.', d2: 'kes/mis-laused komaga, -na / -ks ja „eest” õigesti.' },
 ]);
 const desk48 = answersAtHome('048_t_desk', 'Personalijuhi vastused ja võti', [
   `Personalijuht: katseaeg ${TRIAL48.months} kuud; esimesel nädalal õpetab kogenud kolleeg; otsus reedel e-kirjaga.`,
   `Uudis (loe pärast vestlust): katseajal on tunnitasu ${euro(TRIAL48.minus)} väiksem.`,
-  `Tunnitasu katseajal: ${keyLine(ROWS48, 'rate', { scenario: 'katseaeg' })}. Palk kuus katseajal: ${keyLine(ROWS48, 'month', { scenario: 'katseaeg' })}; tunni 46 firma infoga: ${keyLine(ROWS48, 'month', { scenario: 'katseaeg + firma info' })}. Pärast katseaega: ${keyLine(ROWS48, 'month', { scenario: 'parast' })}.`,
+  `Tunnitasu katseajal: ${keyLine(ROWS48, 'rate', { scenario: 'katseaeg' })}. Palk kuus katseajal: ${keyLine(ROWS48, 'month', { scenario: 'katseaeg' })}; tunni 46 firma infoga: ${keyLine(ROWS48, 'month', { scenario: 'katseaeg + firma info' })}. Pärast katseaega: ${keyLine(ROWS48, 'month', { scenario: 'parast' })}; firma infoga: ${keyLine(ROWS46, 'month', { scenario: 'kaart' })}.`,
   'Rollivahetus (Mari): samad küsimused, vastus väite ja näitega.',
 ]);
 const mail48 = purpose(teach(halfOf(B.examWriting('048_t_mail', 'Vastus firmale.',
@@ -664,7 +664,7 @@ const CLIENTS49 = {
   E: { name: 'Eve', tava: 0, suur: 4, aknad: 0, out: true },
 };
 const CALC49 = Object.keys(CLIENTS49);
-const ROWS49 = branchTable(CLIENTS49, null, (c) => ({ total: sum(c.tava * PRICES49.tava, c.suur * PRICES49.suur, c.aknad * PRICES49.aken, c.out ? PRICES49.linnast : 0) }));
+const ROWS49 = branchTable(CLIENTS49, null, (c) => ({ hours: c.tava + c.suur, total: sum(c.tava * PRICES49.tava, c.suur * PRICES49.suur, c.aknad * PRICES49.aken, c.out ? PRICES49.linnast : 0) }));
 // card B of the client Jaan Lepik (only if asked)
 const JAAN_B = { was: 'homme, neljapäeval, kell 9.00', fits: 'neljapäeval pärast kella 14.00 või reedel kell 8.00–12.00', code: '2580', callBy: '17.00' };
 const CHANNEL49 = {
@@ -679,7 +679,7 @@ const EVE_49 = 'Tere, Eve siin. Me kolime Saue majja ja seal on vaja suurpuhastu
 
 const recall49 = purpose(B.planning('049_d_recall', 'Minu vastus pakkumisele.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Mida ma vastasin tööpakkumisele ja miks?', 'Palju teeniksin katseajal kuus?', 'Üks lause „kes” või „mis” sõnaga minu tööst'], 1),
+  ['Mida ma vastasin tööpakkumisele ja miks?', 'Mis muutus pärast uut infot? (Kui võtsin vastu: palk kuus katseajal)', 'Üks lause „kes” või „mis” sõnaga minu tööst'], 1),
   'Tunni 48 vastus on soojendus; iga haru (vastu võtnud, mõtleb, keeldus) saab vastata. Tänane olukord on uus.');
 const missed49 = missed('049', 48, `Näide: võtsin pakkumise vastu. Katseajal teeniksin ${euro(byBranch(ROWS48, 'month', { scenario: 'katseaeg' }).A)} kuus. Ma otsin tööd, mis sobib minu kursusega.`);
 const goal49 = block('049_d_goal', 'text', 'white', '', {
@@ -714,7 +714,7 @@ const fit49 = purpose(teach(halfOf(B.planning('049_d_fit', 'Kolm sõnumit.',
 'Один на один: прослушать каждое сообщение (по два раза, если нужно). Раиво — 3 ч обычной уборки, чт 10.00, звонить после 15.00; Хельги — 8 окон + 2 ч, следующий вторник; Эве — генеральная 4 ч, Сауэ, сб 9.00, звонить сегодня после 14.00.'),
 'Õpilane seab kuuldud sõnumid aja järgi järjekorda; see on edasiandmise alus.');
 const fitHelp49 = help('049_d_help', [
-  'Kes helistas? Kirjuta nimi ja koht (Mustamäe, Lasnamäe, Saue).',
+  'Kes helistas? Kirjuta nimi ja linnaosa või linn.',
   'Mida ta soovib: tavakoristus, suurpuhastus või aknad? Mitu tundi, mitu akent?',
   'Millal talle tagasi helistada? Kuula viimast lauset.',
 ], 'half');
@@ -747,17 +747,16 @@ const mine49 = purpose(B.planning('049_d_mine', 'Sõnum Kadrile.', 'Kirjuta ühe
 'Õpilane kirjutab sõnumi kes/mis-lausega; sama oskust vajab ta kõne järel.');
 const calc49 = purpose(block('049_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Palju koristus maksab?',
-  instruction: 'Arvuta iga kliendi hind. Tunnid ja aknad kuulsid automaatvastajast. Väljaspool Tallinna lisandub sõit.',
+  instruction: `Kirjuta automaatvastaja järgi tunnid ja aknad, siis arvuta hind. Hinnad: tavakoristus ${euro(PRICES49.tava)}/h, suurpuhastus ${euro(PRICES49.suur)}/h, aken ${euro(PRICES49.aken)}, väljaspool Tallinna +${euro(PRICES49.linnast)}.`,
   columns: CALC49.map((id) => CLIENTS49[id].name),
-  rows: [
-    { label: 'Tavakoristus, 1 tund', values: CALC49.map(() => PRICES49.tava), unit: '€' },
-    { label: 'Suurpuhastus, 1 tund', values: CALC49.map(() => PRICES49.suur), unit: '€' },
-    { label: 'Akende pesu, 1 aken', values: CALC49.map(() => PRICES49.aken), unit: '€' },
-    { label: 'Väljaspool Tallinna', values: CALC49.map(() => PRICES49.linnast), unit: '€' },
+  rows: [],
+  ask: [
+    { key: 'hours', label: 'Koristuse tunnid', answers: CALC49.map((id) => byBranch(ROWS49, 'hours')[id]), unit: 'h' },
+    { key: 'windows', label: 'Aknad', answers: CALC49.map((id) => CLIENTS49[id].aknad), unit: '' },
+    { key: 'total', label: 'Hind kokku', answers: CALC49.map((id) => byBranch(ROWS49, 'total')[id]), unit: '€' },
   ],
-  ask: [{ key: 'total', label: 'Hind kokku', answers: CALC49.map((id) => byBranch(ROWS49, 'total')[id]), unit: '€' }],
   unit: '',
-}), 'Õpilane kasutab kuuldud tunde ja aknaid; ilma kuulamata ei saa arvutada.');
+}), 'Õpilane kirjutab kuuldud tunnid ja aknad ning arvutab hinna; ilma kuulamata ei saa arvutada.');
 const calcHelp49 = help('049_p_help', ['Raivo: tavakoristus × tunnid.', 'Helgi: aknad × hind + tavakoristus × tunnid.', 'Eve: suurpuhastus × tunnid + sõit (Saue on väljaspool Tallinna).']);
 const call49 = stage(purpose(teach(block('049_p_call', 'infogap', 'white', 'g_use', {
   title: 'Võta kõne vastu.',
@@ -791,12 +790,12 @@ const analyse49 = stage(purpose(block('049_p_analyse', 'decision', 'blue', 'g_us
   instruction: 'Kaks inimest kirjutasid kolleegile sõnumi. Kumb aitab paremini ja miks?',
   options: [
     { id: '1', label: '„Keegi helistas, tahab koristust. Helista tagasi.”' },
-    { id: '2', label: '„Helistas Raivo, kes elab Mustamäel. Ta soovib tavakoristust neljapäeval kell 10.00, umbes 3 tundi. Helista talle täna pärast kella 15.00.”' },
+    { id: '2', label: '„Helistas Peeter, kes elab Nõmmel. Ta soovib tavakoristust reedel kell 9.00, umbes 2 tundi. Helista talle täna pärast kella 16.00.”' },
   ],
   askBackup: false, reasonPrompt: 'Mis peab heas sõnumis olema? Kirjuta neli asja.', minWords: 12, carry: '',
 }), 'Õpilane näeb hea sõnumi nelja punkti (kes, mida, millal, kuidas vastata).'), 6, 18, 'Analüüsi ja kontrolli');
 const pass49 = purpose(teach(halfOf(B.speaking('049_p_pass', 'Anna sõnum suuliselt edasi.',
-  'Sina oled homme kell 8.00 kontoris. Õpetaja on Evelin. Räägi 60–90 sekundit, ilma paberita: kes helistas ja mida tuleb teha.',
+  'Õpetaja on inimene, kellele sõnumid lähevad (vaata uudist). Räägi 60–90 sekundit, ilma paberita: kes helistas ja mida tuleb teha.',
   ['Kes helistas?', 'Mida tuleb teha?', 'Mis on kõige kiirem?'], [60, 90])),
 'Вы — Эвелин; на 40-й секунде: «Kellele ma pean kõigepealt helistama?» — ученик расставляет приоритет (Яан до 9.00). Отмечайте kes/kellele/mis/mida.'),
 'Ülekanne tunnis: sama sõnum, teine adressaat, suuliselt.');
@@ -885,13 +884,13 @@ const CHOICES50 = {
   M: { label: 'M · Ootan ja otsustan hiljem' },
   K: { label: 'K · Ei võta seda tööd' },
 };
-const SIGNE_50 = 'Tere, siin Signe, spordikeskuse Tuul personalijuht. Aitäh küsimustiku eest! Kutsume teid vestlusele kolmapäeval kell kolm päeval. Tulge peauksest sisse ja küsige infolauast mind. Võtke kaasa isikut tõendav dokument. Kui see aeg teile ei sobi, helistage mulle homme kella kaheteistkümneni. Head päeva!';
+const SIGNE_50 = 'Tere, siin Signe, spordikeskuse Tuul personalijuht. Aitäh küsimustiku eest! Kutsume teid vestlusele kolmapäeval kell viisteist. Tulge peauksest sisse ja küsige infolauast mind. Võtke kaasa isikut tõendav dokument. Kui see aeg teile ei sobi, helistage mulle homme kella kaheteistkümneni. Head päeva!';
 
 const recall50 = purpose(B.planning('050_d_recall', 'Minu sõnumid Kadri kontoris.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
   ['Kellele ja kuidas ma sõnumid edasi andsin?', 'Mis oli kõige kiirem sõnum ja miks?', 'Üks lause „kes” või „kellele” sõnaga'], 1),
   'Tunni 49 sõnum ja kes/mis-laused on kaitse ettevalmistus.');
-const missed50 = missed('050', 49, 'Näide: kirjutasin juhatajale Evelinile e-kirja, sest ta on kontoris homme kell 8.00. Kõige kiirem oli Jaan Lepik, kelle koristus oli homme kell 9.00.');
+const missed50 = missed('050', 49, 'Näide: kirjutasin juhatajale Evelinile e-kirja ja helistasin Jaan Lepikule ise tagasi, et sõnum on edasi antud. Kõige kiirem oli Jaan Lepik, kelle koristus pidi olema homme kell 9.00.');
 const goal50 = block('050_d_goal', 'text', 'white', '', {
   heading: 'Minu töövestlus',
   text: `Mooduli kaitse. Sa kandideerisid spordikeskusesse Tuul administraatoriks. Sinu kursus on nüüd ${ME.courseNew}. Täna on esmaspäev. Kuula personalijuhi sõnumit ja kirjuta see üles. Siis arvuta vahetused, mine vestlusele, vali vahetus ja kaitse oma valikut.`,
@@ -930,7 +929,7 @@ const notice50 = block('050_d_notice', 'notice', 'white', 'g_notice', {
     '1) Töötasin **müüjana**. · Tahan saada **administraatoriks**.',
     '2) Vastutasin **kassa** eest. · Hoolitsen **klientide** eest.',
     '3) Otsite inimest, **kes** … · Mulle sobib töö, **mis** … · Helistas Signe, **kellele** pean vastama.',
-    'Kirjuta oma vestlusest üks lause iga rea kohta.',
+    'Ütle paarilisele või õpetajale oma vestlusest üks lause iga rea kohta.',
   ].join('\n'),
 }, 'half');
 const rule50 = block('050_d_rule', 'hints', 'white', '', {
@@ -954,6 +953,7 @@ const calc50 = purpose(block('050_p_calc', 'calc', 'blue', 'g_use', {
   ],
   ask: [
     { key: 'week', label: 'Tunde nädalas', answers: CALC50.map((id) => byBranch(ROWS50, 'week', { scenario: 'kuulutus' })[id]), unit: 'h' },
+    { key: 'pay', label: 'Palk nädalas', answers: CALC50.map((id) => byBranch(ROWS50, 'pay', { scenario: 'kuulutus' })[id]), unit: '€' },
     { key: 'month', label: `Palk kuus (${WEEKS} nädalat)`, answers: CALC50.map((id) => byBranch(ROWS50, 'month', { scenario: 'kuulutus' })[id]), unit: '€' },
     { key: 'ride', label: 'Bussis nädalas', answers: CALC50.map((id) => byBranch(ROWS50, 'ride', { scenario: 'kuulutus' })[id]), unit: 'min' },
   ],
@@ -980,7 +980,7 @@ const choice50 = purpose(block('050_p_choice', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta vestluse ja uue infoga. Mida sa teed?',
   options: Object.entries(CHOICES50).map(([id, c]) => ({ id, label: c.label })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, mitu tundi ja palju teenid, kuidas see sobib kursusega. Kui variant ei ole enam võimalik, selgita.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, mitu tundi ja palju teenid, kuidas see sobib kursusega. Kui uus info muudab midagi, selgita.',
   minWords: 30, carry: 'vahetus', carryLabel: 'Minu valik: spordikeskus',
 }), 'Uudis teeb hommikuse vahetuse kuni maini võimatuks; õhtune, ootamine ja keeldumine jäävad.');
 const carry50 = carryF('050', 'Mooduli 11', 'Kirjuta ka, mida pead Signele veel vastama.', ['Mida valisin?', 'Mitu tundi ja palju kuus?', 'Kuidas sobib kursusega?', 'Mis jäi lahtiseks?']);
@@ -991,7 +991,7 @@ const defence50 = stage(purpose(teach({ ...B.speaking('050_p_defence', 'Kaitse o
 'Mooduli kaitse: õpilane vastab küsimustele näitega ja kaitseb oma valikut (S1a).'), 6, 18, 'Analüüsi ja kontrolli');
 const crit50 = criteria('050_p_criteria', [
   { name: 'Otsus', d0: 'Valikut ei ole.', d1: 'Valik on, aga ilma tundide või rahata.', d2: 'Valik (ka ootamine või keeldumine) on põhjendatud tundide, raha ja kursusega.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, mis jääb võimalikuks, ja muutsin plaani või näitasin, miks see ikka sobib.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kas uus info muudab minu valikut, ja põhjendasin.' },
   { name: 'Sõnum ja suhtlus', d0: 'Sõnumist puudub üle kahe punkti; vestlusel ei küsinud.', d1: 'Sõnumis on 2–3 punkti või küsisin ühe asja.', d2: 'Sõnumis on 4 punkti; vestlusel vastasin näitega ja küsisin katseaja, vastutuse ja kursuse kohta.' },
   { name: 'Keel', d0: 'Kaitse on raskesti arusaadav.', d1: 'Arusaadav, aga mooduli vormid on sageli valed.', d2: 'Arusaadav; -na / -ks, „eest” ja kes/mis-laused õigesti.' },
 ]);
