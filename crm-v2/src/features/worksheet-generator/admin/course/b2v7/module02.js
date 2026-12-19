@@ -183,7 +183,7 @@ const first6 = purpose(teach(B.planning('006_d_first', 'Esimene mõte.',
 'Õpilase enda kogemus — tunnis peab ta oma tööaja üle läbirääkimisi.');
 const goal6 = block('006_d_goal', 'text', 'white', '', {
   heading: 'Sinu uus graafik',
-  text: `Sa töötad firma „${FIRM}” klienditeeninduses. Jaanuarist käid **teisipäeviti ja neljapäeviti kell ${COURSE.start}–${COURSE.end}** raamatupidamise kursusel. Sõit töölt kooli võtab 40 minutit, seega pead nendel päevadel töölt lahkuma hiljemalt **kell ${LEAVE}**. Kursus kestab ${estDate(COURSE.from, { case: 'st' })} ${estDate(COURSE.to, { case: 'ni' })} ja on makstud. Täna saatis tiimijuht Kristi kirja. Selgita välja, mida iga inimene tegelikult vajab — ka sina ise.`,
+  text: `Sa töötad firma „${FIRM}” klienditeeninduses. Jaanuarist käid **teisipäeviti ja neljapäeviti kella ${COURSE.start}–${COURSE.end}** raamatupidamise kursusel. Sõit töölt kooli võtab 40 minutit, seega pead nendel päevadel töölt lahkuma hiljemalt **kell ${LEAVE}**. Kursus kestab ${estDate(COURSE.from, { case: 'st' })} ${estDate(COURSE.to, { case: 'ni' })} ja on makstud. Täna saatis tiimijuht Kristi kirja. Selgita välja, mida iga inimene tegelikult vajab — ka sina ise.`,
 });
 const mail6 = block('006_d_mail', 'text', 'white', '', {
   heading: `E-kiri: Kristi, ${estDate(MAIL_DATE)}`,
@@ -217,7 +217,7 @@ const RADIO_6 = [
   'Jaan: Kas teil on näide?',
   'Katrin: Jah. Üks töötaja ütles pidevalt, et ta ei saa hommikuti tööle tulla. Juht arvas, et ta on lihtsalt laisk. Kui nad lõpuks rahulikult rääkisid, selgus, et ta viib kaks korda nädalas lapse kell üheksa logopeedi juurde. Lahendus oli lihtne: neil kahel päeval alustab ta pool kümme ja teeb selle aja õhtul tagasi.',
   'Jaan: Mida juhid kõige rohkem kardavad?',
-  'Katrin: Kaht asja. Esiteks seda, et kliendid jäävad teenindamata. Teiseks seda, et teised töötajad tunnevad end ebaõiglaselt koheldud. Kui üks saab erandi, tahavad kõik. Seepärast soovitan pakkuda lahendust, mis ei tee teiste tööd raskemaks, näiteks vahetust kolleegiga.',
+  'Katrin: Kaht asja. Esiteks seda, et kliendid jäävad teenindamata. Teiseks seda, et teised töötajad tunnevad end ebaõiglaselt kohelduna. Kui üks saab erandi, tahavad kõik. Seepärast soovitan pakkuda lahendust, mis ei tee teiste tööd raskemaks, näiteks vahetust kolleegiga.',
   'Jaan: Ja kui juht ikkagi kõhkleb?',
   'Katrin: Siis tasub pakkuda katseaega, näiteks kolm kuud. Juhil on palju kergem öelda „proovime” kui „jah, igaveseks”. Katseaja lõpus vaadatakse koos üle, kas klientidele vastati õigel ajal.',
   'Jaan: Mida peaks töötaja enne sellist vestlust kindlasti tegema?',
@@ -228,7 +228,7 @@ const radio6 = purpose(B.examListen('006_d_radio', 'Kuulamine: raadiosaade „T�
   ['Mida tähendab paindlik tööaeg Katrini sõnul?', 'Aeg lepitakse kokku nii, et see sobib firmale ja töötajale.', 'Iga töötaja valib ise, millal ta töötab.', 'Töötaja töötab vähem tunde.'],
   ['Mis on Katrini sõnul kõige sagedasem viga?', 'Töötaja tuleb juhi juurde valmis nõudega.', 'Töötaja ei räägi juhiga üldse.', 'Töötaja pakub liiga palju vastu.'],
   ['Miks ei saanud töötaja näites hommikuti tulla?', 'Ta viis lapse kaks korda nädalas logopeedi juurde.', 'Ta oli hommikuti väsinud.', 'Tal oli hommikuti teine töö.'],
-  ['Mida juhid Katrini sõnul kardavad?', 'Et kliendid jäävad teenindamata ja teised tunnevad end ebaõiglaselt koheldud.', 'Et töötajad lahkuvad firmast.', 'Et palgakulud kasvavad.'],
+  ['Mida juhid Katrini sõnul kardavad?', 'Et kliendid jäävad teenindamata ja teised tunnevad end ebaõiglaselt kohelduna.', 'Et töötajad lahkuvad firmast.', 'Et palgakulud kasvavad.'],
   ['Miks peaks töötaja teadma oma piiri?', 'Et ta ei nõustuks halva pakkumisega ainult hirmu pärast.', 'Et juht näeks, et töötaja on kindel.', 'Et katseaeg oleks lühem.'],
 ], 'g_read', 2), 'Harno L2 (lühendatud): intervjuu kaks korda, viis valikküsimust — seisukoht ja huvi, katseaeg, piir.');
 const people6 = purpose(teach(B.planning('006_d_people', 'Seisukoht või huvi?',
@@ -288,7 +288,7 @@ const choice6 = purpose(block('006_p_choice', 'decision', 'blue', 'g_use', {
   options: [
     { id: 'A', label: 'A · Palun Kristilt erandit: teisipäeviti ja neljapäeviti alati varajane vahetus' },
     { id: 'B', label: 'B · Pakun Rasmusele vahetust: minu teisipäevad ja neljapäevad tema esmaspäevade ja kolmapäevade vastu' },
-    { id: 'C', label: 'C · Palun Kaial võtta minu hilised vahetused teisipäeval ja neljapäeval' },
+    { id: 'C', label: 'C · Otsin kolleegi, kes võtaks minu hilised vahetused teisipäeval ja neljapäeval' },
     { id: 'D', label: 'D · Ei otsusta veel: küsin enne Kristilt, mis on lubatud' },
   ],
   askBackup: true,
@@ -304,7 +304,7 @@ const analyse6 = stage(purpose(block('006_p_analyse', 'decision', 'blue', 'g_use
   ],
   askBackup: false, reasonPrompt: 'Mis on teises sõnumis huvi ja mis on pakkumine? Kirjuta oma graafiku kohta üks sama lause.', minWords: 20, carry: '',
 }), 'Õpilane näeb huvi ja pakkumise osi teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
-const newCase6 = block('006_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Liina koor', text: 'Sinu sõbranna Liina laulab Tartus kooris. Koor viib proovid üle kolmapäevale kell 18.00. Liina ütleb: „Siis ma lahkun koorist.” Tema mees töötab kolmapäeviti hilja ja nende tütar on kaheksa-aastane.' }, 'half');
+const newCase6 = block('006_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Liina koor', text: 'Sinu sõbranna Liina laulab Tartus kooris. Koor viib proovid üle kolmapäevale, algusega kell 18.00. Liina ütleb: „Siis ma lahkun koorist.” Tema mees töötab kolmapäeviti hilja ja nende tütar on kaheksa-aastane.' }, 'half');
 const newCaseTalk6 = purpose({ ...B.speaking('006_p_newcase_talk', 'Anna Liinale nõu.',
   'Räägi 2 minutit ilma paberita: mis on Liina seisukoht, mis võib olla tema huvi ja mida ta võiks koorijuhile pakkuda.',
   ['Seisukoht', 'Huvi', 'Pakkumine'], [120, 180]), inLesson: true, width: 'half', span: 6 },
@@ -386,7 +386,7 @@ const known7 = block('007_d_known', 'text', 'white', '', {
 const ARTICLE_7 = [
   'Paljud töötajad ei julge oma tööaja kohta midagi küsida. Nad kardavad, et juht peab neid nõudlikuks või laisaks. [[Tegelikult on enamik juhte valmis kuulama, kui palve on hästi ette valmistatud.]] Kõige olulisem on mõelda enne vestlust läbi, mida sa tegelikult vajad.',
   'Läbirääkimiste uurijad eristavad seisukohta ja huvi. Seisukoht on see, mida inimene ütleb: „Ma ei tee hiliseid vahetusi.” Huvi on põhjus, miks ta seda ütleb, näiteks soov olla kell kuus lasteaias. [[Kui räägitakse ainult seisukohtadest, jõuavad pooled kiiresti ummikusse.]] Huvidest rääkides leitakse sageli lahendus, millele keegi alguses ei mõelnud.',
-  'Teiseks tasub mõelda juhi huvidele. Klienditeeninduse juhti huvitab eelkõige see, et telefonile vastataks ja et kõik tiimiliikmed tunneksid end õiglaselt koheldud. [[Seepärast on hea pakkumine selline, mis ei tee kellegi teise tööd raskemaks.]] Näiteks võib töötaja pakkuda, et ta teeb rohkem hiliseid vahetusi neil päevadel, mis talle sobivad.',
+  'Teiseks tasub mõelda juhi huvidele. Klienditeeninduse juhti huvitab eelkõige see, et telefonile vastataks ja et kõik tiimiliikmed tunneksid end õiglaselt kohelduna. [[Seepärast on hea pakkumine selline, mis ei tee kellegi teise tööd raskemaks.]] Näiteks võib töötaja pakkuda, et ta teeb rohkem hiliseid vahetusi neil päevadel, mis talle sobivad.',
   'Pakkumine on veenvam, kui see on konkreetne. Lause „Ma tahaksin olla paindlikum” ei ütle juhile midagi. [[Palju parem on öelda, millistel päevadel ja millistel kellaaegadel sa saaksid töötada.]] Kasulik on ette valmistada ka teine variant juhuks, kui esimene ei sobi.',
   'Kui juht kõhkleb, võib pakkuda katseaega. Kolm kuud on piisavalt pikk aeg, et näha, kas uus kord toimib. [[Katseaja lõpus saab tulemused koos üle vaadata ja otsustada, kas jätkata.]] Nii ei pea juht kohe lõplikult otsustama.',
   'Lõpuks on oluline teada oma piiri. See tähendab, et sa tead, mida teed, kui kokkulepet ei tule. [[Kes oma varuvarianti ei tea, nõustub sageli tingimustega, mis talle tegelikult ei sobi.]] Ja ära unusta: kokkulepe tasub alati kirja panna.',
@@ -441,7 +441,7 @@ const calcHelp7 = help('007_p_calchelp', [
 const kristi7 = stage(purpose(teach(block('007_p_kristi', 'infogap', 'white', 'g_use', {
   title: 'Räägi Kristiga.',
   instruction: 'Õpetaja annab ühele teist Kristi kaardi B. Ära näita oma kaarti. Individuaaltunnis on Kristi õpetaja. Seejärel vahetage rollid.',
-  roleA: 'Sa oled töötaja. Selgita Kristile oma huvi ja tee pakkumine (oma tunni 6 otsuse järgi). Kasuta tingivat kõneviisi. **Sinu eesmärk:** saada teada, millega Kristi kindlasti ei nõustu, mis tingimustel ta nõustub ja mis kuupäevaks pead vastama. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina teise tiimi juht. Sinu töötaja palub reedeti kodus töötada. Sinu huvi: reedel kell kümme on tiimi koosolek. Sinu piir: koosolekul peab ta olema kohal või videos. Vasta ainult sellele, mida küsitakse.',
+  roleA: 'Sa oled töötaja. Selgita Kristile oma huvi ja tee pakkumine (oma tunni 6 otsuse järgi). Kasuta tingivat kõneviisi. **Sinu eesmärk:** saada teada, millega Kristi kindlasti ei nõustu, mis tingimustel ta nõustub ja mis kuupäevaks pead vastama. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina teise tiimi juht. Sinu töötaja palub reedeti kodus töötada. Sinu huvi: reedel kell kümme on tiimi koosolek. Sinu piir: koosolekul peab ta olema kohal või videokõnes. Vasta ainult sellele, mida küsitakse.',
   roleB: `Sa oled tiimijuht Kristi. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Sinu huvid: iga päev peab hilises vahetuses olema kaks inimest ja keegi ei tohi tunda, et teine saab eelise. **Sinu piir:** igal inimesel on kahe nädala jooksul vähemalt **${KRISTI_MIN}** hilist vahetust — erandit, kus keegi teeb vähem, sa ei tee. Kahe töötaja vahetusega oled nõus, kui mõlemad on selle **kirjalikult** kinnitanud ja kiri jõuab sinuni hiljemalt **${estDate(ASK_BY, { case: 'l' })}**. Esimene kord on **katseaeg ${estDate(TRIAL.from, { case: 'st' })} ${estDate(TRIAL.to, { case: 'ni' })}**, siis vaatate koos üle. Kui töötaja küsib, kas ta võiks alustada kell 7.00 ja lõpetada kell 15.00: telefon avatakse alles kell 8, seega ei. Kui töötaja pakub midagi vastu, kiida seda.\n\n**Rollivahetus:** nüüd oled sina töötaja, kes tahab reedeti kodus töötada. Paku lahendus ja küsi, mis juhile tähtis on.`,
   foundPrompt: 'Mida Kristi ütles? Millega ta ei nõustu ja mis tingimustel nõustub?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Kristi vastuseid töölehelt „Kodus”.',
@@ -457,8 +457,8 @@ const offer7 = purpose(block('007_p_offer', 'decision', 'blue', 'g_use', {
   title: 'Minu pakkumine.',
   instruction: 'Arvesta Kristi vastuseid ja Rasmuse sõnumit (paberil loeb õpetaja selle ette).',
   options: [
-    { id: 'A', label: 'A · Vahetus Rasmusega veebruaris ja märtsis; aprillist otsin teise lahenduse' },
-    { id: 'B', label: 'B · Pakun Rasmusele midagi juurde, et ta vahetaks kursuse lõpuni' },
+    { id: 'A', label: 'A · Vahetus Rasmusega nii kauaks, kui ta saab; ülejäänud aja lahendan teisiti' },
+    { id: 'B', label: 'B · Pakun Rasmusele midagi juurde, et vahetus kestaks kauem' },
     { id: 'C', label: 'C · Kaia võtab, mida saab, ülejäänu arutan Kristiga' },
     { id: 'D', label: 'D · Ei kinnita veel midagi: kaalun enne, mis on minu varuvariant' },
   ],
@@ -623,7 +623,7 @@ const calcHelp8 = help('008_p_calchelp', [
 const rasmus8 = stage(purpose(teach(block('008_p_rasmus', 'infogap', 'white', 'g_use', {
   title: 'Läbirääkimine Rasmusega.',
   instruction: 'Õpetaja annab ühele teist Rasmuse kaardi B. Ära näita oma kaarti. Individuaaltunnis on Rasmus õpetaja. Seejärel vahetage rollid.',
-  roleA: 'Sa oled töötaja. Sinu varuvariant on arvutuses kirjas. **Sinu eesmärk:** saada teada, mida Rasmus aprillis ja mais saab teha ja mida ta vastu tahaks. Võrdle tema pakkumist oma varuvariandiga. Ära nõustu kohe — ütle, mida sa veel arvesse võtad. Kirjuta kokkulepe või „kokkulepet ei tulnud” üles.\n\n**Rollivahetus:** nüüd oled sina Kaia. Sa tahad rohkem hiliseid vahetusi, aga mitte üle seitsme kahe nädala jooksul, ja mitte esmaspäeviti (siis on sul trenn). Vasta ainult sellele, mida küsitakse.',
+  roleA: 'Sa oled töötaja. Sinu varuvariant on arvutuses kirjas. **Sinu eesmärk:** saada teada, mida Rasmus aprillis ja mais saab teha ja mida ta vastu tahaks. Võrdle tema pakkumist oma varuvariandiga. Ära nõustu kohe — ütle, mida sa veel arvesse võtad. Kirjuta kokkulepe või „kokkulepet ei tulnud” üles.\n\n**Rollivahetus:** nüüd oled sina Kaia. Sa tahad rohkem hiliseid vahetusi, aga mitte üle seitsme kahe nädala jooksul,. Vasta ainult sellele, mida küsitakse.',
   roleB: `Sa oled Rasmus. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Naise graafik selgus. **Aprillis** saad teisipäeviti ja neljapäeviti hilja jääda — aga ainult siis, kui töötaja võtab aprillis sinu **reedesed** hilised vahetused (tahad reede õhtuti perega olla). **Mais** ei saa sa mingil juhul: naine on mais õhtuti koolitusel. Kui töötaja ütleb, et tal on odavam varuvariant, ära solvu: ütle, et saad aru. Kokkulepe peab olema kirjalik, sest Kristi nõuab seda.\n\n**Rollivahetus:** nüüd oled sina töötaja. Küsi Kaialt, kas ta võtaks sinu reedeseid hiliseid vahetusi ja mitu ta kõige rohkem võtaks.`,
   foundPrompt: 'Mida Rasmus pakkus ja milleni jõudsite?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Rasmuse vastuseid töölehelt „Kodus”.',
@@ -633,15 +633,31 @@ const twist8 = block('008_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Kursuse korraldaja kirjutas.',
   lockText: 'Ava alles pärast läbirääkimist Rasmusega.',
   from: 'Kursuse korraldaja',
-  text: '„Alates aprillist on **neljapäevased** tunnid ka salvestusena — neid võib vaadata hiljem, tasuta. **Teisipäeviti** on rühmatöö ja kohal tuleb olla.” Arvuta uuesti: mitu probleemipäeva jääb? Kas sinu piir muutub?',
+  text: '„Alates aprillist on **neljapäevased** tunnid ka salvestusena — neid võib vaadata hiljem, tasuta. **Teisipäeviti** on rühmatöö ja kohal tuleb olla.” Mitu probleemipäeva jääb? Kas sinu piir muutub?',
 });
+const recalc8 = purpose(block('008_p_recalc', 'calc', 'blue', 'g_use', {
+  title: 'Arvuta uuesti pärast uudist.',
+  instruction: 'Nüüd lähevad arvesse ainult teisipäevad. Arvuta uuesti, kui palju iga võimalus maksab.',
+  columns: Object.values(FALLBACKS).map((f) => f.label),
+  rows: [
+    { label: 'Hiline vahetus teisipäeval', values: calcRows(ROWS8, ['lateDays'], { scenario: 'parast' }).map((r) => r.values[0]) },
+    { label: 'Neist katab Kaia', values: calcRows(ROWS8, ['kaia'], { scenario: 'parast' }).map((r) => r.values[0]) },
+    { label: 'Palgata tunde päevas', values: calcRows(ROWS8, ['perDay'], { scenario: 'parast' }).map((r) => r.values[0]) },
+    { label: 'Ühekordne tasu (€)', values: calcRows(ROWS8, ['fee'], { scenario: 'parast' }).map((r) => r.values[0]) },
+  ],
+  ask: [
+    { key: 'unpaid', label: 'Palgata tunde kokku', answers: Object.values(R8('unpaid', 'parast')) },
+    { key: 'cost', label: 'Kulu kokku (€)', answers: Object.values(R8('cost', 'parast')) },
+  ],
+  unit: '',
+}), 'Õpilane näeb, kas uudis muudab tema varuvarianti ja piiri.');
 const final8 = purpose(block('008_p_final', 'decision', 'blue', 'g_use', {
   title: 'Minu kokkulepe.',
   instruction: 'Arvesta läbirääkimist ja kursuse uudist (paberil loeb õpetaja selle ette).',
   options: [
-    { id: 'A', label: 'A · Vahetus Rasmusega aprillini (võtan tema reeded), mais veebirühm või salvestused' },
-    { id: 'B', label: 'B · Vahetus ainult veebruaris ja märtsis, aprillist veebirühm' },
-    { id: 'C', label: 'C · Vahetus veebruaris ja märtsis, aprillist Kaia ja mõni palgata tund' },
+    { id: 'A', label: 'A · Vahetus Rasmusega tema tingimusel; ülejäänud aja katan varuvariandiga' },
+    { id: 'B', label: 'B · Vahetus ainult seni, kuni Rasmus lubas; edasi veebirühm' },
+    { id: 'C', label: 'C · Vahetus seni, kuni Rasmus lubas; edasi Kaia ja mõni palgata tund' },
     { id: 'D', label: 'D · Ei nõustu Rasmuse tingimusega; palun Kristilt uut lahendust' },
   ],
   askBackup: true,
@@ -657,7 +673,7 @@ const analyse8 = stage(purpose(block('008_p_analyse', 'decision', 'blue', 'g_use
   ],
   askBackup: false, reasonPrompt: 'Mis on Mari varuvariant ja kus on tema piir? Kirjuta oma kokkuleppe kohta üks lause, kus on sinu piir.', minWords: 20, carry: '',
 }), 'Õpilane näeb varuvariandi ja piiri mõju teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
-const newCase8 = block('008_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Mari vannituba', text: 'Mari kursusekaaslane tahab vannitoa remonti. Meister küsib **2 400 €** ja saab alustada järgmisel nädalal. Teine meister küsib **1 900 €**, aga alustab alles kahe kuu pärast. Mari peab vannitoa valmis saama enne, kui ema külla tuleb.' }, 'half');
+const newCase8 = block('008_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Mari vannituba', text: 'Mari tahab vannitoa remonti teha. Meister küsib **2 400 €** ja saab alustada järgmisel nädalal. Teine meister küsib **1 900 €**, aga alustab alles kahe kuu pärast. Mari peab vannitoa valmis saama enne, kui ema külla tuleb.' }, 'half');
 const newCaseTalk8 = purpose({ ...B.speaking('008_p_newcase_talk', 'Aita Maril piiri leida.',
   'Räägi 2 minutit ilma paberita: mis on Mari varuvariant, mida ta võiks esimesele meistrile pakkuda ja millal ta peaks ütlema „ei”.',
   ['Varuvariant', 'Pakkumine', 'Piir'], [120, 180]), inLesson: true, width: 'half', span: 6 },
@@ -716,7 +732,7 @@ const TEACHER_PAGE_8 = {
 
 // ==== LESSON 9 „Kokkulepe ja tiim” — fairness for the whole team; final: how do we make the March schedule? =========
 const L9 = 'b2v7-009';
-const TOOMAS_9 = 'Tere! Kuulsin, et te Rasmusega vahetate päevi. Mul pole selle vastu midagi, aga miks me seda kõik koos ei arutanud? Mul on reedeti kell viis lastetrenn, ma treenin poisse jalgpallis. Mustandis olen ühel reedel hilises vahetuses ja keegi ei ole minult küsinud, kas mul oleks vaja vahetada. Kui me oleksime graafiku koos teinud, oleks see kõigile õiglasem.';
+const TOOMAS_9 = 'Tere! Kuulsin, et te Rasmusega vahetate päevi. Mul pole selle vastu midagi, aga miks me seda kõik koos ei arutanud? Mul on reedeti kell viis lastetrenn, ma treenin poisse jalgpallis. Mustandis olen ühel reedel hilises vahetuses ja keegi ei ole minult küsinud, kas mul oleks vaja vahetada. Kui me oleksime graafiku koos teinud, oleks see olnud kõigile õiglasem.';
 const recall9 = purpose(B.planning('009_d_recall', 'Milleni sa jõudsid?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 8 ribaga „Minu otsus”.', ['Minu kokkulepe (A–D)', 'Minu varuvariant ja piir', 'Mis jäi lahtiseks?'], 2),
 'Õpilane toob kokkuleppe peast — täna vaatab ta, mida see tähendab teistele.');
@@ -751,7 +767,7 @@ const notice9 = block('009_d_notice', 'notice', 'white', 'g_notice', {
   lines: [
     '1) Me **peaksime** graafiku koos tegema.',
     '2) Me **oleksime pidanud** graafiku koos tegema.',
-    '3) **Kui** me **oleksime** sinult **küsinud**, **oleksid** sa saanud reede vabaks.',
+    '3) **Kui** me **oleksime** sinult **küsinud**, **oleks** su reede õhtu vaba **olnud**.',
     '4) **Kui** me **küsiksime** kõigilt, **oleks** graafik õiglasem.',
     'Milline lause on etteheide minevikule ja milline ettepanek tulevikuks?',
   ].join('\n'),
@@ -907,8 +923,9 @@ const notice10 = block('010_d_notice', 'notice', 'white', 'g_notice', {
 const rule10 = block('010_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
-    '1) tahaksin, et sa **vahetaksid** · 2) **oleksin küsinud** · 3) kas te **saaksite** · 4) kui me **teeksime**.',
-    'Pärast „tahaksin, et” ja „oleks hea, kui” on samuti tingiv. Tingiv minevik: oleksin + -nud.',
+    'Pärast „tahaksin, et” ja „oleks hea, kui” on tingiv kõneviis.',
+    'Te-vorm: -ksite.',
+    'Tingiv minevik: oleksin / oleksid / oleks + -nud.',
   ],
 }, 'half');
 const prep10 = stage(purpose(teach(B.planning('010_p_prep', 'Minu argumendid (5 minutit).',
@@ -920,13 +937,13 @@ const s2 = stage(purpose(teach(block('010_p_s2', 'infogap', 'white', 'g_use', {
   title: 'Arutelu: tiimi ühine graafik.',
   instruction: 'Õpetaja annab ühele teist argumendikaardi A, teisele kaardi B. Kumbki kaitseb oma kaarti ja lisab oma argumente. 8–10 minuti jooksul jõudke ühisele ettepanekule ja täitke graafik. Individuaaltunnis on õpetaja paariline.',
   roleA: `**Kaart A · Kindel rotatsioon.** Graafik kordub iga kahe nädala järel ja kõigil on ${LATES_EACH} hilist vahetust.\n\nPoolt: kõik saavad ette planeerida (kursus, lasteaed, trenn); see on võrdne; Kristil on lihtne kontrollida.\n\nVõimalik vastuväide: inimeste vajadused muutuvad (eksamid, haigus).\n\n**Sinu eesmärk:** kaitse oma kaarti, kuula paarilist, reageeri vastuväitele ja jõudke ühisele graafikule, kus kellelgi ei ole probleemipäeva.`,
-  roleB: '**Kaart B · Soovide järgi.** Iga kuu alguses kirjutab igaüks, millal ta ei saa; Kaia võtab kuni 7 hilist vahetust, teised vähem.\n\nPoolt: inimesed saavad, mida vajavad; Kaia teenib õhtulisa; hiljem on vähem vahetusi ja vaidlusi.\n\nVõimalik vastuväide: keegi jääb alati viimaseks; graafik on iga kuu erinev.\n\n**Sinu eesmärk:** kaitse oma kaarti, kuula paarilist, reageeri vastuväitele ja jõudke ühisele graafikule Kristi reeglite piires.',
+  roleB: '**Kaart B · Soovide järgi.** Iga kuu alguses kirjutab igaüks, millal ta ei saa; Kaia võtab kuni 6 hilist vahetust (Kristi maksimum), teised vähem.\n\nPoolt: inimesed saavad, mida vajavad; Kaia teenib õhtulisa; hiljem on vähem vahetusi ja vaidlusi.\n\nVõimalik vastuväide: keegi jääb alati viimaseks; graafik on iga kuu erinev.\n\n**Sinu eesmärk:** kaitse oma kaarti, kuula paarilist, reageeri vastuväitele ja jõudke ühisele graafikule Kristi reeglite piires.',
   foundPrompt: 'Milleni jõudsite ja miks?',
   noteB: 'Kui sul on kaart B, kaitse seda ja kirjuta ühine otsus siia. Kui õpid üksi, loe mõlemat kaarti töölehelt „Kodus” ja kirjuta oma ettepanek.',
 }), 'Один на один: вы — партнёр с карточкой B. 8–10 минут. Возражайте один раз по-настоящему («aga kui Kaia jääb haigeks?»), уступайте только на аргумент. Оценивайте по Harno S2: реакция на партнёра, аргумент + пример, совместное решение.'),
 'Harno S2: kaks seisukohta, argumendid ja vastuväited, ühine otsus.'), 5, 30, 'Kasuta', 'decide');
-const grid10 = purpose(B.planning('010_p_grid', 'Meie ühine graafik (märts).', 'Kirjuta iga päeva juurde kaks nime: kes on hilises vahetuses. Kontrolli soove ja Kristi reegleid.',
-  SLOTS.map((s) => `${s[0]}. nädal, ${DAY_NAME[s[1]]}: hilises vahetuses …`), 1),
+const grid10 = purpose(B.table('010_p_grid', 'Meie ühine graafik (märts).', 'Kirjuta iga päeva juurde kaks nime: kes on hilises vahetuses. Kontrolli soove ja Kristi reegleid.',
+  'Päev, 1. nädal, 2. nädal', DAYS5.map((d) => `${DAY_NAME[d]} |  | `)),
 'Paari ühine tulemus: graafik, mida saab kontrollida.');
 const twist10 = block('010_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Kristi kirjutas.',
@@ -1008,7 +1025,7 @@ const alone10 = purpose(B.planning('010_t_alone', 'Kui õppisid üksi: sinu ette
 'Üksi õppija teeb S2 arutelu kirjalikult.');
 const vocab10 = vocab('010_t_vocab', 'arutelu, argument, vastuväide, vastu vaidlema, reageerima (millele), ühine seisukoht, kompromiss, võrdsus, ette planeerima, statistika, kaugtöö, kodupäev', ['seisukoht', 'piir', 'katseaeg']);
 const desk10 = answersAtHome('010_t_desk', 'Argumendikaardid, Kristi sõnum ja näidisgraafik', [
-  `Kaart A: kindel rotatsioon, kõigil ${LATES_EACH} hilist, kordub iga kahe nädala järel. Kaart B: soovide järgi, Kaia kuni 7 hilist, teised vähem.`,
+  `Kaart A: kindel rotatsioon, kõigil ${LATES_EACH} hilist, kordub iga kahe nädala järel. Kaart B: soovide järgi, Kaia kuni 6 hilist, teised vähem. Paranda ise: 1) vahetaksid · 2) oleksin küsinud · 3) saaksite · 4) teeksime.`,
   'Kristi (uudis): alates märtsist piisab reedel ühest inimesest hilises vahetuses.',
   `Üks võimalik graafik ilma probleemipäevadeta (kõigil ${LATES_EACH} hilist): ${gridText(TEAM).replace(/\n\n/g, ' ')}. Pärast uudist näiteks: 1. nädala reede ainult Rasmus, 2. nädala reede ainult Kaia → ${IDS.map((id) => `${PEOPLE[id].name} ${lates(TEAM_FRI, id)}`).join(', ')}.`,
   'Lugemise lünkade järjekord: 1 „Palk jäi samaks …”, 2 „Ta kartis …”, 3 „Kolmandaks kuuks …”, 4 „Talle lubati …”, 5 „Kliendid ei olnud …”, 6 „Kui midagi ei toimi …”. Üle jääb: „… esimese kuu järel lõpetada.” Kuulamine: 1 iga neljas · 2 sõidult säästetud aeg · 3 kelle käest küsida · 4 juhi tuju · 5 üks kodupäev ja kokkuvõte.',
@@ -1027,7 +1044,7 @@ const TEACHER_PAGE_10 = {
     '72–80: Analüüsi — две реплики про обеденное время.',
     '80–90: Kontrolli — самооценка. S оценивайте по Harno (из 25). Дома: W1, R4, L2 без Abi.',
   ],
-  sources: `Один график без проблемных дней (по ${LATES_EACH} поздних у всех): ${gridText(TEAM).replace(/\*\*/g, '').replace(/\n\n/g, ' ')}. После новости (пятница — один): например, 1R только Расмус, 2R только Кайя → ${IDS.map((id) => `${PEOPLE[id].name} ${lates(TEAM_FRI, id)}`).join(', ')} (в пределах ${KRISTI_MIN}–${TEAM_MAX}). Принимайте любой график, где каждый день два поздних (после новости в пятницу один), у каждого ${KRISTI_MIN}–${TEAM_MAX} и нет проблемных дней — или пара честно называет оставшийся проблемный день и компромисс. Карточка A — ротация, B — по желаниям (Кайя до 7). Вариант C (смесь) — допустим. R4: порядок предложений как в ключе; L2: 1 iga neljas, 2 sõit, 3 kelle käest küsida, 4 juhi tuju, 5 üks päev + kokkuvõte.`,
+  sources: `Один график без проблемных дней (по ${LATES_EACH} поздних у всех): ${gridText(TEAM).replace(/\*\*/g, '').replace(/\n\n/g, ' ')}. После новости (пятница — один): например, 1R только Расмус, 2R только Кайя → ${IDS.map((id) => `${PEOPLE[id].name} ${lates(TEAM_FRI, id)}`).join(', ')} (в пределах ${KRISTI_MIN}–${TEAM_MAX}). Принимайте любой график, где каждый день два поздних (после новости в пятницу один), у каждого ${KRISTI_MIN}–${TEAM_MAX} и нет проблемных дней — или пара честно называет оставшийся проблемный день и компромисс. Карточка A — ротация, B — по желаниям (Кайя до 6). Вариант C (смесь) — допустим. R4: порядок предложений как в ключе; L2: 1 iga neljas, 2 sõit, 3 kelle käest küsida, 4 juhi tuju, 5 üks päev + kokkuvõte.`,
   groups: 'Пара: A — карточка A, B — карточка B; 8–10 минут, затем график. Один на один: вы — партнёр с карточкой B. Группа 3–4: две пары по очереди, остальные оценивают по критериям S2.',
   errors: [
     '«Ma tahaksin, et sa vahetad» — … et sa vahetaksid.',
@@ -1098,7 +1115,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_8,
     discover: [stage(recall8, 1, 7, 'Meenuta'), missed8, stage(goal8, 2, 15, 'Avasta'), show8, options8, stage(notice8, 3, 8, 'Märka'), rule8, mine8],
-    practice: [stage(calc8, 4, 12, 'Harjuta'), calcHelp8, rasmus8, twist8, final8, carry('008', 'Tunni 9', 'Hoia see riba alles: oma piiri juurde tuled tagasi moodulis 12.', ['Minu kokkulepe (A–D)', 'Minu varuvariant ja selle hind', 'Minu piir: millega ma ei nõustu?', 'Mida oleksin teinud teisiti?']), analyse8, newCase8, newCaseTalk8, crit8],
+    practice: [stage(calc8, 4, 12, 'Harjuta'), calcHelp8, rasmus8, twist8, recalc8, final8, carry('008', 'Tunni 9', 'Hoia see riba alles: oma piiri juurde tuled tagasi moodulis 12.', ['Minu kokkulepe (A–D)', 'Minu varuvariant ja selle hind', 'Minu piir: millega ma ei nõustu?', 'Mida oleksin teinud teisiti?']), analyse8, newCase8, newCaseTalk8, crit8],
     transfer: [confirm8, voice8, vocab8, harjuta('008_t_harjuta', 'tingiva kõneviisi minevik'), desk8],
   },
   [L9]: {
@@ -1126,7 +1143,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_10,
     discover: [stage(recall10, 1, 7, 'Meenuta'), missed10, stage(goal10, 2, 15, 'Avasta'), kristi10, facts10, examiner10, stage(notice10, 3, 8, 'Märka'), rule10],
-    practice: [prep10, s2, grid10, twist10, final10, carry10, analyse10, crit10],
+    practice: [prep10, s2, { ...facts10, id: '010_p_facts', data: { ...facts10.data, heading: 'Soovid ja reeglid (vaata graafikut tehes)' } }, grid10, twist10, final10, carry10, analyse10, crit10],
     transfer: [letter10, read10, listen10, module10, alone10, vocab10, harjuta('010_t_harjuta', 'kogu mooduli tingiv kõneviis'), desk10],
   },
 };
@@ -1137,6 +1154,9 @@ export const EXPLAIN = {
     `A · Erand: annan ära kõik ${R7('give').A} T/N hilist, ei saa midagi → ${R7('before').A} − ${R7('give').A} = ${R7('after').A} (alla Kristi miinimumi ${KRISTI_MIN}).`,
     `B · Rasmus võtab 1T, 1N, 2T; mina võtan 1K, 2E, 2K (1E olen juba hilises) → ${R7('before').B} − ${R7('give').B} + ${R7('get').B} = ${R7('after').B}, probleemipäevi ${R7('left').B}.`,
     `C · Kaia saab võtta ainult 1T (1N ja 2T on ta juba hilises) → ${R7('after').C} hilist, probleemipäevi jääb ${R7('left').C}.`,
+  ],
+  '008_p_recalc': [
+    `Pärast uudist ainult teisipäevad: ${ROWS8.filter((r) => r.scenario === 'parast').map((r) => `${FALLBACKS[r.branch].label} ${r.unpaid} h → ${euro(r.cost)}`).join('; ')}. Odavaim on endiselt ${euro(LIMIT)}.`,
   ],
   '008_p_calc': [
     `Palgata tunnid = (hilised kursusepäevad − Kaia päevad) × ${LEAVE_HOURS}: ${ROWS8.filter((r) => r.scenario === 'enne').map((r) => `${FALLBACKS[r.branch].label} ${r.unpaid}`).join('; ')}.`,
