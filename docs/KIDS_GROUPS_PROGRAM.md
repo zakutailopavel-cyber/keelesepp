@@ -6,6 +6,23 @@ Owner 2026-11-28 (5–6, 6–7 and the club): one Sunday = ONE lesson of ONE top
 Sheets per lesson (5–6, 6–7): „1. osa · 45 min” (the teacher's plan next to the chant, the Kriksu comic in k56 lessons 1–4, the words, picture cards; 6–7: the reading card next to the phrases), „2. osa · 45 min” (the plan, board game in k56 1–4, picture matching, counting + a letter hunt side by side, colouring by numbers, tracing — at most three rows; lessons without pictures to match get a framed drawing box), „3 Kodus vanemaga” (parents' note in Russian, colouring, tracing; 6–7: tracing next to a word-order task; the party lesson: the certificate). Optional lesson fields for the layout: `letter`, `count2`, `single`, `introIn`, `wordColumns`, `orderCount`, `draw`, `drawMm`. Page fill is measured in the sheet lab (`/sheet-lab.html?set=course:<id>:<phase>`); the rule is ≥ ~75 % a page, ≥ ~60 % the last page of a part. For 8–9: 1 „Loeme”, 2 „Harjutame keelt”, 3 „Kirjutame ja räägime” — full sheets since 2026-11-06 (content `kids/school89.js`): 1 = before reading, words with forms + Russian, words with pictures, text (~85 words in lesson 1 → ~145 by lesson 10–12) with 5 short-answer questions, true/false, choice, „Keelekast” (the lesson's focus with a Russian hint), a first use; 2 = rule, „Mäletad?”, 7–8 auto-checked exercises (easy → harder); 3 = model text, sentence starters, plan, writing 5–7 sentences, one-minute talk with prompts, parents' note, „Ma oskan”.
 Blocks used: `coloring`, `tracing`, `counting`, `letterhunt`, `readcard` (engine/blocks/kids.jsx); pictures `public/kids-art/*.svg` (`node scripts/kids-art.mjs`).
 
+**Teacher sheet apart from the pupils' sheets (owner 2026-11-29, built 2026-12-20).** No „Õpetajale” plan on any pupils'
+sheet of k56 / k67 / k11 any more (test `noPlanOnSheets` in `kids.test.js`). The plan is the lesson's teacher sheet
+(`kids/teacherSheet.js`): it rides as `meta.teacherPage` on every sheet of the lesson (`courseSheet.js`, staff only,
+„Õpetaja leht” next to the sheet, hidden in print) and prints on its own with
+`node tools/kids-print/teacher-sheet.mjs <id…> --out <dir> [--date d]` (A4 PDF + PNG, local, no database).
+Two sources: a lesson's own detailed `run` — `{ hook, prepare, part1: [step], snack: [[et, ru]], part2: [step], after }`,
+step = `{ min, name, where: 'leht N · lk N · ülesanne N', do (Russian), say: [[Estonian, Russian]] }`, 45 + 45 minutes
+(test) — or, without a run, the steps of `plans.js`. The CRM plan (`kidsCurriculum.js`) uses the same run, so the CRM
+and the teacher sheet agree. Lessons with a run: k11-006, k56-003, k56-004 (20.12.2026). Every new Sunday lesson that is
+prepared for a real Sunday gets a run; the page numbers („lk”) are checked on the rendered A4 pages.
+Club sheet 1 now opens with „Tunni sõnad” and „Raskemad sõnad” side by side. New optional lesson fields: club `story` +
+`storyAndTasks` (the comic and the two written tasks), `homeLetter` (a home letter on sheet 2; „Ma oskan” then comes
+before the home part), `planLines`; 5–6 / 6–7 `wordList`, `homeCount`, `homeDraw`, `draw1` + `drawInGame` (the drawing is
+the first half of the game, no step of its own), `second` (the second small task even with a board game),
+`practiceDraw` („if there is time, or at home”, no minutes), `color2How`. New kids picture `gingerbread` (piparkook);
+the butterfly colouring has five numbered regions.
+
 ## Eelkool pühapäeviti (5–6-aastased) — 2 × 45 min söögipausiga, Eelkool 5–6 a
 
 Goal: Laps saab aru lihtsatest korraldustest, ütleb enda kohta lihtsa lause, teab umbes 120 sõna, loeb kümneni ja tunneb tähti.

@@ -8,7 +8,7 @@ export const VOCAB_PICTURES = {
     label: 'Ema', words: ['ema'],
     regions: [
       { name: 'kleit', at: [150, 230], shapes: [P('M112 160 L188 160 L215 285 L85 285 Z')] },
-      { name: 'juuksed', at: [150, 40], shapes: [P('M98 100 C90 40 210 40 202 100 L212 175 L190 175 L186 110 L114 110 L110 175 L88 175 Z')] },
+      { name: 'juuksed', at: [99, 150], shapes: [P('M98 100 C90 40 210 40 202 100 L212 175 L190 175 L186 110 L114 110 L110 175 L88 175 Z')] },
       { name: 'nägu', at: [150, 112], shapes: [['c', 150, 106, 38]] },
     ],
     lines: [eye(136, 100), eye(164, 100), 'M138 122 C145 130 155 130 162 122'],

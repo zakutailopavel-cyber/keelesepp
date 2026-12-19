@@ -168,7 +168,7 @@ function youngLesson(program, lesson, index) {
   const homeTrace = tracing(`${id}_t_trace`, [[last[0], Math.min(6, last[1] + 2)]], 'Kirjuta kodus järele.');
   const transfer = [
     parentsNote(`${id}_t_parents`, lesson),
-    coloring(`${id}_t_color`, [lesson.color2 || lesson.color[0], []], { free: true, ...(lesson.comic ? { instruction: 'Värvi pilt ilusaks ja ütle eesti keeles, kes või mis see on.' } : {}) }),
+    coloring(`${id}_t_color`, [lesson.color2 || lesson.color[0], []], { free: true, ...(lesson.color2How ? { instruction: lesson.color2How } : lesson.comic ? { instruction: 'Värvi pilt ilusaks ja ütle eesti keeles, kes või mis see on.' } : {}) }),
     // the party lesson: the certificate instead of the home writing (one full page)
     ...(lesson.celebration ? [] : order ? [half(homeTrace), half(order)] : [homeTrace]),
     // a home task of the topic for the parent and the child (a page with room: count things at home, draw the family)
@@ -254,7 +254,7 @@ function schoolLesson(program, lesson, index) {
 export const CLUB_PHASES = {
   discover: { label: '1. osa · 45 min', slot: 1, subtitle: 'Tunni 1. osa: sõnad, fraasid, paaristöö ja dialoog.' },
   practice: { label: '2. osa · 45 min', slot: 2, subtitle: 'Tunni 2. osa: söögipaus, „Leia keegi”, mäng, rollid ja minut rääkimist.' },
-  transfer: { label: '3. Kaardid · prindi enne tundi', slot: 3, subtitle: 'Õpetajale: prindi ja lõika enne tundi — kaardid tundideks 1 ja 2.' },
+  transfer: { label: '3. Kaardid · prindi enne tundi', slot: 3, subtitle: 'Õpetajale: prindi ja lõika enne tundi — kaardid tunni 1. ja 2. osaks.' },
 };
 const CLUB_GOALS = {
   g_vocab: 'Laps teab ja ütleb tunni sõnu.',
@@ -289,7 +289,7 @@ function clubLesson(program, lesson, index) {
   // the cards to cut (sheet 3, for the teacher): nothing for the children to fill in. The small cards first, then
   // the picture cards with the pair cards, the role cards last — the pages fill up (owner 2026-11-28: no half-empty pages)
   const questions = cards(`${id}_d_questions`, 'Küsimuste kaardid', 'Võta kaart, loe küsimus ette ja küsi sõbralt. Sõber vastab terve lausega ja küsib järgmise.', lesson.questions.map((q, i) => [`Küsimus ${i + 1}`, [q]]), 2, 'g_read');
-  const wordCards = cards(`${id}_d_words`, 'Sõnakaardid', 'Näita pilti — laps ütleb sõna ja lause. Pööra kaart — kes mäletab?', lesson.words.filter(([, , pic]) => pic).map(([word, ru, pic]) => [word, [ru], picOf(pic)]), 4, 'g_vocab');
+  const wordCards = cards(`${id}_d_words`, 'Sõnakaardid', 'Lõika välja. Õpetaja näitab pilti ja katab sõna käega — laps ütleb sõna ja lause.', lesson.words.filter(([, , pic]) => pic).map(([word, ru, pic]) => [word, [ru], picOf(pic)]), 4, 'g_vocab');
   const more = lesson.words.some(([, , pic]) => !pic) ? [cards(`${id}_d_more`, 'Veel sõnu', 'Lõika välja. Laps loeb sõna ja ütleb sellega lause.', lesson.words.filter(([, , pic]) => !pic).map(([word, ru]) => [word, [ru]]), 4, 'g_vocab')] : [];
   // teacher 2026-11-16: the picture words were too easy — 8 harder words of the topic as „explain it” cards
   const hard = cards(`${id}_d_hard`, 'Raskemad sõnad', 'Lõika välja. Võta kaart ja seleta sõna eesti keeles, aga ära ütle sõna ennast. Kes arvab ära, saab kaardi.', lesson.words2.map(([word, ru]) => [word, [ru]]), 4, 'g_vocab');
@@ -324,12 +324,12 @@ function clubLesson(program, lesson, index) {
   const note = parentsNote(`${id}_t_parents`, { ...lesson, words: lesson.words.map(([w]) => w), phrases: lesson.phrases.slice(0, 2).map(([q, a]) => `${q} — ${a}`) });
   const practice = [
     B.phrasebank(`${id}_t_snack`, [['Söögipaus (10–15 min): laua taga', CLUB_SNACK.slice(0, 3)], ['Küsi ja paku', [...CLUB_SNACK.slice(3), ...lesson.snack]]]),
-    B.table(`${id}_t_find`, lesson.findTitle || 'Leia keegi, kes …', `Käi klassis ringi ja küsi: „${/kellel/.test(lesson.findTitle || '') ? 'Kas sul on …' : 'Kas sa …'}?” Kui sõber ütleb „Jah!”, kirjuta tema nimi. Küsi igalt sõbralt ainult üks küsimus.`, `${/kellel/.test(lesson.findTitle || '') ? 'Kellel …?' : 'Kes …?'}, Nimi`, lesson.find.map((f) => `… ${f} | `), 'g_use'),
+    B.table(`${id}_t_find`, lesson.findTitle || 'Leia keegi, kes …', lesson.findSheet || `Käi klassis ringi ja küsi: „${/kellel/.test(lesson.findTitle || '') ? 'Kas sul on …' : 'Kas sa …'}?” Kui sõber ütleb „Jah!”, kirjuta tema nimi. Küsi igalt sõbralt ainult üks küsimus.`, `${/kellel/.test(lesson.findTitle || '') ? 'Kellel …?' : 'Kes …?'}, Nimi`, lesson.find.map((f) => `… ${f} | `), 'g_use'),
     ...(lesson.board
       ? [block(`${id}_t_board`, 'boardgame', 'white', 'g_use', { title: lesson.board[0], instruction: 'Mängige 2–4 kaupa: viska täringut, liigu edasi ja täida ruudu ülesanne eesti keeles — terve lausega. Kui ei oska, jää paigale. Kes jõuab esimesena FINIŠisse, võidab.', squares: lesson.board[1].join('\n'), rules: '' })]
       : []),
     // the plan and the talk in one task (owner 2026-11-28: the sheet stays on two full pages)
-    B.planning(`${id}_t_plan2`, 'Valmista ette oma minut ja räägi.', `Lõpeta iga lause paari sõnaga — need on sinu märksõnad. Siis räägi: ${lesson.talk} Räägi tervete lausetega, vaata plaani, aga ära loe seda ette.`, lesson.plan, lesson.planLines || 1),
+    B.planning(`${id}_t_plan2`, 'Valmista ette oma minut ja räägi.', `Lõpeta iga lause paari sõnaga — need on sinu märksõnad. ${/^Räägi /.test(lesson.talk) ? `Siis r${lesson.talk.slice(1)}` : `Siis räägi: ${lesson.talk}`} Räägi tervete lausetega, vaata plaani, aga ära loe seda ette.`, lesson.plan, lesson.planLines || 1),
     // the crossword goes home (owner 2026-11-21) — in the lessons without a board game, where page 2 has room: next to
     // the parents' note, „Ma oskan” under them over the whole width
     ...(lesson.board || lesson.celebration
