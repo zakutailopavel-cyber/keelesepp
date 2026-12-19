@@ -2,7 +2,7 @@
 // the modules are in courseModules.<course>.js (docs/B1_B2_COURSE_PRODUCTION.md). A page that needs one course loads only
 // that course (courseLoaders.js); registry.js is the whole list together, for the tests, tools and all-course pages.
 import { withLessonArt } from '../../art/textbookArt.js';
-import { BLOCKS } from '../../../worksheet-studio/engine/registry.js';
+import { TASK_TYPES } from '../../../worksheet-studio/engine/taskTypes.js';
 import { withWordStrips } from '../../art/wordStrips.js';
 import { withListeningAudio } from './listeningAudio.js';
 import { nativeStage } from '../../../worksheet-studio/didactics/levels.js';
@@ -160,7 +160,20 @@ function lessonDesign(mod, lesson) {
   if (mod.MODULE.design !== STATIONS_DESIGN) return { design: mod.MODULE.design, template: lesson.template || mod.MODULE.template };
   return lesson.assessment ? { design: 'v2', template: lesson.template || mod.MODULE.template } : { design: STATIONS_DESIGN, template: '' };
 }
-const taskCount = (blocks) => blocks.filter((b) => BLOCKS[b.type]?.task).length;
+// V7 courses (course key …v7): a handwritten text needs a line for about 6 words (PLAYBOOK step 9: W2a 90–110 words =
+// 16–20 lines); B.examWriting / B.letter give a line for 9 words, too few on paper. Other courses keep their sheets.
+export const V7_WORDS_PER_LINE = 6;
+const HANDWRITING = new Set(['examwriting', 'guidedletter']);
+export function withHandwritingLines(blocks, course) {
+  if (!/v7$/.test(String(course || ''))) return blocks;
+  return blocks.map((b) => {
+    const max = Number(b?.data?.maxWords) || 0;
+    if (!HANDWRITING.has(b?.type) || !max) return b;
+    const lines = Math.max(Number(b.data.lines) || 0, Math.ceil(max / V7_WORDS_PER_LINE));
+    return lines === b.data.lines ? b : { ...b, data: { ...b.data, lines } };
+  });
+}
+const taskCount = (blocks) => blocks.filter((b) => TASK_TYPES.has(b.type)).length;
 export function buildCourseSheet(mod, lessonId, phase) {
   const lesson = mod.LESSONS[lessonId];
   if (!lesson?.[phase]) throw new Error(`${lessonId}: etappi ${phase} ei ole.`);
@@ -225,7 +238,7 @@ export function buildCourseSheet(mod, lessonId, phase) {
       slogan: 'Rohkem kui lihtsalt keel!',
       footer: { tagline: 'Targem suhtlus. Suurem maailm.', url: 'www.epkoolitus.ee' },
     },
-    blocks: withSheetLanguage(withHarnoExam(withExplanations(strictSpelling(withListeningAudio(lessonOrder(withLessonGoals(visibleBlocks(lesson[phase]), LESSON_GOALS[lessonId])), lessonId), lesson.level || mod.MODULE.level), mod.EXPLAIN), mod.MODULE.course), mod.MODULE.language),
+    blocks: withSheetLanguage(withHarnoExam(withExplanations(strictSpelling(withListeningAudio(lessonOrder(withLessonGoals(withHandwritingLines(visibleBlocks(lesson[phase]), mod.MODULE.course), LESSON_GOALS[lessonId])), lessonId), lesson.level || mod.MODULE.level), mod.EXPLAIN), mod.MODULE.course), mod.MODULE.language),
     // the Õpik free layer (engine/freeLayer.js) a lesson may carry per phase: `free: { discover: [items] }` (the speaking
     // club's textbook openers, kids/sheets.js)
     ...(lesson.free?.[phase]?.length ? { free: lesson.free[phase] } : {}),

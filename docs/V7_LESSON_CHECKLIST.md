@@ -38,6 +38,8 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
    kasuta kaardi B ega uudise fakte (viga 033, 035 — `V7_LESSONS_LEARNED.md` 30). Repliik, mida partner ütleb
    pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Ka `decision` variandid (nt kaardi B vabad ajad, uudise pakkumine) ja uudise pealkiri (`twist.title` trükib kohe) on neutraalsed: „Uudis! Uus sõnum.”, „Uus võimalus (kirjuta, kes)” (LESSONS_LEARNED 30). Repliik, mida partner ütleb
    ootamatult, on ainult partneri kaardil või õpetaja märkuses.
+   Ka **plokid pärast uudist** (otsuse valikud, uus arvutus) on ekraanil nähtavad enne selle avamist: valikud on neutraalsed,
+   uudise arv on õpilase vastus, mitte rida (viga 30, b2v7 008).
    Ka `decision`-i variandid, `instruction`, `reasonPrompt` ja kriteeriumid on lehel nähtavad enne uudise avamist: nimeta
    neis „uus info”, mitte uudise saatjat ega sisu (viga 23, b2v7 014/015).
 7. **Üks võti kolmes kohas.** Õpilase leht (`answersAtHome`), õpetaja leht (`sources`, `hook`) ja `EXPLAIN` annavad
@@ -87,7 +89,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
   enne saatmist.
   (õpilane), päris A4 trükk — `node tools/v7-review/review.mjs b1v7-NNN …` (✅ leiab horisontaalse kerimise, < 12 px
   teksti, kattuvad sildid, trükki jäänud nupud, enne aega nähtava häälsõnumi teksti / uudise, peaaegu tühjad A4
-  leheküljed, konsoolivead). Autor vaatab iga pildi ise läbi enne saatmist.
+  leheküljed, üksi viimasele lehele jäänud enesekontrolli (`aloneSelfCheck`), konsoolivead). Autor vaatab iga pildi ise läbi enne saatmist.
 - Pildid lähevad retsensendile (`astra.sh -i`). Palve: läbi leht õpetajana tunni järjekorras — kas kõik ülesandeks vajalik
   on selle kõrval, kas vastused või häälsõnumi tekst ei paista ette, kas sildid ei kattu, kas tund viib rääkimiseni.
   „Visuaali” hinnet ilma piltideta ei arvestata.
