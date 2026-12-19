@@ -67,7 +67,7 @@ const h = (n) => `${num(n)} h`;
 
 // one house for the whole module
 const HOUSE = { address: 'Kase 12', flats: 24, quietFrom: '23.00', quietTo: '7.00', repairWeek: '8.00–19.00', repairSat: '10.00–17.00' };
-const HOUSE_RULES = `**Maja kord (${HOUSE.address}, väljavõte).** Öörahu on kell ${HOUSE.quietFrom}–${HOUSE.quietTo}. Remonditöid võib teha tööpäeviti kell ${HOUSE.repairWeek} ja laupäeviti kell ${HOUSE.repairSat}. Kui naaber häirib, rääkige kõigepealt temaga. Kui see ei aita, kirjutage ühistu esimehele.`;
+const HOUSE_RULES = `Öörahu on kell ${HOUSE.quietFrom}–${HOUSE.quietTo}. Remonditöid võib teha tööpäeviti kell ${HOUSE.repairWeek} ja laupäeviti kell ${HOUSE.repairSat}. Kui naaber häirib, rääkige kõigepealt temaga. Kui see ei aita, kirjutage ühistu esimehele.`;
 
 // ==== LESSON 36 „Muusika öösel” — a polite request to the upstairs neighbour; final: negotiate =========================
 const L36 = 'b1v7-036';
@@ -103,7 +103,7 @@ const goal36 = block('036_d_goal', 'text', 'white', '', {
   text: `Sa elad majas ${HOUSE.address}, korteris 7. Laupäeviti töötad pagariäris kell ${ME36.shift}–15.00 ja ärkad kell ${ME36.wake}. Reede öösel mängis ülemise korruse muusika kaua. Täna on esmaspäev. Otsusta, kuidas oma uue naabriga rääkida, ja lepi temaga kokku. Kõigepealt loe maja korda, siis kuula naabrit Helgit.`,
 });
 const rules36 = purpose(block('036_d_rules', 'text', 'white', '', {
-  heading: 'Maja kord',
+  heading: `Maja kord (${HOUSE.address}, väljavõte)`,
   text: `${HOUSE_RULES}\n\n*${NOTE}*`,
 }, 'half'), 'Maja kord annab öörahu aja ja järjekorra (kõigepealt naabriga); seda kasutavad ka tunnid 38 ja 40.');
 const helgi36 = voiceChat('036_d_helgi', L36, 'Naaber Helgi saatis häälsõnumi.', 'Helgi', 'H', 'helgi-36.mp3', 22, HELGI_36,
@@ -164,7 +164,7 @@ const politeHelp36 = help('036_p_help', ['Kas sa saaksid + -da tegevusnimi: pann
 const call36 = stage(purpose(teach(block('036_p_call', 'infogap', 'white', 'g_use', {
   title: 'Naaber tuleb su ukse taha.',
   instruction: 'Ükskõik, mida enne valisid: naaber kuulis Helgilt ja koputab ise. Õpetaja annab ühele teist kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja naaber. Siis vahetage rollid: Oleg räägib naabriga koerast.',
-  roleA: 'Sa oled korteris 7. Tervita ja ütle viisakalt, mis juhtus. Küsi: **mis päevadel tal on külalised või muusika**, **kas ta saaks lõpetada öörahu ajaks**, **mis saab, kui tal on pidu**, **kuidas te teineteisele teatate**. Leppige kokku päevad ja kellaaeg. Kui sa millestki keeldud, paku midagi asemele.',
+  roleA: 'Sa oled korteris 7. Naaber ütleb, et tema nimi on Rasmus. Tervita ja ütle viisakalt, mis juhtus. Küsi: **mis päevadel tal on külalised või muusika**, **kas ta saaks lõpetada öörahu ajaks**, **mis saab, kui tal on pidu**, **kuidas te teineteisele teatate**. Leppige kokku päevad ja kellaaeg. Kui sa millestki keeldud, paku midagi asemele.',
   roleB: `Sa oled Rasmus, korter 11, kolisid sisse kuu aega tagasi. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** Sa ei teadnud, et all on muusikat nii hästi kuulda. Reedeti käivad sõbrad, kuulate muusikat ja mängite kitarri. Sa võid reedeti lõpetada kell ${RASMUS_B.friday}. Aga kord kuus (sünnipäev, pidu) tahaksid kella ${RASMUS_B.monthly}-ni; sellest annad teada ${RASMUS_B.warn} majagrupis. Kõlarid tõstad põrandalt riiulile ja paned põrandale vaiba. Ühest sa keeldud: bändi proovid on ${RASMUS_B.band}. „Kahjuks ma ei saa neid ära jätta, aga me võiksime mängida vaiksemalt.”\n\n**Rollivahetus (Oleg):** Oleg töötab öösiti ja magab päeval. Sinu koer haugub päeval, kui oled tööl. Sa ei teadnud seda. Koerahoidja maksab palju, aga sinu ema võiks kaks korda nädalas koeraga jalutada.`,
   foundPrompt: 'Mida naaber ütles? (päevad, kellaaeg, pidu, kuidas ta teatab) Kirjuta: Rasmus ütles, et …',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe naabri vastuseid töölehelt „Kodus”.',
@@ -177,14 +177,14 @@ const twist36 = block('036_p_twist', 'twist', 'white', 'g_read', {
   text: `„Tere, naaber! Aitäh, et rääkisid minuga otse. Üks palve: ${PARTY36.day}, saan kolmekümneseks. Kas sobiks, kui pidu kestab kella ${PARTY36.until}-ni? Tule ka!” Mida sa vastad? Pea meeles: laupäeval algab sinu vahetus kell ${ME36.shift}.`,
 });
 const choice36 = purpose(block('036_p_choice', 'decision', 'blue', 'g_use', {
-  title: 'Minu vastus naabrile.',
-  instruction: 'Arvesta vestluse ja uue sõnumiga. Mida sa vastad?',
+  title: 'Minu otsus.',
+  instruction: 'Arvesta vestluse ja uue sõnumiga. Mida sa teed?',
   options: Object.entries(ANSWER36).map(([id, a]) => ({ id, label: `${id} · ${a.name}` })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset Rasmusele: mida vastad, miks ja mida vajad. Kasuta tingivat (võiksid, oleks parem, kui …).',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida teed uue info järel, miks ja mida vajad. Kasuta tingivat (võiksid, oleks parem, kui …).',
   minWords: 30, carry: 'naaber', carryLabel: 'Minu kokkulepe ülemise naabriga',
 }), 'Iga vastus on põhjendatult võimalik: nõustumine, teine lahendus, viisakas keeldumine või ühistu.');
-const carry36 = carryF('036', 'Tunni 37', 'Kirjuta naabri sõnad kaudselt: Rasmus ütles, et … Kui kokkulepet ei tulnud, kirjuta, miks.', ['Milles leppisime kokku? (päevad, kell)', 'Mida Rasmus ütles? (Rasmus ütles, et …)', 'Mida vastasin tema palvele?', 'Mis jäi lahtiseks?']);
+const carry36 = carryF('036', 'Tunni 37', 'Kirjuta naabri sõnad kaudselt: Rasmus ütles, et … Kui kokkulepet ei tulnud, kirjuta, miks.', ['Milles leppisime kokku? (päevad, kell)', 'Mida Rasmus ütles? (Rasmus ütles, et …)', 'Mida vastasin uuele sõnumile?', 'Mis jäi lahtiseks?']);
 const analyse36 = stage(purpose(block('036_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb keeldumine on parem?',
   instruction: 'Kaks naabrit keelduvad palvest. Kumb keeldumine hoiab head suhet ja miks?',
@@ -227,7 +227,7 @@ const note36 = purpose(teach(halfOf(B.examWriting('036_t_note', 'Teade majagrupp
   })), 'W1: все 4 пункта; просьба в tingiv (kas saaksite, oleks tore, kui …); предложение взамен (hoov, mänguväljak).'),
 'Ülekanne kodus: uus inimene, kirjalik palve, ilma näidiseta.');
 const voice36 = purpose(halfOf(B.speaking('036_t_voice', 'Häälsõnum Helgile.',
-  'Helgi küsib: „Kas sa rääkisid naabriga?” Salvesta 60–90-sekundiline vastus: mida Rasmus ütles, milles leppisite kokku ja mida vastasid tema palvele.',
+  'Helgi küsib: „Kas sa rääkisid naabriga?” Salvesta 60–90-sekundiline vastus: mida Rasmus ütles, milles leppisite kokku ja mida vastasid tema uuele sõnumile.',
   ['Mida Rasmus ütles?', 'Milles leppisime kokku?', 'Mida vastasin?'], [60, 90], 'Rasmus ütles, et … · Me leppisime kokku, et … · Ma vastasin, et …')),
 'Iga haru saab ausalt vastata, ka „me ei leppinud kokku, sest …”; kaudne kõne valmistab ette tunni 37.');
 const TEACHER_PAGE_36 = {
@@ -751,7 +751,7 @@ const mine39 = purpose(B.planning('039_d_mine', 'Minu ettepanekud.', 'Kirjuta ka
 'Õpilane valmistab ette ettepanekud kokkuleppe vestluseks.');
 const calc39 = purpose(block('039_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mis mahub 400 euro sisse?',
-  instruction: `Neli näidisplaani. Kokku = kõikide asjade hinnad. Alles jääb = ${BUDGET39} € − kokku.`,
+  instruction: `Neli näidisplaani: ${CALC39.map((id) => `${id} = ${PLANS39[id].items.map((k) => IDEAS39[k][0]).join(' + ')}`).join('; ')}. Kokku = asjade hinnad. Alles jääb = ${BUDGET39} € − kokku.`,
   columns: CALC39,
   rows: [
     { label: 'Esimene asi', values: CALC39.map((id) => IDEAS39[PLANS39[id].items[0]][1]), unit: '€' },
@@ -764,11 +764,7 @@ const calc39 = purpose(block('039_p_calc', 'calc', 'blue', 'g_use', {
   ],
   unit: '',
 }), 'Õpilane näeb, mis kombinatsioonid mahuvad eelarvesse; päris plaan sünnib vestluses.');
-const plans39 = block('039_p_plans', 'text', 'white', '', {
-  heading: 'Näidisplaanid',
-  text: CALC39.map((id) => `**${id}:** ${PLANS39[id].items.map((k) => IDEAS39[k][0]).join(' + ')}`).join(' · '),
-});
-const calcHelp39 = help('039_p_help', ['Vaata ideede hindu ülal (leht 1).', `Alles jääb: ${BUDGET39} − kokku.`, 'Kui alles jääb alla nulli, ei mahu plaan eelarvesse.']);
+const calcHelp39 = help('039_p_help', ['Iga asja hind on tabelis plaani all.', `Alles jääb: ${BUDGET39} − kokku.`, 'Kui alles jääb alla nulli, ei mahu plaan eelarvesse.']);
 const call39 = stage(purpose(teach(block('039_p_call', 'infogap', 'white', 'g_use', {
   title: 'Lepi Helgiga kokku.',
   instruction: 'Vestlus 4–5 minutit. Õpetaja annab ühele teist kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja Helgi. Siis vahetage rollid: kaks kolleegi jagavad köögi raha.',
@@ -798,9 +794,9 @@ const choice39 = purpose(block('039_p_choice', 'decision', 'blue', 'g_use', {
 }), 'Iga haru on põhjendatult võimalik; ka „ei jõudnud kokkuleppele”, kui on kaks ettepanekut ja põhjused.');
 const deal39 = purpose(B.planning('039_p_deal', 'Meie kirjalik kokkulepe Margusele.',
   'Kirjuta kokkulepe nii, et Margus saab aru. Üks rida, üks vastus.',
-  ['Mida ostame?', 'Palju see maksab ja palju jääb alles?', 'Kes kirjutab linnale taotluse ja millal?', 'Millest loobusime ja miks?'], 1),
+  ['Mida ostame?', 'Palju see maksab ja palju jääb alles?', 'Kes mida teeb ja mis ajaks?', 'Millest loobusime ja miks?'], 1),
 'Mooduli lõpu tegevus: kirjalik kokkulepe naabriga.');
-const carry39 = carryF('039', 'Tunni 40', 'Kirjuta summa ja tähtaeg täpselt.', ['Mida me ostame?', 'Palju maksab, palju jääb alles?', 'Kes kirjutab taotluse?', 'Mida Helgi ütles? (Helgi ütles, et …)']);
+const carry39 = carryF('039', 'Tunni 40', 'Kirjuta summa ja tähtaeg täpselt.', ['Mida me ostame?', 'Palju maksab, palju jääb alles?', 'Kes mida teeb edasi?', 'Mida Helgi ütles? (Helgi ütles, et …)']);
 const s1b39 = stage(purpose(teach(B.ideaCard('039_p_s1b', 'Harno: leppige kokku.',
   'Uus olukord. Rääkige paaris 3–4 minutit. Pakkuge, põhjendage, keelduge viisakalt ja jõudke ühe otsuseni.',
   'Teie keelekursus lõpeb. Kursusel on lõpupeoks 100 €. Kõik õppijad peavad saama tulla, ka need, kes töötavad õhtuti.',
@@ -833,8 +829,8 @@ const sign39 = purpose(teach(halfOf(B.examWriting('039_t_sign', 'Teade majagrupp
   })), 'W1: все 4 пункта; mitmuse omastav (laste jaoks, elanike) и время.'),
 'Ülekanne kodus: kokkulepe antakse kirjalikult edasi teistele naabritele.');
 const voice39 = purpose(halfOf(B.speaking('039_t_voice', 'Häälsõnum Helgile.',
-  'Salvesta Helgile 60–90-sekundiline sõnum: mida Margus ütles, mida te ostate ja kes kirjutab taotluse.',
-  ['Mida Margus ütles?', 'Mida ostame?', 'Kes kirjutab taotluse?'], [60, 90], 'Margus ütles, et … · Me ostame laste … · Taotluse kirjutan …')),
+  'Salvesta Helgile 60–90-sekundiline sõnum: mida Margus ütles, mida te ostate ja kes mida teeb.',
+  ['Mida Margus ütles?', 'Mida ostame?', 'Kes mida teeb?'], [60, 90], 'Margus ütles, et … · Me ostame laste … · Mina …')),
 'Iga haru saab vastata, ka „me ei jõudnud kokkuleppele, aga …”.');
 const TEACHER_PAGE_39 = {
   goal: 'Harno S1b по сути: ученик и соседка Хельги договариваются, на что потратить 400 € для двора (6 идей), записывают письменную договорённость председателю; новость — город даёт скамейку бесплатно. Грамматика: мн. ч. родительный (laste, rataste, elanike).',
@@ -988,12 +984,12 @@ const choice40 = purpose(block('040_p_choice', 'decision', 'blue', 'g_use', {
     { id: 'Ü', label: 'Ü · Kirjutan ühistule' },
   ],
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida teed, mida Maie ütles (Maie ütles, et …) ja mis saab hommikuti.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida teed, mida uues sõnumis öeldi (… ütles, et …) ja miks sa nii otsustad.',
   minWords: 30, carry: 'suits', carryLabel: 'Minu kokkulepe alumise naabriga',
 }), 'Iga haru on põhjendatult võimalik; ühistu on põhjendatud ainult siis, kui õpilane selgitab, miks vestlusest ei piisa.');
 const deal40 = purpose(B.planning('040_p_deal', 'Meie kirjalik kokkulepe.',
   'Kirjuta kokkulepe Üloga üles. Üks rida, üks vastus.',
-  ['Mida Ülo teeb (millal, kus)?', 'Mida mina teen?', 'Mis saab hommikuti?', 'Mis siis, kui kokkulepe ei toimi?'], 1),
+  ['Mida Ülo teeb (millal, kus)?', 'Mida mina teen?', 'Mis muutus uue info pärast?', 'Mis siis, kui kokkulepe ei toimi?'], 1),
 'Mooduli lõpu tegevus: kirjalik kokkulepe naabriga.');
 const carry40 = carryF('040', 'Mooduli 9', 'Kirjuta ka, kas pead veel kellegagi rääkima.', ['Minu kokkulepe Üloga', 'Mis muutus uue sõnumi pärast?', 'Mida ma ütlen esimehele?', 'Mis jäi lahtiseks?']);
 const defence40 = stage(purpose(teach({ ...B.speaking('040_p_defence', 'Kaitse oma kokkulepet.',
@@ -1143,7 +1139,7 @@ export const LESSONS = {
       stage(goal39, 2, 15, 'Avasta'), margus39, ideas39, fit39, fitHelp39, first39,
       stage(notice39, 3, 8, 'Märka'), rule39, mine39,
     ],
-    practice: [stage(calc39, 4, 12, 'Harjuta'), plans39, calcHelp39, call39, twist39, choice39, deal39, carry39, s1b39, crit39],
+    practice: [stage(calc39, 4, 12, 'Harjuta'), calcHelp39, call39, twist39, choice39, deal39, carry39, s1b39, crit39],
     transfer: [desk39, ivan39, sign39, voice39, vocab('039_t_vocab', 'hoov, pink, lillepeenar, liivakast, rataste hoidja, valgustus, grill, eelarve, ettepanek, taotlus, kompromiss, loobuma, laste, elanike', ['remont', 'keelduma', 'teade']), harjuta('039_t_harjuta', 'mitmuse omastav (laste, rataste, elanike) ja ettepanekud')],
   },
   [L40]: {
