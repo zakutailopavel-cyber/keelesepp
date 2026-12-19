@@ -188,7 +188,7 @@ const DEFAULT_BY_TYPE = {
   match: 'G08', wordforms: 'G09', translation: 'G10', crossword: 'G11', wordsearch: 'G11', picmatch: 'G11', scenelabel: 'G11', pictures: 'G11',
   choice: 'G13', clock: 'G13',
 };
-const WRITING_GENRE_TASK = { kusimustik: 'W01', teade: 'W02', kutse: 'W03', kiri: 'W04', jutt: 'W05', vastus: 'W08', letter: 'W13', essay: 'W14', report: 'W15' };
+const WRITING_GENRE_TASK = { kusimustik: 'W01', teade: 'W02', kutse: 'W03', kiri: 'W04', jutt: 'W05', vastus: 'W08', poolametlik: 'W13', letter: 'W13', essay: 'W14', report: 'W15' };
 export function defaultTaskId(block) {
   const d = block?.data || {};
   switch (block?.type) {

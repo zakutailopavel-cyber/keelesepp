@@ -229,6 +229,12 @@ plokkides samad.
   õhtul”, „viieteistkümnendal septembril”), sest nii loeb hääl; trükitud allikates (kuulutus, kaart, SMS) numbritega.
   Mõlemad peavad olema ühemõttelised (päev + kellaaeg). Ekraanil on tekst nupu „Näita teksti” taga (ka õpetajal),
   paberil ei trükita (õpetaja loeb).
+- Ainult uued klipid: `node tools/v7-audio/build.mjs --only <klipi id | tunni id>[,…]` (nt `--only b1v7-034,kadri-6`);
+  enne `--list` — kuivkäivitus, näitab klippe ja TTS-päringute arvu, võrku ei kasuta. Eksami kuulamine:
+  `node tools/listening-audio/plan.mjs` / `build.mjs --only <lessonId>` — käivituvad tavalise `node`-iga (ilma
+  laadijata; `courseSheet.js` ei impordi enam JSX-plokke, vt `engine/taskTypes.js`).
+- Eksami kuulamine `lockPlays`-iga (Harno L3/L4): õpilane näeb „Näita teksti” alles kontrollitud lehel (või kui õpetaja
+  tunnis näitab), mitte pärast kuulamist; õpetajal nagu varem.
 
 **Valmis, kui:** igal pildil on funktsioon kirjas (`alt` + õpetaja lehel); arvud on tekstina; heli tekst = moodulifaili
 tekst.
@@ -237,8 +243,14 @@ tekst.
 
 - `planning`: **üks tekstiväli rea kohta.** Kaldkriips sildis ei tee veerge; iga eraldi vastus (enne/pärast, jah/ei, iga
   päev) on eraldi rida (viga 009, 012).
-- Paberil: nupud, mängijad, XP, „Ava” kaardid ei trüki; Abi = üks rida; uudis on õpetaja kaart. Kirjutamiseks piisavalt
-  ridu (100–120 sõna ≈ 16–20 rida). Ei ole peaaegu tühje lehekülgi ega pooltühje ridu (001 Kodus, 005 Vali lk 2).
+- Paberil: nupud, mängijad, XP, „Ava” kaardid ei trüki; Abi = üks rida; uudis on õpetaja kaart (paberil ja suletuna
+  ainult „Uudis!”, `twist.title` näidatakse alles avatult). Kirjutamiseks piisavalt ridu (100–120 sõna ≈ 16–20 rida):
+  V7 kursustel annab mootor `examwriting` / `guidedletter` plokile ise rea ~6 sõna kohta (`courseSheet.js`
+  `withHandwritingLines`; 110 sõna → 19 rida), `data.lines` käsitsi pole vaja. Ei ole peaaegu tühje lehekülgi ega
+  pooltühje ridu (001 Kodus, 005 Vali lk 2). Rida, mis jääb lehest veidi puudu, jääb trükis samale lehele (väiksemad
+  vahed, vajadusel kuni 6 % väiksem — `pageSplit.js` `PRINT_FIT`); enesekontroll ei jää üksi viimasele lehele
+  (`review.mjs` `aloneSelfCheck`).
+- Infogap kaardis algab tühja reaga (`\n\n`) uus lõik („**Rollivahetus:** …” eraldi).
 - Kus asub mis plokk: eesmärgi lause = `text` plokk `NNN_d_goal` (näide 001); suuline arutelu = juhis ülesande lõpus
   („Arutage paaris …, siis kirjuta”) + `teach(...)` märkus; esimene kiire otsus = `decision` Vali lehel enne Märkat.
 - „Rolli B numbrid ei ole rolli A kaardil” tähendab: **kogu õpilase leht** enne paaritööd (A kaart, Abi, kriteeriumid,
@@ -248,7 +260,7 @@ tekst.
 - **Firestore ei salvesta massiivi massiivis.** Paar = `{ label, value }`, mitte `[label, value]` (viga 002: „Nested
   arrays are not supported” määramisel). Test `admin/course/firestoreShape.test.js`.
 
-**Valmis, kui:** `review.mjs` (samm 10) ei leia `hscroll`, `printUi`, `leak`, `emptyPage` ega `console` vigu ning oled iga
+**Valmis, kui:** `review.mjs` (samm 10) ei leia `hscroll`, `printUi`, `leak`, `emptyPage`, `aloneSelfCheck` ega `console` vigu ning oled iga
 `smallText` / `overlap` leiu pildilt üle vaadanud; `firestoreShape.test.js` on roheline.
 
 ## 10. Enesekontroll
@@ -257,7 +269,10 @@ tekst.
 2. Testid: `cd crm-v2 && npx vitest run src/features/worksheet-generator` — roheline (V7 väravad `course.test.js`-is,
    kvaliteedibaas, `firestoreShape.test.js`). Uue V7 vea liigi puhul vt samm 13.
 3. **Pildid:** `node tools/v7-review/review.mjs b1v7-NNN [b1v7-MMM …]` (kaustas repo juur; vajab `cd e2e && npm ci` ja
-   Playwrighti Chromiumi; macOS-is teeb A4 piltideks `swift`). Teeb igast lehest: õpetaja ekraan 1000 px, õpilase
+   Playwrighti Chromiumi; macOS-is teeb A4 piltideks `swift`). Ilma `--out`-ita saab iga käivitus oma kausta
+   (`.v7-review/<aeg>-<tund>-<pid>`); `--out` puhul pane kausta nimesse mooduli id (nt `…/b1v7-m07-rev1`), mitte
+   ühist „rev1” — paralleelsed agendid kirjutasid muidu üksteise `report.md` üle. Tühja esimese A4 lehe korral trükib
+   robot lehe teist korda. Teeb igast lehest: õpetaja ekraan 1000 px, õpilase
    telefon 390 px, päris A4 trükk (PDF + iga lehekülg PNG-na), lõigud ≤ 2400 px, ja `report.md` / `report.json`.
 4. **Vaata iga pilt ise läbi** õpetajana tunni järjekorras: kas kõik vajalik on ülesande kõrval; kas vastused või
    häälsõnumi tekst ei paista ette; kas sildid ei kattu; kas tund viib rääkimiseni.

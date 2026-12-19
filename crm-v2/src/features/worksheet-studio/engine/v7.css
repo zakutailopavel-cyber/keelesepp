@@ -219,7 +219,8 @@
 @media screen { .ws-narrow .ws-root .v7-gap-roles .v7-option { min-height: 44px; min-width: 44px; font-size: 15px; } .ws-narrow .ws-root .v7-gap-roles > span { font-size: 15px; } }
 
 /* phone: place names readable (≥ 12 px); the self-check as a list — each criterion, its levels one under another */
-.ws-narrow .v7-map-label { font-size: 3.6px; }
+/* a map of 480 px+ in the column (teacher's screen): names on the map ≈ 12–22 px (viewBox 0–100); narrower = phone form below */
+.ws-narrow .v7-map-label { font-size: 2.6px; }
 @media (max-width: 600px) {
   .v7-crit-row, .ws-narrow .v7-crit-row { grid-template-columns: minmax(0, 1fr); }
   .v7-crit-row.is-head { display: none; }
@@ -239,13 +240,18 @@
 .ws-narrow .ws-root .v7-head .v7-tag { flex: 0 0 auto; }
 
 /* ---- phone fixes 2026-12-18 (docs/V7_LESSONS_LEARNED.md 17): no learner text under 12 px ----
-   the map on a phone: big letters on the pins, names in a list under the map, minutes only in the route list */
+   the map on a phone: big letters on the pins, names in a list under the map, minutes only in the route list —
+   only when the map itself is narrow (< 480 px): on the teacher's 1000 px screen a half-width map (≈ 480 px, projector)
+   keeps the names and minutes on the lines (b1v7 031_d_map, 2026-12-19) */
 .v7-map-id, .v7-map-places { display: none; }
+.ws-narrow .v7-map { container: v7map / inline-size; }
 @media screen {
-  .ws-narrow .ws-root :is(.v7-map-label, .v7-pin-id), .ws-narrow .ws-root .v7-route :is(rect, text, svg) { display: none; }
-  .ws-narrow .ws-root .v7-map-id { display: inline; }
-  .ws-narrow .ws-root .v7-map-places { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 8px 0 0; padding: 0; }
-  .ws-narrow .ws-root .v7-map-places li { font-size: 15px; }
+  @container v7map (max-width: 479px) {
+    .ws-narrow .ws-root :is(.v7-map-label, .v7-pin-id), .ws-narrow .ws-root .v7-route :is(rect, text, svg) { display: none; }
+    .ws-narrow .ws-root .v7-map-id { display: inline; }
+    .ws-narrow .ws-root .v7-map-places { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 8px 0 0; padding: 0; }
+    .ws-narrow .ws-root .v7-map-places li { font-size: 15px; }
+  }
   /* small print inside V7 blocks (lock texts, app names, „Lisatud eile”, plays left) */
   .ws-narrow .ws-root :is(.v7-listings, .v7-listing, .v7-chat, .v7-map, .v7-decision, .v7-hints, .v7-twist, .v7-gap, .v7-calc-wrap, .v7-criteria, .v7-listen-for, .v7-voice) small { font-size: 13px; line-height: 1.35; }
 }

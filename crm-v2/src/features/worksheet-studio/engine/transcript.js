@@ -7,7 +7,9 @@ import { createContext } from 'react';
 //   staff (studio, library preview, a teacher's read-only look, the Live Classroom teacher view) — always, for themselves;
 //   the learner — when the teacher shows it in the live lesson (assignment.liveTranscripts), or after the answers of the
 //   task are checked (the sheet is submitted, or the teacher showed that task's right answers); a task with nothing to
-//   check opens its text after the recording has been played to the end once.
+//   check opens its text after the recording has been played to the end once — except an exam recording heard a set
+//   number of times (data.lockPlays, Harno L3/L4): its questions stand next to it, so the learner gets the text only
+//   after the sheet is submitted or the teacher shows it (b1v7 034_d_call, 2026-12-19).
 // Nothing is hidden on the server: the whole sheet (with its answers) is already the learner's copy. This is about
 // learning — the text is for checking what she heard, not for reading instead of listening.
 
@@ -37,10 +39,12 @@ export function hasCheck(def, data) {
 }
 
 // { can, why }: why = staff | teacher | checked | listened | check-first | listen-first | none
-export function transcriptAccess({ role, check = true, submitted = false, revealed = false, answersShown = false, audioEnded = false }) {
+export function transcriptAccess({ role, check = true, locked = false, submitted = false, revealed = false, answersShown = false, audioEnded = false }) {
   if (role === 'staff') return { can: true, why: 'staff' };
   if (role !== 'student') return { can: false, why: 'none' };
   if (revealed) return { can: true, why: 'teacher' };
+  // an exam recording (lockPlays): only the checked sheet opens it — never „played to the end”
+  if (locked && !check) return submitted ? { can: true, why: 'checked' } : { can: false, why: 'check-first' };
   if (check) return submitted || answersShown ? { can: true, why: 'checked' } : { can: false, why: 'check-first' };
   return audioEnded ? { can: true, why: 'listened' } : { can: false, why: 'listen-first' };
 }
