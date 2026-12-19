@@ -1,0 +1,178 @@
+# Õpetaja pedagoogika — magistritaseme kursus eesti keele kui teise keele õpetajale
+
+Kursuse võti CRM-is: `ped`. Kood: `crm-v2/src/features/worksheet-generator/admin/course/ped/`. Õppevara kirjed:
+`crm-v2/src/features/curriculum/pedCurriculum.js` (tase „Õpetaja pedagoogika”, aine Eesti keel). Kursus on loodud omaniku
+soovil (20.12.2026) tema enda täiendusõppeks; see ei ole akrediteeritud õppekava ega anna kutset ega ainepunkte.
+
+See dokument on ühtaegu **kursuse programm** ja **juhend järgmistele agentidele**, kes kirjutavad mooduleid 2–10.
+
+## 1. Eesmärk ja tase
+
+Kursus annab eesti keele kui teise keele (ET2, *Estonian as a second language*) õpetajale magistritaseme pedagoogilise
+ettevalmistuse: üldpedagoogika ja õpipsühholoogia, teise keele omandamise teooria, keeledidaktika, hindamine, kavandamine,
+kaasav haridus, haridussüsteem ning uurimuslik praktika. Kursus on kogu ulatuses **eesti keeles** (akadeemiline
+ülikoolikeel); termini ingliskeelne vaste on sulgudes selle esmakordsel kasutamisel. Vene keelt kasutatakse ainult
+näidetena venekeelsete õppijate tüüpvigade käsitlemisel (jutumärkides).
+
+Tase on võrreldud järgmiste allikatega (kontrollitud 20.12.2026):
+
+- **Tartu Ülikooli Narva kolledž, MA „Keeleõpetaja mitmekeelses koolis”** (EHIS 205621; 120 EAP): üldpedagoogika ja
+  psühholoogia, didaktika, ainemetoodika, praktika, magistritöö või -eksam; annab kutse „Õpetaja, tase 7”.
+- **Tallinna Ülikool, MA „Võõrkeeleõpetaja”** (EHIS 145117, uus versioon 261634; 120 EAP): üldkasvatusteaduslikud ja
+  psühholoogiaained 30 EAP (KAT7052 Arengu ja õppimise toetamine, KAT7053 Kaasava hariduse rakendamine koolis, KAT7054
+  Õppimise emotsionaalsed ja sotsiaalsed aspektid, KAT7055 Õpetaja ja õpilane õppijatena koolis ja ühiskonnas — igaüks
+  6 EAP), pedagoogiline praktika 24 EAP, uurimisseminar 6 EAP, võõrkeelte didaktika ja keele süvaõpe 42 EAP, magistritöö 15 EAP.
+- **Kutsestandard „Õpetaja, tase 7”**, versioon 12 (kehtib 19.11.2025–31.08.2030; kutseregister.ee): kompetentsid
+  B.3.1 Enesehoiu ja professionaalsuse tagamine, B.3.2 Õppijate toetamine, B.3.3 Enda organisatsiooni ja selle
+  inimestesse panustamine, B.3.4 Panustamine laiemas hariduse ökosüsteemis.
+- Põhikooli ja gümnaasiumi riiklikud õppekavad (2011, kehtivad redaktsioonid), CEFR (2001) ja selle lisaköide (2020).
+
+**Maht:** 10 moodulit × 6 EAP-ekvivalenti = 60 EAP-ekvivalenti (1 EAP = 26 tundi tööd). See vastab ülikoolide
+magistriõppe pedagoogika- ja didaktikaosale (ilma keele süvaõppe ja magistritööta).
+
+## 2. Ülesehitus
+
+Iga moodul = **6 tundi + mooduli eksam** (7 kirjet). Tunni ID-d: moodulis N on `ped-(7N−6)` … `ped-(7N)`; viimane on eksam
+(nt moodul 1: ped-001…ped-007, moodul 2: ped-008…ped-014).
+
+Iga tund koosneb kolmest lehest:
+
+| Leht | Nimi lehel | Sisu | Aeg |
+|---|---|---|---|
+| discover | 1 Teooria | loeng 2500–4500 sõna plokkidena; õpiväljundid; põhimõisted ET/EN; vähemalt üks skeem; tabelid; kokkuvõte ja aruteluküsimused; kirjandus ≥ 8 allikat | ≈ 60 min |
+| practice | 2 Harjutused | 8–10 automaatselt kontrollitavat ülesannet, ≥ 40 punkti: teooria, autentsete tunnikatkete ja õppijavigade analüüs, meetodi valik, metoodiline otsus | ≈ 60 min |
+| transfer | 3 Praktika | 2-nädalane praktikaülesanne oma tundides, protokoll, refleksioon (12–20 lauset), hindamiskriteeriumid, enesekontroll | 2 nädalat |
+
+Eksam: 1 Juhend ja juhtum (juhtumikirjeldus) · 2 Test (≥ 50 punkti, lävend 70 %) · 3 Analüüsiv essee (rubriik).
+
+Läbiv portfoolio: iga mooduli praktikaosa tõendid (tunnimärkmed, õppijate tööde näited ilma nimedeta, refleksioonid)
+kogutakse ühte kohta; moodulis 10 on see lõputöö alus.
+
+## 3. Moodulid
+
+### Moodul 1. Õppimine ja õpetamine (valmis)
+
+**Õpiväljund:** üliõpilane seob üldpedagoogika ja õpipsühholoogia teooriad eesti keele kui teise keele õpetamisega ning
+analüüsib nende abil oma tunde. Kutsestandard: B.3.1, B.3.2.
+
+| ID | Teema |
+|---|---|
+| ped-001 | Pedagoogika kui teadus ja keeleõpetaja professionaalsus (mõisted, Shulmani õpetajateadmised, lähenemine–meetod–tehnika, meetodijärgne ajastu, teaduspõhisus ja selle piirid, kutsestandard, reflektiivne praktik, ALACT) |
+| ped-002 | Õppimise teooriad I: biheiviorism ja kognitivism (tingimine, audiolingvaalne meetod, infotöötlus, töömälu, kognitiivne koormus, oskuste omandamise teooria, kontrastiivne analüüs) |
+| ped-003 | Õppimise teooriad II: konstruktivism ja sotsiokultuuriline käsitus (Piaget, Võgotski, lähima arengu tsoon, toestamine, dünaamiline hindamine, Swaini keelestamine, juhendamata avastusõppe kriitika) |
+| ped-004 | Mälu ja kordamine (töötlustasandid, kaasatuse hüpotees, hajutatud kordamine, meenutamisefekt, soovitavad raskused, segamine, sõnavara sagedus ja tekstikatvus) |
+| ped-005 | Motivatsioon ja emotsioonid keeleõppes (enesemääratlusteooria, Gardner, Dörnyei L2 mina-süsteem, enesetõhusus, atributsioon, mõtteviis, keeleärevus, suhtlusvalmidus, investeering, demotivatsioon) |
+| ped-006 | Õpiväljundid, kooskõla ja õppimist toetav tagasiside (Bloomi taksonoomia, konstruktiivne kooskõla, tagurpidi kavandamine, kujundav hindamine, Hattie & Timperley, CEFR-i kirjeldajad, ise- ja kaaslasehindamine, valiidsus) |
+| ped-007 | Mooduli 1 eksam |
+
+### Moodul 2. Teise keele omandamise teooriad (*second language acquisition*, SLA)
+
+**Õpiväljund:** selgitab peamisi SLA teooriaid ja uurimistulemusi ning hindab nende tähendust ET2 tunni jaoks. B.3.2.
+Tunnid: 1) SLA kui uurimisvaldkond, vahekeel (Selinker), arengujärjestused; 2) sisend ja märkamine (Krashen, Schmidt,
+VanPatten); 3) interaktsioon ja väljund (Long, Swain), tähendusläbirääkimine; 4) eksplitsiitne ja implitsiitne teadmine,
+liidese küsimus (DeKeyser, N. Ellis), vormile keskendumine; 5) individuaalsed erinevused: vanus, keeleandekus, strateegiad;
+6) mitmekeelsus, transfeer ja ülekeelsus (*translanguaging*) Eesti koolis. Eksam ped-014.
+
+### Moodul 3. Eesti keele struktuur õpetaja vaates
+
+**Õpiväljund:** kirjeldab eesti keele häälikusüsteemi, morfoloogiat ja süntaksit õpetamise seisukohast ning ennustab
+venekeelsete õppijate tüüpvigu. B.3.2. Tunnid: 1) hääldus ja välted, prosoodia; 2) käänamine ja tüvevaheldus, muuttüübid;
+3) pööramine, ajad, kõneviisid, tegumood; 4) objekt ja täis-/osasihitis, aspekt; 5) lause ja sõnajärg, ühildumine;
+6) kontrastiivne analüüs: vene–eesti tüüpvead ja nende põhjused. Eksam ped-021.
+
+### Moodul 4. Osaoskuste ja keelevahendite didaktika
+
+**Õpiväljund:** kavandab ja põhjendab lugemise, kuulamise, kirjutamise, rääkimise, sõnavara ja grammatika õpetamise
+tegevusi. B.3.2. Tunnid: 1) lugemine (ülalt-alla ja alt-üles töötlus, strateegiad, laiendatud lugemine);
+2) kuulamine; 3) kirjutamine (protsess- ja žanripõhine lähenemine, kirjalik tagasiside); 4) rääkimine ja suuline
+interaktsioon; 5) sõnavara õpetamine; 6) grammatika õpetamine (PPP, ülesandepõhine õpe, vormile keskendumine). Eksam ped-028.
+
+### Moodul 5. Hindamine ja testimine
+
+**Õpiväljund:** koostab ja analüüsib keeletesti, hindab õppijate soorituse CEFR-i ja Harno hindamisjuhendite järgi. B.3.2.
+Tunnid: 1) testimise põhimõisted: valiidsus, reliaablus, praktilisus, mõju; 2) CEFR ja tasemekirjeldused; 3) Harno
+tasemeeksamid A2–C1 ja 9. klassi e-eksam; 4) produktiivsete oskuste hindamine ja hindajatevaheline kokkulepe;
+5) testiülesannete koostamine ja analüüs; 6) kujundav hindamine ja hindamisest teavitamine. Eksam ped-035.
+
+### Moodul 6. Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus
+
+**Õpiväljund:** kavandab tunni ja kursuse, juhib rühmatööd ning valib põhjendatud veaparanduse viisi. B.3.2, B.3.3.
+Tunnid: 1) vajaduste analüüs ja kursuse kavandamine; 2) tunniplaan ja tunni etapid; 3) õppematerjali valik ja kohandamine;
+4) klassijuhtimine ja rühma dünaamika; 5) suuline veaparandus (Lyster & Ranta); 6) kirjalik tagasiside ja vigade analüüs.
+Eksam ped-042.
+
+### Moodul 7. Ealine pedagoogika ja kaasav haridus
+
+**Õpiväljund:** kohandab õpetamist õppija vanuse, vajaduste ja eripära järgi. B.3.2. Tunnid: 1) laste keeleõpe;
+2) noorukid ja koolikontekst; 3) täiskasvanuõpe (andragoogika); 4) kaasav haridus ja hariduslikud erivajadused;
+5) andekus ja diferentseerimine; 6) mitmekultuuriline klass ja uussisserändajad. Eksam ped-049.
+
+### Moodul 8. Digivahendid, LAK-õpe ja keelekümblus
+
+**Õpiväljund:** valib ja põhjendab digivahendeid ning keele- ja aineõppe lõimimise viise. B.3.2, B.3.4. Tunnid:
+1) digipädevus ja TPACK; 2) veebi- ja hübriidõpe; 3) tehisintellekt keeleõppes; 4) keele- ja aineõppe lõimimine (LAK-õpe,
+*CLIL*); 5) keelekümblus Eestis; 6) üleminek eestikeelsele õppele: õpetaja roll. Eksam ped-056.
+
+### Moodul 9. Eesti haridussüsteem, õigus ja eetika
+
+**Õpiväljund:** tunneb ET2 õpetamist reguleerivaid õigusakte ja kutse-eetikat ning rakendab neid. B.3.1, B.3.3, B.3.4.
+Tunnid: 1) haridussüsteem ja põhikooli- ja gümnaasiumiseadus; 2) riiklikud õppekavad ja ainekavad; 3) keeleseadus ja
+keeleoskusnõuded; 4) kutsestandard, atesteerimine ja täiendusõpe; 5) õpetaja eetika ja suhtlus lapsevanematega;
+6) andmekaitse ja õppija andmed. Eksam ped-063.
+
+### Moodul 10. Uurimuslik praktika ja portfoolio
+
+**Õpiväljund:** kavandab ja viib läbi väikese tegevusuuringu oma tundides ning esitab portfoolio. B.3.1, B.3.4.
+Tunnid: 1) uurimismeetodite alused haridusteadustes; 2) tegevusuuring; 3) andmete kogumine tunnis; 4) andmete analüüs;
+5) akadeemiline kirjutamine ja viitamine; 6) portfoolio ja eneseanalüüs kutsestandardi järgi. Eksam ped-070 (portfoolio
+kaitse essee ja juhtumi vormis).
+
+## 4. Juhend järgmistele agentidele
+
+### Failid
+
+- Uus moodul: `ped/moduleNN.js` (malliks `module01.js`) ja tunnid `ped/mNN/pedXXX.js`; lisa moodul
+  `courseModules.ped.js` loendisse `MODULES`. Muud faile muuta pole vaja: register, laadija, Õppevara kirjed ja testid
+  võtavad mooduli automaatselt.
+- Plokid: ainult `ped/pedBlocks.js` abifunktsioonid (`lecture`, `outcomes`, `terms`, `scheme`, `readTable`, `keyBox`,
+  `literature`, `choice`, `truefalse`, `match`, `sort`, `gaps`, `cloze`, `task`, `protocol`, `reflection`, `criteria`,
+  `selfCheck`). Mootorit, CSS-i, marsruute, Firebase'i, reegleid ega funktsioone **ei muudeta**.
+- `MODULE` peab sisaldama `course: 'ped'`, `audience: 'teacher'`, `phases: PED_PHASES`, `shortSheets: true` ja `goal`
+  (mooduli õpiväljund). `audience: 'teacher'` jätab õppija-lehtede normid (`quality.js`) kursusest välja.
+
+### Väravad (`ped/ped.test.js`)
+
+Loeng 2500–4500 sõna, ≥ 4 tekstiplokki, põhimõisted ≥ 10 rida, skeem, kirjandus ≥ 8 allikat (igaühel aasta);
+harjutused 8–10 hinnatavat ülesannet, ≥ 40 punkti, eesmärgid g_teooria / g_analyys / g_otsus; ühe õige vastusega valikud,
+≥ 3 varianti, õige variant ei tohi olla märgatavalt pikem kui valed; täisvõti annab 100 %; praktikalehel ülesanne,
+protokoll, refleksioon ≥ 12 lauset, rubriik ≥ 5 kriteeriumi, viimane plokk enesekontroll; eksamil juhtum, ≥ 50 punkti,
+lävend 70 %, essee ≥ 40 lauset; kirillitsa ainult jutumärkides näidetes või kirjanduses.
+
+### Täpsuse reeglid
+
+1. Ainult reaalsed, kontrollitavad allikad (autor, aasta, pealkiri, väljaanne, leheküljed artiklitel). Ei mingeid
+   väljamõeldud tsitaate, lehekülgi ega statistikat. Kahtluse korral jäta number ära ja kirjelda tulemust sõnadega.
+2. Vaieldavad väited esitatakse koos kriitikaga (nt Hattie efektisuurused, õpistiilide müüt, Krashen).
+3. Eesti õigusaktid ja kutsestandard: kontrolli kehtivat redaktsiooni (riigiteataja.ee, kutseregister.ee).
+4. Eesti keel: akadeemiline stiil; vormid ja terminid kontrollitakse EKI ÕS-i, Sõnaveebi ja termin.eki.ee järgi;
+   ingliskeelne termin sulgudes ainult esmamainimisel.
+5. Näited ET2 tunnist: realistlikud, ilma päris õpilaste nimede ja andmeteta (repositoorium on avalik).
+
+### Kontrollid enne PR-i
+
+```
+cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/curriculum src/features/self-study
+npx eslint src/features/worksheet-generator/admin/course/ped
+PLAYWRIGHT=<playwright/index.mjs> node tools/v7-review/review.mjs ped-0XX --out <kaust>   # vaata pilte ise üle
+```
+
+## 5. Kättesaadavus („Minu kursus”)
+
+Kursus on **privaatne** (`self-study/selfStudyModel.js`, `PRIVATE_COURSES`): Õppevaras näevad seda töötajad, kuid
+õppija kaart näeb seda „Minu kursuses” ainult siis, kui kaardil on väli `extraCourses` (massiiv) väärtusega
+`'Õpetaja pedagoogika'`. Ilma selleta ei paku kursust ükski reegel (ka mitte kaart, millel muud kursust pole). Kaardi oma
+kursus avaneb endiselt esimesena; määratud kursus on taseme nuppudes lisavalik.
+
+Avaldamine (omaniku samm, mitte agendi): 1) „Kursuse tootmine” → kursus `ped` → „Avalda tund” iga tunni kohta;
+2) Õppevara kirjed `curriculumLessons/{ped-NNN}` kirjetest `pedCurriculumRecords(MODULES)` (ainult loomine, nagu
+`tools/kaanded-publish`); 3) omaniku `self_…` õppijakaardile `extraCourses: ['Õpetaja pedagoogika']`.

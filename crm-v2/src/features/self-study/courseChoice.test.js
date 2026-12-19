@@ -53,3 +53,31 @@ describe('courseChoice', () => {
     expect(courseChoice(null, only).current.key).toBe('B2');
   });
 });
+
+// „Õpetaja pedagoogika” (owner 2026-12-20): a private course — only a card that names it in `extraCourses` sees it
+describe('courseChoice: private courses (extraCourses)', () => {
+  const ped = { key: 'Õpetaja pedagoogika', label: 'Õpetaja pedagoogika', modules: [{ key: 'm1', lessons: [{ id: 'ped-001' }, { id: 'ped-002' }] }] };
+  const c1 = { key: 'C1', label: 'C1', modules: [{ key: 'c', lessons: [{ id: 'b2c1-001' }] }] };
+  const b2 = { key: 'B2', label: 'B2', modules: [{ key: 'b', lessons: [{ id: 'b1b2-001' }] }] };
+  const levels = [b2, c1, ped];
+
+  it('is not offered to a card that does not name it — not even to a card with no matching course or with work in it', () => {
+    expect(courseChoice({ level: 'B2', targetLevel: 'C1' }, levels).offered.map((l) => l.key)).toEqual(['C1']);
+    expect(courseChoice({ level: '' }, levels).offered.map((l) => l.key)).not.toContain(ped.key);
+    expect(courseChoice({ level: 'B2' }, levels, new Set(['ped-001'])).offered.map((l) => l.key)).not.toContain(ped.key);
+    expect(courseChoice(null, levels).offered.map((l) => l.key)).not.toContain(ped.key);
+  });
+
+  it('is offered next to the card’s own course when the card names it; the own course still opens first', () => {
+    const card = { level: 'B2', targetLevel: 'C1', isSelfStudent: true, extraCourses: ['Õpetaja pedagoogika'] };
+    const { offered, current } = courseChoice(card, levels);
+    expect(offered.map((l) => l.key)).toEqual(['C1', 'Õpetaja pedagoogika']);
+    expect(current.key).toBe('C1');
+  });
+
+  it('opens by itself on a card with no other course', () => {
+    const { offered, current } = courseChoice({ level: 'B2', extraCourses: ['Õpetaja pedagoogika'] }, [ped]);
+    expect(offered.map((l) => l.key)).toEqual(['Õpetaja pedagoogika']);
+    expect(current.key).toBe('Õpetaja pedagoogika');
+  });
+});

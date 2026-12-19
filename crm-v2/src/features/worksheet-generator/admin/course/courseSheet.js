@@ -48,6 +48,9 @@ export const COURSES = {
   b2v7: { label: 'B2 V7 pilot · B1 → B2', name: 'B2 V7 pilot', badge: 'KeeleSepp · B2 V7 pilot' },
   // mini-course „Käänded lauses” (owner 2026-11-28): six lessons on the noun cases for A2–B1, a supplement assigned by hand
   kaanded: { label: 'Käänded lauses · minikursus A2–B1', name: 'Käänded lauses', badge: 'KeeleSepp · minikursus' },
+  // „Õpetaja pedagoogika” (owner 2026-12-20, docs/PEDAGOOGIKA_KURSUS.md): an MA-level course for the teacher himself; seen
+  // only by a card that names it in `extraCourses`
+  ped: { label: 'Õpetaja pedagoogika · magistritase', name: 'Õpetaja pedagoogika', badge: 'KeeleSepp · Õpetaja pedagoogika' },
   b2: named('b2'),
   c1: named('c1'),
   // the course to the Harno C1 exam (docs/COURSE_FINAL_SHAPE_C1.md, docs/B2_C1_CURRICULUM.md); no modules yet
@@ -234,6 +237,8 @@ export function buildCourseSheet(mod, lessonId, phase) {
       ...(lesson.lead ? { lead: lesson.lead } : {}),
       // a supplement (extra homework sheets, not a roadmap module) is named, not numbered
       ...(mod.MODULE.supplement ? { supplement: true } : {}),
+      // a course for the teacher himself (MODULE.audience 'teacher', ped/): quality.js leaves the learner-sheet norms out
+      ...(mod.MODULE.audience ? { audience: mod.MODULE.audience } : {}),
       // `MODULE.continueNumbers` (b2v7): „Otsusta” goes on from the last task of „Vali” — one row of stations in class
       ...(mod.MODULE.continueNumbers && phase === 'practice' && lesson.discover ? { taskStart: taskCount(buildCourseSheet(mod, lessonId, 'discover').blocks) } : {}),
       badge: `${course.badgeByLevel && mod.MODULE.level ? `KeeleSepp · ${mod.MODULE.level}` : course.badge} · ${mod.MODULE.supplement ? mod.MODULE.title : `moodul ${moduleNumber(mod)}`}`,
