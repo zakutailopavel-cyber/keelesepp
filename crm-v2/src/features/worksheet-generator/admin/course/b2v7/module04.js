@@ -33,6 +33,7 @@
 //
 // Decisions and branches (PLAYBOOK 1.2–1.3, 1.9): every id leads to a doable task in the next lesson.
 // | Decision (block) | A | B | C | D | Missed lesson (default) |
+// E (wait, buy nothing now) → 018_p_calc column E (savings 900 €), 017_d_nolesson names it.
 // | 016_p_choice | pay now → 017 and 018_p_calc column A (no instalment, savings 300 €) | instalments 12 months → 018_p_calc B (52,50 € a month) | three parts → 018_p_calc C (200 € in April and May) | used machine / wait → 018_p_calc D | 017_d_nolesson: offers + card B facts + a B example |
 // | 017_p_choice | end all unused → 018_p_mine: subtract the ended ones | keep, change terms → 018_p_mine (freeze 5 €, day passes) | end one, watch the rest → 018_p_mine | change nothing now → 018_p_calc as it is (all four kept) | 018_d_nolesson: four subscriptions 54,97 € a month + an example |
 // | 018_p_help | a fixed sum a month → 019_p_calc (who pays what) and 019_p_advice | once from savings → 019 option C (cheaper car) | other help (driving, time) → 019 options C/D | compare first → 019 is that comparison | 019_d_nolesson: the mother's numbers + Kaido 100 € + an example |
@@ -68,6 +69,10 @@ const carry = (lesson, next, hint, fields) => purpose(B.planning(`${lesson}_p_ca
   fields, 1),
   'Otsus liigub paberil järgmisse tundi: alguses meenutab õpilane seda peast ja võrdleb siis kirjaga.');
 const missed = (lesson, prev, example) => block(`${lesson}_d_nolesson`, 'hints', 'white', '', { title: `Mul jäi eelmine tund vahele (tund ${prev}).`, printSteps: true, steps: [].concat(example) }, 'half');
+// the first choice before the news stands in its own field, so the change after the news is visible (CHECKLIST 16)
+const first = (lesson, basis) => purpose(B.planning(`${lesson}_p_first`, 'Minu esialgne valik (enne uudist).',
+  `${basis}: mida valiksid praegu? Kirjuta oma sõnadega enne uudise avamist.`, ['Valiksin …', 'Sest …'], 1),
+  'Esialgne valik on paberil eraldi: pärast uudist on näha, mis muutus ja miks.');
 const NOTE = 'Õppenäide: firmad, pakkumised, summad ja reeglid on välja mõeldud või lihtsustatud, see ei ole finantsnõu.';
 const comma = (n) => String(n).replace('.', ',');
 const isoPlus = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
@@ -85,7 +90,8 @@ const PAY = {
   A: { label: 'Maksan kohe säästudest', price: PRICE, today: PRICE, fee: 0, monthFee: 0, months: 0, part: 0 },
   B: { label: 'Võtan järelmaksu 12 kuuks', price: PRICE, today: 29, fee: 29, monthFee: 2.5, months: 12, part: 50 },
   C: { label: 'Maksan kolmes osas', price: PRICE, today: 200, fee: 0, monthFee: 0, months: 3, part: 200 },
-  D: { label: 'Ostan kasutatud masina või ootan', price: USED, today: USED, fee: 0, monthFee: 0, months: 0, part: 0 },
+  D: { label: 'Ostan kasutatud masina', price: USED, today: USED, fee: 0, monthFee: 0, months: 0, part: 0 },
+  E: { label: 'Ootan ega osta praegu midagi', price: 0, today: 0, fee: 0, monthFee: 0, months: 0, part: 0 }, // „ei tea veel” / waiting
 };
 const PAY_ROWS = branchTable(PAY, null, (o) => ({
   total: sum(o.price, o.fee, o.monthFee * o.months),
@@ -145,8 +151,8 @@ const budBy = (f) => byBranch(BUDGET_ROWS, f);
 if (budBy('free').A !== 245.03 || budBy('may').B !== 766) throw new Error('module04: the budget changed — fix the texts');
 const SURVEY = [
   { label: 'Säästudest', young: 38, older: 55 },
-  { label: 'Laenan perelt või sõpradelt', young: 25, older: 12 },
-  { label: 'Järelmaks või kiirlaen', young: 19, older: 10 },
+  { label: 'Laen perelt, sõpradelt', young: 25, older: 12 },
+  { label: 'Järelmaks, kiirlaen', young: 19, older: 10 },
   { label: 'Krediitkaardiga', young: 6, older: 11 },
   { label: 'Ei saaks maksta', young: 12, older: 12 },
 ];
@@ -216,12 +222,12 @@ const recall1 = purpose(teach(B.planning('016_d_recall', 'Mida sa mooduli 3 lõp
 const missed1 = missed('016', 15, 'Moodulis 3 selgitati, mida asutus töötajalt nõuab. Kui see jäi vahele, räägi oma plaanist, mis maksab raha. Näide: „Tahan sügisel teha juhilubade kursuse, see maksab umbes 700 eurot. Raha veel ei ole.” Tänane tund algab uue juhtumiga.');
 const goal1 = block('016_d_goal', 'text', 'white', '', {
   heading: 'Pesumasin läks katki',
-  text: `Täna, kolmapäeval, **${estDate(DAY[16], { case: 'l' })}**, läks sinu pesumasin katki. Uus masin maksab **${euro(PRICE)}**, säästukontol on **${euro(SAVINGS)}**. Pood pakub „null protsenti”. Selgita välja, **kui palju iga viis tegelikult maksab ja mis on risk**. Kuula kõigepealt raadiot, siis loe poe pakkumist.`,
+  text: `Täna, kolmapäeval, **${estDate(DAY[16], { case: 'l' })}**, läks sinu pesumasin katki. Uus masin maksab **${euro(PRICE)}**, säästukontol on **${euro(SAVINGS)}**. Palk tuleb praegu kuu 1. kuupäeval. Pood pakub „null protsenti”. Selgita välja, **kui palju iga viis tegelikult maksab ja mis on risk**. Kuula kõigepealt raadiot, siis loe poe pakkumist.`,
 });
 const radio1 = purpose(teach(B.listening('016_d_radio', 'Kuulamine: raadio „Rahakott”.',
   'Loe enne laused läbi (1 minut). Kuula intervjuud kaks korda. Kirjuta igasse lünka 1–2 sõna.', RADIO_16, [
     'Intressi kõrval on sageli lepingutasu ja igakuine [haldustasu].',
-    'Laene tuleks võrrelda [krediidi kulukuse määra|kulukuse määra] järgi.',
+    'Laene tuleks võrrelda krediidi [kulukuse määra] järgi.',
     'Vähemalt üks järelmaks on umbes igal [kolmandal] leibkonnal.',
     'Järelmaksuga ostetakse kõige sagedamini kodutehnikat ja [telefone].',
     'Kui makse hilineb, arvestatakse [viivist].',
@@ -239,7 +245,7 @@ const offer1 = block('016_d_offer', 'text', 'white', '', {
     `**A · Kohe:** ${euro(PRICE)} kaardiga.`,
     `**B · Järelmaks 12 kuud, intress 0 %:** sissemakset ei ole. Lepingutasu ${euro(PAY.B.fee)} (maksad täna), osamakse ${euro(PAY.B.part)} + haldustasu ${euro(PAY.B.monthFee)} kuus. Makse iga kuu ${Number(B_DUE.slice(8))}. kuupäeval, esimene ${estDate(B_DUE, { case: 'l' })}.`,
     `**C · Maksa kolmes osas (e-pood):** 3 × ${euro(PAY.C.part)}: esimene täna, teine ${estDate(C_DUE[1], { case: 'l' })}, kolmas ${estDate(C_DUE[2], { case: 'l' })}. Lisatasu ei ole, kui maksad õigel ajal.`,
-    `**Võrdluseks — D · kasutatud masin** kuulutusteportaalis: ${euro(USED)}, garantiid ei ole.`,
+    `**Võrdluseks — D · kasutatud masin** kuulutusteportaalis: ${euro(USED)}, garantiid ei ole. **E · ootan:** praegu ei osta midagi (pesumaja maksab umbes 5 € korra eest).`,
     '*Väike kiri: Makse hilinemise korral arvestatakse viivist. Lepingu sõlmimisel kontrollitakse kliendi maksevõimet. Krediidi kulukuse määr: vt lepingut.*',
     `*${NOTE}*`,
   ].join('\n\n'),
@@ -252,7 +258,7 @@ const compare1 = purpose(teach(B.planning('016_d_compare', 'Mida raadio ütleb p
 const help1 = help('016_d_help', [
   'Otsi pakkumisest sõnu „lepingutasu”, „haldustasu”, „väike kiri”.',
   'Raadio: „ei tasu vaadata ainult intressi, vaid …”. Kas see arv on pakkumises?',
-  'Sinu palk tuleb praegu kuu esimesel päeval. Millal tuleb B makse?',
+  'Vaata pakkumist B: mis kuupäeval on makse? Võrdle seda palgapäevaga.',
 ]);
 const notice1 = block('016_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
@@ -295,7 +301,7 @@ const calc1 = purpose(block('016_p_calc', 'calc', 'blue', 'g_use', {
 const calcHelp1 = help('016_p_calchelp', [
   `B: ${euro(PRICE)} + ${euro(PAY.B.fee)} + ${comma(PAY.B.monthFee)} × ${PAY.B.months}.`,
   'C: kolm osa kokku on sama mis hind.',
-  'D: masin on odavam, aga garantiid ei ole. Mida see tähendab?',
+  'D: masin on odavam, aga garantiid ei ole. E: täna ei maksa midagi, aga pesu tuleb kuidagi pesta.',
 ]);
 const call1 = stage(purpose(teach(block('016_p_call', 'infogap', 'white', 'g_use', {
   title: 'Helista poe järelmaksu nõustajale.',
@@ -336,13 +342,13 @@ const newCaseTalk1 = purpose({ ...B.speaking('016_p_newcase_talk', 'Selgita Oleg
 'Ülekanne tunnis: teine ost ja teine pakkumine, sama oskus — hinda riski numbritega.');
 const crit1 = criteria('016_p_criteria', [
   { name: 'Arvutus', d0: 'Ma ei arvutanud kogusummat.', d1: 'Arvutasin osa viise.', d2: 'Arvutasin kõigi viiside kogusumma ja selle, mis säästudest alles jääb.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud nõustaja ega uue infoga.', d1: 'Märkasin uut infot, aga ei seostanud seda maksepäevaga.', d2: 'Võrdlesin maksepäeva ja palgapäeva ning põhjendasin oma valikut.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud nõustaja ega uue infoga.', d1: 'Märkasin uut infot, aga ei kontrollinud, mida see minu maksetega teeb.', d2: 'Kontrollisin uue info järgi oma makseid ja põhjendasin valikut.' },
   { name: 'Suhtlus', d0: 'Ma ei küsinud nõustajalt midagi.', d1: 'Küsisin ainult hinna kohta.', d2: 'Küsisin tegeliku hinna, hilinemise ja maksepäeva kohta.' },
   { name: 'Keel', d0: '-mine sõnu ei olnud.', d1: 'Osa -mine sõnu on õiged.', d2: 'Kasutasin õigesti „… korral”, „enne …-mist”, „pärast …-mist”.' },
 ]);
 const desk1 = answersAtHome('016_t_desk', 'Nõustaja vastused, uudis ja võti', [
   `Nõustaja (kaart B): järelmaksu (B) krediidi kulukuse määr on ${comma(KKM_B)} % aastas. Hilinemine: viivis ${LATE.perDay} % päevas, meeldetuletus ${euro(LATE.remind)}; kahe hilinenud makse järel võib pood nõuda kogu jäägi. Maksepäeva saab üks kord tasuta muuta (nt ${LATE.moveTo}. kuupäevale); jäägi võib tasuta ette maksta. Kolm osa (C): maksepäeva muuta ei saa, hilinemise tasu ${euro(LATE.partFee)}, ${LATE.inkasso} päeva pärast inkasso.`,
-  `Uudis: palk tuleb aprillist ${estDate(SALARY_NEW, { case: 'l' })}. B esimene makse ${estDate(B_DUE, { case: 'l' })} ja C teine osa ${estDate(C_DUE[1], { case: 'l' })} on enne palka — makse tuleb säästudest või tuleb maksepäev muuta (B).`,
+  `Uudis: alates aprillist tuleb palk 10. kuupäeval (esimest korda ${estDate(SALARY_NEW, { case: 'l' })}). B esimene makse ${estDate(B_DUE, { case: 'l' })} ja C teine osa ${estDate(C_DUE[1], { case: 'l' })} on enne palka — makse tuleb säästudest või tuleb maksepäev muuta (B).`,
   `Arvutus: kokku — ${keyLine(PAY_ROWS, 'total')}; säästudest alles täna — ${keyLine(PAY_ROWS, 'left')}.`,
   'Raadio: 1 haldustasu · 2 krediidi kulukuse määra · 3 kolmandal · 4 telefone · 5 viivist · 6 maksehäirete registrisse · 7 palgapäeva · 8 neljateistkümne päeva · 9 kogusumma · 10 ühe kuu.',
 ]);
@@ -368,7 +374,7 @@ const TEACHER_PAGE_1 = {
     '72–80: Analüüsi — какой совет коллеге о телефоне «за 0 €» точнее.',
     '80–90: Kontrolli — телевизор Олега, 2 минуты без бумаги → самооценка.',
   ],
-  sources: `L3: 1 haldustasu · 2 krediidi kulukuse määra · 3 kolmandal · 4 telefone · 5 viivist · 6 maksehäirete registrisse · 7 palgapäeva · 8 neljateistkümne päeva · 9 kogusumma · 10 ühe kuu. Расчёт: всего — ${keyLine(PAY_ROWS, 'total')} (B = ${PRICE} + ${PAY.B.fee} + ${comma(PAY.B.monthFee)} × ${PAY.B.months}); от сбережений сегодня остаётся — ${keyLine(PAY_ROWS, 'left')}. Переплата B — ${euro(payBy('extra').B)}. Карточка B: KKM рассрочки ${comma(KKM_B)} % в год (при «0 %»); просрочка — viivis ${LATE.perDay} % в день + напоминание ${euro(LATE.remind)}; после двух просрочек магазин может потребовать весь остаток; день платежа можно один раз бесплатно перенести (например, на ${LATE.moveTo}-е); досрочно — бесплатно. C: дату не переносят, штраф ${euro(LATE.partFee)}, через ${LATE.inkasso} дней — инкассо. Новость: зарплата с апреля 10-го → первый платёж B ${estDate(B_DUE)} и второй C ${estDate(C_DUE[1])} — до зарплаты. Все варианты A–D допустимы при обосновании: A — без долга, но остаётся ${euro(payBy('left').A)} (меньше одного месяца расходов — радио: буфер!); B — дороже на ${euro(payBy('extra').B)}, сильный ответ — перенести дату на ${LATE.moveTo}-е (если спросил); C — без переплаты, но ${euro(PAY.C.part)} в апреле и мае и второй платёж до зарплаты; D — дёшево, но без гарантии. Олег: 4 × 120 = 480 €, первый платёж сегодня, зарплата 15-го, а платежи каждые 30 дней — некоторые придут до зарплаты; сбережения 200 € = буфер на одну просрочку; засчитывайте «küsi, kas maksepäeva saab muuta».`,
+  sources: `L3: 1 haldustasu · 2 krediidi kulukuse määra · 3 kolmandal · 4 telefone · 5 viivist · 6 maksehäirete registrisse · 7 palgapäeva · 8 neljateistkümne päeva · 9 kogusumma · 10 ühe kuu. Расчёт: всего — ${keyLine(PAY_ROWS, 'total')} (B = ${PRICE} + ${PAY.B.fee} + ${comma(PAY.B.monthFee)} × ${PAY.B.months}); от сбережений сегодня остаётся — ${keyLine(PAY_ROWS, 'left')}. Переплата B — ${euro(payBy('extra').B)}. Карточка B: KKM рассрочки ${comma(KKM_B)} % в год (при «0 %»); просрочка — viivis ${LATE.perDay} % в день + напоминание ${euro(LATE.remind)}; после двух просрочек магазин может потребовать весь остаток; день платежа можно один раз бесплатно перенести (например, на ${LATE.moveTo}-е); досрочно — бесплатно. C: дату не переносят, штраф ${euro(LATE.partFee)}, через ${LATE.inkasso} дней — инкассо. Новость: зарплата с апреля 10-го → первый платёж B ${estDate(B_DUE)} и второй C ${estDate(C_DUE[1])} — до зарплаты. Все варианты A–D допустимы при обосновании: A — без долга, но остаётся ${euro(payBy('left').A)} (меньше одного месяца расходов — радио: буфер!); B — дороже на ${euro(payBy('extra').B)}, сильный ответ — перенести дату на ${LATE.moveTo}-е (если спросил); C — без переплаты, но ${euro(PAY.C.part)} в апреле и мае и второй платёж до зарплаты; D — дёшево, но без гарантии; E — ждать (прачечная ≈ 5 € за раз), сбережения 900 € — честный вариант «ei tea veel». Олег: 4 × 120 = 480 €, первый платёж сегодня, зарплата 15-го, а платежи каждые 30 дней — некоторые придут до зарплаты; сбережения 200 € = буфер на одну просрочку; засчитывайте «küsi, kas maksepäeva saab muuta».`,
   groups: 'Пара: A — покупатель, B — консультант (карточка в ключе), затем смена ролей (диван). Один на один: вы — консультант. Группа 3–4: консультант + два покупателя (B и C) + наблюдатель отмечает -mine формы.',
   errors: [
     '«Hilinemisel korral» — hilinemise korral (omastav + korral).',
@@ -397,16 +403,20 @@ const ARTICLE_17 = [
   'Automaatne pikendamine ei ole iseenesest halb. Kui teenust kasutatakse iga päev, säästab see aega ja närve: muusika ei katke ja kindlustus ei lõpe ootamatult. Probleem tekib siis, kui mugavusest saab harjumus maksta asjade eest, mida me ei märka. „Kõige kallim tellimus on see, mille olemasolu oled unustanud,” ütleb üks tarbijanõustaja. Kõige parem on teha otsus teadlikult: kas ma tõesti tahan seda teenust ka järgmisel aastal?',
 ];
 const recall2 = purpose(B.planning('017_d_recall', 'Kuidas sa pesumasina eest maksad?',
-  'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 16 ribaga „Minu otsus”.', ['Minu viis (A–D)', 'Kui palju kuus ja kokku?', 'Millal on esimene makse? Kas enne või pärast palka?'], 1),
+  'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 16 ribaga „Minu otsus”.', ['Minu viis (A–D)', 'Kui palju maksan kuus?', 'Kui palju maksan kokku?', 'Millal on esimene makse?'], 1),
 'Õpilane toob oma maksmise viisi peast — täna vaatab ta, mis veel igal kuul kontolt läheb.');
-const missed2 = missed('017', 16, `Pesumasin ${euro(PRICE)}: A kohe; B järelmaks 12 kuud (kokku ${euro(payBy('total').B)}, ${euro(payBy('month').B)} kuus, krediidi kulukuse määr ${comma(KKM_B)} %, maksepäeva saab üks kord muuta); C kolm osa à ${euro(PAY.C.part)}; D kasutatud masin ${euro(USED)}. Palk tuleb aprillist ${estDate(SALARY_NEW, { case: 'l' })}. Näide: „Võtsin järelmaksu ja muutsin maksepäeva ${LATE.moveTo}. kuupäevale.”`);
+const missed2 = missed('017', 16, `Pesumasin ${euro(PRICE)}: A kohe; B järelmaks 12 kuud (kokku ${euro(payBy('total').B)}, ${euro(payBy('month').B)} kuus, krediidi kulukuse määr ${comma(KKM_B)} %, maksepäeva saab üks kord muuta); C kolm osa à ${euro(PAY.C.part)}; D kasutatud masin ${euro(USED)}. Aprillist tuleb palk 10. kuupäeval. E: kui ootad, ei maksa sa praegu midagi ja säästud on alles (${euro(SAVINGS)}). Näide: „Võtsin järelmaksu ja muutsin maksepäeva ${LATE.moveTo}. kuupäevale.”`);
 const goal2 = block('017_d_goal', 'text', 'white', '', {
   heading: 'Mis kontolt veel läheb?',
   text: 'Pesumasina tõttu vaatasid üle oma pangaväljavõtte. Seal on korduvaid makseid, mida sa ei mäleta. Selgita välja, **mida sa iga kuu maksad, kui palju see aastas teeb ja millest saad loobuda**. Loe kõigepealt artiklit, siis väljavõtet.',
 });
 const read2 = block('017_d_article', 'text', 'white', '', {
   heading: 'Tasuta, kuni unustad',
-  text: [...ARTICLE_17, `*${NOTE}*`].join('\n\n'),
+  text: ARTICLE_17.slice(0, 4).join('\n\n'),
+});
+const read2b = block('017_d_article2', 'text', 'white', '', {
+  heading: 'Tasuta, kuni unustad (järg)',
+  text: [...ARTICLE_17.slice(4), `*${NOTE}*`].join('\n\n'),
 });
 const quiz2 = purpose(teach(B.choice('017_d_quiz', 'Vali õige vastus.', 'Loe artiklit. Vali iga küsimuse juures üks vastus kolmest.', [
   ['Mida märkavad paljud alles mitme kuu pärast?', 'makset, mida nad ei mäleta', 'et teenus on kallim', 'et prooviperiood oli lühem'],
@@ -428,7 +438,7 @@ const statement2 = block('017_d_statement', 'text', 'white', '', {
 }, 'half');
 const list2 = purpose(teach(B.planning('017_d_list', 'Mida ma maksan ja kasutan?',
   'Arutage paaris või õpetajaga iga rida: kas kasutan, kas vajan, mida pean artikli järgi kontrollima? Siis kirjuta.',
-  ['Kinoklubi: kasutan? vajan?', 'Jõusaal: kasutan? Mida lepingus kontrollida?', 'Telefoni lisakindlustus: kas on vaja?', 'Lugemisnurk: mida pean teada saama?'], 1),
+  ['Kinoklubi: kas kasutan seda piisavalt?', 'Jõusaal: mida pean lepingus kontrollima?', 'Telefoni lisakindlustus: kas seda on vaja?', 'Lugemisnurk: mida pean teada saama?'], 1),
 'Один на один: обсуждаете вы. Сильный ответ: зал — 1 раз в месяц за 35 € → проверить, продлевается ли договор (статья!), можно ли заморозить; страховка — телефону 3 года; Lugemisnurk — когда продлится и сколько стоит (неизвестно — узнать).'),
 'Õpilane seob artikli nõuanded oma väljavõttega — see on kõne ettevalmistus.');
 const help2 = help('017_d_help', [
@@ -441,7 +451,7 @@ const notice2 = block('017_d_notice', 'notice', 'white', 'g_notice', {
   lines: [
     '1) Tellimuse **pikendamine** toimub automaatselt. — **Pikendusest** teavitatakse e-kirjaga.',
     '2) **Tellimine** on lihtne. — Mul on kolm **tellimust**.',
-    '3) Lepingu **lõpetamine** on tasuta. — Leping **lõpeb** 31. märtsil.',
+    '3) **Teavitamine** on firma kohustus. — Sain **teavituse** e-kirjaga.',
     'Kumb sõna on tegevus (protsess), kumb asi või tulemus? Kumba saab lugeda: üks, kaks, kolm?',
   ].join('\n'),
 }, 'half');
@@ -451,15 +461,15 @@ const rule2 = block('017_d_rule', 'hints', 'white', '', {
     '**-mine** = tegevus, protsess: pikenda**mine**, telli**mine**, lõpeta**mine**, tühista**mine**. Mitmust tavaliselt ei ole.',
     '**-us** = tulemus või asi: pikend**us**, tellim**us**, kohust**us**, teavit**us**. Saab lugeda: kaks tellimust, kolm pikendust.',
     'Käänded: tellimus → tellimuse → tellimust (mitmus tellimused). Pikendus → pikenduse → pikendust.',
-    'Vene keeles: *продление (процесс) — продление (факт, само продление) · оформление подписки — подписка*',
+    'Vene keeles: *продлевание (процесс) — продление (результат) · оформление подписки — подписка*',
   ],
 }, 'half');
 const mine2 = purpose(B.planning('017_d_mine', 'Minu laused.', 'Kirjuta kolm lauset oma tellimuste kohta: üks -mine sõnaga ja kaks -us sõnaga.',
-  ['… -mine …', 'Mul on … tellimust / kohustus …', 'Pikendusest / teavitusest …'], 1),
+  ['… -mine …', 'Mul on … tellimust.', 'Pikendusest teavitatakse …'], 1),
 'Õpilane eristab tegevust ja tulemust oma tellimuste peal — sõnad lähevad kõnesse ja kirja.');
 const calc2 = purpose(block('017_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Kui palju tellimused aastas maksavad?',
-  instruction: 'Arvuta iga tellimuse kohta: kui palju see maksab aastas (× 12) ja kui palju säästad, kui lõpetad selle aprillist detsembrini (× 9).',
+  instruction: 'Arvuta iga tellimuse kohta: kui palju see maksab aastas (× 12) ja esialgne sääst aprillist detsembrini (× 9), kui aprillist enam maksma ei pea. Pärast kõnet kontrolli.',
   columns: Object.values(SUBS).map((s) => s.name),
   rows: [{ label: 'Kuus', values: Object.keys(SUBS).map((k) => subBy('month')[k]), unit: '€' }],
   ask: [
@@ -482,7 +492,7 @@ const twist2 = block('017_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
   lockText: 'Ava alles pärast kõnet jõusaaliga.',
   from: BOOK.name,
-  text: `„Teie aastatellimus pikeneb automaatselt **${estDate(BOOK.renew, { case: 'l' })}**. Kaardilt võetakse **${euro(BOOK.year)}**. Kui soovite loobuda, tühistage tellimus enne ${estDate(BOOK.renew, { case: 't' })} kontol „Seaded → Tellimus”.” Mitu päeva sul on? Mida teed?`,
+  text: `„Teie aastatellimus pikeneb automaatselt **${estDate(BOOK.renew, { case: 'l' })}**. Kaardilt võetakse **${euro(BOOK.year)}**. Kui soovite loobuda, tühistage tellimus **hiljemalt ${estDate(isoPlus(BOOK.renew, -1), { case: 'l' })}** kontol „Seaded → Tellimus”.” Mis kuupäevaks pead tegutsema? Mida teed?`,
 });
 const choice2 = purpose(block('017_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Mida teen oma tellimustega?',
@@ -519,8 +529,8 @@ const crit2 = criteria('017_p_criteria', [
 ]);
 const desk2 = answersAtHome('017_t_desk', 'Teenindaja vastused, uudis ja võti', [
   `Teenindaja (kaart B): leping kestis ${estDate(GYM.end, { case: 'ni' })}; ${GYM.notice} päeva etteteatamise viimane päev oli ${estDate(GYM_LAST)}, nii et leping pikenes. Pikendatud lepingu saab lõpetada ühe kuu etteteatamisega: kui teatad ${estDate(DAY[17], { case: 'l' })}, lõpeb leping ${estDate(GYM_ENDS, { case: 'l' })}, aprilli makse (${euro(SUBS.V.month)}) tuleb tasuda. Külmutamine kuni ${GYM.freezeMonths} kuud, ${euro(GYM.freezeFee)} kuus. Päevapilet ${euro(GYM.dayPass)}.`,
-  `Uudis: ${BOOK.name} pikeneb ${estDate(BOOK.renew, { case: 'l' })}, ${euro(BOOK.year)} (kuus umbes ${euro(BOOK_MONTH)}). Tühistada tuleb enne ${estDate(BOOK.renew, { case: 't' })}.`,
-  `Arvutus: aastas — ${Object.keys(SUBS).map((k) => `${SUBS[k].name} ${euro(subBy('year')[k])}`).join(', ')}; kokku ${euro(SUBS_YEAR)} (peaaegu pesumasina hind). Säästan aprillist detsembrini — ${Object.keys(SUBS).map((k) => `${SUBS[k].name} ${euro(subBy('rest')[k])}`).join(', ')}.`,
+  `Uudis: ${BOOK.name} pikeneb ${estDate(BOOK.renew, { case: 'l' })}, ${euro(BOOK.year)} (kuus umbes ${euro(BOOK_MONTH)}). Tühistada tuleb hiljemalt ${estDate(isoPlus(BOOK.renew, -1), { case: 'l' })}.`,
+  `Arvutus: aastas — ${Object.keys(SUBS).map((k) => `${SUBS[k].name} ${euro(subBy('year')[k])}`).join(', ')}; kokku ${euro(SUBS_YEAR)} (peaaegu pesumasina hind). Säästan aprillist detsembrini — ${Object.keys(SUBS).map((k) => `${SUBS[k].name} ${euro(subBy('rest')[k])}`).join(', ')} (jõusaal: aprill tuleb veel maksta → tegelikult ${euro(sum(subBy('rest').V, -SUBS.V.month))}).`,
   `Kõik neli tellimust kuus kokku: ${euro(SUBS_MONTH)}. See arv on tunnis 18 eelarves.`,
   'Artikkel: 1 makset, mida nad ei mäleta · 2 paljud kliendid ei lõpeta tellimust ise · 3 otsus jääb kehtima, kui inimene midagi ei tee · 4 kui tellimine on lihtne, aga lõpetamine keeruline · 5 lugeda, millal ja kuidas leping pikeneb · 6 leping võib pikeneda veel aastaks · 7 harjumus maksta asjade eest, mida me ei märka.',
 ]);
@@ -588,11 +598,13 @@ const budget3 = block('018_d_budget', 'text', 'white', '', {
     `*${NOTE}*`,
   ].join('\n\n'),
 }, 'half');
-const chart3 = B.chart('018_d_chart', 'Küsitlus: kuidas kataksid ootamatu 500-eurose kulu? (%)', {
+const chartSpec3 = (id) => B.chart(id, 'Küsitlus: kuidas kataksid ootamatu 500-eurose kulu? (%)', {
   kind: 'bar', unit: '%', series: ['18–34 a.', '35–64 a.'],
   rows: SURVEY.map((r) => `${r.label} | ${r.young} | ${r.older}`),
   source: `Küsitlus (õppenäide), 1 000 vastajat. ${SURVEY.map((r) => `${r.label}: ${r.young} % / ${r.older} %`).join(' · ')}.`,
 });
+const chart3 = chartSpec3('018_d_chart');
+const chartHome3 = chartSpec3('018_t_chart'); // the W2a source again on the home sheet
 const chartTask3 = purpose(teach(B.planning('018_d_charttask', 'Mida joonis näitab?',
   'Arutage paaris või õpetajaga: mis on joonisel kõige tähtsam, kuidas rühmad erinevad ja kuhu kuulud sina? Siis kirjuta.',
   ['Kõige tähtsam (üks lause)', 'Suurim erinevus noorte ja vanemate vahel', 'Mis üllatas?', 'Kuidas mina kataksin 500 eurot?'], 1),
@@ -607,41 +619,42 @@ const notice3 = block('018_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
     '1) Noored **laenavad** sagedamini perelt. — Perelt **laenamine** on noorte seas sagedasem.',
-    '2) Inimesed **kasutavad** järelmaksu rohkem. — Järelmaksu **kasutamine** on **kasvanud**.',
-    '3) Vanemad **säästavad** rohkem. — Vanemate **säästmine** on tavalisem.',
+    '2) Noored **kasutavad** järelmaksu sagedamini. — Järelmaksu **kasutamine** on noorte seas **sagedasem**.',
+    '3) Vanemad **maksavad** sagedamini säästudest. — Säästudest **maksmine** on vanemate seas tavalisem.',
     'Kumb lause sobib kokkuvõttesse? Mis on lause alus vasakul ja paremal? Mis juhtub tegusõna sihitisega (järelmaksu)?',
   ].join('\n'),
 }, 'half');
 const rule3 = block('018_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
-    '**Nominaalstiil:** tegevusest saab lause alus: inimesed kasutavad järelmaksu → järelmaksu **kasutamine** kasvab.',
+    '**Nominaalstiil:** tegevusest saab lause alus: noored kasutavad järelmaksu → järelmaksu **kasutamine** on noorte seas sagedasem.',
     'Tegija läheb omastavasse või ära: vanemad säästavad → **vanemate** säästmine; sihitis jääb ette omastavasse: järelmaksu kasutamine.',
-    'Kokkuvõtte verbid: kasvama, vähenema, olema sagedasem / tavalisem, moodustama (… protsenti).',
-    'Vene keeles: *использование рассрочки выросло · сбережения у старших встречаются чаще*',
+    'Kokkuvõtte sõnad: olema sagedasem või tavalisem, moodustama (… protsenti), võrreldes (millega); aja jooksul: kasvama, vähenema.',
+    'Vene keeles: *рассрочкой чаще пользуются молодые · платить из сбережений привычнее старшим*',
   ],
 }, 'half');
 const mine3 = purpose(B.planning('018_d_mine', 'Minu laused.', 'Kirjuta joonise kohta kolm lauset nominaalstiilis (-mine sõna lause alusena).',
-  ['… -mine on …', '… -mine on kasvanud / vähenenud …', 'Võrreldes … on … -mine …'], 1),
+  ['… -mine on …', 'Võrreldes … on … -mine …', '… -mine moodustab … protsenti'], 1),
 'Õpilane harjutab kokkuvõtte keelt — laused lähevad koduse W2a teksti.');
 const calc3 = purpose(block('018_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Kui palju mul aprillis üle jääb?',
-  instruction: `Veerg = sinu valik tunnis 16. Arvesta praegu kõiki nelja tellimust (${euro(SUBS_MONTH)}). Vaba raha = sissetulek − püsikulud − tellimused − pesumasina makse.`,
+  instruction: `Veerg = sinu valik tunnis 16. Arvesta praegu kõiki nelja tellimust (${euro(SUBS_MONTH)}; Lugemisnurga aastamaks on jagatud 12 kuuga). Vaba raha = sissetulek − püsikulud − tellimused − pesumasina makse.`,
   columns: Object.keys(PAY),
   rows: [
     { label: 'Sissetulek', values: Object.keys(PAY).map(() => BUDGET.income), unit: '€' },
     { label: 'Püsikulud', values: Object.keys(PAY).map(() => FIXED), unit: '€' },
     { label: 'Tellimused', values: Object.keys(PAY).map(() => SUBS_MONTH), unit: '€' },
     { label: 'Pesumasina makse aprillis', values: Object.keys(PAY).map((k) => budBy('april')[k]), unit: '€' },
+    { label: 'Säästud pärast märtsi ostu', values: Object.keys(PAY).map((k) => payBy('left')[k]), unit: '€' },
   ],
   ask: [
     { key: 'free', label: 'Vaba raha aprillis', answers: Object.keys(PAY).map((k) => budBy('free')[k]), unit: '€' },
-    { key: 'may', label: 'Säästud mai lõpus (pärast pesumasina makseid aprillis ja mais)', answers: Object.keys(PAY).map((k) => budBy('may')[k]), unit: '€' },
+    { key: 'may', label: 'Säästukonto mai lõpus (ainult pesumasina maksed, vaba raha ei lisa)', answers: Object.keys(PAY).map((k) => budBy('may')[k]), unit: '€' },
   ],
   unit: '',
 }), 'Õpilane arvutab oma vaba raha ja puhvri iga haru kohta — sellega läheb ta Kaidoga rääkima.');
-const myCalc3 = purpose(B.planning('018_p_mine', 'Minu arvud.', `Võta oma veerg. Kui lõpetasid tunnis 17 tellimusi, liida vahe vabale rahale. Mis juhtub, kui sissetulek väheneb ${DROP} %?`,
-  ['Minu vaba raha kuus (pärast tellimuste otsust)', `Kui sissetulek väheneb ${DROP} %: vaba raha või puudu …`, 'Mu säästud mai lõpus'], 1),
+const myCalc3 = purpose(B.planning('018_p_mine', 'Minu arvud.', `Võta oma veerg. Kui lõpetasid tunnis 17 tellimusi, liida nende kuuhind vabale rahale (Lugemisnurk: ${comma(BOOK_MONTH)} €). Mis juhtub, kui sissetulek väheneb ${DROP} %?`,
+  ['Minu vaba raha kuus (pärast tellimuste otsust)', `Kui sissetulek väheneb ${DROP} %: vaba raha või puudu …`, 'Minu säästud mai lõpus'], 1),
 'Õpilane paneb kokku oma päris arvu: haru tunnist 16 + otsus tunnist 17 + riskistsenaarium.');
 const kaidoTalk3 = stage(purpose(teach(block('018_p_kaido', 'infogap', 'white', 'g_use', {
   title: 'Räägi vend Kaidoga.',
@@ -676,7 +689,7 @@ const analyse3 = stage(purpose(block('018_p_analyse', 'decision', 'blue', 'g_use
   instruction: 'Kaks õppijat kirjutasid joonise „Kuidas kataksid ootamatu 500-eurose kulu?” kohta kokkuvõtte algust. Kumb vastab paremini kirjutamise 2. ülesandele (W2a)?',
   options: [
     { id: '1', label: '„Säästudest 38 ja 55. Perelt 25 ja 12. Järelmaks 19 ja 10. Krediitkaart 6 ja 11. Ei saaks 12 ja 12. Minu arvates on see huvitav.”' },
-    { id: '2', label: '„Joonis näitab, et enamik inimesi kataks ootamatu kulu säästudest, kuid noorte seas on see tunduvalt harvem (38 % võrreldes 55 %-ga). Noored laenavad seevastu kaks korda sagedamini perelt. Murettekitav on, et mõlemas rühmas ei saaks iga kaheksas maksta. Minu arvates …”' },
+    { id: '2', label: '„Mõlemas vanuserühmas on kõige levinum lahendus säästude kasutamine: seda eelistaks 38 % noorematest ja 55 % vanematest vastajatest. Noored laenavad seevastu kaks korda sagedamini perelt. Murettekitav on, et mõlemas rühmas ei saaks iga kaheksas maksta. Minu arvates …”' },
   ],
   askBackup: false, reasonPrompt: 'Mis on teises tekstis olemas (peamine, võrdlus, kommentaar)? Kirjuta joonise kohta üks oma lause nominaalstiilis.', minWords: 20, carry: '',
 }), 'Õpilane näeb W2a kokkuvõtte osi: peamine → võrdlus → kommentaar, mitte arvude loetelu.'), 6, 18, 'Analüüsi ja kontrolli');
@@ -697,7 +710,7 @@ const desk3 = answersAtHome('018_t_desk', 'Kaido vastused, uudis ja võti', [
   `Arvutus (kõik neli tellimust): vaba raha aprillis — ${keyLine(BUDGET_ROWS, 'free')}; säästud mai lõpus — ${keyLine(BUDGET_ROWS, 'may')}.`,
   `Kui sissetulek väheneb ${DROP} % (${euro(BUDGET.income * DROP / 100)} vähem): vaba raha — ${keyLine(BUDGET_ROWS, 'lowFree')} (miinus = puudu).`,
 ]);
-const summary3 = purpose(B.examWriting('018_t_summary', 'Kirjutamine 2: kokkuvõte andmetest.', 'Kirjuta ilma näidiseta, umbes 180 sõna. Kasuta tunni joonist.', 'kokkuvote', {
+const summary3 = purpose(B.examWriting('018_t_summary', 'Kirjutamine 2: kokkuvõte andmetest.', 'Kirjuta ilma näidiseta, umbes 180 sõna. Kasuta lehe alguses olevat joonist.', 'kokkuvote', {
   situation: 'Kohalik ajaleht kogub lugejate arvamusi rubriiki „Rahakott”. Kirjuta joonise „Kuidas kataksid ootamatu 500-eurose kulu?” põhjal kokkuvõte ja oma kommentaar.',
   points: ['kirjuta, mis on joonisel kõige tähtsam', 'võrdle noori ja vanemaid kahe-kolme arvuga', 'selgita, mis võiks olla erinevuse põhjus', 'kirjuta oma arvamus ja üks ettepanek'],
   words: [160, 200],
@@ -736,13 +749,13 @@ const TEACHER_PAGE_3 = {
 // ==== LESSON 19 „Laen või ootamine?” — the offers, two loans, the bank's adviser; final: my advice for the mother =======
 const L4 = 'b2v7-019';
 const MOTHER_19 = 'Tere, kallis! Käisin eile pangas ja vaatasin internetis ka seda laenu, mida mulle pakuti. Ausalt, ma ei saa aru, kumb on parem. Ilma autota ma tööle ei jõua, sest esimene buss läheb alles kell seitse nelikümmend. Palun vaata pakkumised üle ja ütle mulle pühapäevaks, mida sa arvad. Ma ei taha teile koormaks olla.';
-const recall4 = purpose(B.planning('019_d_recall', 'Kuidas sa emat aitad?',
-  'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 18 ribaga „Minu otsus”.', ['Minu valik (A–D)', 'Mis on ema olukord (auto, palk, säästud)?', 'Mida Kaido annab? Mida mina annan?'], 1),
+const recall4 = purpose(B.planning('019_d_recall', 'Kuidas sa ema aitad?',
+  'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 18 ribaga „Minu otsus”.', ['Minu valik (A–D)', 'Ema netopalk (€)', 'Ema säästud (€)', 'Mida Kaido annab?', 'Mida mina annan?'], 1),
 'Õpilane toob ema numbrid ja oma abi peast — täna võrdleb ta laenupakkumisi.');
-const missed4 = missed('019', 18, `Ema auto ei läinud ülevaatusest läbi: remont umbes ${euro(MOTHER.repair)}, kasutatud auto umbes ${euro(MOTHER.car)}. Ema netopalk ${euro(MOTHER.income)}, säästud ${euro(MOTHER.savings)}; töö algab kell ${MOTHER.work}, esimene buss kell ${MOTHER.bus}. Kaido annab ${euro(KAIDO.give)} kuus. Pank pakub emale eelnevalt kinnitatud laenu. Näide: „Mina saan anda 50 € kuus, aga enne tahan pakkumised üle vaadata.”`);
+const missed4 = missed('019', 18, `Ema auto ei läinud ülevaatusest läbi: remont umbes ${euro(MOTHER.repair)}, kasutatud auto umbes ${euro(MOTHER.car)}. Ema netopalk ${euro(MOTHER.income)}, säästud ${euro(MOTHER.savings)}; töö algab kell ${MOTHER.work}, esimene buss kell ${MOTHER.bus}. Kaido annab ${euro(KAIDO.give)} kuus. Näide: „Annan 50 € kuus, aga enne vaatan pakkumised üle.”`);
 const goal4 = block('019_d_goal', 'text', 'white', '', {
   heading: 'Laen või ootamine?',
-  text: 'Ema vajab autot, et tööle jõuda. Pühapäeval otsustab pere, mida teha. Sina vaatad pakkumised üle: **kui palju iga võimalus tegelikult maksab, kes kannab riski ja mis juhtub, kui midagi muutub**. Kuula ema sõnumit, siis loe pakkumisi.',
+  text: `Ema vajab autot, et tööle jõuda. Ema tahab sinu arvamust pühapäevaks; pere teeb lõpliku otsuse ${estDate('2027-04-04', { case: 'l' })}. Sina vaatad pakkumised üle: **kui palju iga võimalus tegelikult maksab, kes kannab riski ja mis juhtub, kui midagi muutub**. Kuula ema sõnumit, siis loe pakkumisi.`,
 });
 const mother4 = block('019_d_mother', 'chat', 'white', 'g_read', {
   title: 'Ema saatis häälsõnumi.', app: 'Sõnumid', me: 'me',
@@ -753,16 +766,16 @@ const mother4 = block('019_d_mother', 'chat', 'white', 'g_read', {
 const offers4 = block('019_d_offers', 'text', 'white', '', {
   heading: 'Neli võimalust',
   text: [
-    `**A · ${LOANS.L1.label}:** ${euro(LOANS.L1.amount)}, ${LOANS.L1.months} kuud, intress ${comma(LOANS.L1.rate)} %, lepingutasu ${euro(LOANS.L1.fee)}. Kuumakse ${euro(loanBy('month').L1)}. „Auto laenu tingimused vaatame üle teie pangakontori kohtumisel.”`,
+    `**A · ${LOANS.L1.label}:** ${euro(LOANS.L1.amount)}, ${LOANS.L1.months} kuud, intress ${comma(LOANS.L1.rate)} %, lepingutasu ${euro(LOANS.L1.fee)}. Kuumakse ${euro(loanBy('month').L1)}. „Autolaenu tingimused vaatame üle teie pangakontori kohtumisel.”`,
     `**B · ${LOANS.L2.label} (eelnevalt kinnitatud):** ${euro(LOANS.L2.amount)}, ${LOANS.L2.months} kuud, intress ${comma(LOANS.L2.rate)} %, lepingutasu 0 €. Kuumakse ${euro(loanBy('month').L2)}. „Raha kohe kontole!”`,
     `**C · Odavam auto ilma laenuta:** vanem auto umbes ${euro(CHEAP)}. Raha: ema säästud + pere abi ühe korraga.`,
     `**D · Kogume ja ootame:** ${WAIT.months} kuud paneb ema kõrvale ${euro(WAIT.mother)} ja Kaido ${euro(KAIDO.give)} kuus. Vahepeal sõidab ema bussi ja taksoga (umbes ${euro(WAIT.taxi)} kuus lisakulu).`,
     `*${NOTE}*`,
   ].join('\n\n'),
 }, 'half');
-const weigh4 = purpose(teach(B.planning('019_d_weigh', 'Mis on iga võimaluse pluss ja risk?',
-  'Arutage paaris või õpetajaga iga võimalust: mis on pluss, mis on risk ja mida pead pangast veel küsima? Siis kirjuta.',
-  ['A · pluss / risk', 'B · pluss / risk', 'C · pluss / risk', 'D · pluss / risk', 'Mida küsin pangast?'], 1),
+const weigh4 = purpose(teach(B.table('019_d_weigh', 'Mis on iga võimaluse pluss ja risk?',
+  'Arutage paaris või õpetajaga iga võimalust. Siis kirjuta tabelisse pluss ja risk. Viimasele reale kirjuta, mida pead pangast veel küsima.',
+  'Võimalus, Pluss, Risk', ['A · autolaen |  | ', 'B · väikelaen |  | ', 'C · odavam auto |  | ', 'D · ootame |  | ', 'Mida küsin pangast? |  | ']),
 'Один на один: обсуждаете вы. Сильный ответ: A — низкий процент, но 4 года и «условия на встрече» (что за условия? — спросить); B — быстро, но дорого; C — без долга, но старая машина может сломаться; D — без долга, но 10 месяцев без машины и такси. Вопросы в банк: дополнительные расходы, кто отвечает, что если доход упадёт.'),
 'Õpilane kaalub nelja võimalust ja kirjutab üles, mida pangast küsida — see on kõne ettevalmistus.');
 const help4 = help('019_d_help', [
@@ -773,7 +786,7 @@ const help4 = help('019_d_help', [
 const notice4 = block('019_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
-    '1) Laenutaotluse **esitamine** on tasuta. — **Kui esitad** laenutaotluse, see ei maksa midagi.',
+    '1) Laenutaotluse **esitamine** on tasuta. — **Kui esitad** laenutaotluse, ei maksa see midagi.',
     '2) Lepingu **sõlmimiseks** on vaja isikut tõendavat dokumenti. — **Et sõlmida** leping, on vaja ID-kaarti.',
     '3) **Maksete hilinemise korral** saadetakse meeldetuletus. — **Kui maksad hiljem**, saadetakse meeldetuletus.',
     'Kumb lause on pangalehel, kumb sinu sõnumis emale? Mida pead tegema, et pangalause emale lihtsaks teha?',
@@ -815,7 +828,7 @@ const calcHelp4 = help('019_p_calchelp', [
 const bank4 = stage(purpose(teach(block('019_p_bank', 'infogap', 'white', 'g_use', {
   title: 'Helista panga laenunõustajale.',
   instruction: 'Õpetaja annab ühele teist nõustaja kaardi B. Ära näita oma kaarti. Individuaaltunnis on nõustaja õpetaja. Seejärel vahetage rollid.',
-  roleA: 'Sa helistad ema eest (ema on lubanud). **Sinu eesmärk:** saada teada, mis on laenu tegelik kuukulu peale kuumakse, kes vastutab, kui ema ei saa maksta, ja mis saab, kui ema sissetulek väheneb. Küsi ka laenu varem tagasimaksmise kohta. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina nõustaja. Klient küsib remondilaenu kohta. Sinu kaart: remondilaen kuni 10 000 €, käendajat ei ole vaja, tasu 1 % summast. Vasta ainult sellele, mida küsitakse.',
+  roleA: 'Sa helistad ema eest (ema on lubanud). **Sinu eesmärk:** saada teada, mis on laenu tegelik kuukulu lisaks kuumaksele, kes vastutab, kui ema ei saa maksta, ja mis saab, kui maksmine muutub raskeks. Küsi ka laenu varem tagasimaksmise kohta. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina nõustaja. Klient küsib remondilaenu kohta. Sinu kaart: remondilaen kuni 10 000 €, käendajat ei ole vaja, tasu 1 % summast. Vasta ainult sellele, mida küsitakse.',
   roleB: `Sa oled panga laenunõustaja. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Autolaenu (A) puhul on kohustuslik kaskokindlustus, umbes **${euro(KASKO)} kuus**. Kui laenaja netosissetulek on alla **${euro(GUARANTOR_BELOW)}**, on vaja **käendajat**: käendaja peab maksma, kui laenaja ei maksa. Kõigi laenude kuumaksed kokku võivad olla kuni **${MAX_SHARE} %** netosissetulekust. Autolaenu ennetähtaegsel tagastamisel tasu ${EARLY_FEE} % tagastatavast summast. Väikelaen (B) ei vaja käendajat ega kindlustust ja selle võib tasuta varem tagasi maksta. Kui sissetulek väheneb, võib paluda maksepuhkust kuni 3 kuud, aga intress jookseb edasi.\n\n**Rollivahetus:** nüüd oled sina klient. Sa tahad vannitoa remondiks laenu 10 000 €. Küsi, kas on vaja käendajat ja mis on tasu.`,
   foundPrompt: 'Helistaja: mida sa nõustajalt teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe nõustaja vastuseid töölehelt „Kodus”.',
@@ -829,7 +842,7 @@ const twist4 = block('019_p_twist', 'twist', 'white', 'g_read', {
 });
 const advice4 = purpose(block('019_p_advice', 'decision', 'blue', 'g_use', {
   title: 'Mida ma emale soovitan?',
-  instruction: 'Arvesta arvutuse, nõustaja vastuste ja uue infoga (paberil loeb õpetaja uudise ette). Mida soovitad?',
+  instruction: 'Arvesta arvutuse, nõustaja vastuste ja uue infoga (paberil loeb õpetaja uudise ette). C: arvuta, kui palju raha jääb puudu. D: arvuta kogumine ja taksokulu. Mida soovitad?',
   options: [
     { id: 'A', label: `A · ${LOANS.L1.label}` },
     { id: 'B', label: `B · ${LOANS.L2.label}` },
@@ -837,7 +850,7 @@ const advice4 = purpose(block('019_p_advice', 'decision', 'blue', 'g_use', {
     { id: 'D', label: 'D · Kogume raha ja ootame' },
   ],
   askBackup: true,
-  reasonPrompt: 'Kirjuta 4–5 lauset: kui palju see emale kuus tegelikult maksab, mitu protsenti see on tema palgast praegu ja septembrist, kes kannab riski ja mida teevad Kaido ja sina.',
+  reasonPrompt: 'Kirjuta 4–5 lauset: kui palju see emale kuus tegelikult maksab, mitu protsenti see on tema palgast (ka uue info järgi), kes kannab riski ja mida teevad Kaido ja sina.',
   minWords: 50, carry: 'soovitus emale', carryLabel: 'Minu soovitus → tund 20',
 }), 'Õpilane annab soovituse numbrite ja riski põhjal; iga põhjendatud variant on lubatud.');
 const analyse4 = stage(purpose(block('019_p_analyse', 'decision', 'blue', 'g_use', {
@@ -856,8 +869,8 @@ const newCaseTalk4 = purpose({ ...B.speaking('019_p_newcase_talk', 'Selgita Oleg
 'Ülekanne tunnis: teine laen, sama oskus — kogukulu, risk ja alternatiiv.');
 const crit4 = criteria('019_p_criteria', [
   { name: 'Arvutus', d0: 'Ma ei arvutanud laenu kogukulu.', d1: 'Arvutasin kogukulu, aga ei võrrelnud seda palgaga.', d2: 'Arvutasin kogukulu, enammakse ja osakaalu ema palgast.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud nõustaja ega uue infoga.', d1: 'Märkasin uut infot, aga ei arvutanud uuesti.', d2: 'Arvutasin uue palgaga uuesti ja põhjendasin soovitust.' },
-  { name: 'Suhtlus', d0: 'Ma ei küsinud nõustajalt midagi.', d1: 'Küsisin ainult kuumakse kohta.', d2: 'Küsisin lisakulude, vastutuse ja sissetuleku vähenemise kohta.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud nõustaja ega uue infoga.', d1: 'Märkasin uut infot, aga ei arvutanud uuesti.', d2: 'Arvutasin uue info järgi uuesti ja põhjendasin soovitust.' },
+  { name: 'Suhtlus', d0: 'Ma ei küsinud nõustajalt midagi.', d1: 'Küsisin ainult kuumakse kohta.', d2: 'Küsisin lisakulude, vastutuse ja selle kohta, mis saab, kui maksmine muutub raskeks.' },
   { name: 'Keel', d0: 'Panga lauseid ma lihtsaks ei teinud.', d1: 'Osa lauseid muutsin.', d2: 'Muutsin nominaalstiili õigesti kui- ja et-lauseteks.' },
 ]);
 const desk4 = answersAtHome('019_t_desk', 'Nõustaja vastused, uudis ja võti', [
@@ -865,7 +878,7 @@ const desk4 = answersAtHome('019_t_desk', 'Nõustaja vastused, uudis ja võti', 
   `Uudis: ema palk septembrist ${euro(MOTHER.incomeAfter)}.`,
   `Arvutus: kokku tagasi — ${keyLine(LOAN_ROWS, 'total').replace('L1', 'autolaen').replace('L2', 'väikelaen')}; enammakse — ${keyLine(LOAN_ROWS, 'over').replace('L1', 'autolaen').replace('L2', 'väikelaen')}.`,
   `Osakaal ema palgast: autolaen ${comma(loanBy('share').L1)} % (septembrist ${comma(loanBy('shareAfter').L1)} %), koos kaskoga septembrist ${euro(L1_REAL)} = ${comma(L1_REAL_SHARE)} %; väikelaen ${comma(loanBy('share').L2)} % (septembrist ${comma(loanBy('shareAfter').L2)} %). Kõik on alla ${MAX_SHARE} %, aga varu jääb vähem.`,
-  `C ja D: odavam auto ${euro(CHEAP)} = ema säästud ${euro(MOTHER.savings)} + pere ${euro(CHEAP - MOTHER.savings)} ühe korraga. Ootamine: ${WAIT.months} kuuga ${euro(WAIT_SUM)} (koos ema säästudega), vahepeal taksokulu umbes ${euro(WAIT.months * WAIT.taxi)}.`,
+  `C ja D: odavam auto ${euro(CHEAP)} = ema säästud ${euro(MOTHER.savings)} + pere ${euro(CHEAP - MOTHER.savings)} ühe korraga. Ootamine: ${WAIT.months} kuuga ${euro(WAIT_SUM)} (koos ema säästudega) — sellest piisab odavamale autole, mitte ${euro(MOTHER.car)} autole; vahepeal taksokulu umbes ${euro(WAIT.months * WAIT.taxi)}.`,
 ]);
 const sms4 = purpose(B.writing('019_t_sms', 'Sõnum emale.',
   'Kirjuta emale 6–8 lausega lihtsas keeles: mis on võimalused, kui palju need tegelikult maksavad, mis on risk ja mida sina soovitad. Kasuta kui- ja et-lauseid, mitte panga keelt.',
@@ -909,12 +922,12 @@ const TEACHER_PAGE_4 = {
 const L5 = 'b2v7-020';
 const KAIDO_20 = 'Tere! Pühapäeval kell kolm istume emaga maha ja otsustame lõpuks ära. Ema tahab, et me kaks jõuaksime enne ühisele seisukohale, sest ta ei taha meie vahel valida. Mõtle oma argumendid läbi. Ütlen ausalt: ma ei ole sinuga ilmselt nõus. Aga küll me kokkuleppe leiame.';
 const recall5 = purpose(B.planning('020_d_recall', 'Mida sa emale soovitad?',
-  'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 19 ribaga.', ['Minu soovitus (A–D)', 'Kuumakse koos kuludega ja % ema palgast septembrist', 'Kõige suurem risk'], 1),
+  'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 19 ribaga.', ['Minu soovitus (A–D)', 'Kuumakse koos kuludega (€)', 'Osakaal ema palgast septembrist (%)', 'Kõige suurem risk'], 1),
 'Õpilane toob oma soovituse ja numbrid peast — täna kaitseb ta seda arutelus.');
 const missed5 = missed('020', 19, `Ema vajab autot (töö kell ${MOTHER.work}, buss kell ${MOTHER.bus}); palk ${euro(MOTHER.income)}, septembrist ${euro(MOTHER.incomeAfter)}; säästud ${euro(MOTHER.savings)}. A autolaen: ${euro(loanBy('month').L1)} kuus, ${LOANS.L1.months} kuud, enammakse ${euro(loanBy('over').L1)}; lisaks kasko ${euro(KASKO)} kuus ja käendaja (sina või Kaido). B väikelaen: ${euro(loanBy('month').L2)} kuus, ${LOANS.L2.months} kuud, enammakse ${euro(loanBy('over').L2)}, käendajat ei ole. C odavam auto ${euro(CHEAP)} ilma laenuta. D ${WAIT.months} kuud kogumist, vahepeal takso. Näide: „Soovitan odavamat autot, sest septembrist on ema palk väiksem.”`);
 const goal5 = block('020_d_goal', 'text', 'white', '', {
   heading: 'Kaitse: pere otsus',
-  text: 'Täna arutad nagu Harno B2 rääkimise 2. osas: kõigepealt vastad eksamineerija küsimustele, siis jõuate paarilisega argumendikaartide abil **ühisele otsusele: kas ema võtab laenu**. Kodus kirjutad taimeriga andmete kokkuvõtte. Kuula Kaido sõnumit ja vaata fakte.',
+  text: `Pere teeb lõpliku otsuse pühapäeval, ${estDate('2027-04-04', { case: 'l' })} kell 15. Täna arutad nagu Harno B2 rääkimise 2. osas: kõigepealt vastad eksamineerija küsimustele, siis jõuate paarilisega argumendikaartide abil **ühisele otsusele: kas ema võtab laenu**. Kodus kirjutad taimeriga andmete kokkuvõtte. Kuula Kaido sõnumit ja vaata fakte.`,
 });
 const kaido5 = block('020_d_kaido', 'chat', 'white', 'g_read', {
   title: 'Kaido saatis häälsõnumi.', app: 'Sõnumid', me: 'me',
@@ -928,8 +941,8 @@ const facts5 = block('020_d_facts', 'text', 'white', '', {
     `**Ema:** palk ${euro(MOTHER.income)}, septembrist ${euro(MOTHER.incomeAfter)}; säästud ${euro(MOTHER.savings)}; töö algab kell ${MOTHER.work}, esimene buss ${MOTHER.bus}.`,
     `**A · Autolaen:** ${euro(loanBy('month').L1)} kuus × ${LOANS.L1.months}, kokku ${euro(loanBy('total').L1)}; + kasko ${euro(KASKO)} kuus; käendaja vajalik.`,
     `**B · Väikelaen:** ${euro(loanBy('month').L2)} kuus × ${LOANS.L2.months}, kokku ${euro(loanBy('total').L2)}; käendajat ei ole.`,
-    `**C · Odavam auto:** ${euro(CHEAP)}, laenu ei ole. **D · Ootamine:** ${WAIT.months} kuud, takso umbes ${euro(WAIT.taxi)} kuus.`,
-    `**Kaido:** annab ${euro(KAIDO.give)} kuus. **Sina:** vaata oma ribasid tundidest 18 ja 19.`,
+    `**C · Odavam auto:** ${euro(CHEAP)}, laenu ei ole. **D · Ootamine:** ${WAIT.months} kuud: ema säästab ${euro(WAIT.mother)} ja Kaido ${euro(KAIDO.give)} kuus; taksole kulub lisaks umbes ${euro(WAIT.taxi)} kuus.`,
+    `**Kaido:** annab ${euro(KAIDO.give)} kuus. **Sina:** vaata oma ribasid tundidest 18 ja 19; kui riba ei ole, arvesta, et saad anda 50 € kuus.`,
   ].join('\n\n'),
 }, 'half');
 const examiner5 = purpose({ ...teach(B.speaking('020_d_examiner', 'Eksamineerija küsimused.',
@@ -956,7 +969,7 @@ const rule5 = block('020_d_rule', 'hints', 'white', '', {
 }, 'half');
 const prep5 = stage(purpose(teach(B.planning('020_p_prep', 'Minu argumendid (5 minutit).',
   'Mõtle üksi. Kirjuta märksõnad, mitte laused: kaks argumenti oma soovituse poolt (numbritega), üks vastuväide, mida ootad, ja kompromiss, milleks oled valmis.',
-  ['Argument 1 (arvuga)', 'Argument 2 (arvuga)', 'Vastuväide, mida ootan', 'Kompromiss, milleks olen valmis'], 2),
+  ['Argument 1 (arvuga)', 'Argument 2 (arvuga)', 'Vastuväide, mida ootan', 'Kompromiss, milleks olen valmis', 'Minu vaba raha kuus (€)', 'Minu puhver (€)'], 2),
 'Один на один: засеките 5 минут. Проверьте, что в аргументах есть числа (переплата, % от зарплаты).'),
 'S2 ettevalmistus: õpilane kirjutab märksõnadena argumendid numbritega, oodatava vastuväite ja kompromissi.'), 4, 12, 'Harjuta');
 const s2 = stage(purpose(teach(block('020_p_s2', 'infogap', 'white', 'g_use', {
@@ -978,19 +991,19 @@ const twist5 = block('020_p_twist', 'twist', 'white', 'g_read', {
 });
 const final5 = purpose(block('020_p_final', 'decision', 'blue', 'g_use', {
   title: 'Meie lõplik otsus.',
-  instruction: 'Arvesta uue infoga (paberil loeb õpetaja selle ette). Mis on teie ühine otsus?',
+  instruction: 'Arvesta uue infoga (paberil loeb õpetaja selle ette). Arvuta, kui palju jääb puudu täna ja kolme kuu pärast, ja selgita, kust raha tuleb. Mis on teie ühine otsus?',
   options: [
     { id: 'A', label: 'A · Ema võtab laenu' },
     { id: 'B', label: 'B · Ilma laenuta' },
-    { id: 'C', label: 'C · Segu: oma raha ja väiksem laen või osadeks maksmine' },
+    { id: 'C', label: 'C · Segu: osa oma rahast, osa laenuga' },
   ],
   askBackup: false,
   reasonPrompt: 'Kirjuta 4–5 lauset: mis on teie otsus, kui palju see maksab kohe ja kuus, kes mida annab, mis on suurim risk ja kas uus info muutis teie otsust.',
   minWords: 50, carry: 'pere otsus', carryLabel: 'Pere otsus → mooduli kokkuvõte',
 }), 'Paar kaitseb ühist otsust; iga põhjendatud viis on lubatud.');
 const carry5 = purpose(B.planning('020_p_carry', 'Mooduli 4 kokkuvõte → moodul 5.',
-  'Kirjuta lühidalt ja hoia alles. Mooduli 5 alguses meenutad seda peast; „Minu puhver” tuleb tagasi moodulis 10.',
-  ['Pere otsus ühe lausega', 'Minu vaba raha kuus ja puhver', 'Mida teen oma rahaasjades nüüd teisiti?', 'Mida teeksin järgmises arutelus paremini?'], 2),
+  'Kirjuta lühidalt ja hoia alles. Võta otsus ülesandest „Meie lõplik otsus” ja oma arvud ülesandest „Minu argumendid”. Mooduli 5 alguses meenutad seda peast; puhver tuleb tagasi moodulis 10.',
+  ['Pere otsus ühe lausega', 'Minu vaba raha kuus (€)', 'Minu puhver (€)', 'Mida teen oma rahaasjades nüüd teisiti?', 'Mida teeksin järgmises arutelus paremini?'], 2),
 'Mooduli kokkuvõte; eelarve ja puhver liiguvad moodulisse 10 (projekti eelarve).');
 const analyse5 = stage(purpose(teach(block('020_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb repliik vastab paremini eksami kriteeriumidele?',
@@ -1070,7 +1083,7 @@ const listen5 = purpose(B.listening('020_t_listen', 'Kuulamine: raadio „Rahako
     'Esimene väike eesmärk on [viissada eurot|500 eurot|500].',
     'Kõikuva sissetulekuga inimesele soovitatakse [kuue kuu|6 kuu] kulusid.',
     'Kõige paremini toimib automaatne [ülekanne].',
-    '30 eurot kuus teeb aastaga [kolmsada kuuskümmend eurot|360 eurot|360].',
+    '30 eurot kuus teeb aastaga [360|kolmsada kuuskümmend] eurot.',
     'Puhver peab olema kättesaadav [paari päevaga].',
     'Kõigepealt tuleb tagasi maksta kõige [kallim] laen.',
     'Pere eelarve tuleks koos üle vaadata [kord kuus].',
@@ -1078,15 +1091,13 @@ const listen5 = purpose(B.listening('020_t_listen', 'Kuulamine: raadio „Rahako
   ]),
 'Mooduli lõpp (L3, uus intervjuu, 10 lünka): kuulamise hinne 25-st, võrdlus eelmise kaitsega.');
 const module5 = purpose(B.planning('020_t_module', 'Mooduli 4 lõpp: sinu hinded.', 'Õpetaja paneb igale osale punktid 25-st. Võrdle neid eelmise mooduli kaitsega. Siht on igas osas vähemalt 20 punkti 25-st. Kui saad vähem, aruta vead õpetajaga läbi ja proovi uut ülesannet.',
-  ['Lugemine: täna … / 25 (eelmine kaitse … / 25)', 'Kuulamine: täna … / 25 (eelmine kaitse … / 25)', 'Kirjutamine: täna … / 25 (eelmine kaitse … / 25)', 'Rääkimine: täna … / 25 (eelmine kaitse … / 25)', 'Kus läks paremini kui eelmisel korral?', 'Mida proovin uuesti?'], 1), 'Õpilane näeb oma edenemist eksami skaalal.');
+  ['Lugemine täna (… / 25)', 'Lugemine eelmises kaitses (… / 25)', 'Kuulamine täna (… / 25)', 'Kuulamine eelmises kaitses (… / 25)', 'Kirjutamine täna (… / 25)', 'Kirjutamine eelmises kaitses (… / 25)', 'Rääkimine täna (… / 25)', 'Rääkimine eelmises kaitses (… / 25)', 'Kus läks paremini kui eelmisel korral?', 'Mida proovin uuesti?'], 1), 'Õpilane näeb oma edenemist eksami skaalal.');
 const alone5 = purpose(B.planning('020_t_alone', 'Kui õppisid üksi: kirjuta arutelu.', 'Ava all „Argumendikaardid” ja kirjuta mõlema kaardi kohta 2–3 lauset. Siis kirjuta oma otsus ja üks kompromiss.', ['Kaart A: …', 'Kaart B: …', 'Minu otsus ja kompromiss'], 2), 'Üksi õppija kirjutab arutelu mõlemad pooled ja oma otsuse.');
 const vocab5 = vocab('020_t_vocab', 'arutelu, seisukoht, argument, vastuväide, kompromiss, ühine otsus, kaaluma, poolt ja vastu, eeldusel et, kokkuvõttes, nõustuma (millega), otsustama (mille kasuks)', ['käendaja', 'enammakse', 'puhver']);
 const desk5 = answersAtHome('020_t_desk', 'Argumendikaardid, uudis ja võti', [
   `Argumendikaardid: A „Laen kohe” — ema jõuab kell ${MOTHER.work} tööle, korralik auto, kindel kuumakse, madal intress; vastuväide: väiksem palk septembrist, käendaja risk. B „Ilma laenuta” — võlga ja käendajat ei ole, väiksem palk ei ole ohtlik, enammakse jääb perele; vastuväide: vana auto võib katki minna, ootamise ajal takso.`,
-  `Uudis: naabri auto ${euro(NEIGHBOUR.price)}, kahes osas — ${euro(NEIGHBOUR.price / 2)} kohe ja ${euro(NEIGHBOUR.price / 2)} ${NEIGHBOUR.later} kuu pärast. Ema säästud ${euro(MOTHER.savings)} → kohe on puudu ${euro(NEIGHBOUR.price / 2 - MOTHER.savings)}; ${NEIGHBOUR.later} kuuga paneb Kaido kõrvale ${euro(NEIGHBOUR.later * KAIDO.give)}.`,
+  `Uudis: naabri auto ${euro(NEIGHBOUR.price)}, kahes osas — ${euro(NEIGHBOUR.price / 2)} kohe ja ${euro(NEIGHBOUR.price / 2)} ${NEIGHBOUR.later} kuu pärast. Ema säästud ${euro(MOTHER.savings)} → kohe on puudu ${euro(NEIGHBOUR.price / 2 - MOTHER.savings)}; ${NEIGHBOUR.later} kuuga panevad ema ja Kaido kõrvale ${euro(NEIGHBOUR.later * (WAIT.mother + KAIDO.give))} → teisest osast on puudu ${euro(NEIGHBOUR.price / 2 - NEIGHBOUR.later * (WAIT.mother + KAIDO.give))}, kui sina ei anna (sinu panus, väike laen või loobumine).`,
   'Paranda ise: 1) Hilinemise korral · 2) kolm tellimust · 3) Enne laenu võtmist · 4) Järelmaksu kasutamine.',
-  'Lugemine: 1 lihtsam maksmine suurendab kulutusi · 2 tunne, et raha läheb ära · 3 kaardiga oldi valmis maksma rohkem · 4 hinna asemel näidatakse väikest summat · 5 võlad tekivad paljudest väikestest ostudest · 6 kontrollitakse kliendi maksevõimet · 7 jätta ost ööpäevaks ostukorvi.',
-  'Kuulamine: 1 kulud · 2 seitsekümmend eurot · 3 viissada eurot · 4 kuue kuu · 5 ülekanne · 6 kolmsada kuuskümmend eurot · 7 paari päevaga · 8 kallim · 9 kord kuus · 10 harjumus.',
 ]);
 const TEACHER_PAGE_5 = {
   goal: 'Защита модуля: Harno S2 — вопросы экзаменатора (мнение + реакция партнёра), затем дискуссия по карточкам A «кредит сейчас» / B «без кредита» и общее решение семьи; новость о соседской машине в двух частях, итог 60–90 с. Дома: W2a с таймером (40 мин) по новой диаграмме, новые R1 и L3. Повтор: номинализация -mine / -us.',
@@ -1102,7 +1113,7 @@ const TEACHER_PAGE_5 = {
     '72–80: Analüüsi — какая реплика в дискуссии о диване лучше по критериям Harno.',
     '80–90: Kontrolli — самооценка. Дома: W2a (40 мин, таймер), R1 и L3 на новом материале (без Abi до сдачи).',
   ],
-  sources: `Числа для аргументов: A — ${euro(loanBy('month').L1)}/мес × ${LOANS.L1.months}, всего ${euro(loanBy('total').L1)}, переплата ${euro(loanBy('over').L1)}, + КАСКО ${euro(KASKO)} → ${euro(L1_REAL)} = ${comma(L1_REAL_SHARE)} % зарплаты с сентября, нужен поручитель; B — ${euro(loanBy('month').L2)}/мес × ${LOANS.L2.months}, переплата ${euro(loanBy('over').L2)}, ${comma(loanBy('shareAfter').L2)} % с сентября; C — ${euro(CHEAP)} без долга; D — ${WAIT.months} мес., ${euro(WAIT_SUM)} к концу, такси ≈ ${euro(WAIT.months * WAIT.taxi)}. Новость: машина соседа ${euro(NEIGHBOUR.price)} (${NEIGHBOUR.age} лет), ${euro(NEIGHBOUR.price / 2)} сейчас + ${euro(NEIGHBOUR.price / 2)} через ${NEIGHBOUR.later} мес.; у мамы ${euro(MOTHER.savings)} → сейчас не хватает ${euro(NEIGHBOUR.price / 2 - MOTHER.savings)} (семья разово), за ${NEIGHBOUR.later} мес. Кайдо отложит ${euro(NEIGHBOUR.later * KAIDO.give)}, мама ${euro(NEIGHBOUR.later * WAIT.mother)} — остаток можно закрыть без кредита или маленьким займом. Все решения A/B/C допустимы, если есть числа и реакция на возражение; «осталось, как было» после новости — полный балл, если объяснено. Для ведомости: R1 = верные × 25 / 7 (≈ 3,6 за ответ); L3 = верные × 2,5; W и S — пять критериев по 0–5 (W: выполнение задачи, связность, лексика, грамматика, точность данных; S: выполнение задачи, взаимодействие, беглость, лексика, грамматика). 0 — нет материала, 3 — частично, 5 — самостоятельно и точно. Ключ R1 и L3 — в блоке «Kodus» (ответы).`,
+  sources: `Числа для аргументов: A — ${euro(loanBy('month').L1)}/мес × ${LOANS.L1.months}, всего ${euro(loanBy('total').L1)}, переплата ${euro(loanBy('over').L1)}, + КАСКО ${euro(KASKO)} → ${euro(L1_REAL)} = ${comma(L1_REAL_SHARE)} % зарплаты с сентября, нужен поручитель; B — ${euro(loanBy('month').L2)}/мес × ${LOANS.L2.months}, переплата ${euro(loanBy('over').L2)}, ${comma(loanBy('shareAfter').L2)} % с сентября; C — ${euro(CHEAP)} без долга; D — ${WAIT.months} мес., ${euro(WAIT_SUM)} к концу, такси ≈ ${euro(WAIT.months * WAIT.taxi)}. Новость: машина соседа ${euro(NEIGHBOUR.price)} (${NEIGHBOUR.age} лет), ${euro(NEIGHBOUR.price / 2)} сейчас + ${euro(NEIGHBOUR.price / 2)} через ${NEIGHBOUR.later} мес.; у мамы ${euro(MOTHER.savings)} → сейчас не хватает ${euro(NEIGHBOUR.price / 2 - MOTHER.savings)} (семья разово), за ${NEIGHBOUR.later} мес. Кайдо отложит ${euro(NEIGHBOUR.later * KAIDO.give)}, мама ${euro(NEIGHBOUR.later * WAIT.mother)} → второй части не хватает ${euro(NEIGHBOUR.price / 2 - NEIGHBOUR.later * (WAIT.mother + KAIDO.give))} без вклада ученика — закрыть вкладом ученика, маленьким займом или отказаться (с обоснованием). Все решения A/B/C допустимы, если есть числа и реакция на возражение; «осталось, как было» после новости — полный балл, если объяснено. Для ведомости: R1 = верные × 25 / 7 (≈ 3,6 за ответ); L3 = верные × 2,5; W и S — пять критериев по 0–5 (W: выполнение задачи, связность, лексика, грамматика, точность данных; S: выполнение задачи, взаимодействие, беглость, лексика, грамматика). 0 — нет материала, 3 — частично, 5 — самостоятельно и точно. Ключ R1: 1 lihtsam maksmine suurendab kulutusi · 2 tunne, et raha läheb ära · 3 kaardiga oldi valmis maksma rohkem · 4 hinna asemel väike summa · 5 võlad paljudest väikestest ostudest · 6 kontrollitakse maksevõimet · 7 ost ööpäevaks ostukorvi. Ключ L3: 1 kulud · 2 seitsekümmend eurot · 3 viissada eurot · 4 kuue kuu · 5 ülekanne · 6 360 (eurot) · 7 paari päevaga · 8 kallim · 9 kord kuus · 10 harjumus. Ключи R1/L3 только здесь (на листе ученика их нет — экзамен).`,
   groups: 'Пара: A — карточка A, B — карточка B (лучше против собственной позиции ученика из урока 19). Один на один: вы — партнёр. Группа 3–4: две пары по очереди, остальные оценивают по критериям Harno S2.',
   errors: [
     '«Hilinemisel korral» — hilinemise korral.',
@@ -1147,7 +1158,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_1,
     discover: [stage(recall1, 1, 7, 'Meenuta'), missed1, stage(goal1, 2, 15, 'Avasta'), radio1, offer1, compare1, help1, stage(notice1, 3, 8, 'Märka'), rule1, mine1],
-    practice: [stage(calc1, 4, 12, 'Harjuta'), calcHelp1, call1, twist1, choice1, analyse1, newCase1, newCaseTalk1, carry('016', 'Tunni 17', 'Kirjuta üles ka see, mida nõustaja ütles.', ['Minu viis (A–D)', 'Maksan kuus … € (mitu kuud) või 0', 'Esimese makse kuupäev ja palgapäev', 'Mida sain nõustajalt teada?']), crit1],
+    practice: [stage(calc1, 4, 12, 'Harjuta'), calcHelp1, call1, first('016', 'Arvutuse ja nõustaja vastuste järgi'), twist1, choice1, analyse1, newCase1, newCaseTalk1, carry('016', 'Tunni 17', 'Võta arvud ülesandest „Kui palju iga viis maksab?” ja otsus ülesandest „Kuidas ma maksan?”.', ['Minu viis (A–E)', 'Kokku maksan (€)', 'Maksan kuus (€; 0, kui ei maksa)', 'Esimese makse kuupäev', 'Minu palgapäev aprillist', 'Mida sain nõustajalt teada?']), crit1],
     transfer: [liina1, voice1, vocab1, harjuta('016_t_harjuta', '-mine sõnad (maksmine, hilinemise korral, enne ostmist)'), desk1],
   },
   [L2]: {
@@ -1160,14 +1171,14 @@ export const LESSONS = {
       transfer: { label: '3 Kodus', slot: 3, subtitle: 'Lõpetamise kiri ja häälsõnum Kaidole.' },
     },
     teacherPage: TEACHER_PAGE_2,
-    discover: [stage(recall2, 1, 7, 'Meenuta'), missed2, stage(goal2, 2, 15, 'Avasta'), read2, quiz2, statement2, list2, help2, stage(notice2, 3, 8, 'Märka'), rule2, mine2],
-    practice: [stage(calc2, 4, 12, 'Harjuta'), calcHelp2, call2, twist2, choice2, analyse2, newCase2, newCaseTalk2, carry('017', 'Tunni 18', 'Kirjuta üles ka see, mida teenindaja ütles.', ['Minu valik (A–D)', 'Tellimused kuus pärast otsust (€)', 'Mis kuupäevaks pean tegutsema?', 'Mida sain teenindajalt teada?']), crit2],
+    discover: [stage(recall2, 1, 7, 'Meenuta'), missed2, stage(goal2, 2, 15, 'Avasta'), read2, read2b, quiz2, statement2, list2, help2, stage(notice2, 3, 8, 'Märka'), rule2, mine2],
+    practice: [stage(calc2, 4, 12, 'Harjuta'), calcHelp2, call2, first('017', 'Arvutuse ja teenindaja vastuste järgi'), twist2, choice2, analyse2, newCase2, newCaseTalk2, carry('017', 'Tunni 18', 'Lähtu ülesandest „Mida teen oma tellimustega?” ja teenindaja vastustest.', ['Minu valik (A–D)', 'Tellimuste kulu aprillis (€)', 'Ühekordne makse märtsis (Lugemisnurk, €) või 0', 'Mis kuupäevaks pean tegutsema?', 'Mida sain teenindajalt teada?']), crit2],
     transfer: [cancel2, voice2, vocab2, harjuta('017_t_harjuta', '-mine ja -us (pikendamine — pikendus, tellimine — tellimus)'), desk2],
   },
   [L3]: {
     noGames: true,
     title: 'Kas eelarve kannab?',
-    canDo: 'Ma arvutan oma vaba raha ja riski väiksema sissetuleku korral, loen küsitluse andmeid, lepin vennaga kokku, kuidas emat aidata, ja kirjutan andmete kokkuvõtte nominaalstiilis.',
+    canDo: 'Ma arvutan oma vaba raha ja riski väiksema sissetuleku korral, loen küsitluse andmeid, lepin vennaga kokku, kuidas ema aidata, ja kirjutan andmete kokkuvõtte nominaalstiilis.',
     phases: {
       discover: { label: '1 Vali', slot: 1, subtitle: 'Kaido sõnum, minu eelarve ja küsitlus.' },
       practice: { label: '2 Otsusta', slot: 2, subtitle: 'Arvuta vaba raha, räägi Kaidoga ja otsusta.' },
@@ -1175,8 +1186,8 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_3,
     discover: [stage(recall3, 1, 7, 'Meenuta'), missed3, stage(goal3, 2, 15, 'Avasta'), kaido3, budget3, chart3, chartTask3, help3, stage(notice3, 3, 8, 'Märka'), rule3, mine3],
-    practice: [stage(calc3, 4, 12, 'Harjuta'), myCalc3, kaidoTalk3, twist3, help3b, analyse3, newCase3, newCaseTalk3, carry('018', 'Tunni 19', 'Kirjuta üles ka ema numbrid, mida Kaido ütles. Hoia riba alles ka mooduli 10 jaoks.', ['Minu valik (A–D) ja summa', 'Minu vaba raha kuus ja puhver', 'Ema: auto, palk, säästud', 'Kaido annab …']), crit3],
-    transfer: [summary3, vocab3, harjuta('018_t_harjuta', 'nominaalstiil (järelmaksu kasutamine on kasvanud)'), desk3],
+    practice: [stage(calc3, 4, 12, 'Harjuta'), myCalc3, kaidoTalk3, first('018', 'Oma arvude ja Kaido vastuste järgi'), twist3, help3b, analyse3, newCase3, newCaseTalk3, carry('018', 'Tunni 19', 'Võta otsus ülesandest „Kuidas ma aitan?” ja ema numbrid vestlusest Kaidoga. Hoia riba alles ka mooduli 10 jaoks.', ['Minu valik (A–D)', 'Minu igakuine abi (€, võib olla 0)', 'Minu ühekordne abi (€, võib olla 0)', 'Minu vaba raha kuus (€)', 'Ema netopalk (€)', 'Ema säästud (€)', 'Kaido annab kuus (€)']), crit3],
+    transfer: [chartHome3, vocab3, harjuta('018_t_harjuta', 'nominaalstiil (järelmaksu kasutamine on noorte seas sagedasem)'), summary3, desk3],
   },
   [L4]: {
     noGames: true,
@@ -1189,7 +1200,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_4,
     discover: [stage(recall4, 1, 7, 'Meenuta'), missed4, stage(goal4, 2, 15, 'Avasta'), mother4, offers4, weigh4, help4, stage(notice4, 3, 8, 'Märka'), rule4, mine4],
-    practice: [stage(calc4, 4, 12, 'Harjuta'), calcHelp4, bank4, twist4, advice4, analyse4, newCase4, newCaseTalk4, carry('019', 'Tunni 20', 'Kirjuta üles ka see, mida nõustaja ütles kulude ja vastutuse kohta.', ['Minu soovitus (A–D)', 'Kuumakse koos kuludega ja % ema palgast septembrist', 'Kes kannab riski?', 'Mida sain nõustajalt teada?']), crit4],
+    practice: [stage(calc4, 4, 12, 'Harjuta'), calcHelp4, bank4, first('019', 'Arvutuse ja nõustaja vastuste järgi'), twist4, advice4, analyse4, newCase4, newCaseTalk4, carry('019', 'Tunni 20', 'Võta soovitus ülesandest „Mida ma emale soovitan?” ja nõustaja vastused kulude ja vastutuse kohta.', ['Minu soovitus (A–D)', 'Igakuine kogukulu (€)', 'Osakaal ema palgast uue info järgi (%)', 'Ühekordne puudujääk (€) ja minu panus (€)', 'Suurim risk', 'Mida sain nõustajalt teada?']), crit4],
     transfer: [sms4, voice4, vocab4, harjuta('019_t_harjuta', 'nominaalstiil → kui- ja et-laused'), desk4],
   },
   [L5]: {

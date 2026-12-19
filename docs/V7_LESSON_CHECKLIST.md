@@ -81,6 +81,9 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 16. ✅ **Andmekuju:** massiivi massiivis ei ole (paar = `{ label, value }`) — `firestoreShape.test.js`.
 17. **Avasta algus:** enne esimest allikat on lühike juhis õpilase keeles (kellele ja miks). Avastamisega tunnis algab
     vaatlusküsimusega, mis reeglit ette ei ütle.
+18. **Fakt ülesande kõrval, mitte ainult Abis** (LESSONS_LEARNED 37): iga arv / kuupäev, mida ülesanne nõuab, on allikas või eesmärgis; Abi ainult juhatab.
+19. **Kaitse ja proovieksami R/L võti ainult õpetaja lehel** (LESSONS_LEARNED 38): mitte `answersAtHome`-is samal lehel, kus on „Tee ilma abita”.
+20. **Näitelaused on tõesed tunni allika suhtes** (LESSONS_LEARNED 39): Märka ei ütle „kasvanud”, kui joonisel on üks aeg.
 
 ## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
 
