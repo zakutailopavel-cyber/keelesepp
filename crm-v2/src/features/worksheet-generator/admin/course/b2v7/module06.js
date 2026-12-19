@@ -120,7 +120,7 @@ const VAC_DUE = '2027-03-31';
 const OFFER_ROWS = branchTable({
   'Kaitse+ nädal': { price: SHOT, days: WEEK_DAYS, units: STAFF * WEEK_DAYS },
   [`Kaitse+ kuur (${COURSE_DAYS} p)`]: { price: SHOT, days: COURSE_DAYS, units: STAFF * COURSE_DAYS },
-  Puuviljakast: { price: FRUIT_BOX, days: WEEK_DAYS, units: (STAFF / BOX_PEOPLE) * WEEK_DAYS },
+  Puuviljad: { price: FRUIT_BOX, days: WEEK_DAYS, units: (STAFF / BOX_PEOPLE) * WEEK_DAYS },
   Loeng: { price: TALK, days: 1, units: 1 },
 }, null, (o) => { const total = sum(o.units * o.price); return { units: o.units, total, per: sum(total / STAFF) }; });
 const offer = (field) => byBranch(OFFER_ROWS, field);
@@ -136,8 +136,8 @@ const WANT_VAC = POLL[1].value;
 const vacCost = sum(WANT_VAC * VACCINE);
 const PLAN_ROWS = branchTable({
   A: { total: offer('total')['Kaitse+ nädal'] },
-  B: { total: offer('total').Puuviljakast },
-  C: { total: sum(vacCost, offer('total').Puuviljakast) },
+  B: { total: offer('total').Puuviljad },
+  C: { total: sum(vacCost, offer('total').Puuviljad) },
   D: { total: sum(vacCost, TALK) },
 }, null, (p) => ({ total: p.total, left: sum(BUDGET, -p.total) }));
 const plan = (field) => byBranch(PLAN_ROWS, field);
@@ -159,11 +159,11 @@ const ad1 = block('026_d_ad', 'text', 'white', '', {
   heading: `Reklaam: ${PRODUCT} ingverishot`,
   text: [
     '**Tugevdab immuunsust!** Talv on läbi, aga viirused mitte. Üks väike shot iga päev — ja haigused jäävad ukse taha.',
-    `**${AD_PCT} % vähem haiguspäevi\\*** · **Kliiniliselt tõestatud koostisosad** · **100 % looduslik**`,
+    `**${AD_PCT} % vähem haiguspäevi¹** · **Kliiniliselt tõestatud koostisosad** · **100 % looduslik**`,
     '„Soovitan oma patsientidele.” — dr Mart Kask, arst',
     `Koostis: õunamahl, ingver, sidrunimahl, C-vitamiin (${VIT_C} mg ühes pudelis). Pudelis ${SHOT_ML} ml.`,
     `**Ainult sel nädalal −${AD_OFF} %!** Pakkumine kehtib ${estDate(AD_UNTIL, { case: 'ni' })}. Hind ${euro(SHOT)} pudel.`,
-    `*\\* ${FIRM} kliendiuuring 2026. Väikeses kirjas: C-vitamiin aitab kaasa immuunsüsteemi normaalsele talitlusele.*`,
+    `*¹ ${FIRM} kliendiuuring 2026. Väikeses kirjas: C-vitamiin aitab kaasa immuunsüsteemi normaalsele talitlusele.*`,
     `*${NOTE}*`,
   ].join('\n\n'),
 }, 'half');
@@ -196,7 +196,7 @@ const radio1 = purpose(teach({ ...radioBase1, data: { ...radioBase1.data, lockPl
 'Harno L1: viis lühikest lõiku üks kord — kuuri pikkus läheb arvutusse, perearsti kolm küsimust tabelisse.');
 const claims1 = purpose(teach(B.table('026_d_claims', 'Mis on tõestatud?', 'Arutage paaris või õpetajaga iga lauset: kas see on fakt, arvamus või väide, mida tuleb kontrollida? Siis kirjuta tabelisse.', 'Lause, Fakt / arvamus / väide?, Kuidas kontrollida?', [
   '„Tugevdab immuunsust!” |  | ',
-  `„${AD_PCT} % vähem haiguspäevi*” |  | `,
+  `„${AD_PCT} % vähem haiguspäevi¹” |  | `,
   '„Kliiniliselt tõestatud koostisosad” |  | ',
   '„Soovitan oma patsientidele.” — dr Kask |  | ',
   'Kaia: „Õde ei olnud terve talve haige.” |  | ',
@@ -205,16 +205,17 @@ const claims1 = purpose(teach(B.table('026_d_claims', 'Mis on tõestatud?', 'Aru
 'Õpilane eristab fakti, arvamust ja väidet — see on mooduli põhioskus.');
 const help1 = help('026_d_help', [
   'Fakti saab kontrollida (koostis, hind). Arvamus on kellegi tunne. Väide lubab mõju — selle taga peab olema uuring.',
-  'Vaata tärni (*): kust number tuleb?',
+  'Vaata väikest numbrit ¹ ja selle selgitust reklaami all: kust number tuleb?',
   'Perearst raadios: kellel, kui paljudel, millega võrreldes?',
   'Kaia õde on üks inimene. Kas ühe inimese põhjal saab teha järelduse?',
+  'Küsimused müügiesindajale: kust tuleb number? mida tähendab „kliiniliselt tõestatud”? kui palju on suhkrut? kas allahindlus kehtib ka hiljem?',
 ]);
 const notice1 = block('026_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
     '1) Jook **tugevdab** immuunsust. — Jook **võib** immuunsust **toetada**.',
     '2) See **on kindlasti** reklaam. — See **on tõenäoliselt** reklaam.',
-    '3) Keegi **ei ole** seda mõõtnud. — **Vaevalt et** keegi seda mõõtis.',
+    '3) Keegi **ei ole** seda mõõtnud. — **Vaevalt et** keegi on seda mõõtnud.',
     'Kumb lause igas paaris on kindlam? Millise sõna valid, kui sul ei ole tõendit?',
   ].join('\n'),
 }, 'half');
@@ -254,11 +255,11 @@ const calcHelp1 = help('026_p_calchelp', [
 const call1 = stage(purpose(teach(block('026_p_call', 'infogap', 'white', 'g_use', {
   title: `Helista ${FIRM} müügiesindajale.`,
   instruction: 'Õpetaja annab ühele teist müügiesindaja kaardi B. Ära näita oma kaarti. Individuaaltunnis on müügiesindaja õpetaja. Seejärel vahetage rollid.',
-  roleA: 'Sa oled firma tervisegrupis. **Sinu eesmärk:** saada teada, millele reklaami väited tuginevad, mis joogis on ja kas pakkumine on tõesti nii kiire. Mõtle ise välja vähemalt neli küsimust: kust tuleb haiguspäevade number, mida tähendab „kliiniliselt tõestatud”, kui palju on joogis suhkrut ja kas allahindlus kehtib ka hiljem. Kirjuta vastused üles. Ära luba midagi osta.\n\n**Rollivahetus:** nüüd oled sina müügiesindaja. Helistab inimene, kes küsib teie valgubatooni kohta. Sinu kaart: batoonis on 18 g valku ja 11 g suhkrut; „sportlaste lemmik” tähendab, et üks jooksuklubi ostab neid. Vasta ainult sellele, mida küsitakse.',
+  roleA: 'Sa oled firma tervisegrupis. **Sinu eesmärk:** saada teada, millele reklaami väited tuginevad, mis joogis on ja kas pakkumine on tõesti nii kiire. Mõtle ise välja vähemalt neli küsimust. Kirjuta vastused üles. Ära luba midagi osta.\n\n**Rollivahetus:** nüüd oled sina müügiesindaja. Helistab inimene, kes küsib teie valgubatooni kohta. Õpetaja annab sulle väikese kaardi toote andmetega. Vasta ainult sellele, mida küsitakse.',
   roleB: `Sa oled ${FIRM} müügiesindaja. Ole sõbralik ja proovi müüa. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Haiguspäevade number tuleb meie kliendiuuringust, kokkuvõtte saadan e-postiga. Toote enda kohta kliinilist uuringut ei ole — „kliiniliselt tõestatud” käib koostisosade (ingver, C-vitamiin) kohta. Ühes pudelis on ${SUGAR} g suhkrut, see tuleb õunamahlast, lisatud suhkrut ei ole. Allahindlus kehtib ettevõtetele tegelikult **${estDate(REAL_UNTIL, { case: 'ni' })}**. Väikseim tellimus on ${MIN_ORDER} pudelit, kohale toome kolme tööpäevaga. Dr Kask on „meie hea koostööpartner”.\n\n**Rollivahetus:** nüüd helistad sina. Küsi valgubatooni kohta: kui palju on valku ja suhkrut ning mida tähendab „sportlaste lemmik”.`,
   foundPrompt: 'Tervisegrupp: mida sa müügiesindajalt teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe müügiesindaja vastuseid töölehelt „Kodus”.',
-}), 'Один на один: вы — продавец по карточке B. Факты — только на вопрос; на «kas allahindlus kehtib ka hiljem?» отвечайте честно (до 31.03) — это разоблачение давления «только на этой неделе». Если ученик не спросил про сахар, спросите в конце «Kas teil on veel küsimusi?».'),
+}), 'Один на один: вы — продавец по карточке B. Факты — только на вопрос; на «kas allahindlus kehtib ka hiljem?» отвечайте честно (до 31.03) — это разоблачение давления «только на этой неделе». Если ученик не спросил про сахар, спросите в конце «Kas teil on veel küsimusi?». Карточка для смены ролей (дайте ученику A): в батончике 18 г белка и 11 г сахара; «sportlaste lemmik» = их покупает один беговой клуб.'),
 'Infolünk: väidete alus, suhkur ja allahindluse tegelik tähtaeg selguvad ainult küsides.'), 5, 30, 'Kasuta', 'decide');
 const twist1 = block('026_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
@@ -283,7 +284,7 @@ const analyse1 = stage(purpose(block('026_p_analyse', 'decision', 'blue', 'g_use
   title: 'Kumb kommentaar on täpsem?',
   instruction: 'Kolleegid arutavad madratsi reklaami: „Uus madrats parandab und 30 %.” Kumb kommentaar on täpsem?',
   options: [
-    { id: '1', label: '„See madrats on kindlasti parim, kõik räägivad sellest. 30 % on ju palju!”' },
+    { id: '1', label: '„Tootja sõnul parandab madrats und 30 %. Kui see on tõsi, on see väga hea — mina ostaksin.”' },
     { id: '2', label: '„Tootja väitel parandab madrats und 30 %. Uuringut ma ei leidnud, seega on see tõenäoliselt pigem reklaamilause. Küsiksin, kellel ja kuidas und mõõdeti.”' },
   ],
   askBackup: false, reasonPrompt: `Mis teeb teise kommentaari täpseks (allikas, kindluse aste, küsimus)? Kirjuta ${PRODUCT} kohta üks sama täpne lause.`, minWords: 20, carry: '',
@@ -397,21 +398,21 @@ const read2 = purpose(teach(B.choice('027_d_read', 'Vali õige vastus.', 'Loe ar
 'Harno R1: probleemartikkel eri vaatenurkadega — artikli kriteeriumid (platseebo, juhuslik jaotus) lähevad kokkuvõtte kontrolli.');
 const gaps2 = purpose(teach(B.planning('027_d_gaps', 'Mida kokkuvõte ei ütle?',
   `Arutage paaris või õpetajaga: mida on artikli järgi ${FIRM} kokkuvõttes puudu? Siis kirjuta.`,
-  ['Kes vastas ja kes mitte?', 'Kas oli võrdlusrühm?', 'Kui täpselt inimesed mäletavad?', 'Kes uuringu tegi?'], 1),
+  ['Puudus 1', 'Puudus 2', 'Puudus 3', 'Puudus 4'], 1),
 'Один на один: обсуждаете вы. Сильно: ответили 15 % (довольные отвечают охотнее), нет контрольной группы и плацебо, люди плохо помнят болезни год назад, опрос делал отдел маркетинга самой фирмы.'),
 'Õpilane rakendab artikli kriteeriume firma kokkuvõttele — see on allika kontroll.');
 const help2 = help('027_d_help', [
   `Mitu inimest sai e-kirja ja mitu vastas? Kes vastab tõenäoliselt meelsamini — rahulolev või pettunud klient?`,
   'Orgi lõik: kaks rühma ja platseebo. Kas kokkuvõttes on kaks rühma?',
   'Kas sina mäletad, mitu päeva olid haige aasta tagasi?',
-  'Rasmus kirjutas, et midagi on puudu — kontrolli ka viimast rida: kes uuringu tegi?',
+  'Kontrolli ka kokkuvõtte viimast rida: kes uuringu tegi?',
 ]);
 const notice2 = block('027_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
     '1) Reklaam: „Jook **vähendab** haiguspäevi.” → Reklaami järgi **vähendavat** jook haiguspäevi.',
     `2) ${FIRM}: „Kliendid **on** rahul.” → Firma sõnul **olevat** kliendid rahul.`,
-    '3) Org: „Ingver **ei aita** külmetuse vastu.” → Uuringu järgi ingver külmetuse vastu **ei aitavat**.',
+    '3) Org: „Ingver **ei aita** külmetuse vastu.” → Orgi sõnul ingver külmetuse vastu **ei aitavat**.',
     'Kes vastutab parempoolse lause tõesuse eest: kirjutaja või keegi teine? Miks kasutab ajakirjanik sellist vormi?',
   ].join('\n'),
 }, 'half');
@@ -450,11 +451,11 @@ const calcHelp2 = help('027_p_calchelp', [
 const call2 = stage(purpose(teach(block('027_p_call', 'infogap', 'white', 'g_use', {
   title: 'Küsi toitumisteadlaselt.',
   instruction: 'Õpetaja annab ühele teist teadlase kaardi B. Ära näita oma kaarti. Individuaaltunnis on teadlane õpetaja. Seejärel vahetage rollid.',
-  roleA: 'Sa oled tervisegrupis ja helistad artikli asjatundjale, toitumisteadlane Katrin Orgile. **Sinu eesmärk:** saada teada, kas firma kliendiuuring tõestab midagi, mida tähendab ülikooli uuringu tulemus, kas C-vitamiini lause on lubatud ja mida tähendab „kliiniliselt tõestatud koostisosad”. Mõtle välja vähemalt neli küsimust. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina teadlane. Helistab ajakirjanik ja küsib uudise „Kohvijoojad elavad kauem” kohta. Sinu kaart: uuringus vaadati ainult, kes kui kaua elas; kohvijoojad olid sageli ka jõukamad; seega ei saa öelda, et kohv on põhjus. Vasta ainult sellele, mida küsitakse.',
-  roleB: `Sa oled toitumisteadlane Katrin Org. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Kliendiuuring ei tõesta mõju: võrdlusrühma ei olnud, vastasid peamiselt rahulolevad kliendid (${SURVEY.invited - SURVEY.answered} jättis vastamata) ja inimesed ei mäleta aasta tagust haigust täpselt. Võib-olla oli lihtsalt kergem talv. Meie uuringus oli vahe nii väike, et see võis olla juhus. C-vitamiini lause on lubatud, kui ühes portsjonis on vähemalt ${VIT_C_MIN} mg C-vitamiini. „Tugevdab immuunsust” ei ole lubatud sõnastus. „Kliiniliselt tõestatud koostisosad” on eksitav: uuringud on koostisosade kohta, mitte selle joogi kohta. Ingver ei ole tervele inimesele tavaliselt ohtlik; kes võtab ravimeid, küsigu apteekrilt.\n\n**Rollivahetus:** nüüd oled sina ajakirjanik. Küsi uudise „Kohvijoojad elavad kauem” kohta: kas kohv pikendab elu?`,
+  roleA: 'Sa oled tervisegrupis ja helistad artikli asjatundjale, toitumisteadlane Katrin Orgile. **Sinu eesmärk:** saada teada, kas firma kliendiuuring tõestab midagi, mida tähendab ülikooli uuringu tulemus, kas C-vitamiini lause on lubatud ja mida tähendab „kliiniliselt tõestatud koostisosad”. Mõtle välja vähemalt neli küsimust. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina teadlane. Helistab ajakirjanik ja küsib uudise „Lapsed, kes söövad hommikust, õpivad paremini” kohta. Õpetaja annab sulle väikese kaardi uuringu andmetega. Vasta ainult sellele, mida küsitakse.',
+  roleB: `Sa oled toitumisteadlane Katrin Org. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Kliendiuuring ei tõesta mõju: võrdlusrühma ei olnud, vastasid peamiselt rahulolevad kliendid (${SURVEY.invited - SURVEY.answered} jättis vastamata) ja inimesed ei mäleta aasta tagust haigust täpselt. Võib-olla oli lihtsalt kergem talv. Ülikooli uuringus oli vahe nii väike, et see võis olla juhus. C-vitamiini lause on lubatud, kui ühes portsjonis on vähemalt ${VIT_C_MIN} mg C-vitamiini. „Tugevdab immuunsust” ei ole lubatud sõnastus. „Kliiniliselt tõestatud koostisosad” on eksitav: uuringud on koostisosade kohta, mitte selle joogi kohta. Ingver ei ole tervele inimesele tavaliselt ohtlik; kes võtab ravimeid, küsigu apteekrilt.\n\n**Rollivahetus:** nüüd oled sina ajakirjanik. Küsi uudise „Lapsed, kes söövad hommikust, õpivad paremini” kohta: kas hommikusöök teeb targemaks?`,
   foundPrompt: 'Tervisegrupp: mida sa teadlaselt teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe teadlase vastuseid töölehelt „Kodus”.',
-}), 'Один на один: вы — учёная по карточке B. Про порог витамина C (12 мг) — только на вопрос «kas C-vitamiini lause on lubatud?»; ученик сравнит с 40 мг из рекламы сам. Если не спросил про «kliiniliselt tõestatud», спросите в конце «Kas veel midagi?».'),
+}), 'Один на один: вы — учёная по карточке B. Про порог витамина C (12 мг) — только на вопрос «kas C-vitamiini lause on lubatud?»; ученик сравнит с 40 мг из рекламы сам. Если не спросил про «kliiniliselt tõestatud», спросите в конце «Kas veel midagi?». Карточка для смены ролей (дайте ученику A): исследование только сравнивало оценки; дети, которые завтракают, чаще из семей, где больше следят за учёбой; значит, нельзя сказать, что завтрак — причина.'),
 'Infolünk: miks kliendiuuring ei tõesta ja milline lause on lubatud, selgub ainult küsides.'), 5, 30, 'Kasuta', 'decide');
 const twist2 = block('027_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
@@ -477,10 +478,10 @@ const verdict2 = purpose(block('027_p_verdict', 'decision', 'blue', 'g_use', {
 }), 'Õpilane hindab väiteid tõendite põhjal; iga põhjendatud hinnang on lubatud.');
 const analyse2 = stage(purpose(block('027_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb kokkuvõte on täpsem?',
-  instruction: 'Pealkiri: „Uuring: kohv parandab mälu.” Uuringus osales 20 tudengit, võrdlusrühma ei olnud. Kumb kokkuvõte on täpsem?',
+  instruction: 'Pealkiri: „Uuring: mustikad parandavad mälu.” Uuringus osales 20 tudengit, võrdlusrühma ei olnud. Kumb kokkuvõte on täpsem?',
   options: [
-    { id: '1', label: '„Teadlased tõestasid, et kohv parandab mälu. Joome kõik rohkem kohvi!”' },
-    { id: '2', label: '„Väikese uuringu järgi parandavat kohv mälu. Osalejaid oli vähe ja võrdlusrühma ei olnud, seega ei saa seda veel kindlalt väita.”' },
+    { id: '1', label: '„Uuringu järgi parandavad mustikad mälu. See tundub loogiline, sest mustikates on palju vitamiine.”' },
+    { id: '2', label: '„Väikese uuringu järgi parandavat mustikad mälu. Osalejaid oli vähe ja võrdlusrühma ei olnud, seega tuleb seda võtta soolateraga.”' },
   ],
   askBackup: false, reasonPrompt: 'Mida teine kokkuvõte arvestab? Kirjuta firma kliendiuuringu kohta üks sama täpne lause.', minWords: 20, carry: '',
 }), 'Õpilane näeb, kuidas uuringust ausalt kokkuvõte teha — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
@@ -502,13 +503,13 @@ const desk2 = answersAtHome('027_t_desk', 'Teadlase vastused, uudis ja võti', [
   'Lugemine (R1): 1 kas tervisetooted teevad tervemaks · 2 juhuslik jaotus ja platseebo · 3 vahe oli väga väike · 4 number peab põhinema korralikul uuringul · 5 kui joogis on piisavalt C-vitamiini · 6 lugeja usaldab rohkem, kui peaks · 7 lugeda väikest kirja.',
 ]);
 const rasmusMail2 = purpose(B.writing('027_t_rasmus', 'Kokkuvõte Rasmusele.',
-  'Rasmus oli eile haige ja küsib: „Mida teadlane ütles?” Kirjuta 4–6 lauset: mida reklaam väidab, mida numbrid näitavad ja mida teadlane arvab. Kasuta kaudset kõneviisi.',
+  'Rasmus ei olnud kõne ajal kohal ja küsib: „Mida teadlane ütles?” Kirjuta 4–6 lauset: mida reklaam väidab, mida numbrid näitavad ja mida teadlane arvab. Kasuta kaudset kõneviisi.',
   [4, 6], ['olevat', 'sõnul', 'tõenäoliselt'], 2), 'Õpilane annab teise väite edasi täpselt — kirjalikult ja kaudses kõneviisis.');
 const voice2 = purpose({ ...B.speaking('027_t_voice', 'Häälsõnum Liinale.',
   'Liina küsis unetee kohta. Salvesta 60–90-sekundiline sõnum: mida sa täna uuringute kohta õppisid ja mida ta peaks enne ostu kontrollima.',
   ['Mida ma õppisin?', 'Mida kontrollida?', 'Minu soovitus'], [60, 90], 'Selgus, et … · Uuringu järgi olevat … · Ma soovitan …') },
 'Õpilane kannab oskuse oma ellu — sama kontroll teise tootega.');
-const vocab2 = vocab('027_t_vocab', 'uuring, uurija, osaleja, võrdlusrühm, platseebo, juhuslik, küsitlus, vastaja, keskmine, vahe, usaldusväärne, usaldusväärsus, eksitav, osanik, huvide konflikt, soolateraga võtma (püsiväljend)', ['väide', 'tõestatud', 'väidetavalt']);
+const vocab2 = vocab('027_t_vocab', 'uuring, osaleja, võrdlusrühm, platseebo, juhuslik, küsitlus, vastaja, keskmine, vahe, usaldusväärne, usaldusväärsus, eksitav, osanik, huvide konflikt, soolateraga võtma (püsiväljend)', ['väide', 'tõestatud', 'väidetavalt']);
 const TEACHER_PAGE_2 = {
   goal: `Ученик проверяет число из рекламы: сводка опроса фирмы, статья с тремя точками зрения (Harno R1, 7 вопросов), расчёт «${AD_PCT} % против ${UNI_PCT} %», звонок учёной (закрытая карточка), новость про д-ра Каска и оценка утверждений. Грамматика: kaudne kõneviis -vat в настоящем (vähendavat, olevat, ei aitavat).`,
   core: [2, 5], alt: 4,
@@ -556,7 +557,7 @@ const SHOW_28 = [
   'Katrin: Just. Uuringud on tehtud koostisosade kohta, mitte selle joogi kohta. Külmetuse puhul ei ole ingveri uuringud selget mõju leidnud. C-vitamiini kohta on lubatud öelda, et see aitab kaasa immuunsüsteemi normaalsele talitlusele. Rohkem mitte.',
   'Jaan: Kevin, kas te muudate reklaami?',
   'Kevin: Me vaatame reklaami üle. Kui ametil on küsimusi, vastame neile.',
-  'Jaan: Kuulajad küsivad ka hinna kohta. Üks shot maksab umbes kaks ja pool eurot. Kas see on palju?',
+  'Jaan: Kuulajad küsivad ka hinna kohta. Üks shot maksab kaks eurot ja nelikümmend senti. Kas see on palju?',
   'Katrin: Kui juua iga päev terve kuu, tuleb kokku umbes seitsekümmend eurot. Selle raha eest saab palju värskeid puu- ja köögivilju, milles on ka kiudaineid.',
   'Kevin: Paljud joovad shotti hommikul, sest neil ei ole aega puuvilju lõigata. Meie klient ei pea valima kas üht või teist.',
   'Jaan: Kas looduslik tähendab ka ohutut?',
@@ -659,11 +660,11 @@ const calcHelp3 = help('028_p_calchelp', [
 const call3 = stage(purpose(teach(block('028_p_call', 'infogap', 'white', 'g_use', {
   title: 'Helista töötervishoiuarstile.',
   instruction: 'Õpetaja annab ühele teist arsti kaardi B. Ära näita oma kaarti. Individuaaltunnis on arst õpetaja. Seejärel vahetage rollid.',
-  roleA: 'Sa oled tervisegrupis. **Sinu eesmärk:** saada teada, kui palju maksab vaktsineerimine kontoris, millised on tingimused (mitu inimest, mis kuupäevaks registreerida) ja millel neist variantidest on arsti meelest tõendid. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina arst. Helistab kolleeg, kes küsib, kas kontorisse tasub osta õhupuhasti. Sinu kaart: õhupuhasti võib vähendada tolmu, aga haiguspäevade kohta kindlat tõendit ei ole; tähtsam on ruumi tuulutamine. Vasta ainult sellele, mida küsitakse.',
+  roleA: 'Sa oled tervisegrupis. **Sinu eesmärk:** saada teada, kui palju maksab vaktsineerimine kontoris, millised on tingimused (mitu inimest, mis kuupäevaks registreerida) ja millel neist variantidest on arsti meelest tõendid. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina arst. Helistab kolleeg, kes küsib, kas kontorisse tasub osta õhupuhasti. Õpetaja annab sulle väikese kaardi. Vasta ainult sellele, mida küsitakse.',
   roleB: `Sa oled töötervishoiuarst. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Gripi vastu vaktsineerimine kontoris maksab **${euro(VACCINE)}** inimese kohta, kui registreerub vähemalt **${VAC_MIN}** inimest. Registreerida tuleb **${estDate(VAC_DUE, { case: 'ks' })}**; arst tuleb kontorisse tervisenädala esmaspäeval. Vaktsiin vähendab gripi riski, aga ei kaitse kõigi viiruste eest. Puuviljad on head toitumisele, haiguspäevi need otseselt ei vähenda. Loeng aitab, kui inimesed muudavad oma harjumusi. ${PRODUCT} kohta usaldusväärseid tõendeid ei ole. Kõige paremini on uuritud uni, liikumine ja käte pesemine.\n\n**Rollivahetus:** nüüd helistad sina. Küsi, kas firma peaks ostma kontorisse õhupuhasti.`,
   foundPrompt: 'Tervisegrupp: mida sa arstilt teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe arsti vastuseid töölehelt „Kodus”.',
-}), 'Один на один: вы — врач по карточке B. Цену и минимум 10 человек — только на вопрос; если ученик не спросил срок регистрации, спросите «Kas tahate teada, mis kuupäevaks registreerida?».'),
+}), 'Один на один: вы — врач по карточке B. Цену и минимум 10 человек — только на вопрос; если ученик не спросил срок регистрации, спросите «Kas tahate teada, mis kuupäevaks registreerida?». Карточка для смены ролей (дайте ученику A): очиститель воздуха уменьшает пыль, но надёжных данных о больничных нет; важнее проветривание.'),
 'Infolünk: vaktsineerimise hind, tingimus ja tähtaeg selguvad ainult küsides.'), 5, 30, 'Kasuta', 'decide');
 const twist3 = block('028_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
@@ -682,14 +683,14 @@ const plan3 = purpose(block('028_p_plan', 'decision', 'blue', 'g_use', {
     { id: 'E', label: 'E · Ei otsusta veel: viin koosolekule kaks varianti' },
   ],
   askBackup: true,
-  reasonPrompt: 'Kirjuta 4–5 lauset: mida soovitad ja miks, kui palju see maksab ja kas mahub eelarvesse, mis on tõendatud ja mida näitas küsitlus.',
+  reasonPrompt: 'Kirjuta 4–5 lauset: mida soovitad ja miks, kui palju see maksab ja kas mahub eelarvesse, mis on tõendatud ja mida näitas küsitlus. Võrdle ka kuuriga, mida raadioreklaam soovitab.',
   minWords: 50, carry: 'ettepanek', carryLabel: 'Minu ettepanek → tund 29',
 }), 'Õpilane teeb ettepaneku raha, tõendite ja kolleegide soovide põhjal; iga põhjendatud variant on lubatud.');
 const analyse3 = stage(purpose(block('028_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb ettepanek on parem?',
   instruction: 'Kaks kolleegi teevad ettepaneku kontori lõunate kohta. Eelarve on 100 € kuus.',
   options: [
-    { id: '1', label: '„Ostame igal reedel pitsat, kõik armastavad pitsat!”' },
+    { id: '1', label: '„Pakun kord nädalas salatibaari, sest see on tervislik ja kõigile meeldib. Hinna vaatame hiljem üle.”' },
     { id: '2', label: '„Pakun kord nädalas salatibaari: 30 inimesele maksab see umbes 90 € kuus, see mahub eelarvesse. Küsitluses tahtis 18 inimest tervislikumat lõunat. Kui see ei sobi, vaatame kuu aja pärast üle.”' },
   ],
   askBackup: false, reasonPrompt: 'Mis on teises ettepanekus (hind, eelarve, andmed, varuplaan)? Mida lisad oma ettepanekule?', minWords: 20, carry: '',
@@ -759,7 +760,7 @@ const recall4 = purpose(B.planning('029_d_recall', 'Mida sa tervisenädalaks soo
 const missed4 = missed('029', 28, `Pakkumised: ${PRODUCT} nädal ${euro(plan('total').A)}, puuviljakast ${euro(plan('total').B)}, loeng ${euro(TALK)}. Arst: vaktsineerimine ${euro(VACCINE)} inimese kohta, kui vähemalt ${VAC_MIN} inimest, registreerida ${estDate(VAC_DUE, { case: 'ks' })}. Küsitlus: ${POLL.map((r) => `${r.label.toLowerCase()} ${r.value}`).join(', ')}. Raadios ütles teadlane, et küsitlus ei tõesta midagi. Näide: „Soovitan vaktsineerimist ja puuviljakasti: ${euro(plan('total').C)}, mahub eelarvesse.”`);
 const goal4 = block('029_d_goal', 'text', 'white', '', {
   heading: 'Kas jätta nii?',
-  text: `Kristi vastas: „Aitäh, arutame ettepanekut koosolekul.” Aga ${FIRM} reklaam on ikka internetis ja Kaia jagas tiimi vestlusesse mõjuri postitust. Selgita välja, **millal on reklaam eksitav ja mida tavaline ostja saab teha**. Loe ameti juhendit ja postitust, siis kuula Marit.`,
+  text: `Kristi vastas: „Aitäh, arutame ettepanekut koosolekul.” Aga ${FIRM} reklaam on ikka internetis ja Kaia jagas tiimi vestlusesse mõjuri postitust. Selgita välja, **millal on reklaam eksitav ja mida tavaline ostja saab teha**. Kui soovitasid ${PRODUCT} nädalat, kontrolli eriti hoolega, mida ostaksid. Loe ameti juhendit ja postitust, siis kuula Marit.`,
 });
 const guide4 = block('029_d_guide', 'text', 'white', '', {
   heading: 'Tarbijakaitse amet: millal on toidu reklaam eksitav?',
@@ -777,8 +778,8 @@ const post4 = block('029_d_post', 'chat', 'white', 'g_read', {
   title: 'Kaia jagas postitust.', app: 'Sotsiaalmeedia', me: 'me',
   people: [{ id: 'a', name: 'Kaia', initials: 'KA' }, { id: 't', name: 'Tiiu (@tervisetiiu)', initials: 'T' }],
   messages: [
-    { from: 'a', text: 'Vaadake, Tiiu joob ka seda jooki!', time: '23.03 21:02' },
     { from: 't', text: 'Minu hommikurutiin: soe vesi, jooga ja Kaitse+ shot. Sel talvel ei olnud ma kordagi haige! Arstid soovitavad ka. Koodiga TIIU10 −10 % #hommik #tervis #kaitseplus', time: '23.03 7:15' },
+    { from: 'a', text: 'Vaadake, Tiiu joob ka seda jooki!', time: '23.03 21:02' },
   ],
 }, 'half');
 const mari4 = block('029_d_mari', 'chat', 'white', 'g_read', {
@@ -791,7 +792,7 @@ const mariNote4 = purpose({ ...B.planning('029_d_marinote', 'Mida kuulsid?', 'Ki
 'Kuulamine ja märkmed: Mari kogemus näitab, kuidas kaebus käib — see läheb otsusesse.');
 const check4 = purpose(teach(B.table('029_d_check', 'Kas see on eksitav?', 'Arutage paaris või õpetajaga iga lauset juhendi järgi. Siis kirjuta juhendi punkti number või „ei riku” ja miks.', 'Lause, Juhendi punkt, Miks?', [
   '„Tugevdab immuunsust!” |  | ',
-  `„${AD_PCT} % vähem haiguspäevi*” |  | `,
+  `„${AD_PCT} % vähem haiguspäevi¹” |  | `,
   '„Kliiniliselt tõestatud koostisosad” |  | ',
   '„C-vitamiin aitab kaasa immuunsüsteemi normaalsele talitlusele.” |  | ',
   'Tiiu postitus sooduskoodiga |  | ',
@@ -831,17 +832,17 @@ const questions4 = purpose(B.planning('029_p_questions', 'Küsimused firmale.',
 'Õpilane valmistab kõne ette: teise väide + küsimus.');
 const qHelp4 = help('029_p_qhelp', [
   'Viisakas algus: „Kas te saaksite selgitada …”',
-  'Teise väide: „Teie reklaami järgi olevat …”',
+  'Teise väide: „Teie reklaamis on kirjas, et … Millele see tugineb?”',
   'Lõpp: „Mida te kavatsete muuta?”',
 ]);
 const call4 = stage(purpose(teach(block('029_p_call', 'infogap', 'white', 'g_use', {
   title: 'Räägi firma turundusjuhiga.',
   instruction: 'Õpetaja annab ühele teist turundusjuhi kaardi B. Ära näita oma kaarti. Individuaaltunnis on turundusjuht õpetaja. Seejärel vahetage rollid.',
-  roleA: `Sa oled tervisegrupis. ${FIRM} turundusjuht Kevin Saar helistas tagasi. **Sinu eesmärk:** saada teada, millele väited tuginevad, kas dr Kask ja Tiiu saavad firmalt tasu ning mida firma reklaamis muudab. Kasuta oma küsimusi. Kirjuta vastused üles. Ära luba midagi osta.\n\n**Rollivahetus:** nüüd oled sina turundusjuht. Helistab klient, kelle arvates on teie spordijoogi reklaam „Joo ja jookse kiiremini” eksitav. Sinu kaart: väide põhineb ühe jooksja kogemusel; firma lubab reklaami üle vaadata. Vasta ainult sellele, mida küsitakse.`,
+  roleA: `Sa oled tervisegrupis. ${FIRM} turundusjuht Kevin Saar helistas tagasi. **Sinu eesmärk:** saada teada, millele väited tuginevad, kas dr Kask ja Tiiu saavad firmalt tasu ning mida firma reklaamis muudab. Kasuta oma küsimusi. Kirjuta vastused üles. Ära luba midagi osta.\n\n**Rollivahetus:** nüüd oled sina turundusjuht. Helistab klient, kelle arvates on teie spordijoogi reklaam „Joo ja jookse kiiremini” eksitav. Õpetaja annab sulle väikese kaardi. Vasta ainult sellele, mida küsitakse.`,
   roleB: `Sa oled ${FIRM} turundusjuht Kevin Saar. Ole viisakas, kaitse oma firmat, aga ära valeta. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Number tuleb kliendiuuringust. Aprillist kirjutame „Klientide küsitluse järgi tundsid paljud end paremini” — number jääb ära. Dr Kask on meie osanik ja päris perearst, ta joob jooki ise. Tiiu saab meilt tooteid tasuta ja ${INFL_SHARE} % müügist, mis tuleb tema koodiga — „see on koostöö”. „Kliiniliselt tõestatud koostisosad” jääb, sest ingveri ja C-vitamiini kohta on uuringuid. Teie firmale pakume tasuta proovikasti: üks pudel igale töötajale.\n\n**Rollivahetus:** nüüd helistad sina. Sinu arvates on spordijoogi reklaam „Joo ja jookse kiiremini” eksitav. Küsi, millele see tugineb ja mida firma teeb.`,
   foundPrompt: 'Tervisegrupp: mida sa turundusjuhilt teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe turundusjuhi vastuseid töölehelt „Kodus”.',
-}), 'Один на один: вы — Кевин Саар по карточке B. Защищайте фирму вежливо, но не лгите. Если ученик не спросил про Тийу, спросите сами «Kas teil on veel küsimusi?» и ждите. Бесплатную коробку предлагайте в конце — проверка, не «купится» ли ученик.'),
+}), 'Один на один: вы — Кевин Саар по карточке B. Защищайте фирму вежливо, но не лгите. Если ученик не спросил про Тийу, спросите сами «Kas teil on veel küsimusi?» и ждите. Бесплатную коробку предлагайте в конце — проверка, не «купится» ли ученик. Карточка для смены ролей (дайте ученику A): утверждение основано на опыте одного бегуна; фирма обещает пересмотреть рекламу.'),
 'Infolünk: mida firma muudab ja mida mitte ning kas mõjur saab tasu, selgub ainult küsides.'), 5, 30, 'Kasuta', 'decide');
 const twist4 = block('029_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
@@ -866,7 +867,7 @@ const analyse4 = stage(purpose(block('029_p_analyse', 'decision', 'blue', 'g_use
   title: 'Kumb kaebus on parem?',
   instruction: 'Kaks inimest kaebavad mobiilimängu reklaami peale, mis lubas „tasuta mängu”, aga küsis raha.',
   options: [
-    { id: '1', label: '„Teie reklaam on täielik vale ja te petate lapsi! Nõuan, et keelaksite selle firma kohe ära!!!”' },
+    { id: '1', label: '„Teie reklaam on eksitav, sest mäng ei ole tasuta. Lapsed ei saa sellest aru. Palun muutke reklaami.”' },
     { id: '2', label: '„Reklaamis väidetakse, et mäng on tasuta. 3. märtsil küsis mäng pärast teist taset 4,99 € (ekraanipilt lisatud). Minu arvates on see eksitav, sest tasu ei ole reklaamis mainitud. Palun kontrollige seda reklaami.”' },
   ],
   askBackup: false, reasonPrompt: 'Mis on teises kaebuses (teise väide, fakt koos kuupäevaga, tõend, oma hinnang, palve)? Mida võtad oma tekstis üle?', minWords: 20, carry: '',
@@ -888,10 +889,10 @@ const desk4 = answersAtHome('029_t_desk', 'Turundusjuhi vastused, uudis ja võti
   'Juhend: „Tugevdab” — 2 · number — 4 · „kliiniliselt tõestatud” — 3 · C-vitamiini lause — ei riku · Tiiu esimene postitus — 5 · „Arstid soovitavad” — 4/3 (millised arstid? dr Kask on osanik).',
   'Mari: kaebas kreemi reklaami peale · lisas ekraanipildi · umbes kuu · firma pidi reklaami muutma; nime firmale ei antud; firma ise ei vastanud.',
 ]);
-const essay4 = purpose(teach(B.examWriting('029_t_essay', 'Kirjutamine: arutlus.', 'Kirjuta ilma näidiseta, umbes 180 sõna.', 'arutlus', {
+const essay4 = purpose(teach(B.examWriting('029_t_essay', 'Kirjutamine: arutlus.', 'Kirjuta ilma näidiseta, 160–180 sõna.', 'arutlus', {
   situation: 'Ajaleht kogub lugejate arvamusi teemal „Kas tervisealaseid väiteid toidureklaamis ja mõjuturunduses peaks rangemalt kontrollima?”.',
   points: ['vähemalt kaks argumenti poolt ja üks näide', 'vähemalt üks argument vastu ja üks näide', 'kes peaks vastutama: riik, firma, mõjur või ostja', 'järeldus: sinu seisukoht'],
-  words: [160, 200],
+  words: [160, 180],
 }), 'Harno W2b: аргументация ~180 слов — за, против, примеры, вывод. Оценка по 5 критериям 0–5 (как в уроке 30).'),
 'Harno W2b: arutlus poolt- ja vastuargumentide ning näidetega.');
 const voice4 = purpose({ ...B.speaking('029_t_voice', 'Häälsõnum Marile.',
@@ -973,7 +974,7 @@ const rule5 = block('030_d_rule', 'hints', 'white', '', {
 }, 'half');
 const prep5 = stage(purpose(teach(B.planning('030_p_prep', 'Minu argumendid (5 minutit).',
   'Mõtle üksi. Kirjuta märksõnad, mitte laused: seisukoht, kaks argumenti koos faktiga, vastuväide, mida ootad, ja kompromiss.',
-  ['Minu seisukoht', 'Argument 1 + fakt', 'Argument 2 + fakt', 'Vastuväide, mida ootan', 'Kompromiss, milleks olen valmis'], 1),
+  ['Minu seisukoht', 'Argument 1 + fakt (nt mida tegid tunnis 29 ja mis vastuse said)', 'Argument 2 + fakt (nt tiimi küsitlus)', 'Vastuväide, mida ootan', 'Kompromiss, milleks olen valmis'], 1),
 'Один на один: засеките 5 минут. Проверьте, что в заметках есть факты из модуля (числа, источник), а не только мнение.'),
 'S2 ettevalmistus: seisukoht, argumendid faktidega ja kompromiss.'), 4, 12, 'Harjuta');
 const s25 = stage(purpose(teach(block('030_p_s2', 'infogap', 'white', 'g_use', {
@@ -1016,7 +1017,7 @@ const analyse5 = stage(purpose(teach(block('030_p_analyse', 'decision', 'blue', 
   title: 'Kumb repliik vastab paremini eksami kriteeriumidele?',
   instruction: 'Kaks inimest arutavad, kas koolis tohiks müüa magusaid jooke. Paariline ütles: „Lapsed peavad ise õppima valima.”',
   options: [
-    { id: '1', label: '„Ei, magus on halb. Keelame ära ja kõik.”' },
+    { id: '1', label: '„Ma ei ole nõus. Lapsed ei oska valida ja magus on kahjulik, seepärast tuleks automaadid ära keelata.”' },
     { id: '2', label: '„Olen nõus, et valima peab õppima. Aga väikesel lapsel on reklaamile raske vastu panna. Kas võiksime müüa vett ja mahla ning magusaid jooke ainult koolipeol?”' },
   ],
   askBackup: false, reasonPrompt: 'Mis on teises repliigis (reageerimine, argument, ettepanek)? Kirjuta üks lause, millega reageerisid oma paarilisele.', minWords: 20, carry: '',
@@ -1055,13 +1056,13 @@ const TEXT_30 = [
 ];
 const text5 = block('030_t_text', 'text', 'white', '', { heading: 'Kuidas lugeda toidupakendit?', text: [...TEXT_30, `*${NOTE}*`].join('\n\n') });
 const read5 = purpose(B.table('030_t_read', 'Lugemine: vasta lühidalt.', 'Loe teksti. Vasta igale küsimusele 1–3 sõnaga. Tee ilma abita, umbes 15 minutit.', 'Küsimus, Vastus', [
-  '1. Millest soovitatakse pakendi lugemist alustada? | [koostisosade loetelust/koostisosadest/koostisosade loetelu]',
+  '1. Mida tuleks pakendil kõige enne lugeda? | [koostisosade loetelu/koostisosade loetelust/koostisosi/koostisosad]',
   '2. Mis on koostisosade loetelus esimene? | [mida on kõige rohkem/kõige rohkem/suurim kogus]',
   '3. Millega on tegemist, kui esimesel kohal on suhkur? | [maiustusega/maiustus]',
   '4. Mille kohta on toitumisalane teave antud? | [100 grammi kohta/100 g/100 grammi/100 grammi või 100 milliliitri kohta]',
-  '5. Milline märge on kaitstud? | [mahe/„mahe”]',
+  '5. Millist märget tohib kasutada ainult pärast kontrolli? | [mahe/„mahe”]',
   '6. Mida ei tohi toidu pakendil lubada? | [haigust ravida/ravida haigust/haiguse ravimist]',
-  '7. Mida ei tohi teha pärast „kõlblik kuni” kuupäeva? | [süüa/toodet süüa/süüa toodet]',
+  '7. Mis on keelatud, kui „kõlblik kuni” kuupäev on möödas? | [süüa/toodet süüa/süüa toodet/söömine]',
   '8. Mitu grammi suhkrut 100 grammis teeb toote suhkrurikkaks? | [üle 22,5/22,5/üle 22,5 grammi]',
 ]), 'Mooduli lõpp (R2b, uus tekst, 8 lühivastust): lugemise hinne 25-st.');
 const LISTEN_30 = [
@@ -1090,8 +1091,6 @@ const desk5 = answersAtHome('030_t_desk', 'Argumendikaardid, uudis ja võti', [
   `Kaart A: aus piisavalt — C-vitamiini lause lubatud, koostis pakendil, kliendid rahul, number kaob aprillis, postitus nüüd märgitud. Kaart B: ei ole aus — ${AD_PCT} % küsitlusest (${SURVEY.answered} vastajat ${SURVEY.invited}-st, võrdlusrühmata), ülikooli uuringus ${UNI_PCT} %, dr Kask on osanik, „kliiniliselt tõestatud” käib koostisosade kohta, kuur ${euro(shotBy('total').kuur)}.`,
   `Uudis: amet kontrollib reklaami; ameti teatel võivat „kliiniliselt tõestatud” ja number olla eksitavad; firma lubas kahe nädala jooksul muuta.`,
   'Paranda ise: 1) vähendavat · 2) olevat tundnud · 3) olevat · 4) Tiiu sõnul (või Tiiu järgi).',
-  'Lugemine (R2b): 1 koostisosade loetelust · 2 mida on kõige rohkem · 3 maiustusega · 4 100 grammi (100 ml) kohta · 5 mahe · 6 haigust ravida · 7 süüa · 8 üle 22,5.',
-  'Kuulamine (L1): 1 alates kella viiest kliendikaardiga · 2 ostaksid naaberriigist · 3 arvutada terve paki kohta · 4 toitumisteadlaste lemmik · 5 ka platvorm peab vastutama.',
 ]);
 const TEACHER_PAGE_5 = {
   goal: 'Защита модуля: Harno S2 — сначала ответ на вопрос экзаменатора и реакция партнёра, затем пара с карточками аргументов A/B договаривается: честна ли реклама и что рекомендовать на собрании; новость (ведомство проверяет рекламу) и 30 секунд; дома W2a с таймером (данные + комментарий), R2b и L1 на новом материале (оценки из 25). Повтор: степень уверенности и -vat.',
@@ -1107,7 +1106,7 @@ const TEACHER_PAGE_5 = {
     '72–80: Analüüsi — две реплики о сладких напитках в школе.',
     '80–90: Kontrolli — самооценка. S оценивайте по Harno (из 25). Дома: W2a 45 минут, R2b, L1 без Abi.',
   ],
-  sources: `Карточка A — «достаточно честна» (витамин C разрешён, клиенты довольны, число уберут, пост помечен). Карточка B — «нечестна» (${AD_PCT} % из опроса ${SURVEY.answered}/${SURVEY.invited} без контрольной группы, университет ${UNI_PCT} %, д-р Каск — совладелец, «kliiniliselt tõestatud» о компонентах, курс ${euro(shotBy('total').kuur)}). Сильная общая позиция обычно «osaliselt»: фраза про витамин C честна, число и «kliiniliselt tõestatud» — нет; на неделю здоровья — вариант из урока 28 (C: ${euro(plan('total').C)} в бюджете ${euro(BUDGET)}). Новость: ведомство проверяет, фирма обещает изменить за две недели. A/B/C — все допустимы, если факты точны и указан источник. Paranda ise: vähendavat · olevat tundnud · olevat · Tiiu sõnul. W2a: описать (врач 38 % — чаще всего и доверие 86 %), сравнить (соцсети 18 % / доверие 17 %, реклама 5 % / 9 %), неожиданное (друзьям доверяют 52 %, а пользуются 12 %), комментарий о рекламе и инфлюенсерах. Для ведомости: R2b = верные × 25 / 8; L1 = верные × 5; W и S — пять критериев по 0–5 (W: выполнение задачи, связность, лексика, грамматика, орфография; S: выполнение задачи, связность, беглость, лексика, грамматика). 0 — нет материала, 3 — частично, 5 — самостоятельно и точно.`,
+  sources: `Карточка A — «достаточно честна» (витамин C разрешён, клиенты довольны, число уберут, пост помечен). Карточка B — «нечестна» (${AD_PCT} % из опроса ${SURVEY.answered}/${SURVEY.invited} без контрольной группы, университет ${UNI_PCT} %, д-р Каск — совладелец, «kliiniliselt tõestatud» о компонентах, курс ${euro(shotBy('total').kuur)}). Сильная общая позиция обычно «osaliselt»: фраза про витамин C честна, число и «kliiniliselt tõestatud» — нет; на неделю здоровья — вариант из урока 28 (C: ${euro(plan('total').C)} в бюджете ${euro(BUDGET)}). Новость: ведомство проверяет, фирма обещает изменить за две недели. A/B/C — все допустимы, если факты точны и указан источник. Paranda ise: vähendavat · olevat tundnud · olevat · Tiiu sõnul. W2a: описать (врач 38 % — чаще всего и доверие 86 %), сравнить (соцсети 18 % / доверие 17 %, реклама 5 % / 9 %), неожиданное (друзьям доверяют 52 %, а пользуются 12 %), комментарий о рекламе и инфлюенсерах. Для ведомости: R2b = верные × 25 / 8; L1 = верные × 5; W и S — пять критериев по 0–5 (W: выполнение задачи, связность, лексика, грамматика, орфография; S: выполнение задачи, связность, беглость, лексика, грамматика). 0 — нет материала, 3 — частично, 5 — самостоятельно и точно. Ключ R2b: 1 koostisosade loetelust · 2 mida on kõige rohkem · 3 maiustusega · 4 100 grammi (100 ml) kohta · 5 mahe · 6 haigust ravida · 7 süüa · 8 üle 22,5. Ключ L1: 1 alates kella viiest kliendikaardiga · 2 ostaksid naaberriigist · 3 arvutada terve paki kohta · 4 toitumisteadlaste lemmik · 5 ka platvorm peab vastutama. (На листе ученика ключей R/L нет — это оцениваемые задания.)`,
   groups: 'Пара: A — карточка A, B — карточка B; 8–10 минут, затем таблица «Meie ühine seisukoht». Один на один: вы — партнёр с карточкой B. Группа 3–4: две пары по очереди, остальные оценивают по критериям S2.',
   errors: [
     '«Jook vähendavad» — vähendavat.',
@@ -1208,7 +1207,7 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_5,
     discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kristi5, poll5, examiner5, stage(notice5, 3, 8, 'Märka'), rule5],
     practice: [prep5, s25, joint5, twist5, final5, analyse5, carry5, crit5],
-    transfer: [chart5, summary5, text5, read5, listen5, module5, alone5, vocab5, harjuta('030_t_harjuta', 'kogu mooduli kindluse aste ja kaudne kõneviis'), desk5],
+    transfer: [summary5, chart5, text5, read5, listen5, module5, alone5, vocab5, harjuta('030_t_harjuta', 'kogu mooduli kindluse aste ja kaudne kõneviis'), desk5],
   },
 };
 
