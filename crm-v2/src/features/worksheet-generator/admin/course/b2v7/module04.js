@@ -963,7 +963,7 @@ const notice5 = block('020_d_notice', 'notice', 'white', 'g_notice', {
 const rule5 = block('020_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
-    'Küsi iga lause kohta: kas see on tegevus (-mine) või asi (-us)? Mis kääne nõuab sõna ees või järel (korral → omastav, enne → osastav)? Kas sihitis on ees omastavas (järelmaksu kasutamine)?',
+    'Küsi iga lause kohta: kas see on tegevus (-mine) või asi (-us)? Millist käänet nõuab ees- või tagasõna (korral → omastav, enne → osastav)? Kas sihitis on ees omastavas (järelmaksu kasutamine)?',
     'Kogu mooduli vormid: maksmine · maksmise korral · enne maksmist · pärast maksmist · pikendamine — pikendus · tellimine — tellimus · järelmaksu kasutamine on kasvanud.',
   ],
 }, 'half');
