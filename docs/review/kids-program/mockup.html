@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="et"><head><meta charset="utf-8"><title>KeeleSepp lastele — makett</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: #1E1E1E; background: #f2f2f2; }
+.page { width: 210mm; height: 297mm; background: #fff; margin: 0 auto 8mm; padding: 11mm 12mm; position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; gap: 4mm; }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.band { display: flex; align-items: center; gap: 4mm; border-bottom: 1.2mm solid #1E1E1E; padding-bottom: 2.5mm; }
+.band img { width: 19mm; height: 19mm; }
+.band h1 { margin: 0; font-size: 30pt; letter-spacing: -0.5pt; line-height: 1; }
+.band .sub { font-size: 10pt; color: #555; margin-top: 1mm; }
+.band .name { margin-left: auto; font-size: 13pt; white-space: nowrap; }
+.band .name span { display: inline-block; width: 38mm; border-bottom: 0.4mm solid #1E1E1E; }
+.scene { position: relative; border-radius: 6mm; background: #E4EEFF; border: 0.6mm dashed #5B93EE; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 8mm 14mm; }
+.scene .tag { font-size: 8.5pt; letter-spacing: 1pt; text-transform: uppercase; color: #5B93EE; font-weight: 700; }
+.scene .what { font-size: 11pt; line-height: 1.35; margin-top: 2mm; max-width: 150mm; }
+.scene .job { font-size: 9.5pt; color: #555; margin-top: 2mm; }
+.bubble { position: absolute; background: #fff; border: 0.7mm solid #1E1E1E; border-radius: 6mm; padding: 2.5mm 5mm; font-weight: 700; }
+.bubble:after { content: ""; position: absolute; bottom: -3.2mm; left: 9mm; width: 5mm; height: 5mm; background: #fff; border-right: 0.7mm solid #1E1E1E; border-bottom: 0.7mm solid #1E1E1E; transform: rotate(45deg); }
+.task h2 { margin: 0 0 2mm; font-size: 17pt; display: flex; align-items: center; gap: 3mm; }
+.task h2 .n { background: #5B93EE; color: #fff; border-radius: 50%; width: 9mm; height: 9mm; display: inline-flex; align-items: center; justify-content: center; font-size: 13pt; }
+.task .how { font-size: 10pt; color: #444; margin: -1mm 0 2.5mm; }
+.frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+.frame { border: 0.6mm solid #1E1E1E; border-radius: 4mm; padding: 2mm 2mm 3mm; text-align: center; position: relative; }
+.frame .pic { height: 32mm; position: relative; background: #E4EEFF; border-radius: 3mm; }
+.frame .pic img { position: absolute; }
+.frame .say { font-size: 17pt; font-weight: 700; margin-top: 2mm; min-height: 15mm; display: flex; align-items: center; justify-content: center; gap: 2mm; line-height: 1.1; }
+.frame .dot { flex: none; width: 9mm; height: 9mm; border: 0.7mm solid #1E1E1E; border-radius: 50%; background: #fff; }
+.frame .num { position: absolute; top: 1mm; left: 2.5mm; font-weight: 700; font-size: 11pt; z-index: 2; }
+.home { margin-top: auto; border: 0.6mm solid #1E1E1E; border-radius: 4mm; display: grid; grid-template-columns: 30mm 1fr; overflow: hidden; }
+.home .lab { background: #fff; color: #1E1E1E; border-right: 0.6mm solid #1E1E1E; padding: 3mm; font-weight: 700; font-size: 12pt; display: flex; flex-direction: column; justify-content: center; }
+.home .lab small { font-weight: 400; font-size: 8.5pt; margin-top: 1mm; color: #555; }
+.home .txt { padding: 2.5mm 4mm; font-size: 9.5pt; line-height: 1.4; }
+.home .txt b { font-size: 10.5pt; }
+.ph { display: inline-flex; align-items: center; justify-content: center; border: 0.4mm dashed #5B93EE; background: #E4EEFF; border-radius: 2mm; font-size: 7pt; color: #5B93EE; text-align: center; line-height: 1.1; }
+table.find { width: 100%; border-collapse: collapse; font-size: 12.5pt; }
+table.find td { border: 0.5mm solid #1E1E1E; padding: 0.5mm 2.5mm; vertical-align: middle; }
+table.find td.pic { width: 19mm; padding: 1mm; text-align: center; }
+table.find td.nm { width: 42mm; }
+table.find tr:first-child td { border-top: 0.5mm solid #1E1E1E; }
+.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 5mm; }
+.plan { border: 0.6mm solid #1E1E1E; border-radius: 4mm; padding: 3mm 4mm; }
+.plan .row { display: flex; align-items: center; gap: 3mm; margin: 2mm 0; font-size: 12pt; }
+.plan .ic { width: 12mm; height: 12mm; flex: none; }
+.chip { display: inline-block; background: #E4EEFF; border: 0.3mm solid #1E1E1E; border-radius: 3mm; padding: 0.6mm 2.2mm; margin: 0.6mm 0.4mm; font-size: 10.5pt; }
+/* teacher sheet */
+.t .band h1 { font-size: 20pt; }
+.t .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; font-size: 9.3pt; line-height: 1.35; }
+.t .box { border: 0.4mm solid #1E1E1E; border-radius: 2.5mm; padding: 2mm 3mm; }
+.t .box h3 { margin: 0 0 1mm; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.6pt; }
+.t table.run { width: 100%; border-collapse: collapse; font-size: 9.2pt; line-height: 1.3; }
+.t table.run th { background: #1E1E1E; color: #fff; text-align: left; padding: 1.2mm 1.6mm; font-size: 8pt; }
+.t table.run td { border-bottom: 0.25mm solid #bbb; padding: 1.4mm 1.8mm; vertical-align: top; }
+.t table.run td.m { width: 11mm; font-weight: 700; white-space: nowrap; }
+.t table.run td.w { width: 52mm; }
+.t table.run td.s { width: 30mm; color: #1d4fa8; }
+.t table.run td.e { width: 58mm; }
+.t .et { font-weight: 700; }
+.t .ru { color: #666; }
+.t tr.part td { background: #E4EEFF; font-weight: 700; font-size: 8.6pt; border-bottom: 0.4mm solid #1E1E1E; }
+.t tr.snack td { background: #f4f4f4; }
+.t .foot { font-size: 9.2pt; line-height: 1.35; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; margin-top: auto; }
+.page > * { flex-shrink: 0; }
+.mocknote { position: absolute; bottom: 3mm; right: 12mm; font-size: 6.5pt; color: #999; }
+/* composition placeholders */
+.scene .sky { position: absolute; left: 0; right: 0; top: 0; height: 28%; border-bottom: 0.3mm dotted #5B93EE; }
+.scene .who { position: absolute; background: #D9D9D9; border: 0.4mm solid #1E1E1E; border-radius: 50% 50% 40% 40%; display: flex; align-items: center; justify-content: center; font-size: 9pt; font-weight: 700; text-align: center; line-height: 1.1; }
+.scene .who.acc { background: #5B93EE; color: #fff; }
+.scene .ground { position: absolute; left: 4mm; right: 4mm; bottom: 15mm; border-top: 0.5mm solid #1E1E1E; }
+.scene .brief { position: absolute; left: 4mm; right: 4mm; bottom: 2mm; font-size: 7.6pt; color: #1d4fa8; text-align: left; line-height: 1.25; }
+.scene .brief b { letter-spacing: 0.5pt; }
+.bubble.r:after { left: auto; right: 12mm; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; }
+.card { border: 0.5mm solid #1E1E1E; border-radius: 3mm; display: grid; grid-template-columns: 17mm 1fr; align-items: center; column-gap: 2.5mm; padding: 1.2mm; font-size: 14pt; }
+.card .nm { grid-column: 2; border-bottom: 0.4mm solid #1E1E1E; height: 6mm; font-size: 8pt; color: #888; }
+.t .goal2 { font-size: 9.3pt; }
+</style></head><body>
+
+<!-- =============== 1. Eelkoolikesed · lapse leht =============== -->
+<section class="page" id="k56-child">
+  <div class="band">
+    <img src="kriksu-wave.svg" alt="Kriksu">
+    <div><h1>Lumememm</h1><div class="sub">Eelkoolikesed · 17.01.2027 · Teeme ise ja räägime</div></div>
+    <div class="name">Mina olen <span></span></div>
+  </div>
+
+  <div class="scene" style="height: 106mm;">
+    <div class="sky"></div>
+    <div class="bubble" style="top: 6mm; left: 8mm; font-size: 20pt;">Mul on külm!</div>
+    <div class="bubble r" style="top: 6mm; right: 8mm; font-size: 20pt;">Anna palun porgand!</div>
+    <div class="who" style="left: 14mm; bottom: 15mm; width: 28mm; height: 50mm;">Mark<br>дрожит,<br>синий шарф<br>в руках</div>
+    <div class="who" style="left: 68mm; bottom: 15mm; width: 40mm; height: 58mm; background:#fff">снеговик<br>без носа,<br>шапки,<br>шарфа<br>3 пуговицы</div>
+    <div class="who acc" style="left: 113mm; bottom: 15mm; width: 25mm; height: 46mm;">Mia<br>морковка</div>
+    <div class="who" style="right: 12mm; bottom: 15mm; width: 30mm; height: 30mm; border-radius: 45%;">Kriksu<br>шапка<br>в зубах</div>
+    <div class="ground"></div>
+    <div class="brief"><b>ИЛЛЮСТРАЦИЯ (БУДЕТ) · k56s-02-scene · 3:2</b> — зимний двор, ёлки, дом; верх кадра — небо под пузыри. Схема показывает места героев. Задание картинки: «Mis on puudu?» — назвать 3 вещи и сказать «Pane …!»</div>
+  </div>
+
+  <div class="task">
+    <h2><span class="n">1</span> Räägi! <span style="font-weight:400;font-size:11pt;color:#555">Скажи и закрась кружок</span></h2>
+    <div class="frames">
+      <div class="frame"><span class="num">1</span><div class="pic ph" style="display:flex;width:100%;font-size:8pt;padding:2mm">кадр k56s-02-items<br>Kriksu в шапке</div><div class="say"><span class="dot"></span>Mul on müts.</div></div>
+      <div class="frame"><span class="num">2</span><div class="pic ph" style="display:flex;width:100%;font-size:8pt;padding:2mm">кадр k56s-02-items<br>Kriksu в варежках</div><div class="say"><span class="dot"></span>Mul on kindad.</div></div>
+      <div class="frame"><span class="num">3</span><div class="pic ph" style="display:flex;width:100%;font-size:8pt;padding:2mm">кадр k56s-02-items<br>Kriksu держит морковку</div><div class="say"><span class="dot"></span>Porgand!</div></div>
+      <div class="frame"><span class="num">4</span><div class="pic ph" style="display:flex;width:100%;font-size:8pt;padding:2mm">кадр k56s-02-items<br>Kriksu дрожит, 3 снежинки</div><div class="say"><span class="dot"></span>Mul on külm!</div></div>
+    </div>
+  </div>
+
+  <div class="task">
+    <h2><span class="n">2</span> Leia ja näita <span style="font-weight:400;font-size:11pt;color:#555">На большой картинке покажи и скажи</span></h2>
+    <div style="line-height:1.7">
+      <span class="chip" style="font-size:17pt">Kus on Kriksu?</span>
+      <span class="chip" style="font-size:17pt">Kus on müts?</span>
+      <span class="chip" style="font-size:17pt">Mitu nööpi?</span>
+      <span class="chip" style="font-size:17pt">Kellel on sall?</span>
+    </div>
+  </div>
+
+  <div class="home">
+    <div class="lab">Kodus räägi<small>Для родителей</small></div>
+    <div class="txt">Сегодня мы лепили снеговика и учились говорить, что на нём надето. Попросите ребёнка показать на большой картинке и сказать:<br>
+      <b>Mis see on? — See on müts / sall / porgand.</b> (Что это? — Это шапка / шарф / морковка.) ·
+      <b>Mul on külm!</b> (Мне холодно!) · <b>Anna palun …</b> (Дай, пожалуйста …)<br>
+      Когда одеваетесь гулять, спросите: <b>Kus on müts?</b> (Где шапка?) — пусть покажет и ответит. Стишок: «Üks, kaks, kolm — lumememm on valmis!» <i>(позже здесь QR-код с озвучкой фраз)</i></div>
+  </div>
+  <div class="mocknote">MAKETT · Kriksu olemas; stseen ja kaadrid = briif (vt KIDS_SPEAKING_PROGRAM.md § 8.5)</div>
+</section>
+
+<!-- =============== 2a. Eelkoolikesed · õpetaja leht, pool 1 =============== -->
+<section class="page t" id="k56-teacher-1">
+  <div class="band">
+    <img src="kriksu-happy.svg" alt="">
+    <div><h1>Õpetaja leht · Lumememm</h1><div class="sub">Eelkoolikesed (5–8) · 17.01.2027 · форма T «Teeme ise» · сторона 1 из 2: 1. osa + перекус</div></div>
+  </div>
+  <div class="meta">
+    <div class="box"><h3>Две цели</h3><b>5–6 лет — слово:</b> «Müts!» «Porgand!» · понимает «Pane müts pähe!»<br><b>7–8 лет — фраза + вопрос другу:</b> «Mul on müts. Mis sul on?» Старшие — «Kriksu abiline»: командуют в «Kriksu ütleb», ведут «снежки».<br><b>Новые слова (8):</b> lumememm, müts, sall, kindad, porgand, nina, külm, valmis. <b>На слух (не требуем):</b> nööp, lumepall, lumehelves, kelk, soe, puudu, kadunud.</div>
+    <div class="box"><h3>Перед занятием</h3><b>Из коробки семестра:</b> кукла Kriksu, мешок, «снежки», корзина одежды (шапка, шарф, варежки), мяч. <b>Сделать (≤ 10 мин):</b> 3 белых бумажных круга, шляпа, синий шарф, нос-морковка, 2 глаза, 3 пуговицы; настоящая морковка. <b>Печать:</b> 1 стр. на ребёнка. <b>Экран:</b> сцена k56s-02-scene, 4 кадра.<br><b>Дети недели:</b> ______ · ______ · ______ (п. 3 и 4 листа наблюдения). Перекус — по списку аллергий.</div>
+  </div>
+  <table class="run">
+    <tr><th>мин</th><th>Что делаем</th><th>Экран / где</th><th>Говорим (ET — RU)</th></tr>
+    <tr class="part"><td colspan="4">1. osa · 45 мин</td></tr>
+    <tr><td class="m">0–4</td><td class="w">Tere-ring: песенка «Tere, tere, Kriksu», каждый здоровается с куклой и называет себя.</td><td class="s">—</td><td class="e"><span class="et">Tere! Mina olen …</span> <span class="ru">— Привет! Я …</span><br><span class="et">Kuidas läheb? — Hästi!</span></td></tr>
+    <tr><td class="m">4–8</td><td class="w">Песня «Pea, õlad, põlved, varbad»: 2 раза медленно, 1 быстро.</td><td class="s">—</td><td class="e"><span class="et">Pea, õlad, põlved, varbad</span> <span class="ru">— голова, плечи, колени, пальцы</span></td></tr>
+    <tr><td class="m">8–16</td><td class="w">Pildijutt: Kriksu «хочет снеговика, но не знает слов». Ведём по сцене: кто, что, чего не хватает. Хором → по одному.</td><td class="s">экран: сцена k56s-02-scene</td><td class="e"><span class="et">Kes see on? — Mia.</span> <span class="ru">Кто это?</span><br><span class="et">Mis on puudu? — Nina! Müts!</span> <span class="ru">Чего не хватает?</span></td></tr>
+    <tr><td class="m">16–22</td><td class="w">Kriksu ütleb с настоящей одеждой из корзины. Со 2-го круга командует старший ребёнок.</td><td class="s">—</td><td class="e"><span class="et">Kriksu ütleb: pane müts pähe!</span> <span class="ru">Надень шапку!</span><br><span class="et">Pane kindad kätte!</span> <span class="ru">Надень варежки!</span></td></tr>
+    <tr><td class="m">22–30</td><td class="w">Imekott: на ощупь, достаёт и говорит; второй вопрос — цвет. Мяч — «лишний», все смеются.</td><td class="s">—</td><td class="e"><span class="et">Mis see on? — See on sall.</span> · <span class="et">Mis värvi? — Sinine.</span><br><span class="et">Ei! See on pall!</span> <span class="ru">Нет! Это мяч!</span></td></tr>
+    <tr><td class="m">30–36</td><td class="w">Стишок с движениями (лепим 3 кома руками): хором, тихо, громко, голосом Kriksu.</td><td class="s">—</td><td class="e"><span class="et">Üks, kaks, kolm — lumememm on valmis!</span> <span class="ru">Раз, два, три — снеговик готов!</span></td></tr>
+    <tr><td class="m">36–42</td><td class="w">Лист, задание 1 «Räägi!»: говорит фразу к кадру, закрашивает кружок. Учитель слушает детей недели.</td><td class="s">лист · ülesanne 1 (на экране те же кадры)</td><td class="e"><span class="et">Mul on müts. Mul on kindad. Porgand! Mul on külm!</span></td></tr>
+    <tr><td class="m">42–45</td><td class="w">«Lumi!» — все дрожат; «Päike!» — потягиваются. Моем руки.</td><td class="s">—</td><td class="e"><span class="et">Mul on külm! Mul on soe!</span> <span class="ru">Мне холодно / тепло</span></td></tr>
+    <tr class="snack"><td colspan="4"><b>Перекус · 10–15 мин</b>, только по-эстонски, Kriksu «тоже ест»: <span class="et">Head isu!</span> · <span class="et">Kas sa tahad teed? — Jah, palun. / Ei, aitäh.</span> <span class="ru">Хочешь чаю? — Да, пожалуйста / Нет, спасибо.</span> · <span class="et">Tee on soe.</span></td></tr>
+  </table>
+  <div class="mocknote">MAKETT · õpetaja leht on kahepoolne (9 pt)</div>
+</section>
+
+<!-- =============== 2b. Eelkoolikesed · õpetaja leht, pool 2 =============== -->
+<section class="page t" id="k56-teacher-2">
+  <div class="band">
+    <img src="kriksu-happy.svg" alt="">
+    <div><h1>Õpetaja leht · Lumememm</h1><div class="sub">сторона 2 из 2: 2. osa · 45 мин</div></div>
+  </div>
+  <table class="run">
+    <tr><th>мин</th><th>Что делаем</th><th>Экран / где</th><th>Говорим (ET — RU)</th></tr>
+    <tr class="part"><td colspan="4">2. osa · 45 мин</td></tr>
+    <tr><td class="m">0–8</td><td class="w"><b>Teeme ise I:</b> на ковре кладём 3 белых круга. Каждый просит часть и кладёт её, говорит, куда положил.</td><td class="s">экран: сцена (сравнить)</td><td class="e"><span class="et">Anna palun porgand! — Palun!</span> <span class="ru">Дай, пожалуйста, морковку!</span><br><span class="et">Nina on siin!</span> <span class="ru">Нос здесь!</span></td></tr>
+    <tr><td class="m">8–12</td><td class="w">Движение «Lumememm sulab!» — все медленно «тают» на пол; «Külm!» — снова встаём снеговиками.</td><td class="s">—</td><td class="e"><span class="et">Päike paistab — lumememm sulab!</span> <span class="ru">Солнце светит — снеговик тает!</span> · <span class="et">Külm! Lumememm on jälle valmis!</span></td></tr>
+    <tr><td class="m">12–20</td><td class="w"><b>Teeme ise II:</b> украшаем — шарф, шляпа, пуговицы. Раздаёт старший ребёнок; считаем пуговицы.</td><td class="s">—</td><td class="e"><span class="et">Mitu nööpi? — Kolm.</span> · <span class="et">Pane müts lumememmele!</span> <span class="ru">Надень шапку снеговику!</span></td></tr>
+    <tr><td class="m">20–26</td><td class="w">Mis on kadunud? — дети закрывают глаза, убираем одну часть снеговика.</td><td class="s">—</td><td class="e"><span class="et">Mis on kadunud? — Müts!</span> <span class="ru">Что пропало? — Шапка!</span></td></tr>
+    <tr><td class="m">26–32</td><td class="w">Лист, задание 2 «Leia ja näita»: показать на большой картинке и ответить. Показываем уголок для родителей.</td><td class="s">лист · ülesanne 2; экран: сцена</td><td class="e"><span class="et">Kus on Kriksu? — Siin!</span> <span class="ru">Где Kriksu? — Здесь!</span><br><span class="et">Kellel on sall? — Markil.</span> <span class="ru">У кого шарф? — У Марка.</span></td></tr>
+    <tr><td class="m">32–38</td><td class="w">«Снежки»-вопросы: бросаем бумажный снежок, поймавший отвечает и бросает со своим вопросом. Ведёт старший ребёнок.</td><td class="s">—</td><td class="e"><span class="et">Mis värvi …? · Mitu …? · Kuidas läheb?</span></td></tr>
+    <tr><td class="m">38–42</td><td class="w">Kujud под музыку: стоп — «lumememm / lumehelves / Kriksu».</td><td class="s">—</td><td class="e"><span class="et">Kujud! Lumememm!</span> <span class="ru">Фигуры! Снеговик!</span></td></tr>
+    <tr><td class="m">42–45</td><td class="w">Lõpp: «Mida me täna ütlesime?» — каждый одну фразу Kriksu; песня «Head aega».</td><td class="s">—</td><td class="e"><span class="et">Head aega, Kriksu! Näeme!</span> <span class="ru">До свидания! Увидимся!</span></td></tr>
+  </table>
+  <div class="foot">
+    <div class="box"><h3>Если останется время</h3>«Külm – kuum»: прячем морковку. «Mul on külm» тремя разными голосами.</div>
+    <div class="box"><h3>Если не идёт</h3>5-летним — показать и повторить; одно слово «Müts!» = уровень 2. Молчащему — отвечать вместе с Kriksu.</div>
+    <div class="box"><h3>Домой</h3>Ребёнок показывает родителям картинку: «Mis see on? — See on …», и стишок.</div>
+  </div>
+  <div class="mocknote">MAKETT</div>
+</section>
+
+<!-- =============== 3. Pühapäeviti 8–11 · lapse leht =============== -->
+<section class="page" id="k11-child">
+  <div class="band">
+    <img src="kriksu-wave.svg" alt="Kriksu">
+    <div><h1>Talverõõmud</h1><div class="sub">Pühapäeviti 8–11 · 17.01.2027 · Stseen</div></div>
+    <div class="name">Mina olen <span></span></div>
+  </div>
+
+  <div class="scene" style="height: 88mm;">
+    <div class="sky"></div>
+    <div class="bubble" style="top: 5mm; left: 8mm; font-size: 16pt;">Mida Mia teeb?</div>
+    <div class="bubble r" style="top: 5mm; right: 8mm; font-size: 16pt;">Mia uisutab!</div>
+    <div class="who" style="left: 8mm; bottom: 15mm; width: 34mm; height: 34mm;">1<br>Mark + мальчик<br>на санках</div>
+    <div class="who acc" style="left: 46mm; bottom: 15mm; width: 24mm; height: 38mm;">2<br>Mia<br>коньки,<br>пруд</div>
+    <div class="who" style="left: 74mm; bottom: 15mm; width: 24mm; height: 40mm;">3<br>девочка<br>на лыжах</div>
+    <div class="who" style="left: 102mm; bottom: 15mm; width: 34mm; height: 30mm;">4<br>двое строят<br>крепость</div>
+    <div class="who" style="left: 140mm; bottom: 15mm; width: 22mm; height: 34mm;">5<br>бросает<br>снежок<br>(Kriksu)</div>
+    <div class="who" style="right: 6mm; bottom: 15mm; width: 18mm; height: 32mm;">6<br>пьёт<br>какао</div>
+    <div class="ground"></div>
+    <div class="brief"><b>ИЛЛЮСТРАЦИЯ (БУДЕТ) · k11s-02-scene · 16:9</b> — зимняя горка у пруда; 6 действий отдельно, без перекрытий; на санках двое. Задание: «Kes mida teeb?» — найти 6 действий.</div>
+  </div>
+
+  <div class="task">
+    <h2><span class="n">1</span> Leia keegi, kes … <span style="font-weight:400;font-size:11pt;color:#555">Спроси «Kas sa …?» и запиши имя</span></h2>
+    <div class="cards">
+      <div class="card"><span class="ph" style="width:16mm;height:12mm;grid-row:span 2">kelk</span><div>… kelgutab tihti</div><div class="nm">nimi</div></div>
+      <div class="card"><span class="ph" style="width:16mm;height:12mm;grid-row:span 2">uisud</span><div>… oskab uisutada</div><div class="nm">nimi</div></div>
+      <div class="card"><span class="ph" style="width:16mm;height:12mm;grid-row:span 2">suusad</span><div>… oskab suusatada</div><div class="nm">nimi</div></div>
+      <div class="card"><span class="ph" style="width:16mm;height:12mm;grid-row:span 2">lumelinn</span><div>… oskab ehitada lumelinna</div><div class="nm">nimi</div></div>
+      <div class="card"><span class="ph" style="width:16mm;height:12mm;grid-row:span 2">lumepall</span><div>… viskab lumepalle</div><div class="nm">nimi</div></div>
+      <div class="card"><span class="ph" style="width:16mm;height:12mm;grid-row:span 2">kakao</span><div>… joob talvel kakaod</div><div class="nm">nimi</div></div>
+    </div>
+  </div>
+
+  <div class="two" style="grid-template-columns: 1fr 1fr;">
+    <div class="plan">
+      <h2 style="margin:0 0 1mm;font-size:15pt;display:flex;gap:3mm;align-items:center"><span class="n" style="background:#5B93EE;color:#fff;border-radius:50%;width:8mm;height:8mm;display:inline-flex;align-items:center;justify-content:center;font-size:12pt">2</span> Telefonis</h2>
+      <div style="font-size:14pt;line-height:1.5">A: Tere! Siin … Kas sa tuled …?<br>B: <span class="chip" style="font-size:13pt">Jah, tulen! Mis kell?</span><br>A: Kell kolm. Näeme!<br>B: <span class="chip" style="font-size:13pt">Ei saa, sest …</span> A: Kahju!</div>
+    </div>
+    <div class="plan">
+      <h2 style="margin:0 0 1mm;font-size:15pt;display:flex;gap:3mm;align-items:center"><span class="n" style="background:#5B93EE;color:#fff;border-radius:50%;width:8mm;height:8mm;display:inline-flex;align-items:center;justify-content:center;font-size:12pt">3</span> Minu talv · 20 sek</h2>
+      <div class="row" style="margin:1mm 0;font-size:14pt"><span class="ph ic" style="font-size:6.5pt">♥</span> Talvel meeldib mulle …</div>
+      <div class="row" style="margin:1mm 0;font-size:14pt"><span class="ph ic" style="font-size:6.5pt">→ ?</span> … , sest …</div>
+      <div class="row" style="margin:1mm 0;font-size:14pt"><span class="ph ic" style="font-size:6.5pt">♥ ✕</span> Aga mulle ei meeldi …</div>
+    </div>
+  </div>
+
+  <div class="home">
+    <div class="lab">Kodus räägi<small>Для родителей</small></div>
+    <div class="txt">Сегодня говорили о зимних занятиях и учились приглашать друга. Попросите рассказать по картинке, кто что делает, и спросите:
+      <b>Mis sulle talvel meeldib?</b> (Что тебе нравится зимой?) — <b>Mulle meeldib kelgutada, sest …</b><br>
+      Пусть ребёнок «позвонит» вам: <b>Kas sa tuled uisutama?</b> (Пойдёшь кататься на коньках?) — ответьте «Ei saa, sest …», пусть предложит другое время. <i>(позже — QR с озвучкой)</i></div>
+  </div>
+  <div class="mocknote">MAKETT · Kriksu olemas; stseen ja 6 tegevuse pilti = briif</div>
+</section>
+
+<!-- =============== 4a. 8–11 · õpetaja leht, pool 1 =============== -->
+<section class="page t" id="k11-teacher-1">
+  <div class="band">
+    <img src="kriksu-happy.svg" alt="">
+    <div><h1>Õpetaja leht · Talverõõmud</h1><div class="sub">Pühapäeviti 8–11 · 17.01.2027 · форма S «Stseen» · сторона 1 из 2: 1. osa + перекус</div></div>
+  </div>
+  <div class="meta">
+    <div class="box"><h3>Ребёнок скажет</h3>«Ma kelgutan / uisutan / suusatan …» · «Kas sa oskad …? — Jah, oskan. / Ei, ma ei oska.» · «Kas sa tuled kelgutama? — Ei saa, sest …» (готовая фраза, форму -ma не объясняем) · 20 сек «Talvel meeldib mulle …, sest …».<br><b>A0-детям:</b> вопрос-ответ «Kas sa …? — Jah / Ei» и одно предложение о себе.<br><b>Новые (≤ 10):</b> kelgutama, uisutama, suusatama, lumelinn, lumepall, kakao, oskama, tulema, sest, trenn.</div>
+    <div class="box"><h3>Перед занятием</h3><b>Печать:</b> 1 стр. на ребёнка. <b>Комплект (1 раз, коробка):</b> карточки A/B «Leia 5 erinevust», 6 карточек занятий для звонков, 2 игрушечных телефона (для пар перед всеми; остальные — ладонь у уха). Какао — по списку аллергий. Таймер 20 сек. <b>Экран:</b> кадры k11s-02-acts, сцена k11s-02-scene.<br><b>Дети недели:</b> ______ · ______ · ______ (п. 2 и 3). Нечётное число — третий в паре «секретарь», начинает следующий звонок.</div>
+  </div>
+  <table class="run">
+    <tr><th>мин</th><th>Что делаем</th><th>Экран / где</th><th>Говорим (ET — RU)</th></tr>
+    <tr class="part"><td colspan="4">1. osa · 45 мин</td></tr>
+    <tr><td class="m">0–5</td><td class="w">Tere-ring: вопросы прошлого занятия по кругу, каждый отвечает и спрашивает соседа.</td><td class="s">—</td><td class="e"><span class="et">Kus sa vaheajal käisid? — Ma käisin …</span><br><span class="et">Mis sulle vaheajal meeldis?</span></td></tr>
+    <tr><td class="m">5–12</td><td class="w">Пантомима: учитель показывает действие, дети угадывают (можно по-русски), учитель даёт эстонское; потом показывает ребёнок.</td><td class="s">экран: k11s-02-acts (6 кадров)</td><td class="e"><span class="et">Mida ma teen? — Sa kelgutad!</span> <span class="ru">Что я делаю? — Ты катаешься на санках!</span></td></tr>
+    <tr><td class="m">12–22</td><td class="w">Сцена «Kes mida teeb?» — по одному, потом пары: A спрашивает про человека на картинке, B отвечает.</td><td class="s">экран: сцена k11s-02-scene</td><td class="e"><span class="et">Mida Mia teeb? — Mia uisutab.</span><br><span class="et">Mitu last kelgutab? — Kaks.</span></td></tr>
+    <tr><td class="m">22–30</td><td class="w">Küsimuspall «Kas sa oskad …?» — честный ответ; второй круг с «aga».</td><td class="s">—</td><td class="e"><span class="et">Kas sa oskad suusatada? — Jah, oskan. / Ei, ma ei oska, aga …</span> <span class="ru">Умеешь …? — Да / Нет, но …</span></td></tr>
+    <tr><td class="m">30–40</td><td class="w">Лист, 1 «Leia keegi, kes …»: из 2 строк вместе делаем вопрос; ходят, спрашивают, пишут имя. 4 имени — «Bingo!»</td><td class="s">лист · ülesanne 1</td><td class="e"><span class="et">oskab uisutada → Kas sa oskad uisutada?</span><br><span class="et">joob kakaod → Kas sa jood talvel kakaod?</span></td></tr>
+    <tr><td class="m">40–45</td><td class="w">Отчёт: каждый говорит 1 предложение о другом; учитель считает на доске.</td><td class="s">—</td><td class="e"><span class="et">Mark oskab suusatada. Kolm last oskavad uisutada.</span></td></tr>
+    <tr class="snack"><td colspan="4"><b>Перекус · 10–15 мин</b>, по-эстонски; вопрос дня за столом «Mis on parem, suvi või talv?»: <span class="et">Kas sa tahad kakaod? — Jah, palun!</span> · <span class="et">Kakao on kuum.</span> · <span class="et">Mulle meeldib talv, sest …</span></td></tr>
+  </table>
+  <div class="mocknote">MAKETT · õpetaja leht on kahepoolne (9 pt)</div>
+</section>
+
+<!-- =============== 4b. 8–11 · õpetaja leht, pool 2 =============== -->
+<section class="page t" id="k11-teacher-2">
+  <div class="band">
+    <img src="kriksu-happy.svg" alt="">
+    <div><h1>Õpetaja leht · Talverõõmud</h1><div class="sub">сторона 2 из 2: 2. osa · 45 мин</div></div>
+  </div>
+  <table class="run">
+    <tr><th>мин</th><th>Что делаем</th><th>Экран / где</th><th>Говорим (ET — RU)</th></tr>
+    <tr class="part"><td colspan="4">2. osa · 45 мин</td></tr>
+    <tr><td class="m">0–14</td><td class="w"><b>Telefonis:</b> учитель + ребёнок показывают образец (2 варианта ответа). Пары тянут карточку занятия и «звонят», 3 раунда со сменой партнёра. 2 пары — перед всеми с игрушечными телефонами.</td><td class="s">лист · ülesanne 2</td><td class="e"><span class="et">Tere, Mark! Siin Mia. Kas sa tuled täna kelgutama?</span><br><span class="et">Jah, tulen! Mis kell? — Kell kolm. Näeme!</span><br><span class="et">Ei saa, sest mul on trenn. — Kahju! Võib-olla homme?</span></td></tr>
+    <tr><td class="m">14–24</td><td class="w">«Minu talv» 20 сек: 2 мин подумать по значкам, потом пары с таймером, партнёр задаёт 1 вопрос; 2–3 желающих — всем.</td><td class="s">лист · ülesanne 3</td><td class="e"><span class="et">Talvel meeldib mulle uisutada, sest see on lõbus. Aga mulle ei meeldi külm tuul.</span></td></tr>
+    <tr><td class="m">24–28</td><td class="w">Kujud: стоп — учитель (потом ребёнок) называет действие, все изображают.</td><td class="s">—</td><td class="e"><span class="et">Kujud! Suusatame!</span></td></tr>
+    <tr><td class="m">28–38</td><td class="w">Leia 5 erinevust: пары, карточки A/B — не показывать! Описывают свою картинку.</td><td class="s">комплект A/B</td><td class="e"><span class="et">Minu pildil uisutab Mia. — Minu pildil ka! / Minu pildil mitte, seal ta kelgutab.</span></td></tr>
+    <tr><td class="m">38–42</td><td class="w">Lauseahel: каждый повторяет и добавляет действие.</td><td class="s">—</td><td class="e"><span class="et">Talvel ma kelgutan, uisutan ja …</span></td></tr>
+    <tr><td class="m">42–45</td><td class="w">Lõpp: «Ma oskan» — каждый говорит, что новое сегодня сказал; уголок для родителей.</td><td class="s">—</td><td class="e"><span class="et">Täna oskan ma küsida: Kas sa tuled …?</span> <span class="ru">Сегодня я умею спросить …</span></td></tr>
+  </table>
+  <div class="foot">
+    <div class="box"><h3>Если останется время</h3>«20 küsimust»: загадать зимнее занятие. «Kuum tool»: «Mida sa talvel teed?»</div>
+    <div class="box"><h3>Если не идёт</h3>A0-детям — только «Kas sa …? — Jah / Ei» и одно предложение в рассказе. Звонок можно читать с листа.</div>
+    <div class="box"><h3>Домой</h3>Ребёнок «звонит» родителю и приглашает; рассказывает по картинке, кто что делает.</div>
+  </div>
+  <div class="mocknote">MAKETT</div>
+</section>
+</body></html>

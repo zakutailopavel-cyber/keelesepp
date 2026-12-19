@@ -1,3 +1,13 @@
+## 2026-12-19 — Laste kõneprogramm jaanuar–mai 2027 + makett (agent/kids-speaking-program, draft-PR)
+
+- **Main:** `4a91c3f` (19.12.2026). **Haru:** `agent/kids-speaking-program`, draft-PR (omaniku „да” vajalik enne ehitamist). Omanik: „Нужно прописать нормальную программу для детских групп, красивые визуальные рабочие листы, программа для детей с упором именно на разговор”.
+- **Tehtud (ainult dokument + makett, koodi / Õppevara / tunnikirjeid ei muudetud):** `docs/KIDS_SPEAKING_PROGRAM.md` — põhimõtted koos allikatega (TPR, lood, laulud, rituaalid, ülesandepõhine rääkimine, mänguline õpe, keelekümblus, CEFR noorte õppijate kirjeldused), mõõdetavad kõne-eesmärgid mai lõpuks (Eelkoolikesed 5–8, Pühapäeviti 8–11), 35 kõnetegevuse pank, tunni ülesehitus menüüna (12 vormi, kaks järjest ei kordu), plaan 10.01–30.05.2027 (18 tundi + 3 varutundi vaheaegade / lihavõtete pühapäevadeks; kordamine 5, 10, 14; pidu 30.05), kolmetasemeline vaatluslehe hindamine, õpetaja leht, lapse lehe visuaalreeglid, laste püsitegelased (Kriksu, Mia, Mark, Leena) ja 6 pildi briifi.
+- **Makett:** `docs/review/kids-program/` — 17.01 tund mõlemale rühmale: lapse leht (1 A4) + kahepoolne õpetaja leht (9 pt), `mockup.pdf`, PNG-d, allikas `mockup.html`; omaniku kokkuvõte telefonile `kokkuvote-omanikule.pdf` (3 lk, vene keeles). Koopia ka `printimiseks/kids-program-mockup/` (lokaalne). Uued pildid on maketis kompositsiooniskeemina (Astra krediit otsas → pilte ei genereeritud), olemas olev pilt ainult Kriksu.
+- **Kontroll:** didakt 1 ring (8/6/8/7/6/8/6, „нет”) ja dizainer 1 ring (makett 6, briifid 5, „нет”) — kõik konkreetsed parandused tehtud (vt doc § 10); teist ringi ei tehtud. **Astra: pending (no credits).** Vitest ei käivitatud (koodi ei muudetud). A4 lehtede täituvus kontrollitud Playwrightiga (sisu ≤ lehe alumine veeris).
+- **Riskid / piirangud:** programmi eesti keel on didakti parandustega, aga emakeelse lastekeele toimetaja ei ole vaadanud; omad salmid/lauludeks kirjutatud read on uued (autoriõiguse mõttes vabad); õue- ja toiduplaanid vajavad lapsevanema nõusolekut ja allergianimekirja. Isikuandmeid ega laste nimesid failides ei ole.
+- **Lõpetamata:** 6 pilti (§ 8.5) genereerimata; Astra hinnang; ehitamine koodis (tunnid, õpetaja `run`, mängukomplektid) ootab omaniku otsust.
+- **Järgmine ohutu samm:** omanik vaatab `kokkuvote-omanikule.pdf` ja maketi ning vastab 3 küsimusele PR-is (programm „да”? koodid k56/k11 või uued? vaheaja pühapäevad?).
+
 ## 2026-12-20 — Pühapäeva lastetunnid 20.12: k11-006, k56-003, k56-004 ja eraldi õpetaja leht (agent/kids-1220)
 
 - **Main:** `84203ef` (19.12.2026). **Haru:** `agent/kids-1220`, PR vt GitHub (tavaline PR, mitte ühendatud). Omanik: „так же с Астрой займитесь завтрашними группами малышей и постарше”.
