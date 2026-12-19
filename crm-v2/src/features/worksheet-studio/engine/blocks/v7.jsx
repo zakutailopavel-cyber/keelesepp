@@ -419,8 +419,10 @@ export const twist = {
     const [heard, setHeard] = useState(false);
     // on paper the teacher reads the news aloud at its moment; the learner writes it down here
     const paper = ctx.print || (!ctx.interactive && !ctx.review);
-    // the paper stub is also rendered next to the screen card, so a browser print never shows the news text itself
-    const stub = <div className={`v7-twist-print${paper ? ' is-paper' : ''}`}><b>{data.title || 'Uudis!'}</b> Õpetaja loeb uudise ette. Kirjuta see siia:<span className="v7-twist-lines" aria-hidden="true" /></div>;
+    // the paper stub is also rendered next to the screen card, so a browser print never shows the news text itself;
+    // sealed (paper, closed card) it says only „Uudis!” — the title often tells the news („Uudis! Pank saatis SMS-i.”,
+    // b1v7 module 5), so it shows only once the news is opened
+    const stub = <div className={`v7-twist-print${paper ? ' is-paper' : ''}`}><b>Uudis!</b> Õpetaja loeb uudise ette. Kirjuta see siia:<span className="v7-twist-lines" aria-hidden="true" /></div>;
     if (paper) return stub;
     // the teacher's screen is often on the wall: the news stays sealed there too until the teacher opens it (her own
     // click opens only her view, it is no learner's answer); a checked sheet shows it open
@@ -432,7 +434,7 @@ export const twist = {
       return (<>{stub}
         <button type="button" className="v7-twist is-sealed v7-twist-screen" onClick={() => { setLocal(true); if (!ctx.staff) ctx.set('$opened', new Date().toISOString()); }}>
           <span className="v7-envelope" aria-hidden="true"><Mail /></span>
-          <span><b>{data.title || 'Uudis!'}</b><small>{data.lockText}</small>{status}</span>
+          <span><b>Uudis!</b><small>{data.lockText}</small>{status}</span>
           <span className="v7-twist-cta">Ava</span>
         </button></>
       );
@@ -478,7 +480,9 @@ export const infogap = {
     const bOpen = ctx.review || showB || ctx.print || !live;
     const found = ctx.get('found') || '';
     const card = (id, text) => (
-      <section className={`v7-gap-card is-${id.toLowerCase()}`}><b>{id === 'A' ? 'Kaart A' : data.myRole === 'B' ? 'Kaart B · sinu roll' : 'Kaart B · ainult õpetajalt'}</b><p><Md text={text} /></p></section>
+      <section className={`v7-gap-card is-${id.toLowerCase()}`}><b>{id === 'A' ? 'Kaart A' : data.myRole === 'B' ? 'Kaart B · sinu roll' : 'Kaart B · ainult õpetajalt'}</b>
+        {/* a blank line starts a new paragraph („**Rollivahetus:** …” stands apart from the first round, b2v7 module 2) */}
+        {String(text || '').split(/\n\s*\n/).map((part, i) => <p key={i}><Md text={part.trim()} /></p>)}</section>
     );
     return (
       <div className="v7-gap">

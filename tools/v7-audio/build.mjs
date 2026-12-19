@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto';
 // The voice messages of the V7 pilot lessons (docs/V7_PILOT.md): short one-voice clips (a friend's voice message) made
 // once with the free Estonian TTS of TartuNLP (Neurokõne, owner's OK 2026-11-09) and stored in crm-v2/public/audio.
-// Same sound format as tools/listening-audio (mono 22.05 kHz, 32 kbps, −16 LUFS). Run: node tools/v7-audio/build.mjs
+// Same sound format as tools/listening-audio (mono 22.05 kHz, 32 kbps, −16 LUFS).
+//   node tools/v7-audio/build.mjs                         # every clip (cached sentences are not spoken again)
+//   node tools/v7-audio/build.mjs --only kadri-6,b1v7-034  # only these clips: a clip id or a lesson id (its folder)
+//   node tools/v7-audio/build.mjs --only b1v7-034 --list   # dry run: which clips, how many TTS requests — no network
+//   CLIPS_ONLY=b2v7 node tools/v7-audio/build.mjs          # (older form) clips whose src starts with /audio/<prefix>
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -31,17 +35,44 @@ async function tts(text, speaker, speed, file) {
   throw new Error(`TTS ebaõnnestus: ${text.slice(0, 40)}`);
 }
 
+const args = process.argv.slice(2);
+const LIST = args.includes('--list');
+// --only a,b: a clip id („kadri-6”) or a lesson id („b1v7-034”, the clip's folder under /audio)
+const ONLY_IDS = (args.includes('--only') ? args[args.indexOf('--only') + 1] || '' : '').split(',').map((x) => x.trim()).filter(Boolean);
+// CLIPS_ONLY=<prefix> builds only the clips whose src starts with /audio/<prefix> (one course or lesson at a time)
+const PREFIX = process.env.CLIPS_ONLY || '';
+const wanted = (c) => (!PREFIX || c.src.startsWith(`/audio/${PREFIX}`))
+  && (!ONLY_IDS.length || ONLY_IDS.some((x) => c.id === x || c.src.startsWith(`/audio/${x}/`)));
+const chosen = CLIPS.filter(wanted);
+const unknown = ONLY_IDS.filter((x) => !CLIPS.some((c) => c.id === x || c.src.startsWith(`/audio/${x}/`)));
+if (unknown.length) { console.error(`Tundmatu --only: ${unknown.join(', ')} (klipi id või tunni id, vt clips.mjs)`); process.exit(2); }
+if (!chosen.length) { console.error('Ühtegi klippi ei valitud.'); process.exit(2); }
+
+// one request per sentence group (< 280 characters), joined with short pauses; keyed by the text: a changed sentence is
+// spoken again, an unchanged one comes from the cache
+const partsOf = (clip) => clip.text.match(/[^.!?]+[.!?]+/g).reduce((acc, s) => { const last = acc[acc.length - 1]; if (last && (last + s).length < 260) acc[acc.length - 1] = last + s; else acc.push(s.trim()); return acc; }, []);
+const cacheFile = (clip, text) => join(CACHE, `${clip.id}_${createHash('sha1').update(`${clip.voice}|${clip.speed || 1}|${text.trim()}`).digest('hex').slice(0, 12)}.wav`);
+const cached = (f) => existsSync(f) && statSync(f).size >= 1000;
+
+if (LIST) {
+  let requests = 0;
+  for (const clip of chosen) {
+    const parts = partsOf(clip);
+    const missing = parts.filter((text) => !cached(cacheFile(clip, text))).length;
+    requests += missing;
+    console.log(`${clip.id}\t${clip.src}\t${clip.voice}\t${parts.length} osa, TTS päringuid: ${missing}`);
+  }
+  console.log(`Kokku ${chosen.length} klippi, ${requests} TTS päringut (kuivkäivitus, võrku ei kasutatud).`);
+  process.exit(0);
+}
+
 mkdirSync(CACHE, { recursive: true });
 const out = {};
-// CLIPS_ONLY=<prefix> builds only the clips whose src starts with /audio/<prefix> (one course or lesson at a time)
-const ONLY = process.env.CLIPS_ONLY || '';
-for (const clip of CLIPS.filter((c) => !ONLY || c.src.startsWith(`/audio/${ONLY}`))) {
-  // one request per sentence group (< 280 characters), joined with short pauses
-  const parts = clip.text.match(/[^.!?]+[.!?]+/g).reduce((acc, s) => { const last = acc[acc.length - 1]; if (last && (last + s).length < 260) acc[acc.length - 1] = last + s; else acc.push(s.trim()); return acc; }, []);
+for (const clip of chosen) {
   const files = [];
-  for (const [i, text] of parts.entries()) {
-    const f = join(CACHE, `${clip.id}_${createHash('sha1').update(`${clip.voice}|${clip.speed || 1}|${text.trim()}`).digest('hex').slice(0, 12)}.wav`); // keyed by the text: a changed sentence is spoken again
-    if (!existsSync(f) || statSync(f).size < 1000) { await tts(text.trim(), clip.voice, clip.speed || 1, f); await sleep(1100); }
+  for (const text of partsOf(clip)) {
+    const f = cacheFile(clip, text);
+    if (!cached(f)) { await tts(text.trim(), clip.voice, clip.speed || 1, f); await sleep(1100); }
     files.push(f);
   }
   const silence = join(CACHE, 'silence.wav');

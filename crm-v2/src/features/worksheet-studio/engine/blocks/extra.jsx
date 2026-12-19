@@ -200,8 +200,10 @@ export const table = {
     const heads = splitList(data.headers);
     const rows = tableRows(data);
     const input = (key, width) => <Line interactive={ctx.interactive} value={ctx.get(key)} onChange={(v) => ctx.set(key, v)} state={ctx.state(key)} width={width} label="Lahter" />;
+    // a table of text only (a price list, a timetable): on a wide screen column it stays a grid (sheetFlow.css)
+    const isStatic = rows.length > 0 && rows.every((r) => heads.every((_, ci) => (r[ci] || '') !== '' && !(r[ci] || '').includes('[')));
     return (
-      <table className="ws-table">
+      <table className={`ws-table${isStatic ? ' is-static' : ''}`}>
         <thead><tr>{heads.map((h, i) => <th key={i}><Md text={h} /></th>)}</tr></thead>
         <tbody>{rows.map((r, ri) => (
           // data-edit: in the constructor a tap / double click on a row edits its source line („a | [b] | c”) in place

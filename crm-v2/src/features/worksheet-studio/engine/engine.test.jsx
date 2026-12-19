@@ -222,3 +222,17 @@ describe('speaking tip', () => {
     expect(container.querySelector('.ws-tip').textContent).toContain('uudise eesmärk on · seevastu · toon muutub');
   });
 });
+
+// b1v7 module 6 (2026-12-19): a price list as a table of text only is marked static, so a wide screen column keeps the
+// grid (sheetFlow.css); a table with a cell to fill is not
+describe('table: static', () => {
+  const doc = (rows) => ({ schema: 'keelesepp.worksheet/2', id: 'd', meta: { title: 'T' }, blocks: [{ id: 't', type: 'table', width: 'full', tone: 'blue', data: { title: 'Hinnad', headers: 'Toode, Hind', rows } }] });
+  it('only text cells → is-static', () => {
+    const { container, unmount } = render(<Sheet doc={doc('Mantel | 80 €\nSall | 12 €')} mode="interactive" answers={{}} />);
+    expect(container.querySelector('.ws-page .ws-table.is-static')).not.toBeNull();
+    unmount();
+    const filled = render(<Sheet doc={doc('Mantel | [80]\nSall | 12 €')} mode="interactive" answers={{}} />);
+    expect(filled.container.querySelector('.ws-page .ws-table')).not.toBeNull();
+    expect(filled.container.querySelector('.ws-page .ws-table.is-static')).toBeNull();
+  });
+});
