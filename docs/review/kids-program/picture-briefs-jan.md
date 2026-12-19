@@ -2,7 +2,7 @@
 
 Staatus 19.12.2026: **pilte ei genereeritud** (Astra/Codex ilma krediidita). Lehtedel on nende kohal puhas raam
 „Pilt tuleb” + ühe rea briif. Kõik muud pildid on olemasolevad `crm-v2/public/kids-art/*.svg`, mis näitavad täpselt
-sõna (rannapall `beachball.svg` — uus, käsitsi; müts, kindad, porgand, lumememm, pall, nukk, kaisukaru, auto, rong, klotsid, pliiats, vihik, käärid, koolikott,
+sõna (rannapall `beachball.svg` — uus, käsitsi; müts, kindad, porgand, lumememm, pall, nukk, kaisukaru, auto, rong, klots (`klots.svg` — uus, üks klots), pliiats, vihik, käärid, koolikott,
 lumehelves, õhupallid, maja, film, süda, Kriksu 4 asendit).
 
 Stiil: `docs/TEXTBOOK_ART_BIBLE.md` (must joon `#1E1E1E`, valge, **üks** sinine aktsent `#5B93EE`, helesinine laik
