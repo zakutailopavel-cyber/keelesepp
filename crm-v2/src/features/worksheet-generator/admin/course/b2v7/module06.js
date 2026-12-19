@@ -797,14 +797,14 @@ const mari4 = block('029_d_mari', 'chat', 'white', 'g_read', {
 }, 'half');
 const mariNote4 = purpose({ ...B.planning('029_d_marinote', 'Mida kuulsid?', 'Kirjuta pärast kuulamist ühe-kahe sõnaga.', ['Mille kohta kaebas?', 'Mida lisas?', 'Kui kaua kestis?', 'Mis juhtus firmaga?'], 1), width: 'half', span: 6 },
 'Kuulamine ja märkmed: Mari kogemus näitab, kuidas kaebus käib — see läheb otsusesse.');
-const check4 = purpose(teach(B.table('029_d_check', 'Kas see on eksitav?', 'Arutage paaris või õpetajaga iga lauset juhendi järgi. Siis kirjuta juhendi punkti number või „ei riku” ja miks.', 'Lause, Punkt ja miks?', [
-  '„Tugevdab immuunsust!” | ',
-  `„${AD_PCT} % vähem haiguspäevi¹” | `,
-  '„Kliiniliselt tõestatud koostisosad” | ',
-  '„C-vitamiin aitab kaasa immuunsüsteemi normaalsele talitlusele.” | ',
-  'Tiiu postitus sooduskoodiga | ',
-  'Tiiu: „Arstid soovitavad ka.” | ',
-]), 'Один на один: обсуждаете вы. Сильно: «tugevdab» — п. 2 (не разрешённая формулировка); 47 % — п. 4 (опрос без контрольной группы); «kliiniliselt tõestatud» — п. 3 (о компонентах, не о продукте); фраза про витамин C — не нарушает (40 мг ≥ 12 мг); пост Тийу — п. 5 (код, нет слова «reklaam»); «arstid soovitavad» — п. 4/3: какие врачи? (д-р Каск — совладелец).'),
+const check4 = purpose(teach(B.planning('029_d_check', 'Kas see on eksitav?', 'Arutage paaris või õpetajaga iga lauset juhendi järgi. Siis kirjuta juhendi punkti number või „ei riku” ja miks.', [
+  `„Tugevdab immuunsust!”`,
+  `„${AD_PCT} % vähem haiguspäevi¹”`,
+  `„Kliiniliselt tõestatud koostisosad”`,
+  `„C-vitamiin aitab kaasa immuunsüsteemi normaalsele talitlusele.”`,
+  `Tiiu postitus sooduskoodiga`,
+  `Tiiu: „Arstid soovitavad ka.”`,
+], 2), 'Один на один: обсуждаете вы. Сильно: «tugevdab» — п. 2 (не разрешённая формулировка); 47 % — п. 4 (опрос без контрольной группы); «kliiniliselt tõestatud» — п. 3 (о компонентах, не о продукте); фраза про витамин C — не нарушает (40 мг ≥ 12 мг); пост Тийу — п. 5 (код, нет слова «reklaam»); «arstid soovitavad» — п. 4/3: какие врачи? (д-р Каск — совладелец).'),
 'Õpilane võrdleb väiteid reegliga — see on alus otsusele, kas kaevata.');
 const help4 = help('029_d_help', [
   'Võrdle iga lauset juhendi punktidega 1–5.',
@@ -1066,16 +1066,16 @@ const TEXT_30 = [
   'Säilivuse kohta on kaks eri märget. „Kõlblik kuni” tähendab, et pärast seda kuupäeva ei tohi toodet süüa. „Parim enne” tähendab, et pärast seda kuupäeva võib toode maitse või välimuse kaotada, aga on tavaliselt veel söödav.',
   'Kes tahab vähem suhkrut süüa, võib meelde jätta lihtsa reegli: kui 100 grammis on üle 22,5 grammi suhkrut, on toode suhkrurikas.',
 ];
-const text5 = block('030_t_text', 'text', 'white', '', { heading: 'Kuidas lugeda toidupakendit?', text: [...TEXT_30, `*${NOTE}*`].join('\n\n') });
-const read5 = purpose(B.table('030_t_read', 'Lugemine: vasta lühidalt.', 'Loe teksti. Vasta igale küsimusele 1–3 sõnaga. Tee ilma abita, umbes 15 minutit.', 'Küsimus ja vastus', [
-  '1. Mida tuleks pakendil kõige enne lugeda? [koostisosade loetelu/koostisosade loetelust/koostisosi/koostisosad]',
-  '2. Mille järgi on koostisosad järjestatud? [koguse järgi/kogus/koguse]',
-  '3. Millega on tegemist, kui esimesel kohal on suhkur? [maiustusega/maiustus]',
-  '4. Mille kohta on toitumisalane teave antud? [100 grammi kohta/100 g/100 grammi/100 ml/100 milliliitri kohta/100 grammi või 100 milliliitri kohta]',
-  '5. Millist märget tohib kasutada ainult pärast kontrolli? [mahe/„mahe”]',
-  '6. Mida ei tohi toidu pakendil lubada? [haigust ravida/ravida haigust/haiguse ravimist]',
-  '7. Mis on keelatud, kui „kõlblik kuni” kuupäev on möödas? [süüa/toodet süüa/süüa toodet/söömine]',
-  '8. Mitu grammi suhkrut 100 grammis teeb toote suhkrurikkaks? [üle 22,5/üle 22,5 grammi/üle 22,5 g]',
+const read5 = purpose(B.reading('030_t_read', 'Lugemine: loe ja vasta lühidalt.', 'Loe teksti. Vasta igale küsimusele 1–3 sõnaga. Tee ilma abita, umbes 15 minutit.',
+  'Kuidas lugeda toidupakendit?', [...TEXT_30, `*${NOTE}*`].join('\n\n'), [
+  ['Mida tuleks pakendil kõige enne lugeda?', 'koostisosade loetelu|koostisosade loetelust|koostisosi|koostisosad'],
+  ['Mille järgi on koostisosad järjestatud?', 'koguse järgi|kogus|koguse'],
+  ['Küpsise koostisosad: suhkur, jahu, või. Mida see järjekord näitab?', 'suhkrut on kõige rohkem|kõige rohkem on suhkrut|suhkrut on kõige enam'],
+  ['Mille kohta on toitumisalane teave antud?', '100 grammi kohta|100 g|100 grammi|100 ml|100 milliliitri kohta|100 grammi või 100 milliliitri kohta'],
+  ['Millist märget tohib kasutada ainult pärast kontrolli?', 'mahe|„mahe”'],
+  ['Mida ei tohi toidu pakendil lubada?', 'haigust ravida|ravida haigust|haiguse ravimist'],
+  ['Jogurtil on „parim enne 10.05”, täna on 12.05. Kas seda võib süüa?', 'jah|tavaliselt jah'],
+  ['Mahlas on 100 ml kohta 25 g suhkrut. Kas mahl on suhkrurikas?', 'jah|on suhkrurikas'],
 ]), 'Mooduli lõpp (R2b, uus tekst, 8 lühivastust): lugemise hinne 25-st.');
 const LISTEN_30 = [
   'Teadustaja: Head kliendid! Täna kella kuueni on kõik kohalikud õunad poole hinnaga. Pakendatud salatid on alates kella viiest kolmkümmend protsenti soodsamad. Pange tähele: soodushind kehtib ainult kliendikaardiga. Ilma kliendikaardita maksate tavahinda. Värsked salatid leiate puu- ja köögiviljade osakonnast kassade kõrval. Kliendikaardi saab teha kohe infoletis, see on tasuta ja võtab ainult paar minutit. Soodushinnaga tooteid on riiulil märgitud kollase sildiga. Täname, et valisite meie poe, ja ilusat õhtut!',
@@ -1118,7 +1118,7 @@ const TEACHER_PAGE_5 = {
     '72–80: Analüüsi — две реплики о сладких напитках в школе.',
     '80–90: Kontrolli — самооценка. S оценивайте по Harno (из 25). Дома: W2a 45 минут, R2b, L1 без Abi.',
   ],
-  sources: `Карточка A — «достаточно честна» (витамин C разрешён, клиенты довольны, число уберут, пост помечен). Карточка B — «нечестна» (${AD_PCT} % из опроса ${SURVEY.answered}/${SURVEY.invited} без контрольной группы, университет ${UNI_PCT} %, д-р Каск — совладелец, «kliiniliselt tõestatud» о компонентах, курс ${euro(shotBy('total').kuur)}). Сильная общая позиция обычно «osaliselt»: фраза про витамин C честна, число и «kliiniliselt tõestatud» — нет; на неделю здоровья — вариант из урока 28 (C: ${euro(plan('total').C)} в бюджете ${euro(BUDGET)}). Новость: ведомство проверяет, фирма обещает изменить за две недели. A/B/C — все допустимы, если факты точны и указан источник. Paranda ise: vähendavat · olevat tundnud · olevat · Tiiu sõnul. W2a: описать (врач 38 % — чаще всего и доверие 86 %), сравнить (соцсети 18 % / доверие 17 %, реклама 5 % / 9 %), неожиданное (друзьям доверяют 52 %, а пользуются 12 %), комментарий о рекламе и инфлюенсерах. Для ведомости: R2b = верные × 25 / 8; L1 = верные × 5; W и S — пять критериев по 0–5 (W: выполнение задачи, связность, лексика, грамматика, орфография; S: выполнение задачи, связность, беглость, лексика, грамматика). 0 — нет материала, 3 — частично, 5 — самостоятельно и точно. Ключ R2b: 1 koostisosade loetelust · 2 koguse järgi · 3 maiustusega · 4 100 g / 100 ml kohta · 5 mahe · 6 haigust ravida · 7 süüa · 8 üle 22,5. Ключ L1: 1 alates kella viiest kliendikaardiga · 2 ostaksid naaberriigist · 3 arvutada terve paki kohta · 4 toitumisteadlaste lemmik · 5 ka platvorm peab vastutama. (На листе ученика ключей R/L нет — это оцениваемые задания.)`,
+  sources: `Карточка A — «достаточно честна» (витамин C разрешён, клиенты довольны, число уберут, пост помечен). Карточка B — «нечестна» (${AD_PCT} % из опроса ${SURVEY.answered}/${SURVEY.invited} без контрольной группы, университет ${UNI_PCT} %, д-р Каск — совладелец, «kliiniliselt tõestatud» о компонентах, курс ${euro(shotBy('total').kuur)}). Сильная общая позиция обычно «osaliselt»: фраза про витамин C честна, число и «kliiniliselt tõestatud» — нет; на неделю здоровья — вариант из урока 28 (C: ${euro(plan('total').C)} в бюджете ${euro(BUDGET)}). Новость: ведомство проверяет, фирма обещает изменить за две недели. A/B/C — все допустимы, если факты точны и указан источник. Paranda ise: vähendavat · olevat tundnud · olevat · Tiiu sõnul. W2a: описать (врач 38 % — чаще всего и доверие 86 %), сравнить (соцсети 18 % / доверие 17 %, реклама 5 % / 9 %), неожиданное (друзьям доверяют 52 %, а пользуются 12 %), комментарий о рекламе и инфлюенсерах. Для ведомости: R2b = верные × 25 / 8; L1 = верные × 5; W и S — пять критериев по 0–5 (W: выполнение задачи, связность, лексика, грамматика, орфография; S: выполнение задачи, связность, беглость, лексика, грамматика). 0 — нет материала, 3 — частично, 5 — самостоятельно и точно. Ключ R2b: 1 koostisosade loetelust · 2 koguse järgi · 3 suhkrut on kõige rohkem (järeldus) · 4 100 g / 100 ml kohta · 5 mahe · 6 haigust ravida · 7 jah, tavaliselt (parim enne ≠ kõlblik kuni) · 8 jah (25 > 22,5). Ключ L1: 1 alates kella viiest kliendikaardiga · 2 ostaksid naaberriigist · 3 arvutada terve paki kohta · 4 toitumisteadlaste lemmik · 5 ka platvorm peab vastutama. (На листе ученика ключей R/L нет — это оцениваемые задания.)`,
   groups: 'Пара: A — карточка A, B — карточка B; 8–10 минут, затем таблица «Meie ühine seisukoht». Один на один: вы — партнёр с карточкой B. Группа 3–4: две пары по очереди, остальные оценивают по критериям S2.',
   errors: [
     '«Jook vähendavad» — vähendavat.',
@@ -1224,7 +1224,7 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_5,
     discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kristi5, poll5, kristiNote5, examiner5, stage(notice5, 3, 8, 'Märka'), rule5],
     practice: [prep5, s25, joint5, twist5, final5, analyse5, carry5, crit5],
-    transfer: [chart5, summary5, text5, read5, listen5, alone5, module5, vocab5, harjuta('030_t_harjuta', 'kogu mooduli kindluse aste ja kaudne kõneviis'), desk5],
+    transfer: [chart5, summary5, read5, listen5, alone5, module5, vocab5, harjuta('030_t_harjuta', 'kogu mooduli kindluse aste ja kaudne kõneviis'), desk5],
   },
 };
 
