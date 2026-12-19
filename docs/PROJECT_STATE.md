@@ -1,4 +1,4 @@
-## 2026-12-19 — B2 V7 pilot, moodul 3 „Asutuse vastus” (agent/v7-b2-m03, draft-PR)
+## 2026-12-19 — B2 V7 pilot, moodul 3 „Asutuse vastus” (agent/v7-b2-m03, draft-PR #1826)
 
 - **Main:** `cd23c86` (19.12.2026), ühendatud harusse; haru alus `origin/agent/v7-b2-m01` (PR 1784, mustand). Ühendada **pärast** PR 1784 ja mooduli 2 PR-i (`agent/v7-b2-m02`); `courseModules.b2v7.js` konflikt: jäta kõik read (M01, M02, M03 järjekorras).
 - **Tehtud:** uus `admin/course/b2v7/module03.js`, tunnid b2v7-011…015, **mini-lugu** (klienditeenindaja, Keeleameti kiri firmale → kes mida mis kuupäevaks; õppenäide, mitte õigusnõu). Telg: umbisikuline tegumood kõigis aegades. Harno: 011 R2b, 012 R4, 013 L3, 014 R2b; kaitse 015 S1 (1 min kolleegidele) + kodus W1 (kiri osakonnajuhatajale), R4, L3, uus S1 — neli hinnet 25-st. Päises 5 tunni seoste tabel ja harud; iga tunni `NNN_d_nolesson` (011 ei eelda moodulit 2), `NNN_p_carry` pärast paaritööd ja uudist. Arvud ühest allikast (`v7Keys`: `days`, `branchTable`, `byBranch`, `estDate`).
