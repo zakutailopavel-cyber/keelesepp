@@ -19,8 +19,17 @@
 // | 003 | points of the letter | 003_p_letter (W1 ≈ 140 words) | Peeter reads the letter (card B); news: 500 € if signed by Friday | 003_p_answer + carry | 004_d_recall |
 // | 004 | Peeter's offer, own answer | 004_p_calc (three ways), 004_p_deal | Peeter's limit (card B); news: the new tenant | 004_p_final + carry (agreement) | 005_d_recall |
 // | 005 | the agreement | 005_p_talk (S1 1 min) | colleague's question (card B) | — (module end) | module 2 |
-// Branches: every position (accept all / accept the justified part / dispute all / ask first) leads to a doable task in
-// the next lesson; a missed lesson has its own example (NNN_d_nolesson).
+//
+// Decisions and branches (PLAYBOOK 1.2–1.3, 1.9): every id leads to a doable task in the next lesson.
+// | Decision (block) | A | B | C | D | Missed lesson (default) |
+// | 001_p_position | accept all → 002_p_check tests every claim and may revise | accept the justified part → 002 letter points | dispute all → 002_p_check tests every claim (C: own report in the chat, 001_d_chat) | ask first (= „ei tea veel”) → 002_p_call asks Peeter for invoices | 002_d_nolesson: e-mail sums + a B example |
+// | 002_p_points | accept all, money fast → 003_p_letter confirms the sum and asks the money by the 7.3 date | evidence-based sum → letter with evidence | demand all → letter; card B reacts point by point | invoices first → letter asks for them; card B: only shelf receipts | 003_d_nolesson: rules, call, photos + a B example |
+// | 003_p_answer | sign the 500 € → 004_d_recall: not signed yet (Friday is tomorrow), 004 checks if it is the best way | counteroffer → 004_p_deal | keep the demand → 004_p_calc (three ways) + 004_p_deal | ask the commission → 004_d_liina + article, 004_p_calc C | 004_d_nolesson: offer + fair sum + a counteroffer example |
+// | 004_p_final | 500 € signed | agreed sum + date | commission | one more written deadline → each branch is its own result in 005_d_recall and 004_t_confirm (W1 per branch) | 005_d_nolesson: agreed sum + date |
+// | 005_p_keep | number + proposal | example + proposal | proposal + benefit — all three score in 005_p_criteria; module end | — |
+// Facts the learner gets only by asking (card B: Tiina 001, Peeter 002/004) are written on the carry strip and repeated
+// in the next lesson's NNN_d_nolesson. All sums and dates are constants below (DEPOSIT, CLAIMS, SHELF, INSURANCE,
+// HOLES, OVEN_PAID, FAIR_2, OFFER_3, PAY_OFFER, NEW_TENANT, PAY_MORE, DEADLINE).
 import { B, teach } from '../blocks.js';
 import { sum, euro, days, estDate } from '../v7Keys.js';
 
