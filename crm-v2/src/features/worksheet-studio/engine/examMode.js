@@ -32,6 +32,9 @@ const PICTURE_ROW = new Set(['image', 'tip', 'notice']);
 export const keepsWithNext = (doc, row, next) => {
   const type = row?.[0]?.type;
   if (type === 'wordstrip') return true;
+  // the decision strip („Minu otsus → järgmine tund”) and the self-check close the sheet together: the self-check is
+  // never printed alone on the last page (owner 2026-12-19, b1v7 036–039, b2v7 011–014)
+  if (type === 'planning' && row.length === 1 && next?.[0]?.type === 'criteria') return true;
   if (row?.some((b) => b.type === 'image') && row.every((b) => PICTURE_ROW.has(b.type)) && next?.some((b) => !PICTURE_ROW.has(b.type))) return true;
   return Boolean(next?.length) && isExamSheet(doc) && type === 'chart';
 };
