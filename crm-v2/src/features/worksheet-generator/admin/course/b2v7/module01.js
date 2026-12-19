@@ -627,8 +627,11 @@ const TEACHER_PAGE_3 = {
 // ==== LESSON 4 „Kompromiss või üürikomisjon?” — compare three ways, negotiate; final: an agreement ===================
 const L4 = 'b2v7-004';
 const TODAY_4 = '2026-12-17';
+const PAY_OFFER = '2026-12-19'; // Peeter pays the 500 € offer two days after the signature
+const NEW_TENANT = '2026-12-20'; // card B: the new tenant moves in
+const PAY_MORE = '2026-12-23'; // card B: a larger agreed sum comes later
 const WAYS_4 = [
-  { id: 'A', label: 'Võtan 500 € vastu', money: OFFER_3, until: '2026-12-19', when: 'kaks päeva pärast allkirja' },
+  { id: 'A', label: 'Võtan 500 € vastu', money: OFFER_3, until: PAY_OFFER, when: 'kaks päeva pärast allkirja' },
   { id: 'B', label: 'Läbirääkimine', money: back(FAIR_2), until: DEADLINE, when: 'hiljemalt minu kirja tähtajaks' },
   { id: 'C', label: 'Üürikomisjon', money: back(FAIR_2), until: '2027-02-17', when: 'artikli järgi umbes kahe kuu pärast' },
 ];
@@ -689,7 +692,7 @@ const mine4 = purpose(B.planning('004_d_mine', 'Minu laused.', 'Kirjuta kolm lau
 'Õpilane sõnastab oma tingimused läbirääkimiseks õige sihitisega.');
 const calc4 = purpose(block('004_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mida iga tee annab?',
-  instruction: `Täna on 17. detsember 2026. Võrdle kolme oletust. A. Kirjutad täna alla ja saad ${euro(OFFER_3)} 19. detsembril. B. Oletame, et saad ${euro(back(FAIR_2))} lepingu tähtpäeval, 30. detsembril. C. Oletame, et komisjon otsustab sinu kasuks ja saad ${euro(back(FAIR_2))} 17. veebruaril 2027. Tegelik summa ja maksepäev võivad muutuda. Arvuta, kui palju rohkem raha iga tee annab võrreldes pakkumisega ja mitu päeva pead ootama.`,
+  instruction: `Täna on ${estDate(TODAY_4)} 2026. Võrdle kolme oletust. A. Kirjutad täna alla ja saad ${euro(OFFER_3)} ${estDate(PAY_OFFER, { case: 'l' })}. B. Oletame, et saad ${euro(back(FAIR_2))} lepingu tähtpäeval, ${estDate(DEADLINE, { case: 'l' })}. C. Oletame, et komisjon otsustab sinu kasuks ja saad ${euro(back(FAIR_2))} ${estDate(WAYS_4[2].until, { case: 'l' })} 2027. Tegelik summa ja maksepäev võivad muutuda. Arvuta, kui palju rohkem raha iga tee annab võrreldes pakkumisega ja mitu päeva pead ootama.`,
   columns: WAYS_4.map((w) => `${w.id} · ${w.label} (${w.until.slice(8, 10)}.${w.until.slice(5, 7)}.${w.until.startsWith('2027') ? '2027' : ''})`),
   rows: [
     { label: 'Raha tagasi', values: WAYS_4.map((w) => w.money), unit: '€' },
@@ -705,7 +708,7 @@ const deal4 = stage(purpose(teach(block('004_p_deal', 'infogap', 'white', 'g_use
   title: 'Läbirääkimine omanikuga.',
   instruction: 'Õpetaja annab ühele teist omaniku kaardi B. Ära näita oma kaarti. Individuaaltunnis on omanik õpetaja. Seejärel vahetage rollid.',
   roleA: `Sa oled üürnik. Omanik pakub ${euro(OFFER_3)}. **Sinu eesmärk:** saada õiglane summa ja kindel kuupäev. Otsusta enne, mis on sinu piir. Põhjenda tõenditega ja küsi, mis on omanikule tähtis. Kirjuta kokkulepe üles.\n\n**Rollivahetus:** teine korter, tagatisraha 800 €. Nüüd oled sina omanik. Sinu piir: tagastad kõige rohkem 650 € ja tahad maksta kahes osas. Vasta ainult sellele, mida küsitakse.`,
-  roleB: `Sa oled omanik Peeter Saar. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Uus üürnik kolib sisse 20. detsembril ja sa tahad asja enne seda lõpetada. Kõige rohkem tagastad **${euro(back(FAIR_2))}**, kui üürnik nimetab veeavarii ja akti. Kui ta seda ei tee, jääd ${euro(OFFER_3)} juurde. Algse 500 € pakkumise korral maksad 19. detsembril, suurema summa saad üle kanda 23. detsembril. Allkirja „rohkem nõudeid ei ole” tahad igal juhul.\n\n**Rollivahetus:** teine korter, tagatisraha 800 €. Nüüd oled sina üürnik. Omanik pakub 600 €, sest korter oli tolmune, aga arvet tal ei ole. Sina tahad 750 € ja kindlat kuupäeva.`,
+  roleB: `Sa oled omanik Peeter Saar. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Uus üürnik kolib sisse ${estDate(NEW_TENANT, { case: 'l' })} ja sa tahad asja enne seda lõpetada. Kõige rohkem tagastad **${euro(back(FAIR_2))}**, kui üürnik nimetab veeavarii ja akti. Kui ta seda ei tee, jääd ${euro(OFFER_3)} juurde. Algse 500 € pakkumise korral maksad ${estDate(PAY_OFFER, { case: 'l' })}, suurema summa saad üle kanda ${estDate(PAY_MORE, { case: 'l' })}. Allkirja „rohkem nõudeid ei ole” tahad igal juhul.\n\n**Rollivahetus:** teine korter, tagatisraha 800 €. Nüüd oled sina üürnik. Omanik pakub 600 €, sest korter oli tolmune, aga arvet tal ei ole. Sina tahad 750 € ja kindlat kuupäeva.`,
   foundPrompt: 'Üürnik: milleni jõudsite?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe omaniku piiri töölehelt „Kodus”.',
 }), 'Один на один: вы — хозяин. Уступайте до суммы карточки только если ученик называет протечку и акт; дату 23.12 — только на вопрос.'),
@@ -750,7 +753,7 @@ const crit4 = criteria('004_p_criteria', [
   { name: 'Keel', d0: 'Sihitise vormid on valed.', d1: 'Osa vorme on õiged.', d2: 'Sihitis on õige ka eituses ja tegevusnimega (ei taha kinnitust allkirjastada).' },
 ]);
 const desk4 = answersAtHome('004_t_desk', 'Omaniku piir ja Tiina sõnum', [
-  `Omanik: uus üürnik kolib 20. detsembril; tagastab kõige rohkem ${euro(back(FAIR_2))}, kui nimetad veeavarii ja akti, muidu ${euro(OFFER_3)} (maksab 19. detsembril); suurema summa maksab 23. detsembril; tahab allkirja „rohkem nõudeid ei ole”.`,
+  `Omanik: uus üürnik kolib ${estDate(NEW_TENANT, { case: 'l' })}; tagastab kõige rohkem ${euro(back(FAIR_2))}, kui nimetad veeavarii ja akti, muidu ${euro(OFFER_3)} (maksab ${estDate(PAY_OFFER, { case: 'l' })}); suurema summa maksab ${estDate(PAY_MORE, { case: 'l' })}; tahab allkirja „rohkem nõudeid ei ole”.`,
   'Tiina (uudis): omanik ütles uuele üürnikule, et seinad on värskelt värvitud, aga keegi ei värvinud — ainult augud on täidetud.',
   `Arvutus: rohkem kui ${OFFER_3} € — ${WAYS_4.map((w, i) => `${w.label} ${euro(extra4[i])}`).join(', ')}; päevi ootamist — ${WAYS_4.map((w, i) => `${w.label} ${wait4[i]}`).join(', ')}.`,
   'Artikkel: õige 1, 4, 5; vale 2, 3, 6.',
@@ -807,7 +810,7 @@ const STATS_5 = [
 const recall5 = purpose(B.planning('005_d_recall', 'Kuhu sa vaidlusega jõudsid?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 4 ribaga.', ['Kas nõustusid pakkumisega, leppisid kokku uutes tingimustes, pöördusid komisjoni või ootad veel vastust?', 'Summa (ja kuupäev, kui on)', 'Mida õppisin?'], 1),
 'Õpilane võtab oma vaidluse kokku — täna räägib ta sellest töökoosolekul.');
-const missed5 = missed('005', 4, `Näide: „Leppisime omanikuga kokku ${euro(back(FAIR_2))}, raha tuli 23. detsembril. Õppisin, et akt ja fotod on kõige tähtsamad.”`);
+const missed5 = missed('005', 4, `Näide: „Leppisime omanikuga kokku ${euro(back(FAIR_2))}, raha tuli ${estDate(PAY_MORE, { case: 'l' })}. Õppisin, et akt ja fotod on kõige tähtsamad.”`);
 const goal5 = block('005_d_goal', 'text', 'white', '', {
   heading: 'Sinu sõnavõtt töökoosolekul',
   text: 'Sa töötad haldusfirmas, mis haldab üürikortereid. Tiimijuht Kristi palub sul reedesel töökoosolekul rääkida **üks minut**: miks tekivad tagatisraha vaidlused ja mida firma võiks teisiti teha. Kuula Kristi sõnumit ja vaata firma andmeid.',
@@ -975,6 +978,7 @@ const TEACHER_PAGE_5 = {
 };
 
 export const MODULE = {
+  continueNumbers: true, // class runs „Vali” and „Otsusta” as one row of stations: task numbers go on (LESSONS_LEARNED 25)
   audioSpeed: 0.87, // tools/listening-audio: TartuNLP reads fast; exam clips must last 35–45 s
   id: 'b2v7-module-01',
   course: 'b2v7',
