@@ -3,5 +3,6 @@
 // a separate pilot package next to „Eesti keel B2”; nobody is assigned. Modules are added one by one.
 import * as b2v7M01 from './b2v7/module01.js';
 import * as b2v7M02 from './b2v7/module02.js';
+import * as b2v7M03 from './b2v7/module03.js';
 
-export const MODULES = [b2v7M01, b2v7M02];
+export const MODULES = [b2v7M01, b2v7M02, b2v7M03];
