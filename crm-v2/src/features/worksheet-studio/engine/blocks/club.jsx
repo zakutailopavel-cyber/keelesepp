@@ -51,6 +51,7 @@ export const comic = {
 };
 
 // a path of squares from START to FINIŠ in a snake: one square per line; „Kriksu …” squares are the mascot's surprises
+// (`mascot`: the mascot's picture on them, default the line icon; a lesson may use the illustrated Kriksu, 2026-12-20)
 export const boardSquares = (data) => lines(data.squares);
 const COLS = 5;
 
@@ -113,7 +114,7 @@ export const boardgame = {
             {row.map((cell, c) => (
               <div key={c} className={`ws-board-cell is-${cell.kind}`}>
                 {cell.n ? <span className="ws-board-n">{cell.n}</span> : null}
-                {cell.kind === 'mascot' ? <img src="/kids-art/kriksu-happy.svg" alt="" /> : null}
+                {cell.kind === 'mascot' ? <img src={data.mascot || '/kids-art/kriksu-happy.svg'} alt="" /> : null}
                 <span className="ws-board-text">{cell.label}</span>
                 {cell.pos === here ? <span className="ws-board-pawns"><span className="ws-pawn" title="Sinu nupp">●</span></span> : null}
               </div>

@@ -24,10 +24,13 @@ import { SCHOOL_89 } from './school89.js';
 import { CLUB_11, CLUB_SNACK } from './club11.js';
 import { clubParts, pictured, youngParts } from './plans.js';
 import { teacherSheet } from './teacherSheet.js';
+import { illSrc } from './illustrations.js';
 
 const pad = (n) => String(n).padStart(3, '0');
 const block = (id, type, tone, goal, data, width = 'full') => ({ id, type, width, span: width === 'full' ? 12 : 6, tone, goal, data });
-const art = (pic) => ({ src: `/kids-art/${pic}.svg` });
+// 'ill:<id>' = a real illustration (illustrations.js, owner 2026-12-20), otherwise a line icon of kidsPictures.js
+const art = (pic) => ({ src: String(pic).startsWith('ill:') ? illSrc(pic.slice(4)) : `/kids-art/${pic}.svg` });
+const panelsOf = (panels) => panels.map(([pic, ...rest]) => [pic.startsWith('ill:') ? art(pic).src : pic, ...rest].join(' | ')).join('\n');
 export const lessonIdOf = (program, index) => `${program.id}-${pad(index + 1)}`;
 
 // the three sheets of a children's lesson (their own names instead of Avasta / Harjuta / Kasuta)
@@ -124,13 +127,13 @@ function youngLesson(program, lesson, index) {
   const readcard = reads && lesson.read?.length ? block(`${id}_d_read`, 'readcard', 'cream', 'g_read', { title: 'Loe valjusti.', instruction: 'Loe rida haaval. Näita sõrmega, mida loed.', lines: lesson.read.join('\n') }) : null;
   const discover = [
     // the chant and the lesson's phrases side by side on top (the readers: the phrases stand next to the reading card)
-    half(B.text(`${id}_d_chant`, 'Laul ja luuletus', lesson.chant.join('\n\n'))),
+    half(B.text(`${id}_d_chant`, lesson.chantTitle || 'Laul ja luuletus', lesson.chant.join('\n\n'))),
     ...(readcard ? [] : [half(phrases)]),
     // the mascot Kriksu for the little ones too (owner 2026-11-21): the teacher reads, the child answers in the last bubble
-    ...(lesson.comic ? [block(`${id}_d_comic`, 'comic', 'white', 'g_read', { title: lesson.comic[0], instruction: lesson.comic[1], panels: lesson.comic[2].map((panel) => panel.join(' | ')).join('\n') })] : []),
+    ...(lesson.comic ? [block(`${id}_d_comic`, 'comic', 'white', 'g_read', { title: lesson.comic[0], instruction: lesson.comic[1], panels: panelsOf(lesson.comic[2]) })] : []),
     // 5–6 do not read (review 2026-11-28): the lesson's words are pictures with the word under them, not a word list
     wordCards
-      ? cards(`${id}_d_words`, 'Tunni sõnad', 'Õpetaja näitab pilti ja küsib: „Mis see on?” või „Kes see on?” Näita pilti ja ütle sõna, siis terve lause: „See on …”', pictured(lesson).map(([word, pic]) => [word, [], art(pic)]), lesson.comic ? 6 : 4, 'g_vocab')
+      ? cards(`${id}_d_words`, 'Tunni sõnad', 'Õpetaja näitab pilti ja küsib: „Mis see on?” või „Kes see on?” Näita pilti ja ütle sõna, siis terve lause: „See on …”', pictured(lesson).map(([word, pic]) => [word, [], art(pic)]), lesson.cardColumns || (lesson.comic ? 6 : 4), 'g_vocab')
       // the fairy-tale lesson has the heroes' pictures instead of the list
       : lesson.story && cardsIn ? null : B.vocab(`${id}_d_words`, 'Tunni sõnad', lesson.wordList || words(lesson), lesson.wordColumns || '3'),
     // the letters of a sound lesson, big: the teacher says the sound, the child shows the letter (5–6: no reading)
@@ -152,7 +155,15 @@ function youngLesson(program, lesson, index) {
   // the two small tasks side by side
   const tasks = [...(gapsIn === 'practice' ? [gapsBlock] : []), task, ...(second ? [second] : [])];
   const taskRow = tasks.length === 1 ? [full(tasks[0])] : tasks.map(half);
-  const practice = [
+  // `screen` (owner 2026-12-20: speak more, print less, not the same sheet every week): part 2 is the board game, the
+  // big scene picture for the screen and the big picture cards to cut once for the group — no paper tasks (k56-004)
+  const practice = lesson.screen ? [
+    ...(lesson.board ? [block(`${id}_p_board`, 'boardgame', 'white', 'g_vocab', { title: lesson.board[0], instruction: 'Mängime koos: viska täringut, liigu edasi. Õpetaja loeb ruudu ette — sina ütled või teed.', squares: lesson.board[1].join('\n'), rules: '', ...(lesson.screen.mascot ? { mascot: art(lesson.screen.mascot).src } : {}) })] : []),
+    sceneImage(`${id}_p_scene`, lesson.screen.scene),
+    // the cards as big pictures (4 in a row) under a heading: cut once for the floor games
+    { ...B.text(`${id}_p_cardshead`, lesson.screen.cards[0], lesson.screen.cards[1]), pageBreakBefore: true },
+    ...pictured(lesson).map(([word, pic], i) => ({ ...sceneImage(`${id}_p_card${i + 1}`, [pic, word.toUpperCase()]), width: 'half', span: 3 })),
+  ] : [
     ...(lesson.board ? [block(`${id}_p_board`, 'boardgame', 'white', 'g_vocab', { title: lesson.board[0], instruction: 'Mängime koos: viska täringut, liigu edasi. Õpetaja loeb ruudu ette — sina ütled või teed.', squares: lesson.board[1].join('\n'), rules: '' })] : []),
     ...(introIn === 'practice' ? [counting(`${id}_d_count`, lesson.intro, 'Mitu on? Loeme koos ja näitame sõrmedega.')] : []),
     // the picture matching repeats part 1's words after the snack
@@ -271,6 +282,11 @@ const cards = (id, title, instruction, people, columns, goal = 'g_use') => block
 
 
 const half = (b) => ({ ...b, width: 'half', span: 6 });
+// a big illustration for the screen: [picture, caption]
+function sceneImage(id, [pic, caption]) {
+  const square = !/^ill:(pere-|talv|kelgutama|uisutama)/.test(pic);
+  return { id, type: 'image', width: 'full', span: 12, tone: 'white', goal: '', data: { img: { ...art(pic), width: square ? 1024 : 1536, height: 1024, focus: { x: 50, y: 50 } }, aspect: square ? '1:1' : '3:2', caption, alt: caption, bubble: '' } };
+}
 const answersOf = (sentences) => sentences.flatMap((x) => [...x.matchAll(/\[([^\]|]+)/g)].map((m) => m[1]));
 // the order of the cards on sheet 3 (a lesson may set its own `cardOrder`)
 const CARD_ORDER = ['questions', 'hard', 'extra', 'more', 'words', 'pair', 'roles'];
@@ -303,6 +319,12 @@ function clubLesson(program, lesson, index) {
   // owner 2026-11-29: the teacher's plan is not on the pupils' sheets (teacherSheet.js). The sheet opens with the words:
   // the lesson's words and the harder words („Raskemad sõnad”, explained in Estonian in step 1) side by side
   const discover = [
+    // `pictureStory` [title, instruction, [[picture, caption]]]: the lesson opens with a story told in pictures on the
+    // screen (k11-006, owner 2026-12-20: „уроки не шаблонные”)
+    ...(lesson.pictureStory ? [
+      B.text(`${id}_p_pstory`, lesson.pictureStory[0], lesson.pictureStory[1]),
+      ...lesson.pictureStory[2].map(([pic, caption], i) => ({ ...sceneImage(`${id}_p_pstory${i + 1}`, [pic, `${i + 1}. ${caption}`]), width: 'half', span: 4 })),
+    ] : []),
     half(B.vocab(`${id}_p_words`, 'Tunni sõnad · слова урока', lesson.words.map(([word, ru]) => `${word} — ${ru.replace(/\s*,\s*/g, ' / ')}`).join('\n'), '1')),
     half(B.vocab(`${id}_p_words2`, 'Raskemad sõnad · seleta eesti keeles', lesson.words2.map(([word, ru]) => `${word} — ${ru.replace(/\s*,\s*/g, ' / ')}`).join('\n'), '1')),
     // the phrases and the sentence frames (sest / aga / siis) in one frame
@@ -313,7 +335,7 @@ function clubLesson(program, lesson, index) {
     // sentences are read aloud (owner 2026-11-28: no empty half pages)
     // a lesson may have both: the comic and then the two written tasks (`storyAndTasks`, k11-006 — the page fills up)
     ...(lesson.story
-      ? [block(`${id}_p_story`, 'comic', 'white', 'g_use', { title: lesson.story[0], instruction: lesson.story[1], panels: lesson.story[2].map((panel) => panel.join(' | ')).join('\n') })]
+      ? [block(`${id}_p_story`, 'comic', 'white', 'g_use', { title: lesson.story[0], instruction: lesson.story[1], panels: panelsOf(lesson.story[2]) })]
       : []),
     ...(lesson.story && !lesson.storyAndTasks
       ? []
@@ -357,6 +379,8 @@ function moduleOf(program, build, phases = KIDS_PHASES, goals = KIDS_GOALS) {
     MODULE: { id: `${program.id}-module-01`, course: 'kids', title: program.title, level: program.level, supplement: true, phases },
     LESSONS: Object.fromEntries(program.lessons.map((lesson, index) => [lessonIdOf(program, index), {
       title: lesson.title, canDo: lesson.can, level: program.level, goals,
+      // a lesson's own sheet subtitles (`subtitles`: { discover, practice, transfer }; k56-004 has no writing in part 2)
+      ...(lesson.subtitles ? { phases: Object.fromEntries(Object.entries(phases).map(([key, phase]) => [key, { ...phase, subtitle: lesson.subtitles[key] || phase.subtitle }])) } : {}),
       // the 8–9 sheets are full lessons (owner 2026-11-06); the younger groups' sheets stay short
       ...(build === schoolLesson || build === clubLesson ? {} : { shortSheet: true }),
       ...build(program, lesson, index),

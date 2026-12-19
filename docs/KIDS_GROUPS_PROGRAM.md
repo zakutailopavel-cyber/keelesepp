@@ -145,3 +145,28 @@ and 4 backup speaking games without writing (Seleta sõna, Kuum tool, Lauseahel,
 - Part 2 of 5–6 and 6–7: movement → paper (≤ 10 min) → the second game on the carpet → paper (≤ 10 min) → round-up; colouring at most 8 minutes (the rest at home). Part 1 has the first game only.
 - Club 10–12: five steps a part with real minutes; what is printed under the plan as „Если останется время (или домой)” has no minutes. A meeting whose pair work needs the past tense has the line „Minevik” in the phrase frame (`lesson.past`, k11-008).
 - New optional lesson fields: `oral`, `newLetters`, `letters` (a row of big letters to point at), `traceTitle`, `gapsTitle`, `gapsHow`, `gapsBank`, `draw1` (a drawing box in part 1), `ask`, `past` (club).
+
+## Real illustrations and lessons that vary (owner 2026-12-20)
+
+Owner: „Картинки хочу нормальные и чтобы уроки были не шаблонные”. Rules for every new or reworked kids lesson:
+
+- **Pictures the children look at are real children's-book illustrations**, not the line icons: friendly characters with
+  faces and emotions, scenes, black-white-blue (`TEXTBOOK_ART_BIBLE.md` §2), no text in the picture. The same cast
+  everywhere: Mia (dark pigtails with blue ties, fringe, freckles, blue dress with a white collar; in winter a blue coat and a
+  white hat with a blue pom-pom), Kriksu (white puppy, one black ear on the picture's right, blue scarf) and Mia's family
+  (ema, isa, vanaema, vanaisa, vend ~9, õde ~3, beebi). The line icons of `kidsPictures.js` stay only for colouring.
+- Files `crm-v2/public/kids-art/ill/<id>.webp` (≤ 150 KB), one brief per picture in `admin/course/kids/illustrations.js`
+  (`KIDS_ILLUSTRATIONS`: lesson, format, word, scene, learning job, alt). A lesson uses a picture as `'ill:<id>'` in
+  `words`, comic panels, `pictureStory` and `screen`; `kids.test.js` checks brief + file + size and that every brief is used.
+- Generation: Codex image generation (`~/.keelesepp-helpers/astra.sh -w … -i cast.png -- "$(cat prompt)"`), a cast sheet
+  first and attached to every request, one picture per word/scene; every picture checked (exact word, same cast, no text,
+  hands and faces) — the dizainer agent did the strict QA of the 2026-12-20 set (26 pictures, all accepted).
+- **A lesson does not follow the weekly skeleton.** Each lesson gets its own opening (a surprise box with the Kriksu puppet,
+  a story told in pictures with „Mis edasi?”, a puppet scene) and activities that fit the topic (show-and-tell, „Kes
+  puudub?”, a finger song, a role play, a scene acted in threes, a guessing game, a speaking challenge). Still oral, ≤ 1
+  printed page per child, shared game sets printed once, 2 × 45 min + snack, one topic, the teacher sheet minute by
+  minute (Estonian to say + Russian to do + which sheet/picture to show).
+- New optional fields: `screen` (5–6: part 2 = board game + big scene picture + big picture cards, no paper tasks;
+  `screen.mascot` puts the illustrated Kriksu on the board's surprise squares, boardgame `data.mascot`), `subtitles`
+  (the lesson's own sheet subtitles), `chantTitle`, `cardColumns`, `pictureStory` (club: [title, instruction,
+  [[picture, sentence]]] at the top of sheet 1). Examples: k56-004 „Minu pere”, k11-006 „Talv ja jõulud”.

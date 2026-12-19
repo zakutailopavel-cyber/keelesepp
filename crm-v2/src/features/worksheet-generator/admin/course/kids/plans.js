@@ -24,7 +24,7 @@ export function timed(steps, total = PART_MINUTES) {
 // the words that have a picture (each picture once): picture matching and picture cards
 export const pictured = (lesson) => {
   const seen = new Set();
-  return lesson.words.filter((w) => Array.isArray(w) && w[1] && COLORING_PICTURES[w[1]] && !seen.has(w[1]) && seen.add(w[1])).slice(0, 8);
+  return lesson.words.filter((w) => Array.isArray(w) && w[1] && (COLORING_PICTURES[w[1]] || String(w[1]).startsWith('ill:')) && !seen.has(w[1]) && seen.add(w[1])).slice(0, 8);
 };
 
 // the classroom commands of the 6–7 group, three new ones a lesson (course goal: the child follows at least 20
