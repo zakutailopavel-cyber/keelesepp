@@ -59,6 +59,10 @@ describe('an exam sheet on screen is one continuous page; print keeps A4 pages',
     expect(keepsWithNext(d, [chart], undefined)).toBe(false);
     expect(keepsWithNext(doc([chart, writing], ''), [chart], [writing])).toBe(false);
     expect(keepsWithNext(doc([chart], ''), [{ type: 'wordstrip' }], [writing])).toBe(true);
+    // the decision strip goes with the self-check below it; not a planning grid beside something, not before a task
+    expect(keepsWithNext(doc([chart], ''), [{ type: 'planning' }], [{ type: 'criteria' }])).toBe(true);
+    expect(keepsWithNext(doc([chart], ''), [{ type: 'planning' }, { type: 'hints' }], [{ type: 'criteria' }])).toBe(false);
+    expect(keepsWithNext(doc([chart], ''), [{ type: 'planning' }], [writing])).toBe(false);
     // page of 100 mm: the part header (40) and the chart (40) fit, the writing (50) does not → the chart goes along
     const rows = [{ h: 40 }, { h: 40, keepWithNext: true }, { h: 50 }];
     expect(packPages(rows, { firstCap: 100, nextCap: 100 }).pages).toEqual([[0], [1, 2]]);

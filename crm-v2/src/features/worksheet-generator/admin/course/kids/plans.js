@@ -1,5 +1,6 @@
 // The teacher's plan of a Sunday lesson, once for both places (review of PR 1391: the plan in the CRM and the plan
-// printed on the sheets differed): sheets.js prints the short form on top of „1. osa” and „2. osa”, and
+// printed on the sheets differed): teacherSheet.js makes the lesson's teacher sheet from it (owner 2026-11-29: not on
+// the pupils' sheets) unless the lesson has its own detailed `run`, and
 // curriculum/kidsCurriculum.js writes the long form into the lesson's description. One Sunday = one lesson of one
 // topic: part 1 (45 min), a snack, part 2 (45 min) (owner 2026-11-28).
 // A step: { name, min, how — the short hint on the sheet, detail — the full text for the CRM, flex — takes what is
@@ -59,7 +60,7 @@ export function youngShape(program, lesson, index) {
   const gapsIn = gaps ? (pics ? 'practice' : 'discover') : '';
   // the lesson's task and a second one of the other kind (one topic, wider): a letter hunt next to the counting,
   // counting next to the letter hunt; not when the page is full (a board game, the readers' gaps)
-  const second = !(lesson.board || lesson.single || gapsIn === 'practice');
+  const second = Boolean(lesson.second) || !(lesson.board || lesson.single || gapsIn === 'practice');
   const letter = lesson.letter || (String(lesson.trace[0][0]).match(/\p{L}/u) || ['A'])[0].toUpperCase();
   return {
     n: index + 1, reader, reads, pics, hunt, gaps, gapsIn, second, letter,
@@ -109,7 +110,8 @@ export function youngParts(program, lesson, index) {
     ...(lesson.comic ? [] : [{ name: 'Räägime nii', min: 4, how: 'фразы урока хором и по одному', detail: `фразы урока хором и по одному, потом каждый — о себе: ${lesson.phrases.join(' · ')}` }]),
     ...(gapsIn === 'discover' ? [{ name: 'Kirjuta puuduv täht', min: 4, how: 'называем слово и пишем букву', detail: `«${dot(lesson.gapsTitle || 'Kirjuta puuduv täht.')}»: вместе называем слово, находим, чего не хватает, и пишем.` }] : []),
     ...(cardsIn && !lesson.story ? [{ name: 'Pildikaardid', min: 5, how: 'учитель показывает картинку — дети называют слово и говорят фразу', detail: 'учитель показывает картинку и спрашивает «Mis see on?» / «Kes see on?»; ребёнок называет слово и говорит полную фразу «See on …». Второй круг — быстрее, картинки вразбивку.' }] : []),
-    ...(drawIn === 'discover' || lesson.draw1 ? [draw] : []),
+    // `drawInGame`: the drawing is the first part of the game (k56-004 «Семейный альбом»), not a step of its own
+    ...(drawIn === 'discover' || (lesson.draw1 && !lesson.drawInGame) ? [draw] : []),
     { name: `Игра${game ? ` «${game}»` : ''}`, min: 6, flex: true, detail: bare(lesson.game) },
     // the little ones close part 1 together and go to wash their hands
     // (the oral lessons of the 6–7 group too: they have no reading card)
@@ -136,7 +138,8 @@ export function youngParts(program, lesson, index) {
   const [paperA, paperB] = lesson.board
     ? (pics || introIn === 'practice'
       ? [[...(pics ? [picmatch] : []), ...(introIn === 'practice' ? [introCount] : []), colour], [paper({ name: `Kirjuta järele · ${tasks.name}`, min: 8, how: 'две строки прописей и короткое задание', detail: `${tracing.detail} Затем ${tasks.detail}` })]]
-      : [[tasks, colour], [tracing]])
+      // a lesson's own drawing (`draw`, k56-003) goes under the tracing (the page fills up)
+      : [[tasks, colour], [tracing, ...(lesson.draw && drawIn === 'practice' ? [paper({ ...draw, min: 4 })] : [])]])
     : pics ? [[picmatch, tasks], [colour, tracing]]
       : [[tracing, tasks], [colour, ...(drawIn === 'practice' ? [paper({ ...draw, min: 4 })] : []), ...(sceneIn ? [scene] : [])]];
   const part2 = timed([
@@ -229,8 +232,5 @@ export function clubParts(program, lesson, index) {
 
 // what is done only when there is time left (or goes home): one line under a part's plan
 export const extraLine = (items) => `Если останется время (или домой): ${items.join('; ')}.`;
-// the short form printed on the sheets
-export const EXTRA_SHORT = ['**Если останется время (или домой):** стр. 2 — диалог и письменное задание / комикс.', '**Если останется время:** запасные игры «Seleta sõna», «Kuum tool» — описание в плане урока в CRM.'];
-
 // the long form for the CRM: numbered steps with minutes
 export const planLines = (steps) => steps.map((step, i) => `${i + 1}. ${step.name} (${step.min} мин): ${step.detail || step.how}`);
