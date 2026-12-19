@@ -4,5 +4,7 @@ import * as b1v7M01 from './b1v7/module01.js';
 import * as b1v7M02 from './b1v7/module02.js';
 import * as b1v7M03 from './b1v7/module03.js';
 import * as b1v7M04 from './b1v7/module04.js';
+import * as b1v7M05 from './b1v7/module05.js';
+import * as b1v7M06 from './b1v7/module06.js';
 
-export const MODULES = [b1v7M01, b1v7M02, b1v7M03, b1v7M04];
+export const MODULES = [b1v7M01, b1v7M02, b1v7M03, b1v7M04, b1v7M05, b1v7M06];

@@ -4139,6 +4139,11 @@
     "seconds": 37.4,
     "hash": "5d5b1ffe8495e70299cd7d087a507c160d8e068a"
   },
+  "b1v7-025:025_d_listen": {
+    "src": "/audio/b1v7-025/025_d_listen.mp3",
+    "seconds": 39.5,
+    "hash": "a6d454dcc5601549b8b12cf1722494cd9997c48d"
+  },
   "b2v7-001:001_t_listen": {
     "src": "/audio/b2v7-001/001_t_listen.mp3",
     "seconds": 39.9,
