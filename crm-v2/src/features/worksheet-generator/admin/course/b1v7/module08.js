@@ -13,13 +13,13 @@
 // friend (liivika). Card B only: Rasmus (flat 11, upstairs), Sander (flat 8, the wall neighbour), Ülo (flat 3, his balcony
 // is under the learner's bedroom window). In-lesson transfers: Oleg, Igor, Liina; at home Liina, Kadri, Ivan.
 //
-// Module 7 is written in parallel (branch agent/v7-b1-m07). Lesson 036 does not rely on its ids: 036_d_recall asks only
-// what every learner has from the end of module 7 (whom the learner advised and what changed the plan), and
-// 036_d_nolesson gives a ready example. Intended link once it is merged: 035_p_carry → 036_d_recall.
+// Link to module 7: 035_p_carry (Helgi's trip plan, the agreement with her daughter Anu) → 036_d_recall; every branch of
+// 035 has a plan and an agreement (or „we did not agree, because …”); 036_d_nolesson gives a ready example. Helgi is the
+// neighbour of both modules, so the recall leads straight into the house.
 //
 // Decision chain (PLAYBOOK step 1) — every branch leads to a task in the next lesson:
 // | Tund | Sisend eelmisest | Kus õpilane loob fakti | Kinnine info | Väljund järgmisse | Kus järgmine kasutab |
-// | 036 | mooduli 7 lõpp (kellele andsin nõu) | 036_d_first (K/S/Ü/O), 036_p_polite, 036_p_choice (N/T/E/Ü) | Rasmuse kaart B (036_p_call): reedeti kella 23-ni, kord kuus kella 24-ni (teatab kaks päeva ette), bändiproovid teisipäeviti 19–21 jäävad; uudis 036_p_twist (pidu reedel kella üheni) | 036_p_carry: kokkulepe, mida Rasmus ütles, minu vastus | 037_d_recall (Rasmus ütles, et …) |
+// | 036 | 035_p_carry (Helgi plaan, kokkulepe Anuga) | 036_d_first (K/S/Ü/O), 036_p_polite, 036_p_choice (N/T/E/Ü) | Rasmuse kaart B (036_p_call): reedeti kella 23-ni, kord kuus kella 24-ni (teatab kaks päeva ette), bändiproovid teisipäeviti 19–21 jäävad; uudis 036_p_twist (pidu reedel kella üheni) | 036_p_carry: kokkulepe, mida Rasmus ütles, minu vastus | 037_d_recall (Rasmus ütles, et …) |
 // | 037 | 036: Rasmuse sõnad (kaudne kõne); kes kokkulepet ei saanud, kirjutab „Me ei leppinud kokku, sest …” | 037_d_who, 037_p_calc, 037_p_msg, 037_p_choice (J/O/E/T) | Marguse kaart B (037_p_call): vaja 13 häält, praegu 11 poolt / 5 vastu, enamuse otsusel maksavad kõik, remont juulis, osamakse soov hiljemalt 31. mail; uudis 037_p_twist (Helgi ei saa 120 € korraga) | 037_p_carry: hääl, makse, Marguse sõnad, vastus Helgile | 038_d_recall |
 // | 038 | 037: hääl ja makse (iga haru: J/O maksab, E/T teab, et enamuse otsusel maksavad kõik) | 038_p_calc, 038_p_sms, 038_p_choice (K/R/T/M) | Sandri kaart B (038_p_call): suur müra ainult 17.–19. mail, alates 2. nädalast puurimine T/N pärast kella 12, ei saa 1. nädalat muuta, maksab 18. mai kaastöökoha; uudis 038_p_twist (remont kuni 11. juunini) | 038_p_carry: kokkulepe Sandriga, kus õpin, palju maksan | 039_d_recall |
 // | 039 | 038: kokkulepe Sandriga (või keeldumine) | 039_p_calc, 039_p_choice (1/2/3), 039_p_deal (kirjalik kokkulepe) | Helgi kaart B (039_p_call): pink ukse juurde, valgustus (kukkus talvel), lapselapsed → liivakast, grilli vastu (kui grill, siis nurgas kella 21-ni); uudis 039_p_twist (linn annab pingi tasuta, taotlus reedeks) | 039_p_carry: mida ostame, palju, kes kirjutab taotluse | 040_d_recall |
@@ -95,9 +95,9 @@ const HELGI_36 = 'Tere, siin Helgi, korterist viis. Kas sa kuulsid ka reede öö
 
 const recall36 = purpose(B.planning('036_d_recall', 'Eelmise mooduli lõpp.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Kellele ma eelmises tunnis nõu andsin ja mida soovitasin?', 'Mis muutis plaani?', 'Üks lause: mis mind kodus või naabruses vahel häirib?'], 1),
-  'Mooduli 7 otsus on soojendus; viimane rida viib tänasele teemale (naabrid).');
-const missed36 = missed('036', 35, 'Näide: soovitasin naabrile Helgile bussi Viljandisse. Uudis muutis plaani: buss hilines, sellepärast lubas tütar Helgi autoga koju viia. Mind häirib, kui naaber teeb öösel lärmi.');
+  ['Mis oli naabri Helgi reisiplaan, mida ma tegin?', 'Mis muutis plaani ja milles ma Anuga kokku leppisin?', 'Üks lause: mis mind kodus või naabruses vahel häirib?'], 1),
+  'Tunni 35 otsus (035_p_carry: Helgi plaan, kokkulepe Anuga) on soojendus; viimane rida viib tänasele teemale (naabrid).');
+const missed36 = missed('036', 35, 'Näide: tegin naabrile Helgile plaani bussiga Viljandisse. Maanteel juhtus õnnetus ja bussid hilinesid tund aega. Anuga leppisin kokku, et ta ootab ema bussijaamas. Mind häirib, kui naaber teeb öösel lärmi.');
 const goal36 = block('036_d_goal', 'text', 'white', '', {
   heading: 'Muusika öösel',
   text: `Sa elad majas ${HOUSE.address}, korteris 7. Laupäeviti töötad pagariäris kell ${ME36.shift}–15.00 ja ärkad kell ${ME36.wake}. Reede öösel mängis ülemise korruse muusika kaua. Täna on esmaspäev. Otsusta, kuidas oma uue naabriga rääkida, ja lepi temaga kokku. Kõigepealt loe maja korda, siis kuula naabrit Helgit.`,
@@ -106,7 +106,7 @@ const rules36 = purpose(block('036_d_rules', 'text', 'white', '', {
   heading: 'Maja kord',
   text: `${HOUSE_RULES}\n\n*${NOTE}*`,
 }, 'half'), 'Maja kord annab öörahu aja ja järjekorra (kõigepealt naabriga); seda kasutavad ka tunnid 38 ja 40.');
-const helgi36 = voiceChat('036_d_helgi', L36, 'Naaber Helgi saatis häälsõnumi.', 'Helgi', 'H', 'helgi-36.mp3', 20, HELGI_36,
+const helgi36 = voiceChat('036_d_helgi', L36, 'Naaber Helgi saatis häälsõnumi.', 'Helgi', 'H', 'helgi-36.mp3', 22, HELGI_36,
   'Kust muusika tuli? Mis kell see lõppes? Mida Helgi sinult palub?', '8:40');
 const fit36 = purpose(teach(halfOf(B.planning('036_d_fit', 'Kuidas uue naabriga rääkida?',
   'Arutage paaris või õpetajaga. Kirjuta iga võimaluse kohta üks pluss ja üks miinus. Siis kirjuta, mida tahad naabrilt paluda.',
@@ -300,7 +300,7 @@ const goal37 = block('037_d_goal', 'text', 'white', '', {
   heading: 'Koosolek ilma minuta',
   text: `Sinu maja koosolek oli ${REPAIR37.meeting}, aga sa olid tööl. Naaber Helgi ei olnud ka kohal. Täna on reede. Uuri, mida koosolekul räägiti, otsusta, kuidas hääletad, ja räägi Helgile edasi, kes mida ütles. Kõigepealt kuula esimeest Margust, siis loe protokolli.`,
 });
-const margus37 = voiceChat('037_d_margus', L37, 'Esimees Margus saatis majagruppi häälsõnumi.', 'Margus', 'M', 'margus-37.mp3', 26, MARGUS_37,
+const margus37 = voiceChat('037_d_margus', L37, 'Esimees Margus saatis majagruppi häälsõnumi.', 'Margus', 'M', 'margus-37.mp3', 29, MARGUS_37,
   'Mida koosolekul arutati? Palju remont maksaks? Mis ajani saab hääletada?', '9:15');
 const protocol37 = purpose(block('037_d_protocol', 'text', 'white', '', {
   heading: 'Protokoll (lühidalt)',
@@ -514,7 +514,7 @@ const notice38text = purpose(block('038_d_sign', 'text', 'white', '', {
   heading: 'Teade trepikojas',
   text: `**Head naabrid!** Korteris 8 on vannitoa remont ${REPAIR38.from} ${REPAIR38.to}, tööpäeviti kell ${REPAIR38.hours}. Vabandan müra pärast! Küsimuste korral koputage. *Sander, korter 8*\n\n**Kus saab e-tunnis olla (hind ühe päeva kohta):** raamatukogu õpperuum ${euro(PLACE38.R.day)} (broneerimine) · kaastöötöökoht ${euro(PLACE38.T.day)} · Kadri juures: bussipilet edasi-tagasi ${euro(PLACE38.M.day)} · kodus 0 €.\n\n*${NOTE}*`,
 }, 'half'), 'Teade annab remondi aja; hinnad on arvutuse alus. Teate puudumine („ma ei näinud teadet”) on vestluse algus.');
-const kadri38 = voiceChat('038_d_kadri', L38, 'Kadri saatis häälsõnumi.', 'Kadri', 'K', 'kadri-38.mp3', 24, KADRI_38,
+const kadri38 = voiceChat('038_d_kadri', L38, 'Kadri saatis häälsõnumi.', 'Kadri', 'K', 'kadri-38.mp3', 22, KADRI_38,
   'Miks oli Kadri alguses vihane? Millal oli Kadri naabri remondis kõige suurem müra? Mida Kadri soovitab?', '19:10');
 const fit38 = purpose(teach(halfOf(B.planning('038_d_fit', 'Kus ma e-tunnis olen?',
   'Arutage paaris või õpetajaga. Kirjuta iga koha kohta üks pluss ja üks miinus. Siis kirjuta, mida tahad Sandrilt küsida.',
@@ -705,7 +705,7 @@ const goal39 = block('039_d_goal', 'text', 'white', '', {
   heading: 'Hoovi raha',
   text: `Ühistu annab hoovi jaoks **${euro(BUDGET39)}**. Sina ja naaber Helgi peate kokku leppima, mida osta, ja saatma esimehele kirjaliku kokkuleppe. Sul on jalgratas, keldrisse on seda raske tassida. Suvel tahaksid sõpradega õues grillida. Kõigepealt kuula esimeest, siis vaata ideid.`,
 });
-const margus39 = voiceChat('039_d_margus', L39, 'Esimees Margus saatis häälsõnumi.', 'Margus', 'M', 'margus-39.mp3', 24, MARGUS_39,
+const margus39 = voiceChat('039_d_margus', L39, 'Esimees Margus saatis häälsõnumi.', 'Margus', 'M', 'margus-39.mp3', 22, MARGUS_39,
   'Palju raha ühistu annab? Kes peavad kokku leppima? Mis ajaks ja kuidas tuleb vastata?', '18:05');
 const ideas39 = purpose(block('039_d_ideas', 'text', 'white', '', {
   heading: 'Ideed majagrupis',
