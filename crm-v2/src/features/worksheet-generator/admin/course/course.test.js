@@ -102,6 +102,17 @@ describe.each(V7_MODULES.map((mod) => [mod.MODULE.id, mod]))('V7 gates %s', (_id
   });
 });
 
+// V7 order gate (owner, 2026-12-19, pilot lesson 001): the carry strip „Minu otsus → järgmine tund” records the FINAL
+// choice, so on „Otsusta” it is the last task — after the analysis and the new case — with only the self-check after it.
+describe.each(COURSE_MODULES.filter((mod) => /^b[12]v7-/.test(String(mod.MODULE.id))).map((mod) => [mod.MODULE.id, mod]))('V7 order %s', (_id, mod) => {
+  it.each(Object.entries(mod.LESSONS))('%s: carry strip is the last task before the self-check', (lessonId, lesson) => {
+    const ids = (lesson.practice || []).map((b) => b.id);
+    const carry = ids.findIndex((id) => /_p_carry$/.test(id));
+    expect(carry, `${lessonId}: no carry strip`).toBeGreaterThan(-1);
+    expect(ids.slice(carry + 1).filter((id) => !/_p_criteria$/.test(id)), `${lessonId}: tasks after the carry strip`).toEqual([]);
+  });
+});
+
 // V7 gates from the live lesson 001 (owner, 2026-12-17): help speaks of the same people as the task next to it, and
 // the facts of role B (its numbers) never stand on role A's card. The transcript of a voice message is hidden on
 // screen by the chat block itself (engine/blocks/v7.test.jsx).
