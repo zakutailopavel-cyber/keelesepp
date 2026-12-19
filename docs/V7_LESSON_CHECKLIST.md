@@ -54,6 +54,8 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 6a. **Ka otsuse variandid ja rolli A küsimused ei reeda kaarti B ega uudist** (viga 029): `decision`-i sildid on nähtavad enne paaritööd — „Vahetan M-suuruse vastu”, mitte „Vahetan halli M vastu”. Ükski allikas enne uudist ei tee varianti juba võimatuks (030: „nägin sind jopega” = jope kantud). Raha alati kahe kohaga (`euro()`), võtmes „saan tagasi” ja „maksan” eraldi.
 9. **Rolli kaart annab vastuse ainult küsimise peale** (nt number LT-42 ainult, kui küsiti kirjalikku kinnitust); võti
    ütleb, mida arvestada, kui ei küsitud.
+9b. **Rollivahetuse faktid ei ole kaardil A** (viga 37): paberil näevad kaarti A mõlemad. Rollivahetuses vastaja faktid on
+    õpetaja väikesel kaardil (`teach(...)` märkus), kaardil A ainult „Õpetaja annab sulle väikese kaardi”.
 
 ## Tööväljad ja hindamine
 
@@ -100,3 +102,6 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 - `cd crm-v2 && npx vitest run src/features/worksheet-generator` — roheline (V7 väravad, kvaliteedibaas, st-opening).
 - Lehelabor 390 px ja A4: horisontaalset kerimist ei ole, konsoolivigu ei ole.
 - `review.mjs` aruandes ei ole parandamata leide (või on iga leid PR-is põhjendatud).
+- **Hinnatava kodutöö võti ei ole õpilase lehel** (viga 39): kaitse- ja proovitunni R/L/W/S vastused ainult õpetaja lehel.
+- **L1 klipp 35–45 s** (viga 40): kontrolli `listeningAudio.json` `seconds` pärast ehitust; ~80–95 sõna klipi kohta.
+- **Allmärkus ülaindeksiga (¹)**, mitte `\*` (viga 38): tekstiplokk trükib kaldkriipsu.

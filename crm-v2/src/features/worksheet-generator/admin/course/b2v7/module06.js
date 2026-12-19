@@ -1042,7 +1042,7 @@ const chart5 = B.chart('030_t_chart', 'Kust saad terviseinfot kõige sagedamini 
   source: `Küsitlus (õppenäide). ${SOURCES_30.map((r) => `${r.label}: ${r.use} % / ${r.trust} %`).join(' · ')}.`,
 });
 const summary5 = purpose(B.examWriting('030_t_summary', 'Kirjutamine: andmete kokkuvõte (taimer 45 minutit).', 'Pane taimer 45 minutile. Kirjuta ilma abita, umbes 180 sõna.', 'kokkuvote', {
-  situation: 'Ajakiri „Tervis ja meedia” palub lugejatel kommenteerida küsitlust (vaata joonist).',
+  situation: 'Ajakiri „Tervis ja meedia” palub lugejatel kommenteerida küsitlust (joonis on ülal).',
   points: ['kirjelda, kust inimesed terviseinfot kõige sagedamini saavad', 'võrdle, milliseid allikaid usaldatakse ja milliseid mitte', 'too välja üks üllatav tulemus', 'sinu kommentaar: mida see tähendab reklaami ja mõjurite jaoks'],
   words: [160, 200],
 }), 'Harno W2a taimeriga: andmete kokkuvõte + oma kommentaar, uued andmed.');
@@ -1207,7 +1207,7 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_5,
     discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kristi5, poll5, examiner5, stage(notice5, 3, 8, 'Märka'), rule5],
     practice: [prep5, s25, joint5, twist5, final5, analyse5, carry5, crit5],
-    transfer: [summary5, chart5, text5, read5, listen5, module5, alone5, vocab5, harjuta('030_t_harjuta', 'kogu mooduli kindluse aste ja kaudne kõneviis'), desk5],
+    transfer: [chart5, summary5, text5, read5, listen5, module5, alone5, vocab5, harjuta('030_t_harjuta', 'kogu mooduli kindluse aste ja kaudne kõneviis'), desk5],
   },
 };
 
