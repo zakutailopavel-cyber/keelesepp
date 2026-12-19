@@ -125,8 +125,8 @@ const VACCINE = 19; // card B 028: € per person at the office
 const VAC_MIN = 10;
 const VAC_DUE = '2027-03-31';
 const OFFER_ROWS = branchTable({
-  'Kaitse+ nädal': { price: SHOT, days: WEEK_DAYS, units: STAFF * WEEK_DAYS },
-  [`Kaitse+ kuur (${COURSE_DAYS} p)`]: { price: SHOT, days: COURSE_DAYS, units: STAFF * COURSE_DAYS },
+  [`Shot ${WEEK_DAYS} p`]: { price: SHOT, days: WEEK_DAYS, units: STAFF * WEEK_DAYS },
+  [`Shot ${COURSE_DAYS} p`]: { price: SHOT, days: COURSE_DAYS, units: STAFF * COURSE_DAYS },
   Puuviljad: { price: FRUIT_BOX, days: WEEK_DAYS, units: (STAFF / BOX_PEOPLE) * WEEK_DAYS },
   Loeng: { price: TALK, days: 1, units: 1 },
 }, null, (o) => { const total = sum(o.units * o.price); return { units: o.units, total, per: sum(total / STAFF) }; });
@@ -142,7 +142,7 @@ if (sum(POLL.map((r) => r.value)) !== STAFF) throw new Error('module06: the poll
 const WANT_VAC = POLL[1].value;
 const vacCost = sum(WANT_VAC * VACCINE);
 const PLAN_ROWS = branchTable({
-  A: { total: offer('total')['Kaitse+ nädal'] },
+  A: { total: offer('total')[`Shot ${WEEK_DAYS} p`] },
   B: { total: offer('total').Puuviljad },
   C: { total: sum(vacCost, offer('total').Puuviljad) },
   D: { total: sum(vacCost, TALK) },
@@ -312,7 +312,7 @@ const desk1 = answersAtHome('026_t_desk', 'Müügiesindaja vastused, uudis ja v�
   'Uudis (Kaia): üks inimene, kolm päeva, oma tunne — see on kogemus, mitte tõend. Allahindlus ei lõpe reedel (müügiesindaja).',
   'Kuulamine: 1 kakskümmend päeva järjest · 2 lubadus, et toode ravib või ennetab haigusi · 3 kellel, kui paljudel, millega võrreldes · 4 sooduskood · 5 marjapulber on kallis ja tähtis on harjumus.',
   `Arvutus: nädal ${shotBy('days').week} päeva → ${euro(shotBy('total').week)} (allahindlusega ${euro(shotBy('off').week)}); kuur ${shotBy('days').kuur} päeva → ${euro(shotBy('total').kuur)} (allahindlusega ${euro(shotBy('off').kuur)}). Eelarve ${euro(BUDGET)}: kuur ei mahu.`,
-  `Laused: „Tugevdab immuunsust” — väide; „${AD_PCT} %” — väide, allikas tärni taga; „Kliiniliselt tõestatud koostisosad” — väide (millise toote kohta?); dr Kask — arvamus (kes ta on?); Kaia õde — ühe inimese kogemus; C-vitamiin ${VIT_C} mg — fakt pakendilt.`,
+  `Laused: „Tugevdab immuunsust” — väide; „${AD_PCT} %” — väide, allikas joonealuses märkuses ¹; „Kliiniliselt tõestatud koostisosad” — väide (millise toote kohta?); dr Kask — arvamus (kes ta on?); Kaia õde — ühe inimese kogemus; C-vitamiin ${VIT_C} mg — fakt pakendilt.`,
 ]);
 const kristi1 = purpose(B.writing('026_t_kristi', 'Sõnum Kristile.',
   'Kristi küsib: „Kuidas läheb? Kas tellime?” Kirjuta 4–6 lauset: mida reklaam lubab, mis on tõestatud, mida sa veel kontrollid ja mis kuupäevaks.',
@@ -387,7 +387,7 @@ const ARTICLE_27 = [
   'Turundusekspert Margus Pärn näeb asja teisiti. Tema arvates ei loe enamik inimesi reklaami nagu teadusartiklit. „Reklaam peabki tekitama emotsiooni. Keegi ei usu, et üks jook teeb inimese surematuks.” Pärn möönab siiski, et konkreetsed numbrid on teine asi. Kui reklaamis on kirjas, et haiguspäevi on poole vähem, eeldab ostja, et selle taga on korralik uuring. „Kui numbri taga on ainult rahulolevate klientide küsitlus, on see ostja eksitamine.”',
   'Tarbijanõustaja Helen Tamm selgitab, et toidu kohta võib tervisealaseid väiteid kasutada ainult siis, kui väide on Euroopa Liidu lubatud väidete nimekirjas ja toode vastab tingimustele. Näiteks võib C-vitamiini sisaldava joogi kohta kirjutada, et C-vitamiin aitab kaasa immuunsüsteemi normaalsele talitlusele, kui joogis on C-vitamiini piisavalt. Väide, et toode ravib haigust või ennetab seda, ei ole toidu puhul lubatud. „Paljud ettevõtjad ei tea, et ka sõna „tugevdab” võib olla probleem, kui see ei vasta lubatud sõnastusele,” lisab Tamm.',
   'Eraldi probleem on mõjuturundus. Kui tuntud inimene kiidab sotsiaalmeedias toodet, mille eest talle makstakse, peab postitus olema selgelt reklaamina märgitud. Tamme sõnul jääb see sageli tegemata. „Kui lugeja ei saa aru, et tegemist on reklaamiga, usaldab ta soovitust rohkem, kui peaks.”',
-  'Mida siis tarbija tegema peaks? Kõik kolm asjatundjat soovitavad lugeda väikest kirja: tärni taga on sageli kirjas, kust number pärineb. Org soovitab võrrelda hinda: kui üks shot maksab üle kahe euro, on terve kuu kuur kallim kui värsked puu- ja köögiviljad. Pärn lisab, et kõige parem reklaam on rahulolev klient, aga ainult siis, kui klient ei ole selleks raha saanud. Tamm tuletab meelde, et eksitava reklaami kohta võib igaüks kaevata tarbijakaitse ametile.',
+  'Mida siis tarbija tegema peaks? Kõik kolm asjatundjat soovitavad lugeda väikest kirja: väikese numbri või tärni taga on sageli kirjas, kust number pärineb. Org soovitab võrrelda hinda: kui üks shot maksab üle kahe euro, on terve kuu kuur kallim kui värsked puu- ja köögiviljad. Pärn lisab, et kõige parem reklaam on rahulolev klient, aga ainult siis, kui klient ei ole selleks raha saanud. Tamm tuletab meelde, et eksitava reklaami kohta võib igaüks kaevata tarbijakaitse ametile.',
 ];
 const article2 = block('027_d_article', 'text', 'white', '', {
   heading: 'Kas toit võib lubada tervist? (ajaleheartikkel)',
@@ -620,7 +620,7 @@ const experts3 = purpose(teach(B.planning('028_d_experts', 'Kes mida arvab?',
 const help3 = help('028_d_help', [
   'Kevin Saar: kust tuleb number? Mida firma teeb reklaamiga?',
   'Katrin Org: kas küsitlusest piisab? Mis aitab vähem haige olla?',
-  'Näide: „Saare sõnul olevat kliendid end paremini tundnud.”',
+  'Näide: „Naabri sõnul olevat pood kinni pandud.”',
 ]);
 const notice3 = block('028_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
@@ -677,7 +677,7 @@ const twist3 = block('028_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
   lockText: 'Ava alles pärast kõnet arstiga.',
   from: 'Rasmus (tiimi küsitlus)',
-  text: `„Tegin tiimis küsitluse: mida soovite tervisenädalaks? Vastasid kõik ${STAFF}: ${POLL.map((r) => `${r.label.toLowerCase()} ${r.value}`).join(', ')}.” Mida see sinu ettepanekule tähendab? Kas see mahub eelarvesse?`,
+  text: `„Tegin tiimis küsitluse: mida soovite tervisenädalaks? Vastasid kõik ${STAFF}: ${POLL.map((r) => `${r.label.startsWith(PRODUCT) ? r.label : r.label[0].toLowerCase() + r.label.slice(1)} ${r.value}`).join(', ')}.” Mida see sinu ettepanekule tähendab? Kas see mahub eelarvesse?`,
 });
 const plan3 = purpose(block('028_p_plan', 'decision', 'blue', 'g_use', {
   title: 'Minu ettepanek tervisenädalaks.',
@@ -764,7 +764,7 @@ const MARI_29 = 'Tere! Kuulsin, et uurid seda ingverijoogi reklaami. Mina kaebas
 const recall4 = purpose(B.planning('029_d_recall', 'Mida sa tervisenädalaks soovitasid?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 28 ribaga „Minu otsus”.', ['Minu ettepanek (A–E)', 'Hind ja kas mahub eelarvesse', 'Mida arst ütles?'], 1),
 'Õpilane toob oma ettepaneku peast — täna otsustab ta, mida teha reklaamiga, mida kolleegid usuvad.');
-const missed4 = missed('029', 28, `Pakkumised: ${PRODUCT} nädal ${euro(plan('total').A)}, puuviljakast ${euro(plan('total').B)}, loeng ${euro(TALK)}. Arst: vaktsineerimine ${euro(VACCINE)} inimese kohta, kui vähemalt ${VAC_MIN} inimest, registreerida ${estDate(VAC_DUE, { case: 'ks' })}. Küsitlus: ${POLL.map((r) => `${r.label.toLowerCase()} ${r.value}`).join(', ')}. Raadios ütles teadlane, et küsitlus ei tõesta midagi. Näide: „Soovitan vaktsineerimist ja puuviljakasti: ${euro(plan('total').C)}, mahub eelarvesse.”`);
+const missed4 = missed('029', 28, `Pakkumised: ${PRODUCT} nädal ${euro(plan('total').A)}, puuviljakast ${euro(plan('total').B)}, loeng ${euro(TALK)}. Arst: vaktsineerimine ${euro(VACCINE)} inimese kohta, kui vähemalt ${VAC_MIN} inimest, registreerida ${estDate(VAC_DUE, { case: 'ks' })}. Küsitlus: ${POLL.map((r) => `${r.label.startsWith(PRODUCT) ? r.label : r.label[0].toLowerCase() + r.label.slice(1)} ${r.value}`).join(', ')}. Raadios ütles teadlane, et küsitlus ei tõesta midagi. Näide: „Soovitan vaktsineerimist ja puuviljakasti: ${euro(plan('total').C)}, mahub eelarvesse.”`);
 const goal4 = block('029_d_goal', 'text', 'white', '', {
   heading: 'Kas jätta nii?',
   text: `Kristi vastas: „Aitäh, arutame ettepanekut koosolekul.” Aga ${FIRM} reklaam on ikka internetis ja Kaia jagas tiimi vestlusesse mõjuri postitust. Selgita välja, **millal on reklaam eksitav ja mida tavaline ostja saab teha**. Kui soovitasid ${PRODUCT} nädalat, kontrolli eriti hoolega, mida ostaksid. Loe ameti juhendit ja postitust, siis kuula Marit.`,
@@ -797,13 +797,13 @@ const mari4 = block('029_d_mari', 'chat', 'white', 'g_read', {
 }, 'half');
 const mariNote4 = purpose({ ...B.planning('029_d_marinote', 'Mida kuulsid?', 'Kirjuta pärast kuulamist ühe-kahe sõnaga.', ['Mille kohta kaebas?', 'Mida lisas?', 'Kui kaua kestis?', 'Mis juhtus firmaga?'], 1), width: 'half', span: 6 },
 'Kuulamine ja märkmed: Mari kogemus näitab, kuidas kaebus käib — see läheb otsusesse.');
-const check4 = purpose(teach(B.table('029_d_check', 'Kas see on eksitav?', 'Arutage paaris või õpetajaga iga lauset juhendi järgi. Siis kirjuta juhendi punkti number või „ei riku” ja miks.', 'Lause, Juhendi punkt, Miks?', [
-  '„Tugevdab immuunsust!” |  | ',
-  `„${AD_PCT} % vähem haiguspäevi¹” |  | `,
-  '„Kliiniliselt tõestatud koostisosad” |  | ',
-  '„C-vitamiin aitab kaasa immuunsüsteemi normaalsele talitlusele.” |  | ',
-  'Tiiu postitus sooduskoodiga |  | ',
-  'Tiiu: „Arstid soovitavad ka.” |  | ',
+const check4 = purpose(teach(B.table('029_d_check', 'Kas see on eksitav?', 'Arutage paaris või õpetajaga iga lauset juhendi järgi. Siis kirjuta juhendi punkti number või „ei riku” ja miks.', 'Lause, Punkt ja miks?', [
+  '„Tugevdab immuunsust!” | ',
+  `„${AD_PCT} % vähem haiguspäevi¹” | `,
+  '„Kliiniliselt tõestatud koostisosad” | ',
+  '„C-vitamiin aitab kaasa immuunsüsteemi normaalsele talitlusele.” | ',
+  'Tiiu postitus sooduskoodiga | ',
+  'Tiiu: „Arstid soovitavad ka.” | ',
 ]), 'Один на один: обсуждаете вы. Сильно: «tugevdab» — п. 2 (не разрешённая формулировка); 47 % — п. 4 (опрос без контрольной группы); «kliiniliselt tõestatud» — п. 3 (о компонентах, не о продукте); фраза про витамин C — не нарушает (40 мг ≥ 12 мг); пост Тийу — п. 5 (код, нет слова «reklaam»); «arstid soovitavad» — п. 4/3: какие врачи? (д-р Каск — совладелец).'),
 'Õpilane võrdleb väiteid reegliga — see on alus otsusele, kas kaevata.');
 const help4 = help('029_d_help', [
@@ -998,12 +998,12 @@ const s25 = stage(purpose(teach(block('030_p_s2', 'infogap', 'white', 'g_use', {
   noteB: 'Kui sul on kaart B, kaitse seda ja kirjuta ühine seisukoht siia. Kui õpid üksi, loe mõlemat kaarti töölehelt „Kodus” ja kirjuta oma seisukoht.',
 }), 'Один на один: вы — партнёр с карточкой B. 8–10 минут. Возражайте один раз по-настоящему («aga kliendid on ju rahul?»), уступайте только на аргумент с фактом. Оценивайте по Harno S2: реакция на партнёра, аргумент + пример, совместное решение.'),
 'Harno S2: kaks seisukohta, argumendid faktidega, vastuväide ja ühine seisukoht.'), 5, 30, 'Kasuta', 'decide');
-const joint5 = purpose(B.table('030_p_joint', 'Meie ühine seisukoht.', 'Kirjutage lühidalt, milleni jõudsite.', 'Küsimus, Meie vastus', [
-  'Kas reklaam on aus? (jah / osaliselt / ei) | ',
-  'Kõige tugevam argument | ',
-  'Mida soovitame tervisenädalaks? | ',
-  `Mida soovitame ${FIRM}le? | `,
-]), 'Paari ühine tulemus, mida saab koosolekul ette lugeda.');
+const joint5 = purpose(B.planning('030_p_joint', 'Meie ühine seisukoht.', 'Kirjutage lühidalt, milleni jõudsite.', [
+  'Kas reklaam on aus? (jah / osaliselt / ei)',
+  'Kõige tugevam argument',
+  'Mida soovitame tervisenädalaks?',
+  `Mida soovitame ${FIRM}le?`,
+], 1), 'Paari ühine tulemus, mida saab koosolekul ette lugeda.');
 const twist5 = block('030_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
   lockText: 'Ava alles siis, kui teie ühine seisukoht on kirjas.',
@@ -1067,15 +1067,15 @@ const TEXT_30 = [
   'Kes tahab vähem suhkrut süüa, võib meelde jätta lihtsa reegli: kui 100 grammis on üle 22,5 grammi suhkrut, on toode suhkrurikas.',
 ];
 const text5 = block('030_t_text', 'text', 'white', '', { heading: 'Kuidas lugeda toidupakendit?', text: [...TEXT_30, `*${NOTE}*`].join('\n\n') });
-const read5 = purpose(B.table('030_t_read', 'Lugemine: vasta lühidalt.', 'Loe teksti. Vasta igale küsimusele 1–3 sõnaga. Tee ilma abita, umbes 15 minutit.', 'Küsimus, Vastus', [
-  '1. Mida tuleks pakendil kõige enne lugeda? | [koostisosade loetelu/koostisosade loetelust/koostisosi/koostisosad]',
-  '2. Mille järgi on koostisosad järjestatud? | [koguse järgi/kogus/koguse]',
-  '3. Millega on tegemist, kui esimesel kohal on suhkur? | [maiustusega/maiustus]',
-  '4. Mille kohta on toitumisalane teave antud? | [100 grammi kohta/100 g/100 grammi/100 ml/100 milliliitri kohta/100 grammi või 100 milliliitri kohta]',
-  '5. Millist märget tohib kasutada ainult pärast kontrolli? | [mahe/„mahe”]',
-  '6. Mida ei tohi toidu pakendil lubada? | [haigust ravida/ravida haigust/haiguse ravimist]',
-  '7. Mis on keelatud, kui „kõlblik kuni” kuupäev on möödas? | [süüa/toodet süüa/süüa toodet/söömine]',
-  '8. Mitu grammi suhkrut 100 grammis teeb toote suhkrurikkaks? | [üle 22,5/üle 22,5 grammi/üle 22,5 g]',
+const read5 = purpose(B.table('030_t_read', 'Lugemine: vasta lühidalt.', 'Loe teksti. Vasta igale küsimusele 1–3 sõnaga. Tee ilma abita, umbes 15 minutit.', 'Küsimus ja vastus', [
+  '1. Mida tuleks pakendil kõige enne lugeda? [koostisosade loetelu/koostisosade loetelust/koostisosi/koostisosad]',
+  '2. Mille järgi on koostisosad järjestatud? [koguse järgi/kogus/koguse]',
+  '3. Millega on tegemist, kui esimesel kohal on suhkur? [maiustusega/maiustus]',
+  '4. Mille kohta on toitumisalane teave antud? [100 grammi kohta/100 g/100 grammi/100 ml/100 milliliitri kohta/100 grammi või 100 milliliitri kohta]',
+  '5. Millist märget tohib kasutada ainult pärast kontrolli? [mahe/„mahe”]',
+  '6. Mida ei tohi toidu pakendil lubada? [haigust ravida/ravida haigust/haiguse ravimist]',
+  '7. Mis on keelatud, kui „kõlblik kuni” kuupäev on möödas? [süüa/toodet süüa/süüa toodet/söömine]',
+  '8. Mitu grammi suhkrut 100 grammis teeb toote suhkrurikkaks? [üle 22,5/üle 22,5 grammi/üle 22,5 g]',
 ]), 'Mooduli lõpp (R2b, uus tekst, 8 lühivastust): lugemise hinne 25-st.');
 const LISTEN_30 = [
   'Teadustaja: Head kliendid! Täna kella kuueni on kõik kohalikud õunad poole hinnaga. Pakendatud salatid on alates kella viiest kolmkümmend protsenti soodsamad. Pange tähele: soodushind kehtib ainult kliendikaardiga. Ilma kliendikaardita maksate tavahinda. Värsked salatid leiate puu- ja köögiviljade osakonnast kassade kõrval. Kliendikaardi saab teha kohe infoletis, see on tasuta ja võtab ainult paar minutit. Soodushinnaga tooteid on riiulil märgitud kollase sildiga. Täname, et valisite meie poe, ja ilusat õhtut!',
@@ -1224,7 +1224,7 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_5,
     discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kristi5, poll5, kristiNote5, examiner5, stage(notice5, 3, 8, 'Märka'), rule5],
     practice: [prep5, s25, joint5, twist5, final5, analyse5, carry5, crit5],
-    transfer: [chart5, summary5, text5, read5, listen5, module5, alone5, vocab5, harjuta('030_t_harjuta', 'kogu mooduli kindluse aste ja kaudne kõneviis'), desk5],
+    transfer: [chart5, summary5, text5, read5, listen5, alone5, module5, vocab5, harjuta('030_t_harjuta', 'kogu mooduli kindluse aste ja kaudne kõneviis'), desk5],
   },
 };
 
