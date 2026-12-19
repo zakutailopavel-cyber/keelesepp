@@ -63,6 +63,7 @@ const CLAIMS = [
   { id: 'C', name: 'Katkine raamaturiiul', claim: 45, fair: 45, why: 'kirjutasid ise juulis, et riiul murdus' },
   { id: 'D', name: 'Plekk vaibal', claim: 120, fair: 0, why: 'plekk on kirjas üleandmise aktis 2023 — see oli enne sind' },
 ];
+const INSURANCE = 350; // Tiina (card B 001): the association's insurance paid the landlord for the July leak
 const SHELF = { id: 'E', name: 'Külmkapi riiul', claim: 25, fair: 25 }; // the news of lesson 1
 const claimed = sum(CLAIMS.map((c) => c.claim)); // 525
 const fairKept = sum(CLAIMS.map((c) => c.fair)); // 75
@@ -195,7 +196,7 @@ const twist1 = block('001_p_twist', 'twist', 'white', 'g_read', {
 });
 const position1 = purpose(block('001_p_position', 'decision', 'blue', 'g_use', {
   title: 'Minu seisukoht.',
-  instruction: 'Arvesta Tiina info ja omaniku uue kirjaga (paberil loeb õpetaja selle ette). Mida sa omanikule vastad?',
+  instruction: 'Arvesta Tiina info ja omaniku uue kirjaga (paberil kuuled seda õpetajalt). Mida sa omanikule vastad?',
   options: [
     { id: 'A', label: 'A · Nõustun kõigi nõuetega' },
     { id: 'B', label: 'B · Nõustun põhjendatud osaga, ülejäänu vaidlustan' },
@@ -300,7 +301,7 @@ const KOMISJON_2 = 'Tere, olete helistanud üürikomisjoni infotelefonile. Avald
 const recall2 = purpose(B.planning('002_d_recall', 'Mida sa eelmises tunnis otsustasid?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 1 ribaga „Minu otsus”.', ['Minu valik (A–D) ja summa või „veel lahtine”', 'Millistele tõenditele toetun?', 'Mis jäi lahtiseks?'], 1),
 'Õpilane toob oma otsuse peast tundi — sellega kontrollib ta täna reegleid.');
-const missed2 = missed('002', 1, `Omanik jättis 700 eurost kinni 525 eurot: koristus 80 €, seinte värvimine 280 €, raamaturiiul 45 €, plekk vaibal 120 €; hiljem lisas külmkapi riiuli 25 €. Näide: „Nõustun ahju puhastusega (30 €) ja raamaturiiuliga (45 €). Seinte värvimist ja vaipa vaidlustan, sest plekk on aktis ja juulis oli veeavarii. Omanik peab raha tagastama ${estDate(DEADLINE, { case: 'ks' })}.”`);
+const missed2 = missed('002', 1, `Omanik jättis ${euro(DEPOSIT)}-st kinni ${euro(claimed)}: ${CLAIMS.map((c) => `${c.name.toLowerCase()} ${euro(c.claim)}`).join(', ')}; hiljem lisas nõude „${SHELF.name.toLowerCase()} ${euro(SHELF.claim)}”. Näide: „Nõustun ahju puhastusega (${euro(CLAIMS[0].fair)}) ja raamaturiiuliga (${euro(CLAIMS[2].fair)}). Seinte värvimist ja vaipa vaidlustan, sest plekk on aktis ja juulis oli veeavarii. Omanik peab raha tagastama ${estDate(DEADLINE, { case: 'ks' })}.”`);
 const goal2 = block('002_d_goal', 'text', 'white', '', {
   heading: 'Enne kui kirjutad, kontrolli reegleid',
   text: 'Sa tahad omanikule kirjutada, aga kas sinu seisukoht peab vastu? Loe üürnike liidu juhendit ja leia, milline lõik vastab igale olukorrale. Siis kuula üürikomisjoni infotelefoni.',
@@ -382,7 +383,7 @@ const twist2 = block('002_p_twist', 'twist', 'white', 'g_read', {
 });
 const points2 = purpose(block('002_p_points', 'decision', 'blue', 'g_use', {
   title: 'Mida nõuad kirjas?',
-  instruction: 'Arvesta kõne ja oma fotodega (paberil loeb õpetaja uudise ette). Mida kirjutad omanikule?',
+  instruction: 'Arvesta kõne ja oma fotodega (paberil kuuled uudist õpetajalt). Mida kirjutad omanikule?',
   options: [
     { id: 'A', label: 'A · Nõustun kõigega, palun ainult raha kiiresti kätte' },
     { id: 'B', label: 'B · Nõustun tõendatud kuludega, ülejäänu palun tagastada tähtajaks' },
@@ -465,7 +466,7 @@ const OFFER_3 = 500; // Peeter's e-mail after the letter: 500 € back if signed
 const recall3 = purpose(B.planning('003_d_recall', 'Mida sa kirjas nõuad?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 2 ribaga „Minu otsus”.', ['Millise summaga nõustun või millist tõendit veel ootan?', 'Mida palun omanikul saata?', 'Mis kuupäevaks?'], 1),
 'Õpilane toob kirja punktid peast — täna kirjutab ta nendest kirja.');
-const missed3 = missed('003', 2, `Tagatisraha oli 700 €. Lepingu punkti 7.3 järgi tuleb raha tagastada 30. detsembriks ja iga nõude kohta esitada arve või hinnapakkumine. Kindlustus maksis omanikule veekahju eest 350 €. Omaniku telefonikõne: ahju koristus 60 € (arvet ei ole), seinas naelaaugud; omanik loobub vaiba eest raha nõudmast, kui näitad talle akti. Sinu fotod: ${HOLES.count} naelaauku, mõra külmkapi riiulil; maalri hinnapakkumine ${euro(HOLES.fill)}. Näide: „Nõustun ${euro(FAIR_2)} kinnipidamisega: ahi 30 € (lõppkoristuse hinnapakkumine tunnist 1: ahju puhastus 30 €), augud 40 €, raamaturiiul 45 €, külmkapi riiul 25 €. Palun tagastage ${euro(back(FAIR_2))} ${estDate(DEADLINE, { case: 'ks' })}.”`);
+const missed3 = missed('003', 2, `Tagatisraha oli ${euro(DEPOSIT)}. Lepingu punkti 7.3 järgi tuleb raha tagastada ${estDate(DEADLINE, { case: 'ks' })} ja iga nõude kohta esitada arve või hinnapakkumine. Kindlustus maksis omanikule veekahju eest ${euro(INSURANCE)}. Omaniku telefonikõne: ahju koristus ${euro(OVEN_PAID)} (arvet ei ole), seinas naelaaugud; omanik loobub vaiba eest raha nõudmast, kui näitad talle akti. Sinu fotod: ${HOLES.count} naelaauku, mõra külmkapi riiulil; maalri hinnapakkumine ${euro(HOLES.fill)}. Näide: „Nõustun ${euro(FAIR_2)} kinnipidamisega: ahi ${euro(CLAIMS[0].fair)} (lõppkoristuse hinnapakkumine tunnist 1: ahju puhastus ${euro(CLAIMS[0].fair)}), augud ${euro(HOLES.fill)}, raamaturiiul ${euro(CLAIMS[2].fair)}, külmkapi riiul ${euro(SHELF.fair)}. Palun tagastage ${euro(back(FAIR_2))} ${estDate(DEADLINE, { case: 'ks' })}.”`);
 const goal3 = block('003_d_goal', 'text', 'white', '', {
   heading: 'Viisakas, aga kindel kiri',
   text: 'Täna kirjutad Peeter Saarele kirja, umbes 140 sõna. Kiri peab olema viisakas, aga kindel ning sisaldama tõendeid ja palvet. Vaata kõigepealt, kuidas Mari kirjutas jõusaalile kaks korda.',
@@ -546,7 +547,7 @@ const twist3 = block('003_p_twist', 'twist', 'white', 'g_read', {
 });
 const answer3 = purpose(block('003_p_answer', 'decision', 'blue', 'g_use', {
   title: 'Mida vastad omanikule?',
-  instruction: 'Arvesta oma kirja, omaniku reageeringu ja uue pakkumisega (paberil loeb õpetaja selle ette).',
+  instruction: 'Arvesta oma kirja, omaniku reageeringu ja uue pakkumisega (paberil kuuled seda õpetajalt).',
   options: [
     { id: 'A', label: 'A · Võtan pakkumise vastu ja allkirjastan' },
     { id: 'B', label: 'B · Teen vastupakkumise tõendite põhjal' },
@@ -717,7 +718,7 @@ const twist4 = block('004_p_twist', 'twist', 'white', 'g_read', {
 });
 const final4 = purpose(block('004_p_final', 'decision', 'blue', 'g_use', {
   title: 'Minu lõplik otsus.',
-  instruction: 'Arvesta läbirääkimise ja Tiina sõnumiga (paberil loeb õpetaja selle ette).',
+  instruction: 'Arvesta läbirääkimise ja Tiina sõnumiga (paberil kuuled seda õpetajalt).',
   options: [
     { id: 'A', label: `A · Võtan ${euro(OFFER_3)} ja allkirjastan` },
     { id: 'B', label: 'B · Kokkulepe läbirääkimise summaga ja kuupäevaga' },
@@ -867,7 +868,7 @@ const twist5 = block('005_p_twist', 'twist', 'white', 'g_read', {
 });
 const keep5 = purpose(block('005_p_keep', 'decision', 'blue', 'g_use', {
   title: 'Mida jätad 30 sekundisse?',
-  instruction: 'Arvesta Kristi sõnumiga (paberil loeb õpetaja selle ette). Mis on sinu sõnavõtu tuum?',
+  instruction: 'Arvesta Kristi sõnumiga (paberil kuuled seda õpetajalt). Mis on sinu sõnavõtu tuum?',
   options: [
     { id: 'A', label: 'A · Arv + ettepanek (ilma näiteta)' },
     { id: 'B', label: 'B · Näide + ettepanek (ilma arvuta)' },
@@ -925,7 +926,7 @@ const LISTEN_5 = [
   'Diktor: Kinnisvaraportaali andmetel tõusid Tallinna üürikorterite hinnad eelmisel aastal keskmiselt kuus protsenti. Kõige rohkem kallinesid väikesed ühe- ja kahetoalised korterid kesklinnas, kus mõne korteri üür kasvas isegi kümme protsenti. Maaklerite sõnul on põhjus selles, et üha rohkem üliõpilasi ja noori töötajaid otsib elukohta töö lähedal. Suuremate korterite hinnad äärelinnas seevastu peaaegu ei muutunud. Maaklerid arvavad, et sel aastal jäävad hinnad samale tasemele, sest uusi kortereid ehitatakse palju. Üürnikel soovitatakse lepingut sõlmides küsida, kas üür võib aasta jooksul muutuda.',
   'Haldur: Head elanikud! Järgmisel teisipäeval, neljateistkümnendal jaanuaril, vahetatakse meie majas vanu veetorusid. Kella üheksast hommikul kuni kella kolmeni päeval ei ole korterites sooja ega külma vett. Palume varuda vett eelnevalt, näiteks täita mõned pudelid või ämbrid. Kui teil on kodus väikelaps või haige pereliige, andke sellest haldurile teada hiljemalt reedeks. Siis toome teile teisipäeva hommikul veepudelid koju. Lifti töö katkestust ei ole. Vabandame ebamugavuste pärast ja täname kannatlikkuse eest.',
   'Personalijuht: Meie firmas saavad töötajad juba teist aastat kaks päeva nädalas kodus töötada. Alguses kartsime, et koostöö kannatab ja inimesed ei suhtle enam omavahel. Tegelikult läks vastupidi: inimesed planeerivad kontoripäevi hoolikamalt ja koosolekud on lühemad ning sisukamad. Uutel töötajatel on aga alguses raske kolleegidega tuttavaks saada. Seepärast töötavad nad esimesed kolm kuud ainult kontoris. Pärast seda võivad ka nemad valida, millistel päevadel nad kodus töötavad. Kokkuvõttes on töötajad uue korraga väga rahul.',
-  'Klienditeenindaja: Tere, siin on haldusfirma klienditeenindus. Helistan teie avalduse pärast, mis puudutab külmkapi remonti. Meister käis eile teie korteris ja leidis vea, aga vajalik varuosa tuleb Saksamaalt ja jõuab meieni alles kahe nädala pärast. Seniks võime teile laenata väikese külmkapi, et toit ei rikneks. Kui see lahendus teile sobib, helistage mulle palun täna hiljemalt kella viieks tagasi. Sel juhul toome külmkapi teile esmaspäeval koju. Remondi eest te maksma ei pea.',
+  'Klienditeenindaja: Tere, siin on haldusfirma klienditeenindus. Helistan teie avalduse pärast, mis puudutab külmkapi remonti. Meister käis eile teie korteris ja leidis vea, aga vajalik varuosa tuleb Saksamaalt ja jõuab meieni alles kahe nädala pärast. Seniks võime teile laenata väikese külmkapi, et toit ei rikneks. Kui see lahendus teile sobib, helistage mulle palun täna hiljemalt kella viieks tagasi. Sel juhul toome külmkapi teile esmaspäeval koju. Remondi eest te maksma ei pea, sest seade on veel garantii all.',
   'Saatejuht: Täna räägime saates „Tarbija” sellest, mida teha, kui ostetud kaup on vigane. Paljud arvavad, et kaevata saab ainult ühe aasta jooksul. Tegelikult saab ostja kahe aasta jooksul esitada kaebuse, kui toode oli algusest peale vigane. Oluline on teatada veast müüjale kahe kuu jooksul pärast selle märkamist. Ja veel üks hea uudis: tšekki ei pea tingimata alles hoidma. Ostu tõendamiseks sobib ka pangaväljavõte. Kui müüja keeldub, võib pöörduda tarbijavaidluste komisjoni.',
 ];
 const LISTEN_0 = 'Diktor: Homme on ilm kogu Eestis pilves ja sajab lund. Õhutemperatuur on miinus viis kuni miinus kümme kraadi. Teedel võib olla libe, seepärast palub transpordiamet autojuhtidel sõita ettevaatlikult ja jätta eesoleva autoga suurem vahe. Pärastlõunal lumesadu lakkab ja õhtuks taevas selgineb.';
