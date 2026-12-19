@@ -97,3 +97,5 @@
   aside.sidebar nav { padding-bottom: 8px; }
   aside.sidebar .profile-chip { padding-top: 8px; }
 }
+/* the footer is a grid: a long name must not widen the profile row past the sidebar (the logout button was cut off) */
+.sidebar-footer > .profile-chip { min-width: 0; }

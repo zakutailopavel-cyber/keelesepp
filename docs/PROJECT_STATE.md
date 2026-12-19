@@ -8,6 +8,35 @@
 - Piirangud: `listeningAudio` jaoks vajab `tools/listening-audio` nüüd jsx-laadurit (register-hook esbuildiga; registry impordib .jsx), muidu ERR_UNKNOWN_FILE_EXTENSION — soov UI agendile. 010 Vali A4 lk 2 on hõre (mootori lehekülgede jagamine). Moodul 1 `005_d_recall` päis ütleb „module 2 recall (id fixed when module 2 is written)” — moodulit 1 ei muudetud; mooduli 2 sisend on `006_d_recall`.
 - Lõpetamata: Astra kordusring; tunnikirjed ja Õppevara avaldamine (ainult omaniku masinas, pärast ühendamist).
 - Järgmine ohutu samm: koordinaator vaatab PR-i (vajadusel Astra kordusring uute piltidega `review.mjs b2v7-006 … 010`) ja märgib PR valmis.
+## 2026-12-19 — V7 A2→B1 moodul 5 „Mis juhtus?” (021–025) valmis ülevaatuseks (agent/v7-b1-m05, PR #1789)
+
+- **Main:** `ef0a683` (2026-12-19), värskelt sisse ühendatud. Haru `agent/v7-b1-m05` (worktree `/Users/pavel/kp-v7-b1m05`, kohalik haru `agent/v7-b1-m05-w` → push samasse kaugharusse), PR #1789. Omanik 19.12: V7 tootmine 6 agendiga.
+- **Tehtud:** `admin/course/b1v7/module05.js` lõpetatud: `MODULE` (`b1v7-module-05`), `LESSONS` 021–025, `EXPLAIN` (021/022/023/025 `calc`), `finishV7`; registreeritud `courseModules.b1v7.js`. 021 „Ma jäin hiljaks” (registratuur, uus aeg), 022 „Kadunud kott” (järeldus telefoni jälgedest, leiubüroo, pank), 023 „Vesi naabri laes” (oma viga, kindlustus, Helgi), 024 „Päev, mil kõik läks valesti” (Harno W2a, Kadri intervjuu, 90–110 sõna), 025 „Ootamatu õhtu” (kaitse: kuulamine õige/vale, lugemine R1, arvutus, kõne Mariga, kaitse 2–4 min, kodus W2a). Otsuste ahel ja kõik harud mooduli päises; igal tunnil `_d_nolesson` ja `_p_carry`; võtme arvud `v7Keys`-ist.
+- **Heli ja pildid:** `kliinik-21` (vesta, 21 s), `helgi-23` (kylli, 22 s) → `tools/v7-audio/clips.mjs` + `public/audio/b1v7-021|023/`; kuulamine `public/audio/b1v7-025/025_d_listen.mp3` + `listeningAudio.json` (TartuNLP, tasuta). Fotod (omaniku Codex pildigeneraator `astra.sh` kaudu): `textbook-art/b1v7/b1v7-022/cafe-chair.webp`, `b1v7-023/ceiling.webp`, lähteülesanne `// brief:` moodulifailis. 024 kingikoti foto jäi ära (reetis intervjuu vastuse).
+- **Retsensioon:** `review.mjs` 15 lehte — 0 leidu (üks juhuslik tühi A4 + `createRoot` konsooliviga kordusel kadus). Didakt 2 ringi: 021 8/7/9/9/9, 022 8/7/8/8/9, 023 8/6/8/8/8, 024 8/7/9/8/8 — „принят: да”; 025 pärast 2. ringi parandust (Vali leht 2 lk-l) — tingimus täidetud, uut ringi ei tehtud. Astra 1 ring kogu moodulile: 8/7/7/6/7 „принят: нет” — kõik kontrollitud märkused parandatud (kaardi B vihjed variantides ja ribal, „Alustan …”, pileti hind, `nolesson` näited), välja arvatud: 023 `nolesson` järjekord (on õige lõplik järjekord) ja 025 K-variandi silt (uudise järel on variant „U · Minu uus plaan”). Astrat uuesti ei küsitud (limiidid).
+- **Kvaliteedibaas:** `qualityBaseline.json` + `b1v7-module-05` (65 rida, sama liik kui moodulil 4: v3-jaamade normid `st-*`, `harno-reading`, 025 `did-sentence-avg`/`st-closed`).
+- **Kontroll:** `cd crm-v2 && npx vitest run src/features/worksheet-generator` → (pärast `origin/main` ef0a683 sissetoomist) 98 faili läbi, 1 vahele; 2126 testi läbi, 13 vahele, 0 kukkus. eslint `module05.js` puhas.
+- **Õppimise ring:** `V7_LESSONS_LEARNED.md` read 30 (valikud / pealkiri reetsid kaardi B või uudise) ja 31 (häälsõnum kordas trükitud allikat, `listenFor` ütles vastuse); `V7_LESSON_CHECKLIST.md` punkt 6 täiendatud. Mootori soovid `CLAUDE_V7.md`-s (examwriting read, twist pealkiri trükis, review.mjs kordus, listening-audio `.jsx`).
+- **Piirangud:** visuaal 6–7 mõnel lehel — pooltühjad lehe alumised osad / kriteeriumid eraldi lehel (mootori paigutus, `finishV7` ühine); 024 neli „pilti” on tekstikirjeldused; `tools/listening-audio/build.mjs` vajab praegu ajutist esbuild-laadijat (`.jsx`).
+- **Prod:** midagi ei avaldatud, deploy'd ega andmebaasi kirjutusi ei olnud.
+- **Lõpetamata:** ühendamine (chain3) ja Õppevarasse avaldamine — omaniku / koordinaatori samm.
+- **Järgmine ohutu samm:** koordinaator vaatab PR #1789 üle ja ühendab `chain3`-ga; siis `v7-lessons-create-mod.cjs` + avaldamine `COURSE=b1v7` uue kuupäevaga.
+
+## 2026-12-18 — V7 A2→B1 moodul 5 „Mis juhtus?” — POOLELI, kursused pausil (agent/v7-b1-m05, draft-PR)
+
+- Main kontrollitud: 0b6033d (haru alus). Omanik pani kursused pausile (limiidid); töö peatati koordinaatori käsul.
+- Valmis (WIP): `admin/course/b1v7/module05.js` — tunnid 021–025 plokkidena (021 hilinemine hambaarstile, 022 kadunud kott, 023 veeleke Helgi juures, 024 W2a jutt „Päev, mil kõik läks valesti” Kadri intervjuuga, 025 kaitse „Ootamatu õhtu”: kuulamine, lugemine, kõne Mariga, W2a kodus). Õpetaja lehed TEACHER_PAGE_21…25, võtmed v7Keys-ist.
+- Puudu: faili lõpus `export const MODULE`, `export const LESSONS` (tundide kokkupanek mooduli 4 mustri järgi), `EXPLAIN`, `finishV7(LESSONS)`; registreerimine `courseModules.b1v7.js`-is; helid (`tools/v7-audio/clips.mjs`: kliinik-21, helgi-23; kuulamine 025_d_listen), pildid (022 cafe-chair, 023 ceiling, 024 gift-bag); qualityBaseline; review.mjs, didakt, Astra.
+- Kontrolle ei käivitatud (fail pole veel registreeritud; lint annab praegu kasutamata muutujaid).
+- Prod: midagi ei avaldatud.
+- Järgmine ohutu samm: pärast pausi lisa `LESSONS`/`MODULE`/`finishV7` (vt `b1v7/module04.js` lõppu), registreeri moodul ja käivita `npx vitest run src/features/worksheet-generator`.
+## 2026-12-19 — Külgmenüü: pika nimega kasutajal ei lõigata „Logi välja” nuppu ära (agent/sidebar-long-name)
+
+- **Main:** `cd23c86` (19.12.2026). Haru `agent/sidebar-long-name`, PR vt GitHub. Leitud kogu saidi rollipõhisel läbikäigul kohalikus emulaatoris (6 rolli, 96 lehte × laud/telefon).
+- **Viga:** `.sidebar-footer` on grid; selle laps `.profile-chip` sai `min-width: auto` (= sisu laius), nii et pikk nimi (nt 21 märki) venitas rea 248 → 287 px ja „Logi välja” jäi menüü servast välja.
+- **Tehtud:** `crm-v2/src/components/layout/appShell.css` — `.sidebar-footer > .profile-chip { min-width: 0; }`; nimi lüheneb nüüd kolmikpunktiga (juba olemas `text-overflow: ellipsis`).
+- **Kontroll:** emulaator, pika nimega roll: rea laius 248 px, nupp nähtav; lühikese nimega muutust pole. `npx vitest run src/components/layout` vt PR-i. Deploy'd pole vaja (CSS).
+- **Järgmine ohutu samm:** liita pärast rohelist CI-d.
 
 ## 2026-12-19 — Tunniruum: paneel („Ülesanded”, „Materjalid”, „Vestlus”, „Soojendus”, „Tunni lõpp”) ei jää õpetaja külgpaneeli alla (agent/live-drawer-beside-tpanel)
 
