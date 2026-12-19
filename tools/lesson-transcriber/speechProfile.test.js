@@ -75,3 +75,12 @@ test('a real missing interpreter is handled by runPython too', async () => {
   assert.equal(await speechProfile(transcript, 'et', { python: '/nonexistent/python-keelesepp', log: (...a) => logged.push(a.join(' ')) }), null);
   assert.equal(logged.length, 1);
 });
+
+test('ASR audit 2026-12-18: unsure words go to profile.py as `doubt`; a mixed line is all doubtful', () => {
+  const lines = profileLines([
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Ma ei saa küll.', lang: 'et', unsure: [3] },
+    { speaker: 'student', startMs: 2000, endMs: 3000, text: 'Ma ei joo piima.', lang: 'et', mixed: true },
+    { speaker: 'student', startMs: 4000, endMs: 5000, text: 'Ma elan Tartus.', lang: 'et' },
+  ], 'et');
+  assert.deepEqual(lines.map((l) => l.doubt || null), [['küll.'], ['Ma', 'ei', 'joo', 'piima.'], null]);
+});

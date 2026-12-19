@@ -10,6 +10,7 @@
 .lr-now__strip button:disabled { cursor: default; opacity: 1; }
 .lr-now__strip li.is-done button { background: var(--green-soft); border-color: transparent; color: var(--green-text); }
 .lr-now__strip li.is-now button { background: var(--green); border-color: var(--green); color: #fff; font-size: .74rem; }
+.lr-now__strip li.is-skipped button { border-style: dashed; text-decoration: line-through; }
 .lr-now__meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: -4px 0 0; color: var(--muted); font-size: .78rem; }
 .lr-now__meta .is-ok { color: var(--success-text); }
 .lr-now__meta .is-late { color: var(--danger-text); }

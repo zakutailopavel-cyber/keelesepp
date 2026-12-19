@@ -199,6 +199,7 @@ function ClipTable({ data, ctx, id }) {
     </ol>
   );
 }
+const ONCE = /(kuula|kuulad|kuulate)[^.]*üks kord/i;
 export const examlisten = {
   type: 'examlisten', label: 'Kuulamine (eksam): valik, õige/vale, seosta', group: 'Tekst ja heli', icon: 'Headphones', task: true, width: 'full', tone: 'sky',
   create: () => ({
@@ -210,7 +211,10 @@ export const examlisten = {
     ],
     statements: [], pairs: [],
   }),
-  View: ({ data, ctx, id }) => {
+  View: ({ data: raw, ctx, id }) => {
+    // a task that says „Kuula üks kord” is played once by the learner, whatever the block's own play count says
+    // (b2v7 diagnostics; docs/V7_LESSONS_LEARNED.md 23) — the teacher still plays freely (ListenAudio)
+    const data = ONCE.test(raw.instruction || '') ? { ...raw, plays: 1, lockPlays: true } : raw;
     const Inner = listenInner(data).View;
     const plays = Number(data.plays) || 2;
     const clips = isClipTable(data);

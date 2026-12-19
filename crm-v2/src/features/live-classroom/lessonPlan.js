@@ -109,6 +109,18 @@ export function goToStep(plan, index, now = Date.now()) {
   return { ...plan, steps, current: target, stepStartedAt: target < steps.length ? at : '' };
 }
 
+/**
+ * How step `index` stands at `clock`: 'now' (running), 'done' (time was spent on it), 'skipped' (the lesson went past
+ * it without spending time on it — a jump ahead must not paint the steps in between as done), '' (still ahead).
+ */
+export function stepState(plan, clock, index) {
+  if (!clock?.started) return '';
+  if (!clock.done && index === clock.index) return 'now';
+  const spent = Number(plan?.steps?.[index]?.spentMs) > 0;
+  if (spent && (clock.done || index !== clock.index)) return 'done';
+  return clock.done || index < clock.index ? 'skipped' : '';
+}
+
 export const nextStep = (plan, now = Date.now()) => goToStep(plan, (Number(plan.current) || 0) + 1, now);
 
 // m:ss (or h:mm:ss)

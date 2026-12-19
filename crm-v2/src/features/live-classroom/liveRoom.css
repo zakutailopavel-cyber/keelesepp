@@ -329,6 +329,7 @@ button.lr-plan-pill:hover, .lr-plan-pill.is-active { background: #eef1ff;backgro
 .lr-plan__step:disabled { cursor: default; }
 .lr-plan__step small { color: #6b6f7b;color:light-dark(#6b6f7b,#9b9ea8); font-weight: 600; font-variant-numeric: tabular-nums; }
 .lr-plan__steps .is-done .lr-plan__step { background: #f7f7f9;background:light-dark(#f7f7f9,#202023); color: #6b6f7b;color:light-dark(#6b6f7b,#9b9ea8); }
+.lr-plan__steps .is-skipped .lr-plan__step { border-style: dashed; }
 .lr-plan__steps .is-current .lr-plan__step { border-color: #9fb0f5; background: #eef1ff;background:light-dark(#eef1ff,#1b2140); }
 .lr-plan__steps .is-over .lr-plan__step { border-color: #f5c27a; background: #fff4e5;background:light-dark(#fff4e5,#291a01); }
 .lr-plan__steps .is-over .lr-plan__step small { color: #9a5b00;color:light-dark(#9a5b00,#e9a55e); }

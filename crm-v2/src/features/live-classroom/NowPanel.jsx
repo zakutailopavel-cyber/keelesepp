@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { clockLabel, goToStep, nextStep, startPlan } from './lessonPlan.js';
+import { clockLabel, goToStep, nextStep, startPlan, stepState } from './lessonPlan.js';
 import { samePlan, scheduleState } from './teacherPlanSteps.js';
 import './nowPanel.css';
 
@@ -13,9 +13,10 @@ const ROWS = [['do', 'Tee'], ['say', 'Ütle'], ['wait', 'Oota'], ['then', 'Siis'
 const short = (value, max = 110) => (value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value);
 
 /**
- * `planState` from useLessonPlan; `teacherPlan` from teacherPlanSteps (non-null — the tab is shown only then).
+ * `planState` from useLessonPlan; `teacherPlan` from teacherPlanSteps (non-null — the tab is shown only then);
+ * `pickByHand` (useFollowFocus): the highlighted task has no step of its own → a small „Vali samm käsitsi” hint.
  */
-export default function NowPanel({ planState, teacherPlan }) {
+export default function NowPanel({ planState, teacherPlan, pickByHand = false }) {
   const { plan, clock, save, now, error } = planState;
   const [open, setOpen] = useState('');
   const same = samePlan(plan.steps, teacherPlan.steps);
@@ -46,10 +47,10 @@ export default function NowPanel({ planState, teacherPlan }) {
 
     <ol className="lr-now__strip" aria-label="Tunni sammud">
       {steps.map((item, i) => {
-        const state = clock.started && (clock.done || i < index) ? 'is-done' : !clock.done && i === index ? 'is-now' : '';
-        return <li key={item.id} className={state} style={{ flexGrow: item.minutes }}>
-          <button type="button" disabled={!clock.started || (i === index && !clock.done)} title={`${item.label} · ${item.minutes} min`}
-            aria-label={`${item.label}, ${item.minutes} min${state === 'is-now' ? ' (praegu)' : ''}`} onClick={() => { setOpen(''); save(goToStep(plan, i, now)); }}>
+        const state = stepState(plan, clock, i) || (!clock.started && i === index ? 'now' : '');
+        return <li key={item.id} className={state ? `is-${state}` : ''} style={{ flexGrow: item.minutes }}>
+          <button type="button" disabled={!clock.started || (i === index && !clock.done)} title={`${item.label} · ${item.minutes} min${state === 'skipped' ? ' · vahele jäetud' : ''}`}
+            aria-label={`${item.label}, ${item.minutes} min${state === 'now' ? ' (praegu)' : state === 'skipped' ? ' (vahele jäetud)' : ''}`} onClick={() => { setOpen(''); save(goToStep(plan, i, now)); }}>
             {item.label}
           </button>
         </li>;
@@ -83,6 +84,8 @@ export default function NowPanel({ planState, teacherPlan }) {
       {errors.length ? <button type="button" className={`lr-now__aid ${open === 'errors' ? 'is-open' : ''}`} aria-expanded={open === 'errors'} onClick={() => toggle('errors')}>{detail.error ? 'Tüüpviga' : 'Tunni tüüpvead'}</button> : null}
     </div> : null}
 
+    {step && pickByHand ? <p className="lr-now__muted lr-now__pad" role="status">Esile tõstetud ülesandel pole plaanis kindlat sammu. Vali samm käsitsi.</p> : null}
+    {step && !clock.started && planState.waiting ? <p className="lr-now__muted lr-now__wait-hint" role="status">Kell käivitub, kui õpilane liitub.</p> : null}
     {step ? <button type="button" className="lr-now__go" onClick={clock.started ? advance : () => save(startPlan(plan, Date.now()))}>
       {!clock.started ? `Alusta tundi · ${step.label} (${step.minutes} min)` : following ? `Valmis → ${following.label} (${following.minutes} min)` : 'Valmis → plaan tehtud'}
     </button> : null}

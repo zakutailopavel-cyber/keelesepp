@@ -1,4 +1,4 @@
-import { BLOCKS, checkDocument, numberTasks } from './registry.js';
+import { BLOCKS, checkDocument, numberDoc } from './registry.js';
 import { expectedAnswer } from './errorText.js';
 
 // Live lesson on a worksheet (owner, 2026-10-09): the teacher opens tasks one by one, shows the right answers of a
@@ -52,7 +52,7 @@ export function rightAnswers(block) {
 // per task: answered / right / total and a tone for the teacher's overview (and the summary after the lesson)
 export function taskStats(doc, answers = {}) {
   if (!doc) return [];
-  const nums = numberTasks(doc.blocks);
+  const nums = numberDoc(doc);
   const { results } = checkDocument(doc, answers);
   return doc.blocks.filter(isTask).map((block) => {
     const keys = Object.keys(results).filter((key) => key.startsWith(`${block.id}:`));

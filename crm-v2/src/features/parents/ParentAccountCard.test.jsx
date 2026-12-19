@@ -20,7 +20,7 @@ const authInfo = {
 
 function setup() {
   return {
-    repository: { list: vi.fn().mockResolvedValue(parents) },
+    repository: { list: vi.fn().mockResolvedValue(parents), listForStudents: vi.fn().mockResolvedValue(parents) },
     studentRepository: { list: vi.fn().mockResolvedValue({ items: students }) },
     invoiceRepository: { list: vi.fn().mockResolvedValue([]) },
     teacherRepository: { list: vi.fn().mockResolvedValue([]) },

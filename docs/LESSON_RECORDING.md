@@ -564,6 +564,9 @@ Re-run: `python3 tools/speech-calibration/evkk.py download`, then
 
 ## Informatiivsed mõõdikud (kaalu pole) (2026-12-09)
 
+> Research basis and the standard CAF measures this profile lacks (fluency, MATTR, error-free clauses): `docs/RESEARCH_BASIS.md`,
+> `docs/MEASURES_SPEC.md`; evaluating the system against ordinary lessons: `docs/PILOT_EVALUATION_PROTOCOL.md`.
+
 Owner 2026-12-09 („yes” to the next step of the research arendaja 2026-12-09 23:04): `profile.py` now also records three
 measures that may separate B2 speech from B1+, **without any weight in the level**. They live in
 `analysis.profile.info`, are optional, and change nothing else:
@@ -660,6 +663,203 @@ takes longer). Thresholds 0.6 → 0.8 → 0.9: 11–14 → 2–6 clusters, accur
 Limits: a real classroom has room echo, one laptop microphone and maybe several learners — the simulation is two clean
 headset tracks; check the first real kontaktitund by ear.
 
+## Weak learners: ASR audit fixes (2026-12-18, PR „asr-weak-learners”)
+
+Basis: the ASR audit 17–18.12 (24 fragments, 4 lessons A1/A2/B1/B1, `docs/ASR_ACCURACY_AUDIT_2026-12.md`). Owner approved
+three fixes; all in `tools/lesson-transcriber` (`lib.js`, new `asrPipeline.js`, `index.js`, `analysis.js`,
+`speechProfile.js`, `profile.py` revision 3). Only the **learner's track** of an Estonian lesson changes; the teacher's
+track, the CRM, rules and functions do not. Old lessons are not re-transcribed (separate owner decision).
+
+1. **Grouping** (`STUDENT_CHUNKS`): the learner's VAD segments are joined across pauses ≤ 2 s into chunks ≤ 28 s
+   (teacher: 1.2 s / 25 s as before). Plist switch `ASR_STUDENT_GROUPING=off`.
+2. **Second pass** (`asrPipeline.js`, `lib.js withParts / markDisagreement`): every Estonian chunk of the learner is read
+   again *cut differently* — its finer parts (the old 1.2 s grouping) one by one; a chunk of one part is read with beam 8.
+   Words of the first reading that the second did not hear the same way go into the line's `unsure` (+ `asrCheck` =
+   their number). An error in a sentence with an unsure word was already „kontrolli salvestisest” (not counted, not in
+   homework / Harjuta / pet); a sentence with more than a third of its words unsure is not judged at all (as before).
+   `profile.py` revision 3: an error whose evidence contains an unsure word is left out of `errors`, `errorCount`,
+   `errorsPer100` and the map, and counted in `profile.asrDoubt {errors, words}` (`speechProfile.js` sends `doubt`).
+   Switch `ASR_SECOND_PASS=off`.
+3. **Mixed phrases** (`lib.js mixedCandidate / estonianRuns`): a learner chunk the Russian model took is also read by the
+   TalTech Estonian model, but only when the Russian is doubtful (detection p < 0.95, or Latin letters in the Russian
+   text — the audit's clear Russian was 0.98–1.0, its mixed phrases 0.83 / 0.92; trying every Russian chunk made
+   TalTech „translate” clear Russian into fluent invented Estonian). Runs of ≥ 3 words with ≥ 2 known Estonian words of
+   3+ letters (level lists A1–C1) become an extra line `{lang: 'et', mixed: true}` right after the Russian one; its
+   sentences are always „kontrolli”; `learnerSpeech` counts it in Estonian words, not again in all words; monologues
+   (the student reads them) leave it out. A long English sentence (5+ words, mostly English) in an Estonian line gets
+   all words `unsure` and `english: true`. Switch `ASR_MIXED=off`.
+
+The recording gets `asrChecks: { version: 1, grouping, secondPass, secondPassCut, mixedTried, mixedLines, mixedWords }`.
+
+**Fluency data for `docs/MEASURES_SPEC.md` §7** (same PR, new optional fields, read by `fluency.py` since 2026-12-18, `analysis.profile.fluency`, see `docs/MEASURES_SPEC.md` §9):
+- learner line `wordMs`: the time of every word of `text.split(' ')` as a **flat** list `[start0, end0, start1, …]` in
+  ms from the line's `startMs` (Firestore stores no arrays inside arrays; small numbers keep the document small); from
+  whisper's token offsets (`-ojf`, no DTW); only when the words match the text (92 % of learner lines in the test);
+  merged lines join their lists, a part without times drops them for the whole line;
+- line `repeats`: how many repeated words / groups `collapseRepeats` took out;
+- recording `studentVad`: the learner's raw VAD intervals, flat `[start, end, …]` in lesson ms (live parts appended);
+- size: ~10 bytes a word in `rawLines` and `transcript`; the longest audit lesson (2 500 learner words) was 310 KB. If
+  `rawLines` + `transcript` JSON exceed 700 KB, `fitWordTimes` drops `wordMs` first from `rawLines`, then from the
+  transcript (logged). No subcollection needed so far.
+
+**Before → after on the audit set** (26 learner 5-min files = 130 min, and the 24 clips; local only, nothing written;
+scripts in the audit's scratch folder, not in the repo):
+
+| | before | after |
+|---|---|---|
+| same sound cut differently (5-min file ↔ clip), words that differ: A1 / A2 / B1 / all | 57 / 35 / 29 / 36 % | 62 / 34 / 36 / 41 % |
+| difference from TalTech on the whole fragment (context reading): A1 / A2 / B1 | 58 / 38 / 10 % | 58 / 27 / 15 % |
+| median learner chunk | 1.8 s | 2.4 s |
+| learner's Estonian words marked unsure: A1 / A2 / B1 / all | 11 / 16 / 16 / 15 % | 23 / 26 / 24 / 24 % |
+| GEC errors (recasts + llammas-gec + noise + guard, no AI second look): all / counted / „kontrolli” | 48 / 16 / 32 | 39 / 14 / 25 |
+| speech profile errors counted (before = revision 2, which ignored unsure words): A1 / A2 / B1 | 6 / 6 / 29 | 4 / 2 / 16 |
+| Estonian words brought back from mixed phrases | 0 | 32 (4 lines, incl. the audit's example 5) |
+| long invented English marked unsure | 0 | 2 lines (incl. example 4) |
+| learner track processing time (seconds per audio minute) | 8.5 | 9.7 (+14 %) |
+
+Honest reading: the grouping **did not** make the text itself more stable on this small set (100–300 words per level is
+within noise); an A1 learner's pauses are mostly longer than 2 s (median 4.5 s — the teacher speaks between), so a pause
+rule cannot help him. The gain is in marking: unsure words up from 15 % to 24 %, so fewer misheard words feed the counts
+— profile errors from 41 to 22, GEC counted from 16 to 14. The audit's example 1 („Ma ei jõu” → „jõua”) is still
+counted: both readings heard „jõu”. A whole lesson costs about +1 min of transcription (the window 02–07 used ≤ 2 h on
+the busiest night). A human-labelled set (the audit's review page) is still needed for real accuracy.
+
+**Rollback** (Mac): `ASR_STUDENT_GROUPING` / `ASR_SECOND_PASS` / `ASR_MIXED` = `off` in the plist and
+`launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`; or the whole copy:
+`cd ~/KeeleSeppTranscriber && rm -rf app && mv app-backup-<date>-asr app && launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`.
+Code: revert the PR.
+
+## Level gate: what is counted and what is „kontrolli” (2026-12-18, PR „asr-level-gate”)
+
+Basis: the machine-labelled ASR audit (AUTO_LABEL 18.12: 24 learner windows, every window read by 6 recogniser
+variants and voted word by word; an estimate, not a human label). Word accuracy of the saved text on the learner's
+Estonian:
+
+| learner | accuracy (estimate) | range | wrong words whisper marked „unsure” |
+|---|---|---|---|
+| A1 | ~36 % | 20–77 % | |
+| A2 | ~58 % | 46–82 % | |
+| B1, fluent | ~89 % | 84–95 % | 4 of 14 |
+| B1 speaking mostly Russian (Estonian fragments) | ~10 % | 0–47 % | |
+| all learners | ~63 % | 52–84 % | 37 of 117 (32 %) |
+| teacher (B1 lessons / A1–A2 lessons) | ~83 % / ~70 % | | |
+
+Of the 19 errors the analysis showed in those windows, ~8 were confirmed by all variants, 7 looked like recogniser
+errors, 4 were disputed. Two of the 7 were **counted** („Ma ei jõu” → „jõua”, „lahkeks” → „lahkelt”), and one lost
+word („Mul” in „Mul on kõik korras”) made a false word-order error.
+
+**Counting rules** (`tools/lesson-transcriber/asrGate.js`, run in `index.js` after the noise filter, before the GEC
+guard; nothing is dropped — an error that fails a rule gets `unsure: true` + `asrGate: <reason>`, i.e. „kontrolli
+salvestisest”: shown to the teacher, not counted, not in homework / Harjuta / the pet):
+
+1. **Weak learner** — the student card's `level` is A0/A1/A2 (first CEFR level in it, „A2→B1” = A2), or under half of
+   the learner's words in the lesson were Estonian, or the line is a mixed phrase (`mixed: true`): an error counts only
+   when **both readings agree on the words involved** (the words the correction changed or moved; the whole sentence
+   when it only added a word): read twice, none of them read differently or lost, no extra word right before / after
+   one of them. A transcript without a second reading (`ASR_SECOND_PASS=off`, transcribed before this PR) → not
+   counted for a weak learner. Reason: `nõrk tase: kaks lugemist ei ühti` / `nõrk tase: teist lugemist pole`.
+2. **Word order** (kind `sõnajärg`), every level: not counted when the two readings differ in word count for the
+   sentence (a dropped word moves the others). Reason: `sõnajärg: lugemistes eri arv sõnu (sõna kadunud?)`.
+3. **Ending only** (every changed word is another form of the same word, `jõu → jõua`), every level: not counted when
+   the readings disagree on the changed word. Reason: `ainult lõpp: kaks lugemist ei ühti`.
+
+A line the teacher corrected in the CRM (`corrected: true`) is ground truth and is not gated. An error already
+`unsure` is left alone. Old lessons are **not** re-analysed (`ANALYSIS_VERSION` stays 7; a new version would re-run
+every old lesson).
+
+**New transcript line fields** (`lib.js markDisagreement`, learner's Estonian lines with the second pass): `asr2: true`
+(read twice), `asrDel` (word indexes the second reading did not hear), `asrIns` (word indexes before which only the
+second reading heard a word; an extra word between two lines goes to the later line). `mergeDialogue` shifts them like
+`unsure`; a merged line is `asr2` only when both parts were. New analysis field `analysis.asrGate { checked, marked,
+weak, share, level, reasons }`. The level is read (read only) from `students/{studentId}.level`.
+
+**Effect on the audit set** (simulation: the saved text vs one other variant as the „second reading”; the 6 errors
+that were counted): with the VAD-chunk variant counted 6 → 3 (both false ones and one disputed out, the 3 kept are all
+confirmed); with the greedy variant also 6 → 3; with the slowed-audio variant 6 → 1 (2 confirmed real errors also go to
+„kontrolli”). The 13 that were already „kontrolli” stay so. **Limit:** our own second reading is the same TalTech
+model on the same sound; where both readings hear the same wrong word (the earlier PR found „jõu” in both), no rule can
+see it — then only listening helps. The rules make the count stricter for A1/A2: fewer counted errors, more „kontrolli”.
+
+Rollback: revert the PR (no data migration; the new line fields are ignored by older code).
+
+## Brain check: style and teacher „recasts” are not the learner's errors (2026-12-18, PR „bank-brain-1218”)
+
+Basis: 10 recent analysed B1 lessons (14–17.12; the school had no B2 learner lesson in the window), prod read only;
+158 errors in `analysis.errors` labelled by hand (methodist): **R** real learner error, **F** the learner's sentence was
+fine (GEC style), **N** recogniser noise / fragment, **T** a teacher „recast” that was not one. Labels and scripts are
+local (scratch), not in the repo (real lesson text).
+
+Rules (all in `tools/lesson-transcriber`, no model except the GEC call for recasts):
+1. **Style, not an error** (`gecNoise.js styleOnly`, drop): a long / short form of one word (`temal → tal`, `nemad → nad`,
+   `kõigil → kõikidel`, `oleksid → oleks`); **word order only**, except the verb-second inversion after a fronted
+   adverbial („Esmaspäeval ma mängisin” → „… mängisin ma” stays a real error; „Näiteks nad võiksid…”, „Mis on tähtis
+   teise inimese jaoks?” no longer count); **only words taken out** when the learner repeated a word („annad, annad”).
+2. **One line repeating a sentence = one error** (`gecNoise` drops the same `startMs + said + corrected` twice).
+3. **Teacher recast must hold in GEC** (`analysis.js recastHolds`, `index.js`): the words the teacher „changed” must
+   survive the GEC model run on the teacher's sentence; else dropped into `analysis.noise.dropped` (`source: teacher`).
+   Caught: „lugeb raamatuid” → „lugemine raamatuid”, „kättesaadavad” → „kätesse”.
+4. **Short line with a word in no level vocabulary** (`gecNoise(…, { known })`, ≤ 3 words): kept for the teacher but
+   `unsure` (not counted): „Teedab väga.”, „Hobse taga.”, „Teistad läksid.”.
+
+**Before → after on the 158** (counted = not `unsure`, what feeds percentages, topics, homework, Harjuta, pet):
+
+| | before | after |
+|---|---|---|
+| shown errors (R / F / N / T) | 158 (52 / 30 / 73 / 3) | 137 (52 / 16 / 69 / 0) |
+| counted errors | 76 | 56 |
+| counted: real / false (F+T) / noise | 30 / 18 / 28 | 29 / 7 / 20 |
+| precision of counted errors | 39 % | 52 % |
+| real errors dropped | — | 0 (1 real „koeru” moved to „kontrolli”) |
+
+**Still open (needs labelled data, not rules):** (a) recogniser noise is the biggest group (69 shown, 20 counted): a
+misheard sentence that happens to be a plausible Estonian form cannot be told from a learner error without the audio;
+(b) **missed errors**: the noise filter drops some real ones (about 10 of the 110 dropped in these lessons, e.g. „ta ei
+saa mõtta” → „mõelda”, „pojad on vaja” → „poegi”): its „swap” rule sees a content-word swap; (c) **wrong speaker**: a few
+counted „errors” are the teacher's line or a task text read aloud on the learner's track („Kas sa tegid kodutööd
+valmis?”, „Kui soovid, võid vastust muuta”) — needs diarization labels; (d) GEC rewrites of correct sentences that are
+not order / variant / repetition („Ei unusta olulist asja” → „… olulist”, „pidin kohvi keetma” → „keeta”) — 7 left.
+The audit review page (`docs/ASR_ACCURACY_AUDIT_2026-12.md`) is the place to label them.
+
+**Rollback:** the copy `~/KeeleSeppTranscriber/app-backup-20261218-bankbrain` (`rm -rf app && mv app-backup-… app`
+keeps `node_modules`, `models`, `didactics` inside the backup only if they were there — they were not copied, so move the
+three files back instead: `cp app-backup-20261218-bankbrain/{analysis.js,gecNoise.js,index.js} app/`), then
+`launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`. Code: revert the PR.
+
+## Täpsus: teacher corrections as ground truth (2026-12-18, PR „asr-corrections”)
+
+Basis: the ASR audit's item 1 (owner wants the system „even more accurate”). Without a human reference the real
+accuracy cannot be measured (the audit measured only disagreement between readings), and teachers had pressed „Pole
+viga” / „Viga” 0 times in a month. The loop:
+
+1. **Correct a line** (CRM UI — **mockup only**, waits for the owner's OK: ▶ plays one transcript line, ✎ edits it,
+   „Rida oli müra” empties it; mockup in the owner's shared folder `accuracy/`). The document is
+   `transcriptCorrections/{recordingId}_{lineIdx}` (`lineIdx` = index in that part's own `transcript` array), built by
+   `crm-v2/src/features/lesson-recording/transcriptCorrection.js correctionEntry` (for the future function that writes it).
+2. **The analysis uses it** (`tools/lesson-transcriber/accuracy.js applyCorrections`, `index.js lessonCorrections`):
+   when a lesson is analysed, the Mac reads its parts' corrections (one `in` query) and puts the corrected text in place
+   of the recogniser's — only while the stored line still has the text that was corrected (a re-transcription changes
+   the lines; then the old correction is ignored). A corrected line has no unsure words and `corrected: true`, its
+   sentences are never „kontrolli”. An empty correction removes the line. A correction does **not** re-trigger the
+   analysis of an already analysed lesson yet (next step: a „Analüüsi uuesti” request, or bump on correction).
+3. **Measure** (`tools/lesson-transcriber/accuracy-report.js`, read-only, Admin SDK, pseudonyms T-A…, no sentences):
+   WER/CER per level (the correction's `level`), per teacher (recording's `teacherUid` → pseudonym), per speaker; the
+   false-error rate = „Pole viga” / („Pole viga” + „Viga”) of decided errors, and „Pole viga” share of all shown errors
+   (a floor) from `lessonRecordings.errorReview`. `--since YYYY-MM-DD` (default 60 days = the audio's lifetime),
+   `--json <file>` saves locally; `--write` is refused. WER = word edit distance (punctuation and capitals ignored) /
+   words of the teacher's text; CER the same on characters.
+4. **Later:** the pairs (line audio window + corrected text) are the training set for a TalTech LoRA fine-tune
+   (audit item 5) — collect 200–300 corrected learner lines first. Audio is deleted after 60 days: the fine-tune must
+   cut its clips before that.
+
+**Weak learners' sentences no longer disappear** (same PR, `analysis.js`):
+- `MAX_SENTENCES` 60 → **200** (60 cut long B1 lessons after ~40 min: 5 of 105 lessons). GEC is local, ≈ 1–2 s a
+  sentence at night; the second look (gemma) reads errors, not sentences.
+- `vocabularyCheck`: a sentence with 2+ words outside the EKI level lists (how A1/A2 learners speak) was dropped; now,
+  if at most half of its words are unknown, it is judged and its error is **„kontrolli salvestisest”** (unsure: not
+  counted, not in homework / Harjuta / pet). More than half unknown → still dropped (mostly words that do not exist).
+- `ANALYSIS_VERSION` is unchanged on purpose: old lessons are not re-analysed (owner decision if wanted).
+- Risk: more „kontrolli” lines in the teacher's error list for A1/A2 lessons; the gemma second look still drops noise.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,
@@ -672,6 +872,12 @@ headset tracks; check the first real kontaktitund by ear.
   `undoneAt, undoneByUid, undoneByName` (the mark is kept for the audit; a new „Pole viga” overwrites it). Kept outside
   `analysis`, so a new analysis does not wipe it. Rule: the recording's teacher or an admin may change only
   `errorReview` (map, ≤ 300 keys), in any status.
+- `transcriptCorrections/{recordingId}_{lineIdx}` (2026-12-18, „Täpsus”): `{ recordingId, lineIdx (int 0…5000),
+  startMs, speaker ('' | student | teacher), lang ('' | et | ru | en), original (≤ 2000), corrected (≤ 2000, '' = noise),
+  level (≤ 10), teacherUid, byUid, byName, at, undoneAt? }`. No client rule: firestore.rules is at the compiled-size limit (with a rule it measured 256 782 B > 256 000 B in
+  rules-size-probe-c1939a, 2026-12-18), so the collection is Admin SDK only; the line-edit UI will write through a
+  staff function that checks: the recording's teacher or an admin, own `byUid`, id = `recordingId + '_' + lineIdx`.
+  Students and parents never. Read by the Mac (analysis) and `accuracy-report.js`.
 - `analyzerFeedback/{recordingId}_{key}`: `{ said, corrected, kind, source, reason, lang, recordingId, byUid, byName,
   at }`, written in the same batch as the mark; created by the recording's teacher or an admin with their own uid;
   read by admins only (and the worker); deleted on undo (author, the recording's teacher or an admin; deleting a
@@ -778,3 +984,4 @@ See `tools/lesson-transcriber/README.md`: the owner saves the service account ke
 
 
 Vaata ka: [ASR_ACCURACY_AUDIT_2026-12.md](ASR_ACCURACY_AUDIT_2026-12.md) — täpsuse audit 12/2026.
+Vaata ka: [INTENT_BANK.md](INTENT_BANK.md) — „банк намерений”: русские «как будет…» и ответ учителя из расшифровки (метод, видимость только сотрудникам, план встраивания).

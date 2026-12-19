@@ -156,6 +156,13 @@ describe('a recording heard a set number of times', () => {
     const plain = { ...block, data: { ...block.data, lockPlays: false } };
     const { container: free } = card(plain, {});
     expect(free.querySelector('audio[controls]')).not.toBeNull();
+  });  it('an exam listening that says „Kuula üks kord” is played once by the learner (V7 lessons 23)', () => {
+    const block = { id: 'x', type: 'examlisten', data: { ...BLOCKS.examlisten.create(), instruction: 'Kuula üks kord, nagu eksamil, ja vali õige vastus.', audio: { src: '/a.mp3' } } };
+    const { container } = card(block, {});
+    expect(container.querySelector('.ws-audio.is-limited')).not.toBeNull();
+    const two = { ...block, data: { ...block.data, instruction: 'Kuulad teksti kaks korda.' } };
+    const { container: free } = card(two, {});
+    expect(free.querySelector('.ws-audio.is-limited')).toBeNull();
   });
 });
 

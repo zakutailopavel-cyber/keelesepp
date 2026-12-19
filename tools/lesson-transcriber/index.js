@@ -7,8 +7,10 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
-const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
-const { isBrokenAudio, parseHoursWindow, inHoursWindow, isEnglishNoise, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
+const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
+const { applyCorrections } = require('./accuracy');
+const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes } = require('./lib');
+const { transcribeChunks } = require('./asrPipeline');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
 const { lessonSources } = require('./lessonSources');
@@ -17,8 +19,10 @@ const { postJson } = require('./httpJson');
 const { readMatcher } = require('./readAloud');
 const { gecGuard } = require('./gecGuard');
 const { gecNoise } = require('./gecNoise');
+const { asrGate } = require('./asrGate');
 const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
+const studentClip = require('./studentClip');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -39,6 +43,23 @@ const LIVE_MS = Number(env('LIVE_POLL_SECONDS', '15')) * 1000;
 // (answerAiRequests) and the heartbeat run all day. Unset = always (lib.js parseHoursWindow).
 const WORK_HOURS = parseHoursWindow(env('TRANSCRIBE_HOURS', ''));
 const log = (...a) => console.log(new Date().toISOString(), ...a);
+// ASR audit fixes (owner 2026-12-18), each can be switched off in the plist: the learner's looser grouping, the second
+// pass that marks words two runs heard differently, the Estonian part of mixed phrases (README „Weak learners”)
+const STUDENT_GROUPING = env('ASR_STUDENT_GROUPING', 'on') !== 'off';
+const SECOND_PASS = env('ASR_SECOND_PASS', 'on') !== 'off';
+const MIXED = env('ASR_MIXED', 'on') !== 'off';
+const asrStats = {};
+// Estonian word forms (the level lists A1–C1, didactics): the dictionary for the Estonian part of a mixed phrase
+let etWords = null;
+async function estonianWords() {
+  if (etWords) return etWords;
+  const forms = (await loadDidactics().catch(() => null))?.forms;
+  if (!forms) return null;
+  const all = new Set();
+  for (const set of Object.values(forms)) for (const w of set) if (w) all.add(normWord(w));
+  etWords = (w) => all.has(w);
+  return etWords;
+}
 const HOST = os.hostname().replace(/\.local$/, '');
 const STARTED_AT = new Date().toISOString();
 // the teachers' voice profiles for „kontaktitund” (teacherVoice.js): numbers only, never audio
@@ -130,35 +151,30 @@ async function roomChunks(wav, totalMs, seg, rec, vadChunks) {
 // the voice separation for `room`), the language of each chunk is detected (Estonian → TalTech's Estonian model,
 // Russian / English → the general model) and every chunk is transcribed on its own without carrying text from the
 // previous one (-mc 0), which stops whisper's repetition loops. `notes` collects the room's diarization notes.
-async function transcribeSegment(seg, lessonLang, dir, { rec = null, notes = null } = {}) {
+// `vad` (optional array): the learner's raw VAD speech intervals of this segment are added to it as a flat list in lesson
+// ms (MEASURES_SPEC F3, saved as `studentVad` on the recording)
+async function transcribeSegment(seg, lessonLang, dir, { rec = null, notes = null, vad = null } = {}) {
   const wav = await toWav(seg.path, dir);
-  const src = wav.replace(/\.wav$/, '');
   const totalMs = Math.round(((fs.statSync(wav).size - 44) / 32000) * 1000);
   let chunks = [{ startMs: 0, endMs: totalMs }];
   if (fs.existsSync(VAD_BIN) && fs.existsSync(VAD_MODEL)) {
     const { stdout } = await run(VAD_BIN, ['-vm', VAD_MODEL, '-f', wav], { maxBuffer: 16 * 1024 * 1024 });
-    chunks = groupChunks(parseVadSegments(stdout), { totalMs });
+    if (vad && seg.track === 'student') vad.push(...flatIntervals(parseVadSegments(stdout), seg.startMs || 0));
+    // the learner's slow speech is not cut into 1–2 s scraps (lib.js STUDENT_CHUNKS, ASR audit 2026-12-18)
+    const speech = parseVadSegments(stdout);
+    chunks = seg.track === 'student' && STUDENT_GROUPING
+      ? withParts(groupChunks(speech, { totalMs, ...STUDENT_CHUNKS }), groupChunks(speech, { totalMs }))
+      : groupChunks(speech, { totalMs });
   }
   if (seg.track === 'room') {
     const room = await roomChunks(wav, totalMs, seg, rec, chunks);
     chunks = room.chunks;
     notes?.push(room.note);
   }
-  const lines = [];
-  for (const [index, chunk] of chunks.entries()) {
-    if (chunk.endMs - chunk.startMs < 400) continue;
-    const speaker = chunk.speaker || seg.track;
-    const piece = `${src}.${index}.wav`;
-    await run(FFMPEG, ['-y', '-loglevel', 'error', '-ss', String(chunk.startMs / 1000), '-t', String((chunk.endMs - chunk.startMs) / 1000), '-i', wav, '-c', 'copy', piece]);
-    const detect = await run(WHISPER, ['-m', MODEL, '-l', 'auto', '-dl', '-t', THREADS, '-f', piece], { maxBuffer: 16 * 1024 * 1024 }).catch((err) => err);
-    const lang = chooseLanguage(parseDetectedLanguage(`${detect?.stderr || ''}${detect?.stdout || ''}`), lessonLang, { ruMin: speaker === 'student' ? 0.8 : 0.5 });
-    // -ojf: token probabilities, so words whisper was unsure of are marked in the transcript
-    await run(WHISPER, ['-m', modelFor(lang), '-l', lang, '-t', THREADS, '-f', piece, '-ojf', '-of', piece, '-np', '-mc', '0', '-sns'], { maxBuffer: 64 * 1024 * 1024 });
-    const json = JSON.parse(fs.readFileSync(`${piece}.json`, 'utf8'));
-    lines.push(...parseWhisperJson(json, { speaker, offsetMs: (seg.startMs || 0) + chunk.startMs }).filter((line) => !isEnglishNoise(line.text, lang)).map((line) => ({ ...line, lang })));
-    progress();
-  }
-  return lines;
+  return transcribeChunks(wav, chunks, { speaker: seg.track, lessonLang, offsetMs: seg.startMs || 0, onChunk: progress }, {
+    run, whisper: WHISPER, ffmpeg: FFMPEG, threads: THREADS, generalModel: MODEL, modelFor,
+    secondPass: SECOND_PASS, mixed: MIXED, isKnownEt: await estonianWords(), stats: asrStats,
+  });
 }
 
 // heartbeat for the lesson room („Transkribeerija töötab”); a failed write never stops the work
@@ -190,17 +206,19 @@ async function transcribe(rec) {
   const awake = stayAwake();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `ks-rec-${rec.id}-`));
   const started = Date.now();
+  for (const k of Object.keys(asrStats)) delete asrStats[k];
   try {
     const lines = [...(rec.rawLines || [])];
     const left = segmentsLeft(rec);
     const total = (rec.segments || []).length || left.length;
     const notes = [];
     const skipped = [];
+    const vad = [...(Array.isArray(rec.studentVad) ? rec.studentVad : [])];
     for (const [index, seg] of left.entries()) {
       current = { state: 'transcribing', recordingId: rec.id, progress: { done: total - left.length + index, total } };
       await beat();
       try {
-        lines.push(...await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes }));
+        lines.push(...await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes, vad }));
       } catch (err) {
         if (!isBrokenAudio(err)) throw err;
         skipped.push(seg.path);
@@ -210,15 +228,21 @@ async function transcribe(rec) {
     // every file broken (now or already during the lesson): nothing to show, fail as before
     const allSkipped = new Set([...(rec.skippedSegments || []), ...skipped]);
     if (allSkipped.size && !lines.length && allSkipped.size >= (rec.segments || []).length) throw new Error(`all ${allSkipped.size} audio files broken`);
-    const transcript = mergeDialogue(lines);
+    // the document must stay under Firestore's 1 MB: word times are dropped first from rawLines, then from the transcript
+    const fitted = fitWordTimes(lines, mergeDialogue(lines), { log: (m) => log(m, rec.id) });
+    lines.splice(0, lines.length, ...fitted.rawLines);
+    const transcript = fitted.transcript;
     // a classroom lesson: how its voices were told apart (speakerConfidence 'low' = no teacher profile, check by ear)
     const voices = notes.length ? diarize.diarizationSummary(rec.diarization, notes, diarize.embeddingModelName()) : null;
     learnedVoices.delete(rec.id);
     await rec.ref.update({
       ...(voices ? { diarization: voices, speakerConfidence: voices.speakerConfidence } : {}),
       rawLines: lines, doneSegments: (rec.segments || []).map((seg) => seg.path),
+      ...(vad.length ? { studentVad: vad } : {}),
       ...(skipped.length ? { skippedSegments: admin.firestore.FieldValue.arrayUnion(...skipped) } : {}),
       status: 'done', transcript, transcribedAt: new Date().toISOString(),
+      // the learner's ASR checks (2026-12-18): chunks run twice, mixed phrases tried / with Estonian kept (numbers only)
+      asrChecks: { version: 1, grouping: STUDENT_GROUPING, secondPass: asrStats.secondPass || 0, secondPassCut: asrStats.secondPassCut || 0, mixedTried: asrStats.mixedTried || 0, mixedLines: asrStats.mixedLines || 0, mixedWords: asrStats.mixedWords || 0 },
       transcriptModel: path.basename(modelFor(rec.language || 'et')), transcribeSeconds: Math.round((Date.now() - started) / 1000), error: admin.firestore.FieldValue.delete(),
     });
     log('done', rec.id, `${transcript.length} lines`);
@@ -266,6 +290,60 @@ async function deleteOldAudio() {
   }
 }
 
+// ── „▶ Kuula viimast katset (20 s)” on the handover card (studentClip.js, docs/HANDOVER_CARD.md „Heli asendajale”) ──
+// For each learner's newest transcribed lessons without a clip: the learner's last ~20 s of speech, learner's voice
+// only, cut into `lessonRecordings/{id}/student-clip.m4a` (deleted with the lesson's audio after 60 days). A few
+// short fields are read for the scan; the full document only for the lessons cut. At most 3 per run.
+let clipScanDue = true;
+async function clipWork() {
+  const snap = await db.collection('lessonRecordings').where('status', '==', 'done')
+    .select('status', 'studentId', 'startedAt', 'endedAt', 'audioDeletedAt', 'studentClip').get();
+  const byStudent = new Map();
+  for (const d of snap.docs) {
+    const r = { id: d.id, ref: d.ref, ...d.data() };
+    if (!r.studentId) continue;
+    if (!byStudent.has(r.studentId)) byStudent.set(r.studentId, []);
+    byStudent.get(r.studentId).push(r);
+  }
+  const todo = [];
+  for (const list of byStudent.values()) {
+    list.sort((a, b) => String(b.startedAt || '').localeCompare(String(a.startedAt || '')));
+    // only lessons newer than the learner's newest clip matter
+    for (const r of list) { if (r.studentClip?.path) break; if (studentClip.needsClip(r)) todo.push(r); }
+  }
+  todo.sort((a, b) => String(b.startedAt || '').localeCompare(String(a.startedAt || '')));
+  for (const r of todo.slice(0, 3)) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `ks-clip-${r.id}-`));
+    try {
+      const full = (await r.ref.get()).data() || {};
+      const plan = studentClip.planStudentClip(full);
+      if (!plan) { await r.ref.update({ studentClip: { none: true, at: new Date().toISOString() } }); log('clip: no learner speech', r.id); continue; }
+      const sources = {};
+      const parts = [];
+      for (const [i, piece] of plan.pieces.entries()) {
+        if (!sources[piece.path]) {
+          sources[piece.path] = path.join(dir, `src-${Object.keys(sources).length}${path.extname(piece.path) || '.webm'}`);
+          await bucket.file(piece.path).download({ destination: sources[piece.path] });
+        }
+        const out = path.join(dir, `piece-${i}.wav`);
+        await run(FFMPEG, ['-y', '-loglevel', 'error', '-ss', piece.fromSec.toFixed(3), '-i', sources[piece.path], '-t', (piece.toSec - piece.fromSec).toFixed(3), '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', out]);
+        parts.push(out);
+      }
+      const clip = path.join(dir, 'clip.m4a');
+      await run(FFMPEG, studentClip.concatArgs(parts, clip));
+      const dest = `lessonRecordings/${r.id}/${studentClip.CLIP_PATH}`;
+      await bucket.upload(clip, { destination: dest, metadata: { contentType: 'audio/mp4', cacheControl: 'private, max-age=0' } });
+      await r.ref.update({ studentClip: { path: dest, ms: plan.ms, fromMs: plan.fromMs, toMs: plan.toMs, pieces: plan.pieces.length, at: new Date().toISOString(), version: 1 } });
+      log('clip cut', r.id, `${Math.round(plan.ms / 1000)} s`);
+    } catch (err) {
+      log('clip error', r.id, err.message);
+      await r.ref.update({ studentClip: { none: true, error: String(err.message || err).slice(0, 200), at: new Date().toISOString() } }).catch(() => {});
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+}
+
 // While a lesson is still being recorded: every new 5-min file (or the one closed by „Tekst kohe”) becomes text right
 // away, so the teacher sees it in the room. A „Tekst kohe” request goes first.
 async function liveWork() {
@@ -279,9 +357,10 @@ async function liveWork() {
     try {
       for (const seg of segmentsLeft(rec)) {
         const notes = [];
+        const vad = [];
         let lines;
         try {
-          lines = await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes });
+          lines = await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes, vad });
         } catch (err) {
           if (!isBrokenAudio(err)) throw err;
           // a broken file is never tried again (it would hold up every later file of the lesson)
@@ -291,11 +370,13 @@ async function liveWork() {
         }
         // read again: other segments may have been added meanwhile; only this segment's text is appended
         const fresh = (await rec.ref.get()).data() || {};
-        const raw = [...(fresh.rawLines || []), ...lines];
+        const fitted = fitWordTimes([...(fresh.rawLines || []), ...lines], null, { log: (m) => log(m, rec.id) });
         const voices = notes.length ? diarize.diarizationSummary(fresh.diarization, notes, diarize.embeddingModelName()) : null;
         await rec.ref.update({
           ...(voices ? { diarization: voices, speakerConfidence: voices.speakerConfidence } : {}),
-          rawLines: raw, transcript: mergeDialogue(raw),
+          // a flat list: appended, never arrayUnion (that would drop equal numbers)
+          ...(vad.length ? { studentVad: [...(Array.isArray(fresh.studentVad) ? fresh.studentVad : []), ...vad] } : {}),
+          rawLines: fitted.rawLines, transcript: fitted.transcript,
           doneSegments: admin.firestore.FieldValue.arrayUnion(seg.path), textDoneAt: new Date().toISOString(),
         });
         log('live', rec.id, seg.path, `${lines.length} lines`);
@@ -374,6 +455,19 @@ async function backfillPetStats() {
   }
 }
 
+// Teachers' corrected transcript lines of one lesson (transcriptCorrections, ≤ 30 parts per `in` query). Read only when
+// a lesson is really analysed; a failed read analyses the recogniser's text as before.
+async function lessonCorrections(ids = []) {
+  if (!ids.length) return [];
+  try {
+    const snap = await db.collection('transcriptCorrections').where('recordingId', 'in', ids.slice(0, 30)).get();
+    return snap.docs.map((d) => d.data());
+  } catch (err) {
+    log('transcript corrections error', err.message);
+    return [];
+  }
+}
+
 // Teachers' „Pole viga” marks (analyzerFeedback): read in one query only when a lesson is really analysed, then kept
 // for an hour — never on the idle minute loop (reads cost money). A failed read analyses without the filter.
 const FEEDBACK_TTL_MS = 60 * 60 * 1000;
@@ -413,7 +507,9 @@ async function analyzeNext() {
     if (partsFinished(group)) { rec = candidate; parts = group; break; }
   }
   if (!rec) return;
-  const transcript = joinedTranscript(parts);
+  // the teachers' line corrections (transcriptCorrections, accuracy.js): their text is ground truth for the analysis
+  const corrections = await lessonCorrections(parts.map((p) => p.id));
+  const transcript = joinedTranscript(corrections.length ? parts.map((p) => ({ ...p, transcript: applyCorrections(p.id, p.transcript || [], corrections) })) : parts);
   const ids = parts.map((p) => p.id);
   current = { state: 'analyzing', recordingId: rec.id, recordingIds: ids, detail: 'alustan' };
   await beat();
@@ -422,7 +518,17 @@ async function analyzeNext() {
     // the teacher's recasts first (the most reliable errors); their sentences are not sent to the GEC model
     const forms = (await loadDidactics().catch(() => null))?.forms || null;
     const dismissed = await dismissedFeedback();
-    const recasts = teacherRecasts(transcript, rec.language || 'et', forms);
+    let recasts = teacherRecasts(transcript, rec.language || 'et', forms);
+    // a recast holds only when GEC keeps the teacher's changed words (analysis.js recastHolds, 18.12.2026)
+    const recastDropped = [];
+    if (hasGec) {
+      const held = [];
+      for (const e of recasts) {
+        const out = (await ollama({ model: GEC_MODEL, prompt: GEC_PROMPT(e.corrected), raw: true, options: { temperature: 0, num_predict: 200, stop: ['\n', '###'] } }, 60 * 1000).catch(() => '')).trim();
+        if (recastHolds(e, out)) held.push(e); else recastDropped.push({ said: e.said, corrected: e.corrected, source: 'teacher', why: `õpetaja „parandus” ei pea GEC-is: ${out}`.slice(0, 200) });
+      }
+      recasts = held;
+    }
     const recast = new Set(recasts.map((e) => e.said));
     const errors = recasts.filter((e) => !isDismissed(dismissed, e.said, e.corrected));
     // the lesson's worksheet texts (profile v2) — also for GEC: a sentence read aloud from them is not the learner's error
@@ -439,9 +545,14 @@ async function analyzeNext() {
     }
     // noise filter (owner 2026-12-11, gecNoise.js): a „correction” that is another sentence (misheard speech, the
     // teacher's next line taken as a recast, an interjection) is not the learner's error and is not counted anywhere
-    const cleaned = gecNoise(errors);
+    const cleaned = gecNoise(errors, { known: forms ? (w) => Boolean(wordLevel(w, forms)) : null });
     errors.splice(0, errors.length, ...cleaned.errors);
-    const noise = cleaned.noise;
+    const noise = { ...cleaned.noise, dropped: [...recastDropped, ...cleaned.noise.dropped] };
+    // level gate (2026-12-18, asrGate.js): a weak learner's error counts only when both ASR readings agree; a word-order
+    // error with a lost word and an ending-only error the readings disagree on → „kontrolli” at every level
+    const level = parts[0].studentId ? (await db.collection('students').doc(parts[0].studentId).get().catch(() => null))?.data()?.level || '' : '';
+    const gated = (rec.language || 'et') === 'et' ? asrGate(errors, transcript, { level }) : null;
+    if (gated) errors.splice(0, errors.length, ...gated.errors);
     // GEC guard (2026-12-10): corrections that teach something wrong out, doubtful ones „kontrolli”, worksheet words kept
     let guard = null;
     if (hasGec) {
@@ -484,7 +595,7 @@ async function analyzeNext() {
     const analyzedAt = new Date().toISOString();
     const [first, ...rest] = parts;
     await first.ref.update({ analysis: {
-      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(noise.checked ? { noise } : {}), ...(profile ? { profile } : {}),
+      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(noise.checked ? { noise } : {}), ...(gated?.gate.checked ? { asrGate: gated.gate } : {}), ...(profile ? { profile } : {}),
       // „учебная точка” (2026-12-10): the learner kept trying forms of one word — for the teacher, no weight anywhere
       ...(profile && Array.isArray(profile.learningPoints) && profile.learningPoints.length ? { learningPoints: profile.learningPoints } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
@@ -623,7 +734,8 @@ const monologues = createMonologueWorker({
   // one track, the student's: the same VAD + language detection + TalTech Estonian model as a lesson's student track
   transcribe: async (audioPath) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-mono-'));
-    try { return await transcribeSegment({ path: audioPath, track: 'student', startMs: 0 }, 'et', dir); }
+    // the student reads this text: a mixed phrase's second (Estonian) reading is not shown next to its Russian line
+    try { return (await transcribeSegment({ path: audioPath, track: 'student', startMs: 0 }, 'et', dir)).filter((l) => !l.mixed); }
     finally { fs.rmSync(dir, { recursive: true, force: true }); }
   },
 });
@@ -665,11 +777,15 @@ async function writingWork() {
 
 async function tick() {
   await handOverAbandoned();
-  for (const rec of await claim()) { await transcribe(rec); analysisScanAt = 0; }
+  for (const rec of await claim()) { await transcribe(rec); analysisScanAt = 0; clipScanDue = true; }
   try { await monologueWork(new Date().getMinutes() < 2); } catch (err) { log('monologue tick error', err.message); }
   // only when no lesson waits for its text: one analysis per tick
   try { await analyzeNext(); } catch (err) { log('analysis tick error', err.message); }
   const hourly = new Date().getMinutes() < 2;
+  if (hourly || clipScanDue) {
+    clipScanDue = false;
+    try { await clipWork(); } catch (err) { log('clip tick error', err.message); }
+  }
   if (hourly || !petStatsChecked) {
     petStatsChecked = true;
     try { await backfillPetStats(); } catch (err) { log('pet stats error', err.message); }

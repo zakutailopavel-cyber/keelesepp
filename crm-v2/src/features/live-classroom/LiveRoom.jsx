@@ -37,9 +37,9 @@ import { lessonWordsOf } from '../vocabulary/wordsModel.js';
 import { homeworkService as firebaseHomework } from '../../services/firebase/homework.js';
 import { fileKind } from './roomMaterials.js';
 import LessonPlanPanel, { LessonPlanPill } from './LessonPlanPanel.jsx';
-import { useLessonPlan } from './useLessonPlan.js';
+import { useFollowFocus, useLessonPlan } from './useLessonPlan.js';
 import { defaultPlanSteps } from './lessonPlan.js';
-import { roomTeacherPage, teacherPlanSteps } from './teacherPlanSteps.js';
+import { roomTeacherPage, samePlan, teacherPlanSteps } from './teacherPlanSteps.js';
 import NowPanel from './NowPanel.jsx';
 import { lessonTimingFor } from './lessonLink.js';
 import { attendanceMarks, plannedStartMs } from './roomAttendance.js';
@@ -324,8 +324,10 @@ export default function LiveRoom({
   const plannedMs = plannedStartMs(timing);
   const planState = useLessonPlan({
     roomKey: invitation.id, kind: 'lesson', user, enabled: teacher, defaultSteps,
-    plannedStart: plannedMs ? new Date(plannedMs).toISOString() : '', ...(planService ? { service: planService } : {}),
+    plannedStart: plannedMs ? new Date(plannedMs).toISOString() : '', studentHere: Boolean(call.peerOnline), ...(planService ? { service: planService } : {}),
   });
+  // „Praegu” follows the task the teacher highlights on the board (liveFocus) to its step of the minute plan
+  const { pickByHand } = useFollowFocus({ planState, teacherPlan, page: roomPage, sheets: sheetList, same: Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps), enabled: teacher });
   const participants = useMemo(() => [{ studentId: invitation.studentId, name: invitation.studentName, joinedAt: invitation.respondedAt, online: call.peerOnline }],
     [invitation.studentId, invitation.studentName, invitation.respondedAt, call.peerOnline]);
   const attendanceStart = plannedMs || timestampMillis(invitation.createdAt) || startedAt;
@@ -744,7 +746,7 @@ export default function LiveRoom({
         </FloatingLayer>
 
         {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }} tabs={{
-          now: teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} /> : null,
+          now: teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} /> : null,
           words: <LessonWordsPanel studentId={invitation.studentId} invitationId={invitation.id} user={user} teacher since={lessonSince} seenAt={wordsSeenAt} lang={/inglise|english/i.test(subject) ? 'en' : 'et'} {...(wordsService ? { service: wordsService } : {})} />,
           rules: <TeacherRulesTab invitation={invitation} sheets={sheetList} lessons={guest ? [] : recent.lessons} loading={recent.loading} onWarmup={guest ? undefined : () => { setMenu(''); setPanel('warmup'); }} />,
           plan: <>
@@ -753,7 +755,7 @@ export default function LiveRoom({
             {/* the open worksheet's teacher page, goals and tasks (LiveWorksheetView puts them here) */}
             <section className="lr-tpanel-sec lr-tpanel-sheet" ref={setPlanSlot} aria-label="Tööleht" />
           </>,
-          goals: <RoomGoals studentId={guest ? '' : invitation.studentId} lesson={invitation.id} />,
+          goals: <RoomGoals studentId={guest ? '' : invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} />,
           homework: <LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} />,
         }} /> : null}
         <aside className={`lr-side ${panel ? 'has-drawer' : ''}`} aria-label="Paneelid">
@@ -770,7 +772,7 @@ export default function LiveRoom({
           {panel === 'homework' && teacher && !sidePanel ? <Drawer title="Kodutöö" onClose={() => { setPanel(''); setAssignPage(null); }}><LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} /></Drawer> : null}
           {panel === 'end' && teacher ? <Drawer title="Tunni lõpp" onClose={() => setPanel('')}><LessonEndPanel invitation={invitation} user={user} subject={subject} startedAt={new Date(startedAt).toISOString()} pages={pagesSeen} sheets={sheetList.map((item) => ({ id: item.id, title: sheetBoardTitle(item), status: item.status, completedAt: item.completedAt, lessonId: item.lessonId || '' }))} ending={ending} attendance={studentMark} onEnd={(info = {}) => onEndLesson({ confirmed: true, ...info })}
             {...(summaryService ? { summaryService } : {})} {...(wordsService ? { wordsService } : {})} {...(homeworkService ? { homeworkService } : {})} {...(boardCopies ? { boardCopies } : {})} /></Drawer> : null}
-          {panel === 'plan' && teacher && !sidePanel ? <Drawer title={teacherPlan ? 'Tund praegu' : 'Tunniplaan'} onClose={() => setPanel('')}>{teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} /> : null}<LessonPlanPanel planState={planState} participants={participants} startMs={attendanceStart}
+          {panel === 'plan' && teacher && !sidePanel ? <Drawer title={teacherPlan ? 'Tund praegu' : 'Tunniplaan'} onClose={() => setPanel('')}>{teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} /> : null}<LessonPlanPanel planState={planState} participants={participants} startMs={attendanceStart}
             attendanceNote="„Lõpeta tund” viib märke kalendrisse: Kohal / Hilines → Toimunud, Puudub → Puudus (ei teatanud). Hilinemise minutid jäävad tunniplaani." /></Drawer> : null}
           {panel === 'warmup' && teacher ? <Drawer title="Soojendus" onClose={() => setPanel('')}><WarmupPanel invitation={invitation} user={user} student={student} lessons={recent.lessons} loading={recent.loading} error={recent.error} {...((worksheetProps.library || library)?.assign ? { library: worksheetProps.library || library } : {})} {...(worksheetProps.homework ? { homework: worksheetProps.homework } : {})} onPlaced={() => { setPanel(''); setNotice('Soojendus on tahvlil.'); }} /></Drawer> : null}
           {panel === 'timer' && teacher ? <Drawer title="Taimer" onClose={() => setPanel('')}><CountdownControls timer={timer} /></Drawer> : null}

@@ -1184,7 +1184,7 @@ export const LESSONS = {
       }),
       stage(routemap, 2, 15, 'Avasta'),
       kadriChat,
-      { ...listings, pageBreakBefore: true },
+      listings,
       pick,
       helpPick,
       stage(notice, 3, 8, 'Märka'),

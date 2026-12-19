@@ -11,6 +11,30 @@ const W = 640;
 const H = 300;
 const PAD = { left: 48, right: 16, top: 16, bottom: 44 };
 
+// the phone's chart (sheetFlow.css shows it under 600 px instead of the SVG): one row per category, a bar per series
+// with its value written next to it — no bar is cut off and every word stays ≥ 12 px
+function ChartList({ data }) {
+  const series = chartSeries(data);
+  const rows = chartRows(data);
+  const { top } = chartScale(data);
+  const unit = data.unit ? ` ${data.unit}` : '';
+  return (
+    <ul className="ws-chart-list" aria-hidden="true">
+      {rows.map((row, ri) => (
+        <li key={ri}>
+          <b>{row.label}</b>
+          {row.values.map((value, si) => (value == null ? null : (
+            <span key={si} className="ws-chart-list-bar">
+              <i style={{ width: `${Math.max(2, Math.min(100, (value / (top || 1)) * 100))}%`, background: COLOURS[si % COLOURS.length] }} />
+              <em>{series.length > 1 ? `${series[si]}: ` : ''}{formatValue(value)}{unit}</em>
+            </span>
+          )))}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function ChartSvg({ data }) {
   const series = chartSeries(data);
   const names = series.length ? series : [''];
@@ -127,6 +151,7 @@ export const chart = {
       <figure className="ws-chart">
         {data.chartTitle ? <figcaption className="ws-chart-title">{data.chartTitle}</figcaption> : null}
         <ChartSvg data={data} />
+        <ChartList data={data} />
         {series.length > 1 ? <ul className="ws-chart-legend">{series.map((name, index) => <li key={name}><i style={{ background: COLOURS[index % COLOURS.length] }} />{name}</li>)}</ul> : null}
         {data.source ? <p className="ws-chart-source">{data.source}</p> : null}
       </figure>

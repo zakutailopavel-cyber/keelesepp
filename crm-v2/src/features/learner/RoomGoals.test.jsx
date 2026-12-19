@@ -1,3 +1,4 @@
+import { AuthContext } from '../../app/AuthContext.jsx';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import RoomGoals from './RoomGoals.jsx';
@@ -40,6 +41,14 @@ describe('RoomGoals', () => {
   });
   it('no read access → a short note, no crash', () => {
     render(<RoomGoals studentId="s1" lesson="inv1" service={{ subscribeForStudent: (_i, _d, onError) => { onError(new Error('denied')); return () => {}; } }} />);
-    expect(screen.getByText(/Eesmärke ei saanud lugeda/)).toBeTruthy();
+    expect(screen.getByText(/näevad kaardi õpetaja ja administraator/)).toBeTruthy();
+  });
+
+  it('a substitute without read access gets the lesson’s handover card', async () => {
+    const card = { id: 'a_2030-01-10', forTeacherUid: 't2', status: 'confirmed', goal: { ruleTitle: 'tahan + da' }, hints: [], situation: { prompt: 'Helista registratuuri.' } };
+    const handover = { get: async () => card, update: async () => {} };
+    render(<AuthContext.Provider value={{ user: { uid: 't2' } }}><RoomGoals studentId="s1" lesson="inv1" scheduleId="a" date="2030-01-10" handoverService={handover}
+      service={{ subscribeForStudent: (_i, _d, onError) => { onError(new Error('denied')); return () => {}; } }} /></AuthContext.Provider>);
+    expect(await screen.findByText('Helista registratuuri.')).toBeTruthy();
   });
 });

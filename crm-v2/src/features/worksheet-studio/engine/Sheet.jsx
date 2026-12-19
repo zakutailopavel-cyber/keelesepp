@@ -7,7 +7,7 @@ import { flushSync } from 'react-dom';
 import { lazyComponent } from '../../../app/lazyComponent.js';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { dragId, dropId, lastBlockOf } from './dragIds.js';
-import { BLOCKS, exampleAnswers, numberTasks } from './registry.js';
+import { BLOCKS, exampleAnswers, numberDoc } from './registry.js';
 import { blockPoints, fmtPoints, pointsSummary } from './points.js';
 import { isExamSheet, keepsWithNext, onScreenContinuous } from './examMode.js';
 import { TONES } from './schema.js';
@@ -259,7 +259,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
   // „Kiri”: the viewer's own font for typed answers (answerFont.js); plain by default
   const [answerFont] = useAnswerFont();
   const fontClass = answerFontClass(answerFont);
-  const nums = useMemo(() => numberTasks(doc.blocks), [doc.blocks]);
+  const nums = useMemo(() => numberDoc(doc), [doc]);
   // kontrolltöö points (points.js): the teacher's review shows what the right answers earned; the sheet itself „__ / N p”
   const pts = useMemo(() => pointsSummary(doc, answers), [doc, answers]);
   const showPoints = mode === 'review';

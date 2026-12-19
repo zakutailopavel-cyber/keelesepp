@@ -82,13 +82,15 @@ export default function ParentsPage({ repository = parentsService, studentReposi
   const [accountIds, setAccountIds] = useState(() => new Set());
 
   const state = useAsyncData(async () => {
-    const [parents, studentResult, invoices, teachers] = await Promise.all([
-      repository.list(),
+    const [studentResult, invoices, teachers, allParents] = await Promise.all([
       // active AND archived cards (Oleksiy 2026-11-06: an archived child can be linked); the trash is left out
       studentRepository.list({ status: 'all', pageSize: 500, exhaustive: true, ...(teacherOnly ? { scopeTeacherUid: user.uid } : {}) }),
       admin ? invoiceRepository.list() : Promise.resolve([]),
       admin ? teacherRepository.list() : Promise.resolve([]),
+      teacherOnly ? null : repository.list(),
     ]);
+    // a teacher reads only the parents linked to the own cards (2026-12-18), never every account
+    const parents = allParents || (repository.listForStudents ? await repository.listForStudents(studentResult.items) : []);
     return { parents, students: studentResult.items.filter((student) => !student.convertedToParent && !student.deletedAt && !student.purgedAt), invoices, teachers: teachers.filter((teacher) => teacher.disabled !== true) };
   }, [admin, invoiceRepository, repository, studentRepository, teacherOnly, teacherRepository, user.uid]);
 

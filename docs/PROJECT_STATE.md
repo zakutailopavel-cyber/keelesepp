@@ -6,6 +6,312 @@
 - Kontrolle ei käivitatud (fail pole veel registreeritud; lint annab praegu kasutamata muutujaid).
 - Prod: midagi ei avaldatud.
 - Järgmine ohutu samm: pärast pausi lisa `LESSONS`/`MODULE`/`finishV7` (vt `b1v7/module04.js` lõppu), registreeri moodul ja käivita `npx vitest run src/features/worksheet-generator`.
+## 2026-12-18 — Õppijate riigieksamite tunnistused: kaardil „Tunnistused”, EHIS-e lehel „Tulemused” (agent/student-certificates)
+
+- **Main:** `549b37b` (18.12.2026). Haru `agent/student-certificates`, PR vt GitHub. Omanik kiitis maketid `1-card` ja `3-admin` heaks („Делай и я хочу именно пдф”).
+- **Tehtud:** õpilase kaardil uus vahekaart „Tunnistused” — **ainult admin** (teistele vahekaarti pole): tunnistuse PDF (ainult `application/pdf`, ≤ 10 MB, algus `%PDF-`), eksam (Harno A2–C1, 9. klass, gümnaasium, muu), kuupäev, 4 osaoskust + kokku, tunnistuse nr, tase enne, „Kontrollitud Harno registrist”, nõusolek (kuupäev + e-post/WhatsApp/allkiri); „Ava fail” / allalaadimine `getBlob` kaudu (object URL, 60 s), „Eemalda” (kirje arhiivi, PDF kustub). „Kursused ja EHIS” → vahekaart „Tulemused”: filtrid aasta/tase/kursus/kontroll, arvud, aasta × tase, sooritanud (nimi „Anna K.”, meie kursus, ak t meiega `lessons` märgetest kuni eksamini, tase enne → tunnistus), „Puuduvad tunnistused” + „Palu tunnistust” (täpne ET+RU tekst, ainult PDF, info@epkoolitus.ee / WhatsApp +372 5434 4155, „Nõustun”/«Согласен», „Kopeeri tekst”, „Märgi: palutud”; CRM ei saada midagi). Ekspordid „Töötukassale” / „tegevusloa lisa”: kokkuvõte PDF + ZIP tunnistuste PDF-idega, ainult nõusoleku ja failiga; tehakse brauseris (`simplePdf.js`, `simpleZip.js`). Leping: `docs/STUDENT_CERTIFICATES.md`.
+- **Andmed/reeglid:** uus kogu `studentCertificates/{id}` (`firestore.rules`: `read, create, update: if isAdmin()`, kustutamist pole); Storage `student-certificates/{studentId}/{id}-{ms}.pdf` (`storage.rules`: admin loeb/kustutab, loob ainult PDF ≤ 10 MB, üle ei kirjuta). **Isikukoodi ei salvestata** (11-kohaline isikukood väljadel lükatakse tagasi). Reeglite suurus: proovi-projektis `rules-size-probe-c1939a` release õnnestus nii üksi kui koos avatud PR #1819 reeglitega (= alla 256 000 B).
+- **Failid:** `crm-v2/src/features/certificates/{certificateModel.js, certificateReport.js, simplePdf.js, simpleZip.js, CertificatesTab.jsx, ResultsTab.jsx, certificates.css}` + testid, `services/firebase/studentCertificates.js` (+test), `features/students/StudentProfilePage.jsx` (+test), `features/training/{TrainingPage.jsx, training.css, TrainingPage.test.jsx}`, `firestore.rules`, `storage.rules`, `functions/student-certificates-rules-emulator.integration.js`, `.github/workflows/financial-core-emulator.yml`, `docs/STUDENT_CERTIFICATES.md`, `ARCHITECTURE.md`.
+- **Kontroll:** vt PR-i kirjeldust (vitest certificates + training + students + teenus, `src/app`, eslint, `npm run build`, emulaator auth+firestore+storage `student-certificates-rules` + `storage-rules`). Näidisaruanne (34 rida, 2 lehte) avati pildina — eesti tähed ja tabel korras. Brauseris CRM-is pole vaadatud (vajab reeglite deploy'd).
+- **Käsitsi väravad:** **`firestore.rules` + `storage.rules` deploy enne release'i** (koordinaator/omanik) → `DEPLOY_LEDGER.md`. Functions'it ei muudetud. Kuni deploy'ni annab „Tunnistused” lugemisvea.
+- **Piirangud:** Harno registri kontroll on käsitsi (link eis.ekk.edu.ee); „tase enne” sisestab admin (vaikimisi kaardi tase); „Puuduvad” = lõppenud kursuse osalejad + 2 a jooksul sihttasemega arhiveeritud; aruande PDF ilma lehenumbriteta; isikukoodi Töötukassa ekspordis pole (see on tunnistuse PDF-is).
+- **Õpilase juhend:** ühe lehe ET+RU PDF omaniku kaustas `Documents/Codex/2026-12-14/new-chat/student-certs/JUHEND_TUNNISTUS.pdf` (repos pole).
+- **Järgmine ohutu samm:** reeglite deploy, siis admin lisab Test Õpilasele näidis-PDF-i ja proovib „Tulemused” → „Ekspordi Töötukassale”.
+
+## 2026-12-18 — Õpetaja loeb `users`-ist ainult oma õpilaste peresid (agent/parents-scope, PR #1819)
+
+- **Main:** `dc53e08` (18.12.2026, pärast #1816). Haru `agent/parents-scope`, draft-PR #1819. Alus: menüüaudit 18.12 (leid 1). Koordinaatori prod-kontroll (ainult lugemine) näitas, et esimene versioon (`linkedStudentIds[0..1]`) peidaks 32 pere kontot → ümber tehtud `staffUids`-ga.
+- **Tehtud:** „Lapsevanemad” õpetajale loeb ainult oma kaartide seotud vanemaid (`parentsService.listForStudents`), mitte kogu `users`-kogu. `services/firebase/userDocs.js` `readUserDocs` (partii `documentId() in` ≤ 30; keeldumisel ükshaaval) — `listByIds` ja `presenceService.readForStudents`. Admin näeb kõiki.
+- **Andmed:** uus server-väli `users/{uid}.staffUids` = kõigi kontoga seotud kaartide `teacherUid` + `teacherUids` (seosed: kaardi `linkedUserId`, `studentUid`, `linkedUserIds`, `linkedParentId`, `parentUid`, `guardianUid`, `linkedParentIds`, kaardi id, konto `linkedStudentIds`). Funktsioonid: `syncStaffUidsFromStudent` (`students` kirjutus, kui seosed/õpetajad muutusid) ja `syncStaffUidsFromUser` (`linkedStudentIds` muutus); `functions/staff-uids{,-core}.js`. Ühekordne `scripts/backfill-staff-uids.cjs` (vaikimisi dry run; `APPLY=1` → JSON-varukoopia, siis ainult `staffUids` väli, `lastUpdateTime` eeltingimusega).
+- **Reeglid:** `match /users` lugemine: oma konto; admin kõik; õpetaja personal (`role` admin/teacher) ja kontod, kus `uid() in staffUids` (ilma `get()`-ita). Klient `staffUids`-i kirjutada ei saa (self-update/create väljaloendid). `students` update: kolm „changes…” kontrolli üheks väljaloendiks (sisu sama). Leping `ARCHITECTURE.md` „Firestore ownership”.
+- **Failid:** `firestore.rules`, `functions/{staff-uids-core.js, staff-uids-core.test.js, staff-uids.js, index.js, users-teacher-scope-rules-emulator.integration.js (uus, + test:emulator), device-check-emulator.integration.js, package.json}`, `scripts/backfill-staff-uids.cjs`, `crm-v2/src/services/firebase/{userDocs.js, userDocs.test.js, parents.js, presence.js}`, `crm-v2/src/features/parents/{ParentsPage.jsx, ParentsPage.test.jsx, ParentAccountCard.test.jsx}`, `ARCHITECTURE.md`.
+- **Kontrollitud ekraanid (grep `'users'` crm-v2-s):** Lapsevanemad, õpilase kaart (vanemad, Profiil/presence, seadme kontroll), avaleht/riskis õpilased, kalender ja tunniruum (seadme kontroll, õpetajate nimekiri), õpetajate valikud (`role in`), oma konto/lemmik/seaded. Vestlus, üleandmine, piloot `users`-i ei loe.
+- **Kontroll:** emulaator kogu `npm run test:emulator` 196/196 roheline (sh uus trigeritest, functions-emulaatoriga); functions `npm test` 790/790; crm-v2 `npx vitest run` services/firebase, parents, device-check 66 faili / 430 testi; `npm run build` õnnestus; proovi-projektis ilma täiteta „Deploy complete”. Suurus proovi-projektis (60 täitematch'iga): main 263 997 B → 263 691 B (−306 B).
+- **Backfill dry run (prod, ainult lugemine, 18.12):** kaarte 243, kontosid 142, kaardiga seotud kontosid 129; uuendada 126 (parent 46, student 77, teacher 2, admin 1), kaardita kontosid 16. Plaan `~/.keelesepp-helpers/backups/staff-uids-plan-2026-12-18T20-37-15-809Z.json`.
+- **Käsitsi väravad (järjekord!):** 1) functions deploy (`syncStaffUids*`); 2) koordinaator: backfill `APPLY=1` värskest `origin/main`-ist, siis dry run uuesti → 0 uuendada; 3) `firestore:rules` deploy; 4) release. Reeglid enne backfilli = õpetajad ei näe peresid.
+- **Piirangud:** trigeri viga ainult logitakse (backfilli dry run näitab triivi); iga `users` kirjutus käivitab `syncStaffUidsFromUser` (enamasti kohe lõpetab). Õpetaja ei näe enam nime järgi „soovitatud” sidumata vanemaid.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; koordinaator teeb väravad 1–4.
+## 2026-12-18 — Vigade loendus taseme järgi: nõrga õppija viga loeb ainult kahe lugemise kokkulangemisel (agent/asr-level-gate)
+
+- **Main:** `f2bf5bf` (18.12.2026). Haru `agent/asr-level-gate`, PR vt GitHub. Alus: ASR-i masinmärgendus (AUTO_LABEL 18.12): õppija eesti kõne sõnatäpsus A1 ~36 %, A2 ~58 %, sujuv B1 ~89 %, peamiselt vene keeles rääkiv B1 ~10 %; whisperi „ebakindel” märgib vaid 32 % valedest sõnadest; 19 analüüsi veast 7 näevad välja nagu tuvastusvead, neist 2 loeti ilma „kontrolli”-ta, kadunud sõna („Mul”) andis vale sõnajärje vea.
+- **Tehtud:** uus `tools/lesson-transcriber/asrGate.js` (kutsutakse `index.js`-is pärast müra filtrit): (1) A0/A1/A2 (õpilase kaardi `level`), alla 50 % eesti sõnu tunnis või segafraas → viga loeb ainult siis, kui mõlemad lugemised on asjaosaliste sõnade osas ühel meelel, muidu „kontrolli salvestisest”; (2) sõnajärje viga, kui lugemistes on lauses eri arv sõnu → „kontrolli” igal tasemel; (3) ainult lõpu viga (`jõu → jõua`), kui lugemised muudetud sõna osas ei ühti → „kontrolli” igal tasemel. Midagi ei visata ära, ainult `unsure: true` + `asrGate: <põhjus>`. Õpetaja parandatud rida (`corrected: true`) ei käi värava alt läbi.
+- **Andmed:** transkripti rea uued väljad `asr2`, `asrDel`, `asrIns` (`lib.js markDisagreement`, `mergeDialogue` nihutab neid nagu `unsure`); `analysis.asrGate { checked, marked, weak, share, level, reasons }`; tase loetakse (ainult lugemine) `students/{id}.level`-ist. `ANALYSIS_VERSION` jääb 7 — vanu tunde uuesti ei analüüsita. Reegleid, functions'it ega CRM-i ei muudetud.
+- **Failid:** `tools/lesson-transcriber/{asrGate.js (uus), lib.js, index.js, lib.test.js, asrPipeline.test.js, gecNoise.test.js}`, `docs/LESSON_RECORDING.md` („Level gate”).
+- **Kontroll:** `cd tools/lesson-transcriber && npm test` 161/161 roheline; `node --check index.js`. Simulatsioon auditi andmetel (kohapeal, midagi ei kirjutatud): loetud vead 6 → 3 (VAD-tükkide ja greedy variant teise lugemisena; mõlemad valed välja, alles jäänud 3 on kõik kinnitatud) või 6 → 1 (aeglustatud heli variant). Päris tunniga ega Macis pole proovitud.
+- **Piirangud:** meie teine lugemine on sama TalTechi mudel samal helil — kui mõlemad kuulevad sama vale sõna, ei näe seda ükski reegel. A1/A2 loetud vigu jääb vähemaks, „kontrolli” rohkem. Teemade loendus (`errorTopics`, „— N раз”) loeb endiselt ka „kontrolli” vigu (varasem käitumine, ei muudetud). PR #1817 (`agent/asr-corrections`) puudutab samu faile (`analysis.js` ei muudetud, `index.js` ja `LESSON_RECORDING.md` väikesed muudatused eri kohtades) — liitmisel võib tekkida väike konflikt.
+- **Käsitsi väravad:** Maci transkribeerija taaskäivitus uue koodiga (`install-mac.sh` pärast `git pull`); deploy'd pole vaja.
+- **Järgmine ohutu samm:** pärast liitmist ja Maci uuendust vaadata ühe A2 tunni `analysis.asrGate` ja „kontrolli” vigu õpetaja silmaga (kas tõelised vead jäid loendisse).
+
+## 2026-12-18 — Täpsus: õpetaja parandused kui tõde + nõrga õppija laused ei kao (agent/asr-corrections)
+
+- **Main:** `dc53e08` (18.12.2026). Haru `agent/asr-corrections`, PR vt GitHub. Alus: ASR-auditi punkt 1 (omanik: „veel täpsem”).
+- **Tehtud (andmed/taust):** uus kogu `transcriptCorrections/{recordingId}_{lineIdx}` (algne + parandatud rida, kes, millal, tase, kõneleja) — **ilma `firestore.rules` reeglita**: kompileeritud reeglid oleksid 256 782 B > 256 000 B (mõõdetud rules-size-probe-c1939a, 18.12), seega kogu on praegu ainult Admin SDK jaoks (klient ei loe ega kirjuta). UI ajal kirjutab õpetaja funktsiooni kaudu (kontroll: salvestuse õpetaja või admin). Kooli Mac võtab analüüsis parandatud teksti (`accuracy.js applyCorrections`, `index.js`). Skript `tools/lesson-transcriber/accuracy-report.js` (ainult lugemine): WER/CER taseme, õpetaja (pseudonüüm T-A…) ja kõneleja kaupa ning vale vea määr „Pole viga”/„Viga” märkidest. CRM-i abifunktsioon `transcriptCorrection.js` (dokument täpselt reeglite järgi; UI veel pole).
+- **Analüüs:** 60 lause piir → 200; lause, kus 2+ sõna pole EKI loendis (nõrk õppija), ei kao enam, vaid läheb „kontrolli salvestisest” alla (kui tundmatuid ≤ pool). `ANALYSIS_VERSION` muutmata — vanu tunde uuesti ei analüüsita.
+- **UI:** ainult makett (▶ iga rea juures, ✎ paranda, „Pole viga”, admini „Täpsus” plokk), omaniku jagatud kaustas `accuracy/` (telefon + arvuti). Ehitamine pärast omaniku OK-d.
+- **Failid:** `tools/lesson-transcriber/{accuracy.js, accuracy-report.js, accuracy.test.js, analysis.js, analysis.test.js, index.js, package.json}`, `crm-v2/src/features/lesson-recording/{transcriptCorrection.js, transcriptCorrection.test.js}`, `docs/LESSON_RECORDING.md` („Täpsus”, „Data and rules”).
+- **Kontroll:** `tools/lesson-transcriber` `npm test` 153/153; `crm-v2 npx vitest run src/features/lesson-recording` 33 faili / 231 testi; reeglite muudatus eemaldati (suuruse piir).
+- **Käsitsi väravad:** deploy'd pole vaja; kooli Maci koodi uuendus (`index.js`, `analysis.js`, `accuracy.js`) omaniku/koordinaatori poolt. Prod'i ei kirjutatud, deploy'd pole.
+- **Piirangud:** parandus ei käivita juba analüüsitud tunni uut analüüsi; A1/A2 tundides võib „kontrolli” vigu rohkem tulla.
+- **Järgmine ohutu samm:** omanik vaatab maketi; OK korral UI (▶ rida, ✎ paranda, admini „Täpsus”) eraldi PR-is.
+## 2026-12-18 — Üleandmiskaart: „▶ Kuula viimast katset (20 s)” asendajale (agent/handover-audio)
+
+- **Main:** `dc53e08` (18.12.2026). Haru `agent/handover-audio`, PR vt GitHub. Omaniku otsus 18.12: asendaja tohib kaardil kuulata ~20 s õpilase viimasest kõnekatsest.
+- **Tehtud:** kooli Mac lõikab pärast transkriptsiooni (ja kord tunnis tagantjärele, ≤ 60 päeva) õpilase viimased ~20 s kõnet, ainult õpilase hääl → `lessonRecordings/{id}/student-clip.m4a` + `studentClip` salvestisel. Uus HTTP-funktsioon `handoverClipApi` kontrollib iga kord kaarti (admin / kaardi õpetajad; asendaja ainult kinnitatud, aegumata kaardil, kui kalendri kirje on tema oma) ja saadab klipi ise (`private, no-store`, püsilinki pole). Kaardil samm 2 all nupp „▶ Kuula viimast katset (20 s)”, klipi puudumisel „Salvestust pole”. Üksikasjad `docs/HANDOVER_CARD.md` „Heli asendajale”.
+- **Andmed/reeglid:** `firestore.rules` ja `storage.rules` muutmata. Uus väli `lessonRecordings.studentClip` (kirjutab ainult Admin SDK), uus Storage fail salvestise kaustas (60 päeva kustutus võtab ka selle).
+- **Failid:** `tools/lesson-transcriber/{studentClip.js, studentClip.test.js, index.js, package.json, README.md}`, `functions/{handover-clip-core.js, handover-clip-core.test.js, handover-clip-api.js, main.js}`, `crm-v2/src/services/firebase/handoverClip.js`, `crm-v2/src/features/learner/{HandoverClip.jsx, HandoverClip.test.jsx, HandoverCardView.jsx, HandoverLessonBox.jsx, HandoverBlock.jsx, HandoverBlock.test.jsx, handover.css}`, `docs/HANDOVER_CARD.md`.
+- **Kontroll:** `npx vitest run src/features/learner src/features/students src/features/calendar src/features/live-classroom src/services` 227 faili / 1624 testi rohelised; eslint muudetud failides 0 viga; `npm run build` läbi; transkribeerija `npm test` 154/154; functions `node --test` 791/791; ffmpeg lõikamine + liitmine proovitud kohapeal sünteetilise helifailiga (15 s, 62 KB m4a). Brauseris ega päris tunniga pole vaadatud; prodi ei kirjutatud ega loetud.
+- **Käsitsi väravad:** enne release'i **functions deploy** (`handoverClipApi`) → `DEPLOY_LEDGER.md` rida; Maci transkribeerija taaskäivitus uue koodiga (`install-mac.sh` pärast `git pull`). Reeglite deploy'd pole vaja.
+- **Piirangud:** klipp = õpilase viimane kõne viimases salvestatud tunnis, mitte tingimata eesmärgi lause; klassitunnis ainult siis, kui hääled eraldusid kindlalt (`speakerConfidence` `low`/`none` → klippi ei tehta); tunnid ilma salvestiseta → „Salvestust pole”.
+- **Järgmine ohutu samm:** functions deploy + Maci taaskäivitus, siis Test Õpilase kaardil vajutada nuppu (admin eelvaade ja asendaja konto).
+
+## 2026-12-18 — Piloot menüüs, klipid kustutatakse pärast pilooti (agent/pilot-menu-clips)
+
+- **Main:** `d337795` (18.12.2026, #1810–#1812 liidetud, reeglid deploy'tud koordinaatori poolt). Haru `agent/pilot-menu-clips`, PR vt GitHub. Omaniku otsused 18.12: menüüpunktid; klipid kustutada pärast pilooti.
+- **Tehtud:** menüü „Õppetöö”: „Piloot” (admin), „Pimehindamine” (admin + õpetaja, kes on mõne komplekti `raterUids`-is; `ratingSetsService.isRater`, AppShell lipp `rater`). `/piloot`: „Lõpeta piloot” küsib „Kustutan N klippi jäädavalt” ja kustutab kõigi komplektide `clips`, piloot → `status: done`; komplekti juures „Kustuta klipid” pärast avamist. Hinnangud, võti ja kokkuvõte jäävad.
+- **Andmed/reeglid:** reegleid ei muudetud (admin tohib clips kustutada juba #1812 reeglitega). Uued väljad `pilots.endedAt`, `status: done`.
+- **Failid:** `crm-v2/src/app/navigation.js` (+test), `components/layout/AppShell.jsx`, `features/pilot/{PilotPage.jsx, RatingAdmin.jsx, ratingClips.js, pilot.css, PilotPage.test.jsx}`, `features/learner/blindRating.js`, `services/firebase/pilots.js`, `docs/{PILOT_EVALUATION_PROTOCOL.md, PEDAGOGY_PILOT.md, HANDOVER_CARD.md}`.
+- **Kontroll:** kogu crm-v2 `npx vitest run` 817 faili / 7330 testi rohelised (13 vahele); eslint muudetud failides 0 viga/hoiatust. Brauseris pole vaadatud.
+- **Ootel (omanik):** 20 s heli asendajale; kes on hindajad — midagi ei tehtud.
+- **Järgmine ohutu samm:** piloot 1 õpilasega läbi proovida; pärast pilooti „Lõpeta piloot”.
+
+## 2026-12-18 — Piloot ja pimehindamine CRM-is (agent/pilot-blind-rating)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/pilot-blind-rating` (virnas: #1810 → #1811 → see), draft-PR vt GitHub. Omanik: maketid 3–4 „делай”.
+- **Tehtud:** admini leht `/piloot` (õpilased ja 1–2 eesmärki, üks hilisem proov 6.–9. päeval, kokkuvõte: Sai ise / vahele jäänud / vormi ei kõlanud / asendus vs oma õpetaja / kas kaart piisas); kaks linnukest „näidiseta” ja „uus olukord” Profiilis ja tunniruumis „Täna kontrolli” eesmärgil; pimehindamine: admin teeb komplekti ≤ 10 vastust + klipid, hindaja leht `/pimehindamine`, avamine, kokkulangevus (% ja κ) A–B ning tunni õpetaja vs kumbki hindaja. Detailid `docs/PEDAGOGY_PILOT.md` („Piloot ja pimehindamine CRM-is”), protokollis uus jagu 7a.
+- **Andmed ja reeglid:** uued kogud `pilots`, `ratingKeys` (admin), `ratingSets` (+ `clips`, `ratings`); märkel uued vabad väljad `noModel`, `newSituation` (`checks` on vaba loend, reegel muutmata). `firestore.rules` 3 uut `match`-i.
+- **Failid:** `crm-v2/src/features/pilot/{PilotPage.jsx, RatingAdmin.jsx, BlindRatingPage.jsx, pilot.css, PilotPage.test.jsx}`, `features/learner/{pilotSummary.js, blindRating.js, pilotSummary.test.js, observationModel.js, GoalsBlock.jsx, RoomGoals.jsx, profiil.css}`, `services/firebase/pilots.js`, `app/{routes.jsx, accessPolicy.js}`, `firestore.rules`, `functions/pilot-rating-rules-emulator.integration.js` (+ `test:emulator`), `docs/{PEDAGOGY_PILOT.md, PILOT_EVALUATION_PROTOCOL.md}`.
+- **Kontroll:** kogu crm-v2 `npx vitest run` 817 faili / 7327 testi rohelised (1 fail / 13 testi vahele); eslint 0 viga; emulaator pilot-rating + handover-cards 2/2; reeglid (kõik kolm PR-i koos) kompileeruvad proovi-projektis `rules-size-probe-c1939a` (release õnnestus → alla 256 000 B). Brauseris pole vaadatud.
+- **Käsitsi väravad:** reeglite deploy enne release'i (koordinaator); klippide lõikamine ja hindajate nõusolek — omanik (protokoll jagu 8).
+- **Piirangud:** klipi lõikab admin ise (≤ ~30 s, kuni ~650 KB); menüüs linki pole (aadressid `/piloot`, `/pimehindamine`); vahele jäänud = aken möödas ilma märketa (ära jäänud tunde ei eristata).
+- **Järgmine ohutu samm:** reeglite deploy, siis piloot 1 õpilasega läbi proovida (eesmärk → 7. päeva märge → kokkuvõte).
+
+## 2026-12-18 — Profiil: „Järgmine tund” ülal, ratas kokku, sammud „Rohkem” alla (agent/profiil-next-lesson)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/profiil-next-lesson` (virnas `agent/handover-card` peal, PR #1810), draft-PR vt GitHub. Omanik: maketid „подходят, делай все три” (makett 5).
+- **Tehtud:** `KokkuvoteTab` Profiili järjekord: (1) „Järgmine tund” = eesmärgid täna kontrolliks (GoalsBlock) + „Too tundi · sõnad” (ratta järgmine teema, `nextSectorLine`) + Üleandmiskaart; (2) tase ja 6 plaati (ProfiilTop); (3) Sõnavararatas kokkuvolditud `<details>` all, Kõne sujuvus; (4) „Rohkem” all nüüd ka „Järgmised sammud” (BrainBlock) ja „Raskused”. Nupp „Enne tundi” Profiilis kadus (sisu on ülemises plokis); „Vanema aruanne” jäi. Vana paigutus (mitte-eesti aine) muutmata.
+- **Andmed/reeglid:** ei muutunud.
+- **Failid:** `crm-v2/src/features/students/{KokkuvoteTab.jsx, KokkuvoteTab.test.jsx}`, `crm-v2/src/features/learner/profiil.css`, `docs/HANDOVER_CARD.md`.
+- **Kontroll:** `npx vitest run src/features/students src/features/learner src/features/lesson-recording` rohelised (students 53 faili / 448 testi); eslint 0 viga. Brauseris pole vaadatud (Mac koormatud).
+- **Piirangud:** ratas on kokku volditud, lühikest 5 sektori riba (makett 5) veel pole — „Too tundi” rida annab järgmise teema. „Kaks viga” Profiilis enam ei näidata (vead on plaatidel ja osaoskuse lehel).
+- **Järgmine ohutu samm:** vaadata Profiili 1440 / 390 px testõpilasel pärast #1810 reeglite deploy't.
+
+## 2026-12-18 — Üleandmiskaart: üks eesmärk asendusõpetajale (agent/handover-card)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/handover-card`, draft-PR vt GitHub. Omanik kiitis maketid 1–2 heaks („да, карточка подходит, делай”); alus Astra arvustus 18.12 (samm 1).
+- **Tehtud:** Profiilis plokk „Üleandmiskaart” tulevate asendustundide jaoks (mustand eesmärgist, õpetaja parandab ja kinnitab, eelvaade); asendaja näeb kaarti kalendri tunni paneelis ja tunniruumi „Eesmärgid”/„Tunni lõpp” all, vajutab tulemuse (Sai ise / Abiga / Ei saanud veel / Vormi ei kõlanud / Polnud võimalust + 2 linnukest + „Oli kaart piisav?”); tulemus läheb eesmärgile märkena `handover:<id>` asendaja aja ja nimega. Admin näeb kalendris olekut ja linki Profiili.
+- **Andmed ja reeglid:** uus kogu `handoverCards/{scheduleId}_{date}`; `firestore.rules` `match /handoverCards` (kaardi töötajad kõik; asendaja loeb ainult kinnitatud, aegumata kaarti, kui kalendri kirje on endiselt tema, ja muudab ainult `result`/`enough`). Õpilane/vanem ei näe. Täielikult `docs/HANDOVER_CARD.md`.
+- **Failid:** `crm-v2/src/features/learner/{handoverCard.js, HandoverBlock.jsx, HandoverCardView.jsx, HandoverLessonBox.jsx, handover.css, RoomGoals.jsx}` + testid, `services/firebase/handoverCards.js`, `students/KokkuvoteTab.jsx`, `calendar/CalendarPage.jsx` (üks plokk paneelis), `live-classroom/{LiveRoom.jsx, LessonEndPanel.jsx}` (kaks props'i), `firestore.rules`, `functions/handover-cards-rules-emulator.integration.js` (+ `test:emulator` nimekiri), `docs/{HANDOVER_CARD.md, PEDAGOGY_PILOT.md}`.
+- **Kontroll:** `npx vitest run src/features/learner src/features/students src/features/calendar src/features/live-classroom` rohelised (learner+students 86 faili / 694 testi); eslint muudetud failides 0 viga; emulaator `handover-cards-rules-emulator` 1/1 (openjdk 21); reeglid kompileeruvad proovi-projektis `rules-size-probe-c1939a` (release õnnestus = alla 256 000 B; täpset suurust tööriist ei mõõtnud — täide jooksis enne vastu lähteteksti piiri). Brauseris pole vaadatud.
+- **Käsitsi värav:** reeglite deploy **enne** release'i (koordinaator/omanik) → `DEPLOY_LEDGER.md`. Kuni selleni plokk näitab „Kaarti pole”, salvestus annab vea, asendaja ei näe midagi.
+- **Piirangud:** kaardi õpetaja näeb asendustundi Profiilis ainult siis, kui loeb seda kalendri kirjet (tavaliselt koostab admin); ratas ja „как будет…” veel kaardis pole; grupitund ei; tulemus jõuab eesmärgile alles siis, kui töötaja Profiili avab.
+- **Järgmine ohutu samm:** reeglite deploy, siis üks asendustund Test Õpilasega (kaart → kalender → vajutus → Profiil näitab märget).
+
+## 2026-12-18 — Astra kiirparandused: ratta teema valik, sujuvuse nooled, „Vali samm käsitsi” (agent/astra-quickfix-1218)
+
+- **Main:** `8016315` (18.12.2026). Haru `agent/astra-quickfix-1218`, PR vt GitHub. Alus: Astra arvustus 18.12 (väljaspool repot), enne seminari 19.12. Kõik kolm märkust kontrolliti koodis ja leidsid kinnitust.
+- **Sõnavararatas:** kinnitamata oletus kaalub teema valikul 0 (enne 1), kinnitatud 3 (`stateWeight`, `intentWeight`) — neli oletust ühes teemas ei kaalu enam üles üht kinnitatud vajadust teises. „Kinnista” ja järgmine teema valitakse kinnitatud vajaduste, siis sõnade järgi; oletus on ainult plokis „Raskused — kinnita või jäta kõrvale”. Kasvurea all: „Arvestatud: viimased 4 näd. N tundi, D päeva · eelmised 4 näd. …” (`spansLine`). `vocab_wheel.py` kirjutab dokumenti `lessonDates` (üks kuupäev tunni kohta); vanas dokumendis seda pole → näidatakse ainult päevi kuni öise värskenduseni.
+- **Kõne sujuvus:** nool ainult siis, kui mõlemas aknas on näitajaga ≥ 2 tundi (`MIN_LESSONS`), muidu „vähe andmeid”; silt „muutus: …”, plaatidel pole enam hea/halb tooni; „Laused ilma veata” all katvus „hinnatud N osalauset M-st”. `fluency.py` ei muutunud (`judged` / `clauses` olid juba olemas).
+- **Praegu:** `useFollowFocus` tagastab `{ pickByHand }`: kui esile tõstetud ülesandel pole üheselt sammu (`stepForFocus` = −1, tüüpiline V7), jääb samm paigale ja „Praegu” näitab „… Vali samm käsitsi.” kuni samm vahetub. `stepForFocus` ise oli juba ühene (mitu vastet → −1), seda ei muudetud.
+- **Failid:** `crm-v2/src/features/learner/{vocabWheel.js, vocabWheelCare.js, VocabWheelBlock.jsx, fluencyView.js, FluencyBlock.jsx}` + testid, `live-classroom/{useLessonPlan.js, NowPanel.jsx, LiveRoom.jsx, liveTimerJoin.test.jsx}`, `tools/lesson-transcriber/{vocab_wheel.py, test_vocab_wheel.py}`, `docs/VOCAB_WHEEL.md` §10, `docs/MEASURES_SPEC.md` §9, `ARCHITECTURE.md`. Uusi kollektsioone ega Firestore'i reegleid pole (`learnerVocabWheel` kirjutab ainult Admin SDK).
+- **Kontroll:** `npx vitest run src/features/learner src/features/live-classroom` 525/525; eslint muudetud failides 0 viga/hoiatust; `test_vocab_wheel.py` 8/8 (venv-i pythoniga, pytest puudub). Brauseris pole vaadatud.
+- **Piirangud:** sujuvuse nooli on praegu vähe (aegadega tunde alles 19.12-st) — enamasti „vähe andmeid”, see on õige. Grupitoas „Praegu” vahekaarti pole.
+- **Järgmine ohutu samm:** pärast liitmist öine ratta käivitus üks kord (`launchctl kickstart … ee.keelesepp.vocabwheel`), siis vaadata, et kasvurea all on tunnid ja päevad.
+## 2026-12-18 — Kavatsuste pank ja tunnianalüüs („aju”): fraasi kontroll ja valevead välja (agent/bank-brain-1218)
+
+- **Main:** `d337795` (18.12.2026). Haru `agent/bank-brain-1218`, PR #1813. Omanik: „улучшаем … банк и мозг”; alus Astra ülevaade 18.12 (samm 4).
+- **Pank:** uus `tools/lesson-transcriber/intentPhrase.js` — `et_model` allikas järjekorras õpetaja vastus (kui samast asjast) → TartuNLP tõlge + GEC + tagasitõlge → gemma4 range viibaga; uued väljad `et_source`, `quality: ok|check`, `quality_why`, `ctx`, `intent_ru_rule`. `intent-bank-extract.js`: täitesõnade viga (`\b` kirillitsaga) parandatud, kaks läbimist (gemma4, siis GEC), `--refresh`. `vocab-wheel.js intentsFor` annab `quality`. Mõõdud: `docs/INTENT_BANK.md` „Fraasi allikas ja kvaliteet” (õige kavatsuse korral kasutatav fraas 44 → 70 %, automaatne tee 22 → 34 %).
+- **Aju:** `gecNoise.js` — variant (`temal/tal`), ainult sõnajärg (V2 inversioon jääb veaks), kordus, sama lause kaks korda ei ole viga; lühike rida sõnastikuvälise sõnaga → `unsure`. `analysis.js recastHolds` + `index.js`: õpetaja „parandus” peab GEC-is püsima. 10 B1 tundi, 158 viga käsitsi: loetud vigade täpsus 39 → 52 %, valevead 18 → 7, päris vigu ei kadunud (`docs/LESSON_RECORDING.md` „Brain check”).
+- **Andmed ja reeglid:** Firestore'i ei kirjutatud, reegleid ega CRM-i ei muudetud; prodi ainult loeti (10 + 15 tundi). Pank on kohalik fail (varukoopia enne kirjutamist). Väline kutse: ainult tasuta TartuNLP tõlge (lühikesed vene/eesti fraasid, heli mitte).
+- **Kontroll:** `npm test` (lesson-transcriber) 147/147; mõõtmise skriptid ja sildid kohalikud (päris tunnitekst, repos ei ole).
+- **Piirangud:** automaatkirje kavatsus moonutatud ASR-reast on endiselt pudelikael (õige 44 %); `ok` ei tähenda „õpilasele valmis”. Aju: ASR-müra (20 loetud viga 56-st), osa päris vigu kukub müra filtrisse, vale kõneleja — vajavad käsitsi märgistust (ASR auditi leht).
+- **Väljas (18.12 õhtul):** PR #1813 liidetud. Maci transkribeerija: varukoopia `~/KeeleSeppTranscriber/app-backup-20261218-bankbrain` (ilma `node_modules`, `models`, `didactics`), kopeeritud `analysis.js, gecNoise.js, index.js, intentPhrase.js, intent-bank-extract.js, vocab-wheel.js` (+ testid). **launchd-i EI taaskäivitatud:** järjekorras 2 `uploaded` tundi (aken 02–07) — uus aju kood hakkab tööle järgmisel taaskäivitusel, kui järjekord on tühi (`launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`). Öine pank jookseb `~/kp-vocab-nightly` (origin/main) kaudu juba uue koodiga.
+- **Pank uuesti arvutatud** (`--refresh --write`, varukoopia `intent-bank.json.bak-20261218-161202`): 217 kirjet, `ok` 169, `check` 48 (käsitsi 216: `check` 47 — põhjused `meaning` 25, `gec` 16, mõlemad 6, `long` 1). Käsitsi fraasid on head (98 %), seega `check` käsitsi kirjel on ~20 % valehäire: tagasitõlke sünonüüm („ehitis” → „здание” ≠ „строение”) — tähenduse kontroll on range.
+- **Järgmine ohutu samm:** `vocabWheelCare.js` (teine agent): „Kinnista” ainult `source != auto` või `quality: ok` + õpetaja kinnitus; automaatsed „Kontrolli” alla.
+
+## 2026-12-18 — Tunni kell käivitub õpilase liitumisel, „Praegu” järgib esile tõstetud ülesannet (agent/live-timer-join)
+
+- **Main:** `1350e7b` (18.12.2026). Haru `agent/live-timer-join`, PR vt allpool. Omaniku kaebus: „таймер странно работает, считает все задания разом … правильнее запускать, когда ученик подключился”; lisaks: „пункт должен показываться именно то, что учитель сейчас выделил”.
+- **Põhjus:** (1) kell ei käivitunud kunagi ise — õpetaja vajutas „Alusta tundi” tavaliselt enne õpilast, ootamine läks esimese sammu ja „tunnis … min” sisse; (2) sammu peale hüppamisel (riba või „Plaan”) värviti kõik vahepealsed sammud „tehtud” roheliseks, kuigi neile aega ei kulunud („kõik ülesanded korraga”); (3) „Praegu” ei teadnud, millist ülesannet õpetaja laual esile tõstis.
+- **Tehtud:** `useLessonPlan({ studentHere })` — kui kell ei käi, käivitab õpetaja leht selle üks kord õpilase tuleku hetkel (1:1 `call.peerOnline`, grupp: liikme kohalolu värske südamelöögiga < 90 s); taaskühendus ei nulli; käiv plaan jääb puutumata; „Alusta tundi” / „Alusta” jäävad. Ootamise ajal „Kell käivitub, kui õpilane liitub.” `stepState()` — aja kuluta möödutud samm = „vahele jäetud” (kriipsjoon), mitte „tehtud”. `useFollowFocus` + `stepForFocus` / `roomFocus` (`teacherPlanSteps.js`): uus esiletõst (`worksheetAssignments.liveFocus`, kollane raam) → ülesande jaam (`teacherPage.stations[].tasks` või lehe `data.station.n`) → plaani rida „станция N / пункт N / Jaam N” → `goToStep`. Varu: lehe faas (Avasta/Harjuta/Kasuta) ↔ täpselt üks sama nimega samm. Kui seost pole või seoseid on mitu, ei vahetata midagi; ruumi avamisel olemas olnud esiletõst ei vaheta; enne kella käivitumist ja teise plaani korral ei vahetata.
+- **Andmed:** uusi välju ega reegleid pole (kirjutatakse olemasolevad `startedAt` / `stepStartedAt` / `current` / `spentMs`). Kohalolu (`attendance`, `respondedAt`) puutumata.
+- **Failid:** `live-classroom/{lessonPlan.js, useLessonPlan.js, teacherPlanSteps.js, NowPanel.jsx, LessonPlanPanel.jsx, LiveRoom.jsx, GroupRoom.jsx, nowPanel.css, liveRoom.css}`, uus test `liveTimerJoin.test.jsx`, `ARCHITECTURE.md`.
+- **Kontroll:** `npx vitest run src/features/live-classroom` 51 faili / 293 testi rohelised; eslint muudetud failides 0 viga. Päris tunnis brauseris pole kontrollitud.
+- **Piirangud:** esiletõstu seos on kindel jaamadega tundides (v3/v4/v5 „станция/пункт N”); V7 plaanides on sammud nimedega (Meenuta/Avasta/Märka/…) — seal töötab ainult faasi varu ja sageli ei vahetata. Grupitoas „Praegu” vahekaarti pole (ainult autostart).
+- **Järgmine ohutu samm:** üks tund testõpilasega: kell käivitub liitumisel, kollane raam vahetab „Praegu” sammu.
+
+## 2026-12-18 — Õpetajate seminar: elav CRM-i näitamine slaidide asemel (agent/teacher-seminar-live)
+
+- **Main:** `8c17424` (18.12.2026, #1806 liidetud). Omanik muutis formaati: slaide pole, näitab CRM-i elavalt oma õpilase näitel; demoõpilast ei looda.
+- **Muudetud:** `docs/TEACHER_SEMINAR_OUTLINE.md` (ekraanide järjekord ja teed, näiteõpilase valiku reegel, varuplaan, avatud otsused). Stsenaarium, spikker, KKK ja varupildid väljaspool repot. Prodi ainult loeti (testõpilase andmed, näiteõpilase valik); midagi ei kirjutatud ega saadetud.
+- **Kontroll:** spikker (A4, 1 lk) ja varupildid vaadatud pildina; varupildid tehtud laboritest värskel main-il (väljamõeldud andmed).
+- **Järgmine ohutu samm:** pärast seminari lisada vastuseta küsimused KKK teemadesse ja omaniku otsused vastavatesse dokumentidesse.
+
+## 2026-12-18 — Õpetajate seminar 19.12: kava ja materjalid (agent/teacher-seminar-outline)
+
+- **Main:** `6668a99` (18.12.2026). Haru `agent/teacher-seminar-outline`. Omanik: seminar õpetajatele „Kooli vara on süsteem” (ET + RU), toon „tugi, mitte kontroll”.
+- **Tehtud:** uus `docs/TEACHER_SEMINAR_OUTLINE.md` (18 slaidi ja minutid, kolm palvet õpetajatele, reeglid materjalidele, KKK teemad, avatud otsused). Slaidid ET/RU (HTML → PDF), stsenaarium vene keeles eesti fraasidega ja KKK ET/RU on kohalikud failid omaniku jagatud kaustas `seminar/` — repos neid pole; andmed väljamõeldud, ekraanipildid testõpilase / laboriga.
+- **Muudetud:** ainult `docs/TEACHER_SEMINAR_OUTLINE.md` ja see kirje. Koodi, reegleid, andmeid ei muudetud; kellelegi midagi ei saadetud.
+- **Kontroll:** kõik 18 slaidi mõlemas keeles vaadatud pildina (1280×720); Onest laaditud; slaidi piiridest üle ei lähe. Numbrid ja väited KKK-s on võetud dokumentidest (LESSON_RECORDING, VOCAB_WHEEL*, INTENT_BANK, MEASURES_SPEC §9, ASR audit, RESEARCH_BASIS, TEACHER_QUALITY §7).
+- **Avatud (omanik):** õpetaja tundide nädalaaruande teavitus (TEACHER_QUALITY §7) on saatmata; „Praegu” / „Enne tundi” kohustuslikkus ja nõusoleku puudumine; õpetaja vihjed on vene keeles.
+- **Järgmine ohutu samm:** pärast seminari lisada küsimused, millele vastust polnud, `TEACHER_SEMINAR_OUTLINE.md` KKK teemadesse ja omaniku otsused vastavatesse dokumentidesse.
+
+## 2026-12-18 — Kõne sujuvus: CAF-mõõdikud tunniprofiilis ja „Profiil” plokk (agent/caf-measures)
+
+- **Main:** `5060bbd` (18.12.2026). Omanik: „Делай беглость речи” (MEASURES_SPEC §7 andmed on transkribeerijas olemas).
+- **Tehtud:** uus `tools/lesson-transcriber/fluency.py` (+ `test_fluency.py`), `profile.py` annab `fluency` (pausid osalause keskel/lõpus, MLR, artikulatsioonitempo, MATTR, veata osalaused ilma „kontrolli” vigadeta, kõrvallaused; vähe andmeid → `null`), `speechProfile.js` annab profiilile rea `wordMs`. Uus `fluency-backfill.js` (+ test): kuivkäivitus vaikimisi, `--write` kirjutab ainult `analysis.profile.fluency` tehingus, varukoopia `~/KeeleSeppTranscriber/fluency-backfill/`. CRM: `features/learner/fluencyView.js` (nädalad, viimased 4 vs eelmised 4 nädalat) ja `FluencyBlock.jsx` „Kõne sujuvus” „Profiili” Sõnavararatta all: 4 näitajat noolega, õpetajale sõnad, numbrid ja tehnilised mõõdikud ainult adminile, A1/A2 hoiatus.
+- **Andmed ja reeglid:** uut kollektsiooni ega Firestore'i reeglit pole; nädalakokkuvõte arvutatakse ekraanil juba loetud `lessonRecordings` kirjetest (staff-only). Õpilane ja pere plokki ei näe.
+- **Kontroll:** `pytest test_fluency.py test_profile.py` 46/46; `node --test fluencyBackfill.test.js speechProfile.test.js` 14/14; `vitest src/features/learner src/features/students` 677/677. Kuivkäivitus 199 tundi (120 päeva): `efc` 115 tunnil, `mattr` 162, `subShare` 173; sõnade aegadega tunde veel 0.
+- **Piirangud:** sõnade ajad on whisperi tokenite ajad ilma DTW-ta (59 % rea sisestest vahedest = 0) → tempo ja MLR pigem üle hinnatud; võrrelda ainult õpilast iseendaga. A1 õppijal on sageli < 60 s sidusat kõnet → `null`.
+- **Öine töö:** `~/KeeleSeppTranscriber/vocab-wheel-nightly.sh` → `fluency-backfill.js --write --days 3` (viga ei peata ratast).
+- **Järgmine ohutu samm:** 2 nädala pärast vaadata, mitmel tunnil on `artRate`/`mlr` olemas ja kas nooled on õpetaja hinnanguga kooskõlas; siis DTW kontroll auditi 24 fragmendil.
+## 2026-12-18 — Sõnavararatas: meelespea õpetajale (agent/vocab-wheel-guide)
+
+- Main: 5060bbd (18.12; #1795 ja öine ümberarvutus prodis). Uus `docs/VOCAB_WHEEL_TEACHER_GUIDE.md` (eesti + vene: kus, mida tähendab, nupud, ülesanne ja märge, 2 minutit enne tundi, mida ratas EI tähenda, uueneb iga hommik), ekraanipildid väljamõeldud õpilasega `docs/screenshots/vocab-wheel/`; labori fikstuuri kavatsustel `id` ja täislause (nupud nähtavad). A4 PDF jagatud kaustas (`vocab-wheel/MEMO.pdf`), õpetajatele saadab omanik ise.
+- Kontroll: PDF vaadatud pildina (2 lk A4). Koodi loogikat ei muudetud.
+- Järgmine ohutu samm: omanik jagab meelespea õpetajatele; tagasiside järgi täiendada.
+## 2026-12-18 — Avalik sait: audit ja väikesed parandused (agent/site-polish)
+
+- **Main:** värske `origin/main` pärast #1802/#1803 (18.12.2026).
+- **Eesmärk:** omanik: sait peab olema ilus ja ilma liigsete plokkideta. Kõik 16 avalikku lehte (ET + `/ru/`, `/ru/lasteklubi`) üle vaadatud 1440 ja 390 px juures.
+- **Automaatne kontroll (live):** horisontaalset kerimist 390 px juures pole, konsoolivigu ja 4xx/5xx vastuseid pole, katkisi linke ega ankruid pole, RU lehtedel eesti teksti ega ET lehtedel vene teksti pole. Hinnad (25/30/35 €, −10/−20 %) ja aadress Laki 11b on õiged.
+- **Parandatud:** `site.css` — „Uus” märk ei kata enam laste vestlusklubi kaardi pealkirja (390 px); hinnakaardil „/ 60 min” ei murdu enam kaheks reaks. `kursused.html` — „Grupp või üks-ühele?” individuaalõppe hind oli „25 €”, nüüd „25–35 €, hind taseme järgi” (sama mis hinnatabelis).
+- **Ei muudetud (omaniku otsus):** `meist.html` jaotis „Õpetajad” on ainult pealkiri ja lause ilma õpetajakaartideta; „Veebitund” kaardil on paigutusmakett („ühine tahvel / õpetaja / sina”), mitte pilt; kaart on joonistatud ruudustik; klassipildil on vana laimiroheline. Alamlehtedel viib RU alati `/ru/` avalehele (vene alamlehti pole). Kalkulaator kursustel arvutab „A2 → B1” 25 €/h järgi.
+- **Kontrollid:** playwright-audit enne (live) ja pärast (kohalik server), ekraanipildid väljaspool repot.
+- **Järgmine ohutu samm:** omanik otsustab „Õpetajad” jaotise ja „Veebitund” maketi saatuse.
+
+## 2026-12-18 — Kavatsuste pank: öine täiendus transkriptsioonidest (agent/intent-bank-nightly)
+
+- **Main:** `cc8ae36` (18.12.2026). Omanik: „Да, настрой”.
+- **Tehtud:** uus `tools/lesson-transcriber/intent-bank-extract.js` (+ `intentBankExtract.test.js`, `package.json` ja CI rida): markerid `docs/INTENT_BANK.md` „Markersõnad” järgi → kohalik `intent-bank.json` (ainult lisab, stabiilne id rec+t, ±10 s duplikaate ei tule, varukoopia). Production ainult loetakse; Firestore'i ei kirjutata. Mac: `~/KeeleSeppTranscriber/vocab-wheel-nightly.sh` kutsub selle enne ratast, viga ratast ei peata.
+- **Täpsus vs käsitsi pank (30 päeva, 134 tundi):** otsesed markerid täpsus 69 %, saagis 97 % (kõigi käsitsi kirjete suhtes 88 %). Kaudsed vaikimisi väljas (täpsus 21 %).
+- **Kontroll:** `node --test intentBankExtract.test.js` 9/9; kuivkäivitus 14 päeva: 1 uus kirje (tunnid kuni 16.12 on käsitsi läbi vaadatud ja jäetakse vahele).
+- **Piirangud:** gemma4 `et_model` on ettepanek (õpetaja kinnitab rattas); ASR-i vead jäävad; pank on üks kohalik fail Macis.
+- **Järgmine ohutu samm:** nädala pärast vaadata lisandunud `source: "auto"` kirjeid ja õpetajate „Pole vaja” osakaalu; vajadusel markereid kitsendada.
+
+
+
+
+## 2026-12-18 — Avaleht: vestlusdemo hero paremasse veergu (agent/site-chat-hero)
+
+- **Muudatus (omaniku täpsustus):** vestlusdemo „Proovi kohe” asendab hero paremas veerus väikese pildi ja kaardi „Meie õpetajad”. `.hc-photos .hc-chat` võtab mõlemad read.
+  - 30-sekundiline ülesanne on jälle kogu laiuses.
+  - Muudetud nii ET kui RU leht.
+  - Telefonis on demo suure pildi all.
+- **Kontroll:** 1400 px ja 375 px; vigu ei ole; horisontaalset kerimist ei ole.
+- **Avaldamine:** Vercel CLI.
+
+## 2026-12-18 — Avaleht: vestlusdemo 30-sekundilise ülesande kõrvale (agent/site-chat-right)
+
+- **Mis muutus:** omaniku palvel on vestlusdemo „Proovi kohe” tagasi. Nüüd ilma pildi ja kleebiseta, paremal pool `#proovi-kohe` ülesannet (`.hc-trywrap` grid, 360 px).
+  - Telefonis on demo ülesande all.
+  - Kehtib nii ET kui RU avalehel (`index.html`, `ru/index.html`).
+  - RU lehelt eemaldati ka vana `hc-demo` plokk ja link sellele.
+- **Kontroll:** kohalik server, 1400 px ja 375 px. Konsoolis vigu pole. Vestlus töötab: nimi → küsimus → vastusevariandid. Horisontaalset kerimist pole.
+- **Avaldamine:** Vercel CLI.
+
+## 2026-12-18 — Avaleht: dubleeriv demoplokk eemaldatud (agent/site-drop-demo)
+
+- **Mis muutus:** omaniku palvel eemaldati avalehelt (`index.html`) plokk `hc-demo` (vestlusdemo „Proovi kohe” + kleebis „A1 → B1”).
+  - Põhjus: see kordas kohe kohal olevat 30-sekundilist ülesannet `#proovi-kohe`.
+  - Eemaldati ka link „Terve ülesanne vastusega →”, mis viitas eemaldatud plokile.
+  - Vestlusdemo skript on nüüd kaitstud tingimusega `if (#msgs)`.
+- **Kontroll:** kohalik server; vigu konsoolis pole; ülesanne `#proovi-kohe` töötab. Vaadatud laiusel 1400 px.
+- **Avaldamine:** www avaldatakse Vercel CLI-ga (git-ühendust ei ole).
+
+## 2026-12-18 — Transkribeerija: nõrgad õppijad + sujuvuse andmed (agent/asr-weak-learners)
+
+- Main: `cc8939b` (18.12). Alus: ASR-audit (`docs/ASR_ACCURACY_AUDIT_2026-12.md`), omanik kinnitas 3 parandust; lisaks MEASURES_SPEC §7 andmed.
+- Muudetud ainult `tools/lesson-transcriber` (`lib.js`, uus `asrPipeline.js` + test, `index.js`, `analysis.js`, `speechProfile.js`, `profile.py` revision 3, testid, README), CI rida (`asrPipeline.test.js`), `docs/LESSON_RECORDING.md` „Weak learners”, `docs/MEASURES_SPEC.md` §7. CRM, reeglid, funktsioonid muutmata.
+- Õppija rada: (1) VAD-lõigud liidetakse pausini 2 s, tükk ≤ 28 s; (2) teine lugemine teisiti lõigatult (peenemad osad ükshaaval, üks osa → beam 8) — erinevalt kuuldud sõnad `unsure` → viga „kontrolli”, profiilis `asrDoubt` ja mitte `errorsPer100`-s; (3) kahtlane vene tükk (p < 0,95 või ladina tähed) loetakse ka TalTechiga, eesti osa rida `mixed: true` (alati „kontrolli”); pikk inglise lause → kõik sõnad `unsure`. Lülitid plistis `ASR_STUDENT_GROUPING` / `ASR_SECOND_PASS` / `ASR_MIXED` = `off`.
+- Uued valikulised väljad: rea `wordMs` (lame loend), `repeats`, `english`, `asrCheck`, `mixed`; salvestisel `studentVad`, `asrChecks`. Suuruse piir `fitWordTimes` 700 KB.
+- Enne → pärast auditi komplektil (130 min õppija heli + 24 klippi): ebakindlaks märgitud eesti sõnu 15 % → 24 %; GEC loetud vead 16 → 14, „kontrolli” 32 → 25; profiili vead A1/A2/B1 6/6/29 → 4/2/16; segafraasidest tagasi 32 eesti sõna; teksti stabiilsus ei paranenud (A1/A2/B1 57/35/29 % → 62/34/36 %, väike komplekt); aeg 8,5 → 9,7 s heliminuti kohta (+14 %).
+- Kontroll: `npm test` 115/115, `pytest test_profile.py` 33/33.
+- Piirangud: A1 pausid on enamasti > 2 s, rühmitamine teda ei aita; auditi näide 1 („Ma ei jõu”) jääb loetuks; sõnade ajad ilma DTW-ta; tõelist täpsust saab mõõta alles inimmärgendusega. Vanu tunde ei arvutata ümber (omaniku otsus).
+- Paigaldus ja tagasivõtt: `docs/LESSON_RECORDING.md` „Weak learners”.
+- Järgmine ohutu samm: pärast esimest ööd vaadata `asrChecks` ja logi; siis omanik/õpetaja märgendab auditi 24 fragmenti, et mõõta päris täpsust enne/pärast.
+
+## 2026-12-18 — Sõnavararatas: öine värskendus (agent/vocab-nightly-docs)
+
+- **Main:** `d1090d5`, 18.12.2026. PR-id #1792 ja #1795 on mainis ja productionis; reeglid on deployitud (DEPLOY_LEDGER).
+- **Tehtud:**
+  - Macis töötab launchd-töö `ee.keelesepp.vocabwheel` iga päev kell 07:20. Värske `origin/main` → `vocab-wheel.js --write`.
+  - 18.12 käivitusega kirjutati 25 ratast.
+- **Dokumentatsioon:** `docs/VOCAB_WHEEL.md` §9.
+- **Piirang:** kavatsuste pank on staatiline koopia (`~/KeeleSeppTranscriber/intent-bank.json`). Uued „kuidas öelda” juhtumid ei lisandu automaatselt.
+- **Järgmine samm:** kavatsuste panga öine uuendamine transkriptsioonidest.
+
+## 2026-12-18 — Sõnavararatas v2: õpetaja kinnitab raskused, Harno ülesanded, püsiväljendid (agent/vocab-wheel-astra)
+
+- Main: eb69c38 (18.12, #1792 liidetud; reeglid deploy'tud ja 25 ratast kirjutatud koordinaatori poolt). Omanik: „Делай как Астра сказал”.
+- CRM: `vocabWheelCare.js` (kavatsuse olek kontrolli → kinnitatud → suletud, „Õige / Muuda / Pole vaja”, „Tahtis öelda / Ei saanud aru”, Harno ülesanne teema kohta + märge „Sai hakkama / Abiga / Ei saanud”, 2 soovitust); `VocabWheelBlock.jsx` uus põhivaade (soovitused, valmis ülesanne, raskused, ratas; ülejäänu „Täpsemalt”, tehnilised numbrid ainult adminile, telefonis üks märk arvuga); `observationModel.goalsView` jätab rattakirjed (`vw-t:`, kõrvale jäetud `vw-i:`) eesmärkidest välja. Salvestus olemasolevas `learnerObservations`-is — reegleid muuta pole vaja.
+- Mac: dokument v4 — püsiväljendid ühe sõnana (`PHRASES`), B2/C1 teemasõnad (`SEED_UPPER`, sõnastik ~1000 lemmat), kavatsustel `id`, täislause `et`, õpetaja lühivastus `word`. Kinnitamiseks on vaja `id`-d → vaja uut `node vocab-wheel.js --write` käivitust pärast liitmist.
+- Kontroll: vitest learner + students 667/667 (uus `vocabWheelCare.test.js`), eslint vigadeta, node 6/6, py 8/8; ekraanipildid päris B1 andmetel 1440/390 (ülevoolu ja konsoolivigu pole, ainult kohalik); Astra teine ülevaade `ASTRA_REVIEW_2.md` jagatud kaustas → parandatud kõik 5: sõna ei sulge raskust (ainult vihje, sulgeb õpetaja kontroll), „Õige” ei kirjuta parandust üle, valmis ülesanne raskuse lause põhjal (`needTask`), soovitus eristab „ei leidnud sõna / ei saanud aru”, telefonis märk sektori sees. Pärast neid parandusi vitest 668/668.
+- Järgmine ohutu samm: liita PR, seejärel `node vocab-wheel.js` kuivkäivitus ja `--write` (koordinaator), et kavatsustel oleks `id`.
+
+## 2026-12-18 — Sõnavararatas v1: andmed Macis, „Profiil” ja „Enne tundi” (agent/vocab-wheel)
+
+- Main: 5ab389e (18.12). Omanik kiitis maketi heaks („Делай”, koordinaatori kaudu); punane kiht „tahtis öelda, ei osanud” kavatsuste pangast lisatud ka maketti.
+- Mac (`tools/lesson-transcriber/`): `vocab-lexicon-build.py` → `vocabLexicon.json` (~850 lemmat), `vocab_wheel.py` (EstNLTK, profiil v2 filter, `unsure` ei loeta), `vocab-wheel.js` (vaikimisi kuivkäivitus, `--write` kirjutab ainult `learnerVocabWheel/{studentId}`), testid `vocabWheel.test.js`, `test_vocab_wheel.py`.
+- Reeglid: uus `learnerVocabWheel/{studentId}` — loeb ainult admin ja kaardi õpetaja (`staffCanAccessStudent`), kliendi kirjutamist pole.
+- CRM: `VocabWheelBlock.jsx`, `vocabWheel.js`, `useVocabWheel.js`, `vocabWheel.css`, teenus `learnerVocabWheel.js`; „Profiil” (pärast „Eesmärgid”) ja üks rida „Enne tundi” aknas. Labor: `/kokkuvote-lab.html` väljamõeldud rattaga.
+- Ajavahemikud (omanik 18.12): sõnal on tunnikuupäevad `d`, iganädalane rida `weeks`; „aktiivne sõna” = ise öeldud ≥ 2 eri tunnis; ekraanil lüliti „Viimased 4 nädalat / Eelmised 4 nädalat / Kogu aeg”, kasvurida („+12 aktiivset sõna: Töö ja ühiskond +5 …”) ja nädalatulbad. Kontrollskript `vocab-wheel-export.js` (üks õpilane, periood → kohalik Markdown väljaspool repot: sõnad, sektorid, tunnid ja ajatemplid, kavatsused ajatempliga); proovitud prodi lugemisega ühel õpilasel.
+- Kontroll: vitest students + learner 81 faili / 656 testi läbi; eslint muudetud failides puhas; node --test vocabWheel.test.js 6/6; test_vocab_wheel.py 6/6; prod kuivkäivitus ühe õpilasega (ainult lugemine): 15 tundi, tase 95 %, teema 29 %, 18 kavatsust; ekraanipildid 1440 ja 390 px laboris (horisontaalset ülevoolu ja konsoolivigu pole).
+- Käsitsi väravad (omaniku otsene „jah”): reeglite deploy (enne kompileeritud suurus proovi projektis, ~249,7 KB / 256 KB) → DEPLOY_LEDGER → `node vocab-wheel.js --write` → alles siis PR-i ühendamine ja release. Öine käivitus Macis on veel lisamata.
+- Astra ülevaade (18.12, kohalik `ASTRA_REVIEW.md` jagatud kaustas) → P0 parandused samas PR-is, dokument versioon 3: üks kuupäev tunni kohta (kaks tundi ühel päeval = 2), nädalatulbad ja kasvurida samadest teemasõnadest, värskus akna lõpust, 28-päevane soojendus enne kasvu, nimed („uut korduvat teemasõna”, „Õppematerjalides kohatud”, keskel aktiivsed teemasõnad, tasemed ja katvus „Täpsemalt” all), kavatsused „Kontrolli: …” kaaluga 1 kuni õpetaja kinnitab. P1 tegemata (VOCAB_WHEEL.md §7). Kontroll: vitest learner + students 660/660, eslint puhas, node 6/6, py 7/7; ekraanipildid päris B1 andmetel (ainult kohalik).
+- Järgmine ohutu samm: reeglite deploy (proovi projektis kompileerub, ≤ ~250 KB) omaniku otsese „jah” peale; seejärel kuivkäivitus kõigile ja `--write`.
+## 2026-12-18 — V7 lehe mootori parandused: telefon, A4, „kuula üks kord”, õpetaja ekraan (agent/v7-engine-fixes)
+
+- **Valmis 18.12:** PR 1791 ühendatud (main `eebc457`), release `7512e3d` edukas. CI `sheet-layout` leidis telefonis graafiku loendi 21–51 px laiuse ületuse — parandatud (tulbad kahanevad, väärtused murduvad), layout 46/46 roheline.
+- Õppevara: b1v7 001–020 (60 lehte) värskest main-ist: dry-run 19 erinevat, manualEditsOverwritten 0 → APPLY=1 → uuesti 60 same. Uus kuupäev on 19 muutunud lehel (vastuste lehevahetus, 002 ja 010 Avasta). Avaldusskript võrdleb nüüd ka `pageBreakBefore`-t.
+
+- Main: `0b6033d` (18.12). Ainult mootor, `b1v7/finish.js` ja kaks b1v7 paigutuse rida; prod-andmeid ei muudetud enne ühendamist.
+- Telefon: V7 plokkide `small` 13 px; marsruudikaart — suured tähed nõelte peal + kohtade loend kaardi all, minutid ainult marsruudiloendis (6–9,8 px sildid kadusid, „A · Tartu m” ei lõigu); `chart` (tulbad/joon) telefonis tulpade loendina `.ws-chart-list`, alates 560 px SVG.
+- A4: peidetud mõõtekoopia `.ws-measure` venitas trükki → tühi viimane leht (sheet.css print, kõrgus 0); vastuste plokk ei alusta enam sunnitud lehte (`finish.js`); 002 kuulutuste lehevahetus ja 010 Avasta dekoratiivne foto eemaldatud. Lehti: 001 2/3/1, 002 3/3/2, 005 2/3/1, 010 1/3/1.
+- Kuulamine: `chat` häälsõnum (`plays` või „üks kord” `listenFor`-is) ja `examlisten`, mille juhises „Kuula … üks kord”, mängivad õppijale ühe korra, pausita; õpetajal vabalt.
+- Õpetaja ekraan: `twist` ja `infogap` kaart B on kinni, kuni õpetaja avab (tema klõps ei kirjutu õpilase vastusesse); kontrollitud lehel ja võtmes nähtav.
+- b2v7 soovid: `chat.title` nähtav; `WRITING_GENRES.poolametlik`; `MODULE.continueNumbers` (Otsusta jätkab Vali numbreid, `meta.taskStart`, `numberDoc`); valikuvastused `aria-pressed` (paberil ring/kast on õige, robot ei loe neid enam nuppudeks). `planning` 2 veerus jääb (kujundus).
+- `tools/v7-review/review.mjs`: uued `clipped`, `replay`; `emptyPage` loeb ka viimase lehe (keskmine < 15 %, viimane < 5 %). `docs/V7_LESSONS_LEARNED.md` read 16, 17, 23, 25–28; `docs/V7_BLOCKS.md`.
+- Omanik lubas 18.12 PR-i lõpetada (paus oli vahepeal).
+- Kontrollid enne peatamist: vitest worksheet-generator + worksheet-studio 2990/2990 roheline (enne `origin/main` 0b6033d ühendamist ja enne õpetaja ekraani muudatust); review.mjs b1v7-001…015 puhas (004 practice tühi leht = HMR-i taaslaadimine jooksu ajal, kordamata); b2v7-001…005 (PR 1784 haru proovina): väikest teksti, lõikamist ega korduskuulamist ei leitud. Pärast main-i ühendamist (016–020) ja õpetaja ekraani muudatust ei ole täisjooksu ega review'd lõpuni nähtud.
+- review.mjs b1v7-004, 016–020 (pärast main-i ühendamist ja õpetaja ekraani muudatust): kõik 18 lehte puhtad (004 2/3/1; 016 3/3/1; 017 3/3/1; 018 2/4/2; 019 2/3/1; 020 3/3/3).
+- vitest worksheet-generator + worksheet-studio pärast kõiki muudatusi: 3004 passed, 13 skipped, 0 failed.
+- didakt (üks ülevaatus, ekraanipildid telefon/A4/õpetaja ekraan): blokeerivaid probleeme ei ole; parandatud tema märgitud häälsõnumi kestus „0:19” telefonis (murdus veergu) ja kinnise kaardi B serv.
+- Pooleli: (1) —; (2) didakt'i ekraanipiltide ülevaatus; (3) CI roheline → chain3; (4) b1v7 001–020 uuesti avaldada värske kuupäevaga.
+- Piirangud: b2v7 `examListen` vaikimisi `plays = 2` — sisuagent kirjutab juhisesse „üks kord” või annab `plays`; `continueNumbers` lülitab sisse b2v7 moodul ise.
+- Järgmine ohutu samm: kui omanik paus lõpetab — käivitada `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/worksheet-studio` ja `node tools/v7-review/review.mjs b1v7-004 b1v7-016 … b1v7-020`, siis PR valmis.
+
+## 2026-12-18 — Kavatsuste panga markersõnad (agent/intent-markers)
+
+- `docs/INTENT_BANK.md`: uus jaotis „Markersõnad”. Kolm rühma (otsene „как будет / kuidas öelda”, unustamine / otsimine, kaudne kavatsus), välistused ja mida salvestada. Sagedused on panga esimesest proovist (216 kavatsust). Ainult dokumentatsioon.
+- Järgmine samm: tuvastamine Mac'i transkriberis nende markerite järgi (pärast ASR parandusi, agent/asr-weak-learners).
+
+## 2026-12-18 — Teaduslik alus, mõõdikute spetsifikatsioon ja piloodi hindamise protokoll (agent/research-basis)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, koodi ei muudetud; tootmisandmeid ei loetud ega kirjutatud; viidete kontroll: Crossref, OpenLibrary, ISCA/ACL arhiiv ja ülesandes lubatud Firecrawl otsing.
+- Uus `docs/RESEARCH_BASIS.md`: 15 nõutud tööd (Tarone, Færch & Kasper, Dörnyei & Scott, Schmidt, Schmidt & Frota, Swain, Swain & Lapkin, Laufer & Nation, Skehan, Housen & Kuiken, Kormos & Dénes, Segalowitz, de Jong jt, Larsen-Freeman, de Bot jt) DOI/ISBN-iga; mis on tõestatud, kuidas kasutame, mille poolest erineme; sarnased projektid (Cucchiarini jt, DigiTala, SpeechRater, TalkMoves, eesti laste kõne ASR, TalTech häälduse hindamine); „mida me ei tea”. Tarone 1977 algallikat ei leitud — viidatakse Tarone 1980-le.
+- Uus `docs/MEASURES_SPEC.md`: sujuvus (kõnetempo, artikulatsioonitempo, foneerimisaeg, MLR, pausid lause sees/piiril, täidetud pausid, parandused), keerukus (MLU, alistus, MATTR/MTLD lemmadel, sõnavara profiil), korrektsus (vigu / 100 sõna, veatud osalaused katvusega `unsure` järgi); võrdlus `profile.py`-ga. Sujuvust standardi järgi praegu arvutada ei saa: sõnade aega ei salvestata, `collapseRepeats` ja `mergeDialogue` kaotavad kordused ja lühikesed pausid.
+- Uus `docs/PILOT_EVALUATION_PROTOCOL.md`: paaris grupid, T0 / T1 / T2 (4 nädalat hiljem), kaks pimehindajat (ICC ≥ 0,75), eelregistreeritud lävendid, nõusolekud (alaealistel vanem + laps), ainult töötajad näevad, valimi piirid (8 paari → ainult d ≥ 1,5). Seotud `PEDAGOGY_PILOT.md`, `V7_PILOT_PACK.md`, `SYSTEM_AS_ASSET_PLAN.md` etapp 6-ga.
+- Lingid: `ADAPTIVE_LESSON_SYSTEM.md` (uus lõik), `LESSON_RECORDING.md` („Informatiivsed mõõdikud”).
+- Kontroll: kõik DOI-d avati Crossrefis (köide, number, leheküljed klapivad); teste ei käivitatud (ainult docs).
+- Lõpetamata: punkt 5 (puuduvad mõõdikud `profile.py`-sse, haru `agent/caf-measures`) ootab, kuni `agent/asr-weak-learners` on main'is (18.12 polnud sellel PR-i).
+- Järgmine ohutu samm: pärast `agent/asr-weak-learners` liitmist lisada `profile.py`-sse MATTR, alistus osalause kohta ja veatud osalaused (`info`, kaaluta, sünteetilised testid), transkriberisse sõnade ajad.
+## 2026-12-18 — Sõnavararatas: meetod ja makett (agent/vocab-wheel-doc)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, CRM-i koodi ei muudetud (liides alles pärast maketi „ok”).
+- Uus `docs/VOCAB_WHEEL.md`: õpilase enda kõne sõnad rattana — 14 sektorit (Harno 15 eksamiteemat, kaks paari liidetud, + töö ja avalik elu), ringid A2/B1/B2/C1 + „nimekirjast väljas”; andmed (`lessonRecordings`, profiil v2 lugemise/korduse filter, `unsure` ei loeta, EKI etLex tasemed, teemaleksikon tuumikloendist + kursuse tunnisõnadest), mõõdikud, piirangud, kuidas siduda „Profiili”, „Õpilane 30 sekundiga”, tunniplaani ja Harjutaga (Harjuta kordab ainult läbitut), nähtavus ainult töötajatele.
+- Makett päris andmetel (3 õpilast koodidega, 15.10–17.12) kohalikus kaustas `Documents/Codex/2026-12-14/new-chat/vocab-wheel/`, mitte repos. Prod ainult lugemine; kirjutamist, deploy'd ja tasulisi kutseid ei olnud.
+- Kattuvus: tase 93–95 % lemmadest, teema 29–31 % lemmadest (48–56 % nimisõnadest; ülejäänud valdavalt üldsõnad). B2-taseme õpilast ≥ 5 analüüsitud tunniga polnud; kavatsuste pank polnud valmis.
+- Kontroll: ainult dokumentatsioon, teste ei käivitatud.
+- Järgmine ohutu samm: omanik vaatab maketi; „ok” korral andmekiht Macis (`learnerVocabWheel`, ainult töötajatele) eraldi PR-is.
+## 2026-12-18 — „Kavatsuste pank” samm 1: mida õpilane tahab öelda, aga ei oska (agent/intent-bank-doc)
+
+- Main: `e21d688` (18.12). Ainult dokumentatsioon; koodi, reegleid ega prod-andmeid ei muudetud. Prod ainult loeti (firebase-admin), tasulisi väliskutseid ei olnud.
+- Uus `docs/INTENT_BANK.md`: idee (vene „как будет…” ja vene lause eesti ülesandes = õpilase aktiivne vajadus), eraldamise ja klassifitseerimise meetod (selged päringud + kaudsed, konstruktsioonikoodid, CEFR vs õpilase tase, kindlus), täpsuse piirid (ASR audit), nähtavus ainult töötajatele, plaan: Mac `analysis.intents[]` → õpetaja kinnitus → soojendus (`warmup.js`) → Harjuta kaardid kinnitatud lausetest → „õpilane 30 sekundiga” → hiljem reaalajas. Näited sünteetilised.
+- Viited: `docs/LESSON_RECORDING.md`, `docs/ADAPTIVE_LESSON_SYSTEM.md`.
+- Tulemus (15.10–17.12, 252 tundi): 216 kavatsust 27 õpilasel; 55 % sõnavara, 16 % tegusõna vormid, 88 % õpilase taseme piires; õpetaja andis eesti variandi 50 % juhtudest. Kaudsed (vene keelele üleminek) — nõrk signaal (24 / 109). Privaatne aruanne nimedega on omaniku kaustas, mitte repos.
+- Kursusekandidaadid (V7-s veel ei ole): muutumist väljendavad tegusõnad, olmelised ühendverbid, … eest / kohta / asemel, sama … kui, „selleks, et”.
+- Kontroll: ainult Markdown; teste ei käivitatud (koodi pole).
+- Järgmine ohutu samm: omanikule makett „Tahab öelda, aga ei oska” õpetaja tunnianalüüsis (kinnita / muuda / pole vaja), alles siis Mac-i eraldamine `analysis.intents`-isse.
 
 ## 2026-12-17 — V7 A2→B1 kursuse kaart + moodul 4 „Vaba aeg ja kokkulepped” (agent/v7-b1-m04)
 

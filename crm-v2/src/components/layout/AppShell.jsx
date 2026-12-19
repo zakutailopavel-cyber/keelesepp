@@ -20,6 +20,7 @@ import NewsNavItem from '../../features/announcements/NewsNavItem.jsx';
 import NewsPopup from '../../features/announcements/NewsPopup.jsx';
 import { useNewAnswers } from '../../features/announcements/useNewAnswers.js';
 import useSidebarRail from './useSidebarRail.js';
+import { ratingSetsService } from '../../services/firebase/pilots.js';
 import './appShell.css';
 
 // students only (it renders nothing for anyone else), so nobody else downloads it
@@ -58,7 +59,7 @@ function initials(name) {
   return String(name || '?').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 }
 
-export default function AppShell({ approvals = accountApprovalsService, messages = messagesService, unmarked = unmarkedLessonsService, cashPending = cashPendingService, ownCard = ownStudentCardService, announcements, announcementAnswers, missingData }) {
+export default function AppShell({ approvals = accountApprovalsService, messages = messagesService, unmarked = unmarkedLessonsService, cashPending = cashPendingService, ownCard = ownStudentCardService, raters = ratingSetsService, announcements, announcementAnswers, missingData }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // desktop: full menu or an icon rail that slides out on hover / focus (useSidebarRail.js); phones keep the off-canvas menu
   const sidebar = useSidebarRail();
@@ -90,11 +91,19 @@ export default function AppShell({ approvals = accountApprovalsService, messages
     if (!staffAccount || !user.uid || !cashPending?.subscribePendingIncoming) return undefined;
     try { return cashPending.subscribePendingIncoming(user.uid, (items) => setCashToConfirm(items.length), () => setCashToConfirm(0)); } catch { return undefined; }
   }, [cashPending, staffAccount, user.uid]);
-  const flags = { myCash: teacherOnly, owner: isOwnerEmail(user.email) };
+  // „Pimehindamine” (owner 2026-12-18): admins always; a teacher only while they are a rater of some set
+  const [isRater, setIsRater] = useState(false);
+  useEffect(() => {
+    if (!teacherOnly || !user.uid || !raters?.isRater) return undefined;
+    let live = true;
+    Promise.resolve().then(() => raters.isRater(user.uid)).then((yes) => { if (live) setIsRater(Boolean(yes)); }).catch(() => {});
+    return () => { live = false; };
+  }, [raters, teacherOnly, user.uid]);
+  const flags = { myCash: teacherOnly, owner: isOwnerEmail(user.email), rater: hasAnyRole(user.roles, ['admin']) || isRater };
   const visibleNavigation = useMemo(() => navigationFor(user.roles)
     .filter((item) => hasAnyRole(user.roles, item.roles) && (!item.onlyWith || flags[item.onlyWith])),
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- flags is rebuilt each render from the one boolean below
-  [user.roles, flags.myCash, flags.owner]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- flags is rebuilt each render from the booleans below
+  [user.roles, flags.myCash, flags.owner, flags.rater]);
   const showSettings = hasAnyRole(user.roles, settingsNavigation.roles);
   const canSearchStudents = hasAnyRole(user.roles, ['admin', 'teacher']);
   const showNotifications = hasAnyRole(user.roles, ['admin', 'teacher', 'finance']);
