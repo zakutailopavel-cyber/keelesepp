@@ -22,7 +22,7 @@
 //
 // Decision chain (PLAYBOOK step 1):
 // | Tund | Sisend eelmisest | Kus õpilane loob fakti | Kinnine info | Väljund järgmisse | Kus järgmine kasutab |
-// | 041 | 040: kokkulepe naabriga (soojendus) | 041_p_calc, 041_p_choice (A/B/C/O) | administraatori kaart B (041_p_call): −10 % kuni reedeni, foto ka laupäeviti, Excel ka veebis, kokakursusel 3 kohta; uudis 041_p_twist (teisipäeviti koosolek 18–19) | 041_p_carry: kursus, rühm, aeg, hind, mida koolist teada sain | 042_d_recall; 043_d_goal (O-haru käib Kadriga Exceli kursusel B) |
+// | 041 | 040: kokkulepe naabriga (soojendus) | 041_p_calc, 041_p_choice (A/B/C/O) | administraatori kaart B (041_p_call): −10 % kuni reedeni, foto ka laupäeviti, Excel ka veebis, kokakursusel 3 kohta; uudis 041_p_twist (teisipäeviti koosolek 18–19) | 041_p_carry: kursus, rühm, aeg, hind, mida koolist teada sain | 042_d_recall; 043_d_goal (O-haru käib Igoriga Exceli kursusel B) |
 // | 042 | 041: minu kursus | 042_d_read (R2), 042_p_calc, 042_p_choice (K/I/L/O) | Arturi kaart B (042_p_call): unistab kokaametist, vahetused 7–15 / 14–22, kooli nädalaks vahetused ümber, üks suvi köögis abiks; uudis 042_p_twist (firma maksab pool IT-kursusest) | 042_p_carry: soovitus Arturile, summa, mida Artur rääkis | 043_d_recall |
 // | 043 | 041: minu kursus (A/B/C; O → Excel B); 042: soovitus | 043_p_calc, 043_p_choice (J/V/L/K) | koordinaatori kaart B (043_p_call): kaks rühma pandi kokku, teises rühmas 2 kohta, raha 10 tööpäevaga, materjalid ette; uudis 043_p_twist (rühm jagatakse, uus rühm tund hiljem) | 043_p_carry: otsus, summa, mida koordinaator ütles, kuidas kursus jätkub | 044_d_recall, 044_t_letter (punkt „kuidas kursus on läinud”) |
 // | 044 | 043: minu kursuse kogemus | 044_d_letter (Kadri kiri, W2b näidis), 044_p_calc, 044_p_choice (H/J/M/O) | Kadri kaart B (044_p_call): teisipäeviti tööl 19.00-ni, kevadel Hispaaniasse, istub terve päeva, kuni 150 €; uudis 044_p_twist (firma maksab keelekursuse, mitte spordi) | 044_p_carry: soovitus Kadrile, minu kursuse üks hea ja üks halb asi | 045_d_recall, 045_t_letter |
@@ -202,7 +202,7 @@ const analyse41 = stage(purpose(block('041_p_analyse', 'decision', 'blue', 'g_us
 }), 'Õpilane näeb hea põhjenduse osi (huvi, kogemus, aeg) teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
 const oleg41 = block('041_p_oleg', 'text', 'white', '', {
   heading: 'Uus olukord: Oleg ei tea, mida õppida',
-  text: `Oleg kirjutab: „Tahaksin sügisel midagi õppida, aga ma ei tea, mida. Olen töölt õhtuti väga väsinud. Vaba on mul ainult laupäev, raha umbes 60 €. Mida sa soovitad?”\n\n*${NOTE}*`,
+  text: `Oleg kirjutab: „Tahaksin sügisel midagi õppida, aga ma ei tea, mida. Olen töölt õhtuti väga väsinud. Vaba on mul ainult nädalavahetus, raha umbes 100 €. Mida sa soovitad?”\n\n*${NOTE}*`,
 }, 'half');
 const olegTalk41 = purpose(teach({ ...B.speaking('041_p_oleg_talk', 'Nõusta Olegit.',
   'Räägi 2 minutit, ilma paberita: küsi Olegilt, mis teda huvitab, ja soovita üks võimalus. Räägi ka oma kogemusest (olen … / pole kunagi …).',
@@ -211,7 +211,7 @@ const olegTalk41 = purpose(teach({ ...B.speaking('041_p_oleg_talk', 'Nõusta Ole
 'Ülekanne tunnis: teine inimene, teised piirangud, sama oskus (huvi + aeg + raha + kogemus).');
 const crit41 = criteria('041_p_criteria', [
   { name: 'Otsus', d0: 'Kursust ei ole valitud.', d1: 'Valik on, aga ilma aja või rahata.', d2: 'Valik (ka ootamine) on põhjendatud huvi, aja ja rahaga.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kas mu valik sobib ka uue infoga, ja muutsin rühma või kursust, kui vaja.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kas mu valik sobib ka uue infoga, ja muutsin otsust või näitasin, miks see jääb samaks.' },
   { name: 'Suhtlus', d0: 'Ei küsinud koolilt.', d1: 'Küsisin üht-kaht asja.', d2: 'Küsisin soodustuse, teiste aegade, veebi ja vabade kohtade kohta ning leppisime kokku.' },
   { name: 'Keel', d0: 'Täisminevikku ei ole.', d1: 'Mõned vormid on õiged.', d2: 'Kogemus täisminevikus (olen käinud, pole kunagi proovinud), kindel aeg lihtminevikus.' },
 ]);
@@ -251,7 +251,7 @@ const TEACHER_PAGE_41 = {
     `Со скидкой ${ADMIN_B.off} % (карточка B, оплата до ${estDate(ADMIN_B.payBy)}; продукты без скидки): итого ${keyLine(ROWS41, 'total', { scenario: 'soodus' })}; остаток ${keyLine(ROWS41, 'left', { scenario: 'soodus' })}; цена часа ${keyLine(ROWS41, 'perHour', { scenario: 'soodus' })}.`,
     `Время: работа до ${WORK_END} + ${TRAVEL41} мин = ${clock(minutes(WORK_END) + TRAVEL41)}. Запас: A ${byBranch(ROWS41, 'spare', { scenario: 'kuulutus' }).A} мин, B ${byBranch(ROWS41, 'spare', { scenario: 'kuulutus' }).B} мин (впритык: при опоздании автобуса — опоздание; карточка B: можно онлайн), C ${byBranch(ROWS41, 'spare', { scenario: 'kuulutus' }).C} мин, но домой после 21.00.`,
     `Все ветки после новости (вторник 18–19 совещание): A — вторничная группа невозможна; кто спросил о других временах — суббота ${ADMIN_B.saturday}: полный ответ; кто не спросил — сменить курс или перезвонить = 2 в «Uus info». B, C — новость не мешает: «остаюсь при выборе, потому что …» = 2. O — ждать до января: обоснованно, если нет времени или денег. Не спросил о скидке — считаем по объявлению, «Suhtlus» максимум 1. Мари: фото — 2 ч домашки в неделю, только днём; Excel — быстро, но полезно; кулинария — ужин, домой после 21.`,
-    'Смена ролей (Олег): гитара по воскресеньям 12.00–13.30, 8 раз, 90 €, прокат гитары 5 € в месяц. Олег в анализе: только суббота, 60 € — принять любой обоснованный совет (например, короткий курс, бесплатный кружок, онлайн).',
+    'Смена ролей (Олег): гитара по воскресеньям 12.00–13.30, 8 раз, 90 €, прокат гитары 5 € в месяц. Олег в анализе: только выходные, около 100 € (гитара 90 € + прокат — выполнимый совет) — принять любой обоснованный совет (например, короткий курс, бесплатный кружок, онлайн).',
   ].join('\n'),
   groups: 'Пара: A звонит, B — администратор (карточка в ключе), потом смена ролей: Олег спрашивает о гитаре. Один на один: вы — администратор. Группа 3–4: администратор + два ученика с разными курсами + наблюдатель отмечает olen + -nud.',
   errors: [
@@ -310,16 +310,16 @@ const artur42 = voiceChat('042_d_artur', L42, 'Artur saatis häälsõnumi.', 'Ar
 const options42 = purpose(block('042_d_options', 'text', 'white', '', {
   heading: 'Arturi võimalused',
   text: [
-    `**K · ${OPTIONS42.K.name}** — sessioonõpe: üks nädal kuus koolis, ülejäänud aja töötad. Kestus ${OPTIONS42.K.months} kuud. Õpe on tasuta, aga nugade komplekt ja tööriided maksavad ${euro(OPTIONS42.K.other)}.`,
+    `**K · ${OPTIONS42.K.name}** — sessioonõpe: üks nädal kuus koolis, ülejäänud aja töötab tavaliselt. Kestus ${OPTIONS42.K.months} kuud. Õpe on tasuta, aga nugade komplekt ja tööriided maksavad ${euro(OPTIONS42.K.other)}.`,
     `**I · ${OPTIONS42.I.name}** — veebis, kolm õhtut nädalas kell 18.00–21.00, ${OPTIONS42.I.months} kuud, ${euro(OPTIONS42.I.fee)} kuus.`,
     `**L · ${OPTIONS42.L.name}** — ${SCHOOL}, „${COURSES41.C.name}”: ${COURSES41.C.times} neljapäeva õhtut, ${euro(COURSES41.C.price)} + toiduained ${euro(COURSES41.C.food)}. Pärast seda otsustab Artur, kas minna kutsekooli.`,
     `**O · ${CHOICES42.O.name}.**`,
     `*${NOTE}*`,
   ].join('\n\n'),
 }, 'half'), 'Võimalused on arvutuse ja nõuande alus; artikkel annab kogemused (raske õhtukursus, praktika köögis, lühikursus proovimiseks).');
-const article42 = purpose(B.reading('042_d_article', 'Loe artiklit.', 'Artur saatis sulle selle artikli. Loe see läbi. Siis vasta küsimusele ja tee ülesanne artikli all.',
+const article42 = purpose(B.reading('042_d_article', 'Loe artiklit.', 'Artur saatis sulle selle artikli. Loe see läbi. Vasta kõigepealt valikküsimustele (järgmine ülesanne), siis sellele küsimusele.',
   'Õppida ei ole kunagi hilja', [...ARTICLE42, NOTE].join('\n\n'), [
-    ['Kellega artiklist on Artur kõige sarnasem? Miks?', ''],
+    ['Kellega artikli kolmest inimesest on Artur kõige sarnasem? Miks?', ''],
   ]), 'Harno R2: artikkel üle 200 sõna; kolm inimest = kolm Arturi võimalust (IT õhtuti, kokk sessioonõppes, lühikursus).');
 const read42 = purpose(teach(B.choice('042_d_read', 'Vasta artikli järgi.',
   'Loe artikkel läbi. Vali igale küsimusele üks õige vastus.', [
@@ -351,7 +351,7 @@ const notice42 = block('042_d_notice', 'notice', 'white', 'g_notice', {
   lines: [
     '1) Tiina on **arvutitest** huvitunud. · Marek unistas **kokaametist**. · Ära loobu **plaanist**!',
     '2) Tiina osales **IT-kursusel**. · Ljudmila osales **kolmel lühikursusel**.',
-    '3) Artur tegeleb **arvutitega**. · Millega Ljudmila tegeleda tahab?',
+    '3) Artur tegeleb **arvutitega**. · Ljudmila tegeleb **aiandusega**.',
     'Vaata rasvaseid sõnu. Mis lõpp on igas reas? Kas see sõltub tegusõnast? Kas vene keeles on samad käänded?',
   ].join('\n'),
 }, 'half');
@@ -403,7 +403,7 @@ const choice42 = purpose(block('042_p_choice', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta artikli, kõne ja uudisega. Mida Artur peaks tegema?',
   options: Object.entries(CHOICES42).map(([id, c]) => ({ id, label: `${id} · ${c.name}` })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida Artur teeb, palju see maksab, palju jääb alles ja miks see sobib just talle (artikkel, kõne).',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida Artur teeb, palju see maksab ja palju jääb alles (I pärast uudist: kokku … €, alles … €) ja miks see sobib just talle.',
   minWords: 30, carry: 'artur', carryLabel: 'Minu nõuanne: Arturi amet',
 }), 'Õpilane kaalub huvi, aega ja raha; ka ootamine või lühikursus enne on põhjendatud nõuanne.');
 const carry42 = carryF('042', 'Tunni 43', 'Kirjuta ka, mida Artur sulle rääkis.', ['Mida ma Arturile soovitasin?', 'Palju see maksab ja palju jääb alles?', 'Mida Artur mulle rääkis?', 'Mis jäi lahtiseks?']);
@@ -440,7 +440,7 @@ const desk42 = answersAtHome('042_t_desk', 'Arturi vastused ja võti', [
 ]);
 const msg42 = purpose(teach(halfOf(B.writing('042_t_msg', 'Sõnum Arturile.',
   'Kirjuta Arturile 5–7 lauset: mida sa soovitad ja miks, mida artiklis Tiina, Marek või Ljudmila tegid ja mis on varuplaan. Kasuta kolme tegusõna: huvituma, tegelema, osalema.',
-  [5, 7], ['huvitud', 'tegeled', 'osaleda'], 2)),
+  [5, 7], ['huvit', 'tegel', 'osal'], 2)),
 'Проверьте rektsioon и связь с статьёй (хотя бы один человек из статьи). Любая ветка, включая O: «oota kevadeni, sest …».'),
 'Ülekanne kodus: nõuanne kirjalikult, artikli tõenditega.');
 const voice42 = purpose(halfOf(B.speaking('042_t_voice', 'Häälsõnum Kadrile.',
@@ -512,7 +512,7 @@ const recall43 = purpose(B.planning('043_d_recall', 'Artur ja minu kursus.',
 const missed43 = missed('043', 42, 'Näide: soovitasin Arturil kõigepealt minna lühikesele kokakursusele, sest ta unistab kokaametist, aga peab enne proovima. Artur tegeleb hea meelega süüa tegemise ja arvutitega. Ise käin Exceli kursusel.');
 const goal43 = block('043_d_goal', 'text', 'white', '', {
   heading: 'Kursus ei ole selline, nagu ootasin',
-  text: `Sinu sügiskursus on alanud ja oled käinud kahes tunnis. Kursus ei ole selline, nagu ootasid: rühmas on **${GROUP43.actual} inimest**, õpetaja räägib väga kiiresti ja kõike ei jõua kaasa teha. Kolmas tund on järgmisel nädalal. Otsusta, mida teed. Kui sa kursust ei valinud, käid koos Kadriga Exceli kursusel (B). Loe kooli reegleid ja kuula Igorit.`,
+  text: `Sinu sügiskursus on alanud ja oled käinud kahes tunnis. Kursus ei ole selline, nagu ootasid: rühmas on **${GROUP43.actual} inimest**, õpetaja räägib väga kiiresti ja kõike ei jõua kaasa teha. Kolmas tund on järgmisel nädalal. Otsusta, mida teed. Kui sa kursust ei valinud, käid koos kursusekaaslase Igoriga Exceli kursusel (B). Loe kooli reegleid ja kuula Igorit.`,
 });
 const rules43 = purpose(block('043_d_rules', 'text', 'white', '', {
   heading: `Reeglid: ${SCHOOL}`,
@@ -566,7 +566,7 @@ const mine43 = purpose(B.planning('043_d_mine', 'Mida ma ütlen?', 'Kirjuta kolm
 'Õpilane valmistab ette viisaka kaebuse lauseid; neid kasutab ta kõnes koordinaatoriga.');
 const calc43 = purpose(block('043_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Palju saan tagasi, kui loobun?',
-  instruction: `Arvuta oma kursuse veerg (teised võid jätta). Saan tagasi = ${REFUND43.share} % hinnast + toiduained tundide eest, mis on ees. Kaotan = makstud kokku − saan tagasi. Arvesta hinnaga ilma soodustuseta.`,
+  instruction: `Arvuta oma kursuse veerg (teised võid jätta). Saan tagasi = ${REFUND43.share} % hinnast + toiduained tundide eest, mis on ees. Kaotan = makstud kokku − saan tagasi. Arvuta hinnaga ilma soodustuseta; kui said soodustust, arvuta ka oma summaga.`,
   columns: CALC41,
   rows: [
     { label: 'Kursuse hind', values: CALC41.map((id) => COURSES41[id].price), unit: '€' },
@@ -602,7 +602,7 @@ const choice43 = purpose(block('043_p_choice', 'decision', 'blue', 'g_use', {
   reasonPrompt: 'Kirjuta 3–4 lauset: mida teed, millega oled rahul ja millega mitte, palju saad tagasi või kaotad ja mis ajaks pead otsustama.',
   minWords: 30, carry: 'kursus2', carryLabel: 'Minu otsus: kursus jätkub?',
 }), 'Õpilane kaalub raha, aega ja kursuse kasu; ka jätkamine on põhjendatud valik.');
-const carry43 = carryF('043', 'Tunni 44', 'Kirjuta ka üks hea ja üks halb asi oma kursuse kohta.', ['Mida ma otsustasin?', 'Palju saan tagasi või kaotan?', 'Mida koordinaator ütles?', 'Kuidas mu kursus nüüd jätkub? (üks hea, üks halb asi)']);
+const carry43 = carryF('043', 'Tunni 44', 'Kirjuta ka üks hea ja üks halb asi oma kursuse kohta.', ['Mida ma otsustasin?', 'Palju saan tagasi või kaotan?', 'Mida koordinaator ütles?', 'Üks hea asi minu kursusel', 'Üks halb asi minu kursusel']);
 const analyse43 = stage(purpose(block('043_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb tagasiside aitab rohkem?',
   instruction: 'Kaks inimest kirjutavad spordiklubile. Kumb tagasiside aitab klubil midagi muuta ja miks?',
@@ -623,7 +623,7 @@ const helgiTalk43 = purpose(teach({ ...B.speaking('043_p_helgi_talk', 'Nõusta H
 'Ülekanne tunnis: teine inimene, sama oskus (rääkida enne loobumist, kaaluda raha ja kasu).');
 const crit43 = criteria('043_p_criteria', [
   { name: 'Otsus', d0: 'Otsust ei ole.', d1: 'Otsus on, aga ilma raha või tähtajata.', d2: 'Otsus (ka jätkamine) on põhjendatud raha, aja ja kursuse kasuga.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kas uus rühm sobib mulle, ja muutsin otsust või näitasin, miks see jääb samaks.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, mida uus info mu otsusele tähendab, ja muutsin otsust või näitasin, miks see jääb samaks.' },
   { name: 'Suhtlus', d0: 'Ei küsinud koordinaatorilt.', d1: 'Küsisin üht-kaht asja.', d2: 'Selgitasin viisakalt, küsisin põhjuse, vabade kohtade, raha ja materjalide kohta ning leppisime kokku.' },
   { name: 'Keel', d0: 'Omadussõnade ja tegusõnade järel on vale lõpp.', d1: 'Mõned vormid on õiged.', d2: 'Rektsioon õigesti (rahul millega, pettunud milles, loobuma millest).' },
 ]);
@@ -643,7 +643,7 @@ const mail43 = purpose(teach(halfOf(B.examWriting('043_t_mail', 'Kiri koordinaat
 'Kodune kirjutamine: kokkulepe läheb kirjalikult edasi.');
 const voice43 = purpose(halfOf(B.speaking('043_t_voice', 'Häälsõnum Igorile.',
   'Igor küsib: „Mis sa otsustasid? Kas kirjutame koos?” Vasta 60–90 sekundiga: mida koordinaator ütles, mida sa otsustasid ja mida Igorile soovitad.',
-  ['Mida koordinaator ütles?', 'Mida otsustasin?', 'Mida soovitan Igorile?'], [60, 90], 'Koordinaator ütles, et … · Ma olen rahul … · Ma ei loobu …')),
+  ['Mida koordinaator ütles?', 'Mida otsustasin?', 'Mida soovitan Igorile?'], [60, 90], 'Koordinaator ütles, et … · Ma olen rahul … · Ma loobun / ei loobu …')),
 'Iga haru saab vastata: ka „jään samasse rühma, sest …”.');
 const TEACHER_PAGE_43 = {
   goal: 'Свой курс не оправдал ожиданий (18 человек вместо 12, быстро): правила школы, голосовое Игоря, расчёт возврата, звонок координатору по карточке B, новость (группу делят), решение. Грамматика: rektsioon прилагательных и глаголов (rahul millega, pettunud milles, loobuma millest).',
@@ -652,7 +652,7 @@ const TEACHER_PAGE_43 = {
   hook: 'Без подсказки: «Kas sa oled kunagi millestki loobunud, sest see ei vastanud ootustele?»',
   plan: [
     '0–7: Meenuta — совет Артуру (урок 42) и свой курс (урок 41) по памяти, сверка.',
-    '7–22: Avasta — цель → правила → голосовое Игоря → плюсы/минусы J, V, L, K → первый выбор. Ветка O из урока 41: «ходишь с Кадри на Excel (B)».',
+    '7–22: Avasta — цель → правила → голосовое Игоря → плюсы/минусы J, V, L, K → первый выбор. Ветка O из урока 41: «ходишь с Игорем на Excel (B)».',
     '22–30: Märka — rahul millega, pettunud milles, loobuma millest; правило по кнопке; три фразы о своём курсе.',
     '30–42: Harjuta — расчёт (ключ ниже), только столбец своего курса.',
     '42–72: Kasuta — звонок координатору по карточке B → новость → решение с запасным → полоса.',
@@ -749,7 +749,7 @@ const notice44 = block('044_d_notice', 'notice', 'white', 'g_notice', {
     '1) **Mind huvitab** hispaania keel. · **Ma huvitun** hispaania keelest.',
     '2) **Mulle meeldib** jooga. · **Ma tegelen** joogaga.',
     '3) Leia Kadri kirjast: tervitus, kolm küsimust, lõpetus.',
-    'Millal on „hispaania keel” ilma lõputa, millal -st lõpuga? Kes on lauses 1 tegija ja kes lauses 2?',
+    'Kus on tegija „ma”, kus „mind / mulle”? Kuidas see muudab sõna „hispaania keel” lõppu?',
   ].join('\n'),
 }, 'half');
 const rule44 = block('044_d_rule', 'hints', 'white', '', {
@@ -802,7 +802,7 @@ const choice44 = purpose(block('044_p_choice', 'decision', 'blue', 'g_use', {
   reasonPrompt: 'Kirjuta 3–4 lauset: mida Kadri võiks õppida, millal, palju see talle maksab ja miks see sobib just talle.',
   minWords: 30, carry: 'kadri', carryLabel: 'Minu nõuanne: Kadri kursus',
 }), 'Õpilane kaalub aega, raha ja Kadri põhjust; iga põhjendatud nõuanne on hea.');
-const carry44 = carryF('044', 'Tunni 45', 'Kirjuta ka, mida oma kursuse kohta Kadrile kirjutad.', ['Mida ma Kadrile soovitasin?', 'Mida Kadri rääkis (töö, põhjus, raha)?', 'Minu kursus: üks hea ja üks halb asi', 'Mis jäi lahtiseks?']);
+const carry44 = carryF('044', 'Tunni 45', 'Kirjuta ka, mida oma kursuse kohta Kadrile kirjutad.', ['Mida ma Kadrile soovitasin?', 'Mida Kadri rääkis (töö, põhjus, raha)?', 'Minu kursus: üks hea asi', 'Minu kursus: üks halb asi', 'Mis jäi lahtiseks?']);
 const analyse44 = stage(purpose(block('044_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb kiri vastab ülesandele?',
   instruction: 'Liina küsis sõbralt kirjas: „Kuidas jõusaal on? Mida sa mulle soovitad?” Kumb vastus on parem kiri ja miks?',
@@ -824,7 +824,8 @@ const igorTalk44 = purpose(teach({ ...B.speaking('044_p_igor_talk', 'Räägi oma
 const crit44 = criteria('044_p_criteria', [
   { name: 'Lugemine', d0: 'Ei leidnud Kadri küsimusi.', d1: 'Leidsin osa küsimusi.', d2: 'Leidsin kirjast kõik kolm küsimust ja kirja osad.' },
   { name: 'Otsus', d0: 'Nõuannet ei ole.', d1: 'Nõuanne on, aga ilma aja või rahata.', d2: 'Nõuanne (ka ootamine) on põhjendatud Kadri aja, raha ja põhjusega.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, mida firma makse ja teisipäev nõuandele tähendavad.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, mida uus info nõuandele tähendab, ja muutsin nõuannet või näitasin, miks see jääb samaks.' },
+  { name: 'Suhtlus', d0: 'Ei küsinud Kadrilt.', d1: 'Küsisin üht-kaht asja.', d2: 'Rääkisin oma kursusest ja küsisin Kadri töö, põhjuse, spordi ja raha kohta.' },
   { name: 'Keel', d0: 'Vormid on sageli valed.', d1: 'Mõned vormid on õiged.', d2: '„Mind huvitab” ja „ma huvitun …-st” õigesti; kogemus täisminevikus.' },
 ]);
 const desk44 = answersAtHome('044_t_desk', 'Kadri vastused ja võti', [
@@ -836,7 +837,7 @@ const desk44 = answersAtHome('044_t_desk', 'Kadri vastused ja võti', [
 ]);
 const letterHome44 = purpose(teach(B.examWriting('044_t_letter', 'Kiri Kadrile.',
   'Kirjuta Kadrile umbes 100 sõna. Vasta kõigile tema küsimustele.', 'kiri', {
-    situation: 'Kadri kirjutas sulle (tunni 44 esimene leht). Vasta talle isikliku kirjaga. Kui sa kursusel ei käi, kirjuta, miks ootad ja mida oled varem õppinud.',
+    situation: 'Kadri kirjutas sulle (tunni 44 esimene leht). Vasta talle isikliku kirjaga. Kasuta oma kirja plaani (tund 44, 1. leht). Kui sa kursusel ei käi, kirjuta, miks ootad ja mida oled varem õppinud.',
     points: ['kuidas sinu kursus on läinud (olen käinud …)', 'mis sulle meeldib ja mis mitte', 'mida soovitad Kadrile ja miks', 'küsi Kadrilt midagi'],
     words: [90, 110], opening: 'Tere, Kadri!', closing: 'Kallistades',
   }), 'W2b: 4 пункта, ~100 слов, обращение и завершение. Проверьте täisminevik (опыт), rektsioon (huvitun millest, olen rahul millega) и совет с причиной.'),
@@ -872,7 +873,7 @@ const TEACHER_PAGE_44 = {
     'Письмо Кадри — на первом листе (чтение). Голосового сообщения в этом уроке нет.',
     'Карточка B — в ключе у «Helista Kadrile». Новость — после звонка.',
     'Школы, цены и люди вымышлены.',
-    'Оценка 0/1/2 + «pole andmeid»: Lugemine · Otsus · Uus info · Keel. Письмо дома — по 4 пунктам W2b.',
+    'Оценка 0/1/2 + «pole andmeid»: Lugemine · Otsus · Uus info · Suhtlus · Keel. Письмо дома — по 4 пунктам W2b.',
   ],
 };
 
@@ -974,7 +975,7 @@ const calc45 = purpose(block('045_p_calc', 'calc', 'blue', 'g_use', {
 const calcHelp45 = help('045_p_help', [`Alles jääb: ${BUDGET45} − hind.`, 'J: 130 : 10; E: 160 : 16; U: 80 : 4.']);
 const call45 = stage(purpose(teach(block('045_p_call', 'infogap', 'white', 'g_use', {
   title: 'Helista kooli.',
-  instruction: 'Vestlus 3–4 minutit. Õpetaja annab ühele teist koordinaatori kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja koordinaator. Seejärel vahetage rollid.',
+  instruction: 'Vestlus 3–4 minutit. Õpetaja annab ühele teist koordinaatori kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja koordinaator. Seejärel vahetage rollid: Kadri küsib hispaania keele kohta.',
   roleA: 'Helista rahvaülikooli. Ütle, mida sügisel õppisid ja mida tahad kevadel. Küsi: **kas vanale õppijale on soodustust**, **kas saab maksta osade kaupa**, **kas kursusel on veel vabu kohti**, **millal on eesti keele kursuse test**. Leppige kokku: mis kursus ja kuidas maksad.',
   roleB: `Sa oled rahvaülikooli „Õhtu” koordinaator. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** vana õppija saab kõigilt kursustelt ${COORD45_B.returning} % soodustust. Kursuse eest võib maksta ${COORD45_B.parts} osas: pool jaanuaris, pool märtsis. Keraamikas on jäänud ainult ${COORD45_B.ceramicsFree} vaba kohta. Eesti keele tasemetest on ${estDate(COORD45_B.test, { case: 'l' })} kell ${COORD45_B.testAt}, see on tasuta.\n\n**Rollivahetus:** nüüd helistab Kadri. Ta tahab teada, kas hispaania keelel on ka laupäevane rühm. Vastus: jah, laupäeviti kell 10.00–11.30, hind sama.`,
   foundPrompt: 'Mida sa koolist teada said? (soodustus, osamaksed, vabad kohad, test)',
@@ -991,7 +992,7 @@ const choice45 = purpose(block('045_p_choice', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta oma kogemuse, kõne ja uudisega. Mida sa kevadel õpid?',
   options: Object.entries(CHOICES45).map(([id, c]) => ({ id, label: `${id} · ${c.name}` })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, palju see maksab ja kuidas maksad, mida sügisene kogemus sulle õpetas ja miks see valik sobib.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, palju see maksab ja kuidas maksad (pärast uudist: jaanuaris maksan … €), mida sügisene kogemus sulle õpetas ja miks see valik sobib.',
   minWords: 30, carry: 'kevad', carryLabel: 'Minu valik: kevadkursus',
 }), 'Õpilane otsustab oma kogemuse, raha ja aja järgi; ka paus on põhjendatud valik.');
 const carry45 = carryF('045', 'Mooduli 10', 'Kirjuta ka, mida sügis sulle õppimise kohta õpetas.', ['Mis kursuse kevadeks valisin (või miks paus)?', 'Palju maksab ja kuidas maksan?', 'Mida sügisene kogemus mulle õpetas?', 'Mis jäi lahtiseks?']);
@@ -1011,11 +1012,12 @@ const desk45 = answersAtHome('045_t_desk', 'Koordinaatori vastused ja võti', [
   `Uudis (loe pärast kõnet): kevadkursuseks on ${euro(NEWS45.budget)}.`,
   `Hind ilma soodustuseta: alles ${BUDGET45} €-st ${keyLine(ROWS45, 'left', { scenario: 'kuulutus' })}; ühe korra hind ${keyLine(ROWS45, 'perTime', { scenario: 'kuulutus' })}.`,
   `Soodustusega: hind ${keyLine(ROWS45, 'total', { scenario: 'soodus' })}; pärast uudist alles ${NEWS45.budget} €-st ${keyLine(ROWS45, 'leftNews', { scenario: 'soodus' })}; kahes osas jaanuaris ${keyLine(ROWS45, 'part', { scenario: 'soodus' })}.`,
+  'Rollivahetus (Kadri): hispaania keel ka laupäeviti kell 10.00–11.30, hind sama.',
   'Lugemine: 1 õige (kuni 7. jaanuarini) · 2 vale (test) · 3 õige · 4 vale (80 % tundides) · 5 õige (10. jaanuari nädalal).',
 ]);
 const letter45 = purpose(teach(B.examWriting('045_t_letter', 'Kiri Marile.',
   'Kirjuta Marile umbes 100 sõna. Kirjuta kõigist neljast punktist. Näidist ei ole.', 'kiri', {
-    situation: 'Mari andis sulle sügisel ja nüüd nõu. Kirjuta talle, mida oled sel sügisel õppinud ja mida valisid kevadeks. Kui teed pausi, selgita, miks.',
+    situation: 'Mari andis sulle nõu sügisel ja annab ka nüüd. Kirjuta talle, mida oled sel sügisel õppinud ja mida valisid kevadeks. Kui teed pausi, selgita, miks.',
     points: ['mida oled sel sügisel õppinud või proovinud', 'mis oli hea ja mis raske', 'mida valisid kevadeks ja miks', 'küsi Marilt midagi'],
     words: [90, 110], opening: 'Tere, Mari!', closing: 'Kallistades',
   }), 'W2b без образца: 4 пункта, ~100 слов. Проверьте täisminevik vs lihtminevik, rektsioon, причину выбора с цифрой (цена или время).'),
