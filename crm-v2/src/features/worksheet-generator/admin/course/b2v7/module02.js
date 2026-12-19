@@ -48,7 +48,6 @@ function stage(b, n, minutes, name, final = '') {
   return { ...b, data: { ...b.data, [field]: `${name} · ${title}`, station: { n, title: name, minutes, ...(final ? { final } : {}) } } };
 }
 const voice = (lesson, file, seconds) => ({ src: `/audio/${lesson}/${file}`, seconds });
-const half = (b) => ({ ...b, width: 'half', span: 6 });
 const criteria = (id, rows) => purpose(block(id, 'criteria', 'sky', '', {
   title: 'Kontrolli end.',
   instruction: 'Märgi iga rea juures 0, 1 või 2. Kui seda tunnis ei olnud, vali „pole andmeid”.',
