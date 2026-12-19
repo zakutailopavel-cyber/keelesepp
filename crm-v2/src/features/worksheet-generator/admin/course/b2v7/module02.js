@@ -141,6 +141,8 @@ IDS.forEach((id) => {
 const names = (ids) => ids.map((id) => PEOPLE[id].name).join(', ');
 const gridText = (p) => [1, 2].map((w) => `**${w}. nädal:** ${DAYS5.map((d) => `${d} — ${names(p[`${w}${d}`])}`).join(' · ')}`).join('\n\n');
 const GRID_LEGEND = `E = esmaspäev, T = teisipäev, K = kolmapäev, N = neljapäev, R = reede. Nimed = hiline vahetus (${LATE.from}–${LATE.to}); teised kaks on varajases vahetuses (${EARLY.from}–${EARLY.to}).`;
+// the grid again next to a task on the „Otsusta” sheet (everything the task needs stands next to it)
+const gridBlock = (id, heading, p) => block(id, 'text', 'white', '', { heading, text: [gridText(p), GRID_LEGEND].join('\n\n') }, 'half');
 // course days from April to the end of the course: the fallback of lesson 008
 const courseDays = (fromIso, toIso, weekdays) => {
   let n = 0;
@@ -245,7 +247,7 @@ const notice6 = block('006_d_notice', 'notice', 'white', 'g_notice', {
     '1) Ma **tahan** teisipäeviti varem lahkuda. — Ma **tahaksin** teisipäeviti varem lahkuda.',
     '2) Kas te **saate** mind aidata? — Kas te **saaksite** mind aidata?',
     '3) **On** hea, kui me räägime. — **Oleks** hea, kui me **räägiksime**.',
-    'Kumb lause kõlab nagu nõue ja kumb nagu soov? Mis täht on kõigis teistes vormides?',
+    'Kumb lause kõlab nagu nõue ja kumb nagu soov? Mis on kõigis paksus kirjas soovides ühist?',
   ].join('\n'),
 }, 'half');
 const rule6 = block('006_d_rule', 'hints', 'white', '', {
@@ -417,7 +419,7 @@ const mine7 = purpose(B.planning('007_d_mine', 'Minu pakkumise laused.', 'Kirjut
 const R7 = (f) => byBranch(ROWS7, f);
 const calc7 = purpose(block('007_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mida iga pakkumine graafikus tähendab?',
-  instruction: 'Vaata mustandit (kast „Mida me teame”). Arvuta iga pakkumise kohta kahe nädala jaoks. Arvesta: inimene ei saa samal päeval kaks korda hilises vahetuses olla.',
+  instruction: 'Vaata mustandit (all). Arvuta iga pakkumise kohta kahe nädala jaoks. Arvesta: inimene ei saa samal päeval kaks korda hilises vahetuses olla.',
   columns: Object.values(OFFERS).map((o) => o.label),
   rows: [
     { label: 'Minu hilised mustandis', values: Object.keys(OFFERS).map((k) => R7('before')[k]) },
@@ -766,7 +768,7 @@ const mine9 = purpose(B.planning('009_d_mine', 'Minu vastus Toomasele.', 'Kirjut
 'Õpilane harjutab vabandust ja ettepanekut õige ajavormiga.');
 const COUNT9 = IDS.map((id) => ({ id, draft: conflicts(DRAFT, id), swap: conflicts(SWAP, id) }));
 const count9 = purpose(B.table('009_p_count', 'Leia probleemipäevad.',
-  'Loe mõlemat graafikut. Probleemipäev = inimene on vahetuses, kuhu ta ei saa (vaata kõigi soove). Kirjuta iga inimese kohta arv kahe nädala jooksul.',
+  'Loe mõlemat graafikut (all). Probleemipäev = inimene on vahetuses, kuhu ta ei saa (vaata kõigi soove). Kirjuta iga inimese kohta arv kahe nädala jooksul.',
   'Inimene, Mustandis, Pärast vahetust Sina ↔ Rasmus',
   [...COUNT9.map((r) => `${PEOPLE[r.id].name} | [${r.draft}] | [${r.swap}]`), `Kokku | [${sum(COUNT9.map((r) => r.draft))}] | [${sum(COUNT9.map((r) => r.swap))}]`]),
 'Õpilane näeb: kahe inimese vahetus aitab, aga tiimil jääb probleeme — see viib ühise graafikuni.');
@@ -1068,7 +1070,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_6,
     discover: [stage(recall6, 1, 7, 'Meenuta'), missed6, first6, stage(goal6, 2, 15, 'Avasta'), mail6, draft6, chat6, radio6, people6, help6, stage(notice6, 3, 8, 'Märka'), rule6, mine6],
-    practice: [stage(count6, 4, 12, 'Harjuta'), countHelp6, rasmus6, twist6, choice6, carry('006', 'Tunni 7', 'Kirjuta üles ka see, mida Rasmus ütles oma päevade kohta.', ['Minu valik (A–D)', 'Minu huvi', 'Rasmuse päevad ja huvi', 'Mida pean Kristilt küsima?']), analyse6, newCase6, newCaseTalk6, crit6],
+    practice: [stage(count6, 4, 12, 'Harjuta'), countHelp6, gridBlock('006_p_grid', 'Graafiku mustand', DRAFT), rasmus6, twist6, choice6, carry('006', 'Tunni 7', 'Kirjuta üles ka see, mida Rasmus ütles oma päevade kohta.', ['Minu valik (A–D)', 'Minu huvi', 'Rasmuse päevad ja huvi', 'Mida pean Kristilt küsima?']), analyse6, newCase6, newCaseTalk6, crit6],
     transfer: [mail6Home, voice6, vocab6, harjuta('006_t_harjuta', 'tingiv kõneviis viisakas palves'), desk6],
   },
   [L7]: {
@@ -1082,7 +1084,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_7,
     discover: [stage(recall7, 1, 7, 'Meenuta'), missed7, stage(goal7, 2, 15, 'Avasta'), known7, article7, help7, stage(notice7, 3, 8, 'Märka'), rule7, mine7],
-    practice: [stage(calc7, 4, 12, 'Harjuta'), calcHelp7, kristi7, twist7, offer7, carry('007', 'Tunni 8', 'Kirjuta üles Kristi tingimused ja Rasmuse vastus.', ['Minu pakkumine (A–D)', 'Kristi tingimused ja tähtaeg', 'Kellega ja mis ajani?', 'Mis jääb aprillist lahtiseks?']), analyse7, newCase7, newCaseTalk7, crit7],
+    practice: [stage(calc7, 4, 12, 'Harjuta'), calcHelp7, gridBlock('007_p_grid', 'Graafiku mustand', DRAFT), kristi7, twist7, offer7, carry('007', 'Tunni 8', 'Kirjuta üles Kristi tingimused ja Rasmuse vastus.', ['Minu pakkumine (A–D)', 'Kristi tingimused ja tähtaeg', 'Kellega ja mis ajani?', 'Mis jääb aprillist lahtiseks?']), analyse7, newCase7, newCaseTalk7, crit7],
     transfer: [msg7, voice7, vocab7, harjuta('007_t_harjuta', 'tingiv kõneviis pakkumises ja tingimuses'), desk7],
   },
   [L8]: {
@@ -1110,7 +1112,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_9,
     discover: [stage(recall9, 1, 7, 'Meenuta'), missed9, stage(goal9, 2, 15, 'Avasta'), toomas9, facts9, fair9, help9, stage(notice9, 3, 8, 'Märka'), rule9, mine9],
-    practice: [stage(count9, 4, 12, 'Harjuta'), countHelp9, toomasTalk9, twist9, how9, carry('009', 'Tunni 10', '', ['Minu viis (A–D)', 'Kelle probleemi see lahendab?', 'Mida Toomas vajab?', 'Mida pakun ise?']), analyse9, newCase9, newCaseTalk9, crit9],
+    practice: [stage(count9, 4, 12, 'Harjuta'), countHelp9, gridBlock('009_p_grid1', 'Mustand', DRAFT), gridBlock('009_p_grid2', 'Mustand + vahetus Sina ↔ Rasmus', SWAP), toomasTalk9, twist9, how9, carry('009', 'Tunni 10', '', ['Minu viis (A–D)', 'Kelle probleemi see lahendab?', 'Mida Toomas vajab?', 'Mida pakun ise?']), analyse9, newCase9, newCaseTalk9, crit9],
     transfer: [reply9, voice9, vocab9, harjuta('009_t_harjuta', 'tingiv olevik ja minevik'), desk9],
   },
   [L10]: {
