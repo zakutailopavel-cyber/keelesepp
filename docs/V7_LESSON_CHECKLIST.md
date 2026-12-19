@@ -30,7 +30,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 ## Info ja võti
 
 6. ✅ **Uudis ei tule enne aega.** Twist ei ole esimesel lehel ega enne paaritööd. Uut infot ei avalda ka kaardid,
-   pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Repliik, mida partner ütleb
+   pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Ka `decision` variandid (nt kaardi B vabad ajad, uudise pakkumine) ja uudise pealkiri (`twist.title` trükib kohe) on neutraalsed: „Uudis! Uus sõnum.”, „Uus võimalus (kirjuta, kes)” (LESSONS_LEARNED 29). Repliik, mida partner ütleb
    ootamatult, on ainult partneri kaardil või õpetaja märkuses.
 7. **Üks võti kolmes kohas.** Õpilase leht (`answersAtHome`), õpetaja leht (`sources`, `hook`) ja `EXPLAIN` annavad
    sama tulemuse. Arvuta summad üle kõigi variantide ja harude (A/B/C, allahindlusega ja ilma).
