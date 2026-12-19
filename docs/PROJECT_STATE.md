@@ -1,3 +1,12 @@
+## 2026-12-19 — Tunniruum: paneel („Ülesanded”, „Materjalid”, „Vestlus”, „Soojendus”, „Tunni lõpp”) ei jää õpetaja külgpaneeli alla (agent/live-drawer-beside-tpanel)
+
+- **Main:** `cd23c86` (19.12.2026). Haru `agent/live-drawer-beside-tpanel`, PR vt GitHub. Leitud õpetajate õppevideo salvestamisel kohalikus emulaatoris (e2e seed, Pavel Õpetaja + Anna Õpilane).
+- **Viga:** laual (≥ 761 px), kui õpetaja külgpaneel (`.lr-tpanel`, z-index 5, paremal) on lahti, avanes `.lr-side.has-drawer` (z-index 4) täpselt selle all — nupp „Ülesanded” jm ei näidanud midagi (Playwright: klikki püüdis `.lr-tpanel`).
+- **Tehtud:** `crm-v2/src/features/live-classroom/liveRoom.css` üks reegel: `.lr-body--float.is-tpanel-open > .lr-side.has-drawer { z-index: 6; top: 56px; right: calc(var(--lr-tpanel-w) + 14px); }` — paneel avaneb külgpaneelist vasakul (mõlemad nähtavad) ja tahvli lehtede riba alt. Külgpaneelita / telefonis muutust pole.
+- **Kontroll:** kohalik emulaator + Playwright 1920×1080: „Ülesanded” (Järgmine tund), „Soojendus”, „Tunni lõpp” nähtavad külgpaneeli kõrval (kuvatõmmised omaniku kaustas, mitte repos); `npx vitest run src/features/live-classroom` vt PR-i.
+- **Piirangud:** paneel katab tahvli parema osa ja videoaknad, kuni see on lahti (nagu varem ilma külgpaneelita). Deploy'd pole vaja (ainult CSS, tuleb release'iga).
+- **Järgmine ohutu samm:** liita pärast rohelist CI-d ja kontrollida päris tunnis, et „Ülesanded” avaneb külgpaneeli kõrval.
+
 ## 2026-12-19 — B2 V7 moodul 1 „Tagatisraha vaidlus” jätkatud (agent/v7-b2-m01, PR 1784 mustand)
 
 - **Main:** `cd23c86` (18.12.2026) liidetud harusse (konfliktid `qualityBaseline.json`, `tools/v7-audio/clips.mjs`, `listeningAudio.json` — mõlemad kirjed jäetud). Omanik jätkas V7 tootmist 19.12 (6 agenti); see haru omab kursuse karkassi (`courseModules.b2v7.js`, `PENDING_COURSES = []`), moodulid 2 ja 3 lisavad ainult oma rea.
