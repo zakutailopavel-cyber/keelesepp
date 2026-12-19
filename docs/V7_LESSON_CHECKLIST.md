@@ -21,6 +21,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
    vahetust”). Kontrolli **kõiki päris id-sid** (A/B/C, K/R/M, E, „ei tea veel”), mitte ainult tugevat vastust. Iga
    ülemineku kohta kirjuta: kus õpilane fakti loob, kuhu ta selle kannab, kus seda kasutatakse. Kontrolli ka loobumist,
    teist kanalit (SMS / e-post) ja vahelejäänud tundi kuni järgmise kaitseni.
+2a. **`nolesson` näide on ühest stsenaariumist** (LESSONS_LEARNED 38): arvud `byBranch(…, { scenario })` kaudu; ära sega kuulutuse ja kaardi B arve.
 3a. **Meenutamise küsimus küsib ainult fakti, mis õpilase loos kindlasti on** (viga 009, 011, 015). Kui fakt võis tekkida
    ainult küsimise peale (partneri kaart), on see eelmise tunni ribal või `nolesson` plokis.
 4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist). Riba on Otsusta **viimane ülesanne**: analüüs, uus olukord ja lõplikud tingimused tulevad enne riba, pärast riba ainult „Kontrolli end” (masin: „V7 order”). Riba vihje viitab ülesandele samal lehel, mitte teisele lehele.
@@ -52,6 +53,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 8. **Kuupäevad ja kellaajad on ühemõttelised**: päev + kellaaeg („esmaspäeval kell 18.00”), mitte „samal päeval”.
    Ajavahe arvutus peab tulema ühtemoodi igaühel. Piirjuht: „enne kella 12” — 11.59 jah, 12.00 ei (`v7Keys.before`).
 6a. **Ka otsuse variandid ja rolli A küsimused ei reeda kaarti B ega uudist** (viga 029): `decision`-i sildid on nähtavad enne paaritööd — „Vahetan M-suuruse vastu”, mitte „Vahetan halli M vastu”. Ükski allikas enne uudist ei tee varianti juba võimatuks (030: „nägin sind jopega” = jope kantud). Raha alati kahe kohaga (`euro()`), võtmes „saan tagasi” ja „maksan” eraldi.
+6b. **Ka tööväljade sildid ei reeda uudist** (LESSONS_LEARNED 37): `reasonPrompt`, „Uus info” kriteerium, riba väljad ja uudise järel olev ülesanne on paberil nähtavad enne uudise avamist — „mida uus info muudab”, mitte uudise arv või nimi. Analüüsi ja „Uus olukord” näide ei anna sama lehe ülesande vastust (38).
 9. **Rolli kaart annab vastuse ainult küsimise peale** (nt number LT-42 ainult, kui küsiti kirjalikku kinnitust); võti
    ütleb, mida arvestada, kui ei küsitud.
 
