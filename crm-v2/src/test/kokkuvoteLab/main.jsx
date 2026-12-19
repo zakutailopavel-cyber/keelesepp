@@ -7,6 +7,7 @@ import LearnerSnapshotCard from '../../features/learner/LearnerSnapshotCard.jsx'
 import '../../styles/index.css';
 import '../../features/students/studentProfileTabs.css';
 import { kokkuvoteFixture, writingSheets } from './fixture.js';
+import { vocabWheelFixture } from './vocabWheelFixture.js';
 import { speechBoundaryRecordings, speechGrowthRecordings } from './speechGrowthFixture.js';
 
 // view=pilt: the growth lessons, the newest 5 with invented errors (word order, a case ending, a missing word) and audio
@@ -41,6 +42,7 @@ function pictureRecordings() {
 //   &card=A1-B1                        the card's level and target (with view=growth&score=2.5: the N2 scale to B1)
 //   /kokkuvote-lab.html?view=pilt    „Õpilase pilt” on top with „Järgmises tunnis” errors + audio places (fictional)
 //   &role=teacher                      the tab as a teacher sees it (no „Kõne areng”, „Rääkimine” from the sheets only)
+//   (every view with data also shows „Sõnavararatas” on a fictional wheel, vocabWheelFixture.js)
 //   /kokkuvote-lab.html?view=snapshot „Õpilase pilt” (LearnerSnapshotCard) of the same learner: Harjuta days (learnDays)
 const params = new URLSearchParams(globalThis.location.search);
 const fx = kokkuvoteFixture();
@@ -83,5 +85,5 @@ if (params.get('view') === 'room') {
     <LearnerSnapshotCard studentId={fx.student.id} studentName={fx.student.name} repository={snapshotRepository} />
   </main></MemoryRouter>);
 } else createRoot(document.getElementById('root')).render(<MemoryRouter><main className="page-content" style={{ maxWidth: 1180 }}>
-  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : real ? fx.realLessons : fx.lessons} schedule={empty ? [] : fx.schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} observationsApi={observationsLab} />
+  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : real ? fx.realLessons : fx.lessons} schedule={empty ? [] : fx.schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} observationsApi={observationsLab} vocabWheelApi={{ get: async () => (empty ? null : vocabWheelFixture()) }} />
 </main></MemoryRouter>);

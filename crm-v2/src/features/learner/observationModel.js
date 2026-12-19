@@ -44,12 +44,15 @@ export function newObservation({ studentId, skill = 'raakimine', said = '', corr
  * (the room's invitation, or `day:<date>` on the card) — a second tap or a resend after a dropped network replaces that
  * lesson's mark instead of adding one (review 2026-12-17). The check keeps it as `lesson`.
  */
-export function checkPatch(observation = {}, result = 'na', { user = {}, now = Date.now(), lesson = '' } = {}) {
+// `conditions` (pilot, owner OK 2026-12-18): the teacher confirms after the attempt that no model was shown before it
+// and that the situation was new — kept on the mark only when ticked (docs/PEDAGOGY_PILOT.md „Piloot”).
+export function checkPatch(observation = {}, result = 'na', { user = {}, now = Date.now(), lesson = '', conditions = null } = {}) {
   const r = HELP.includes(result) ? result : 'na';
   const at = new Date(now).toISOString();
   const key = String(lesson || '').slice(0, 120);
   const before = (Array.isArray(observation.checks) ? observation.checks : []).filter((c) => !key || c?.lesson !== key);
-  const mark = { at, result: r, byName: String(user.displayName || user.email || 'Õpetaja').slice(0, 160), ...(key ? { lesson: key } : {}) };
+  const cond = conditions ? Object.fromEntries(['noModel', 'newSituation'].filter((k) => conditions[k]).map((k) => [k, true])) : {};
+  const mark = { at, result: r, byName: String(user.displayName || user.email || 'Õpetaja').slice(0, 160), ...(key ? { lesson: key } : {}), ...cond };
   const checks = [...before, mark].slice(-MAX_CHECKS);
   const mastered = isMastered(checks);
   return {
@@ -83,7 +86,10 @@ export function stepOf(observation = {}) {
  */
 export function goalsView(observations = [], { now = Date.now() } = {}) {
   const today = iso(now);
-  const list = (Array.isArray(observations) ? observations : []).filter((o) => o && o.studentId);
+  // the vocabulary wheel's own records stay on the wheel: Harno task marks (`vw-t:`) and intents the teacher set aside
+  // (`vw-i:` without goal); a confirmed intent is a goal like any other (features/learner/vocabWheelCare.js)
+  const list = (Array.isArray(observations) ? observations : []).filter((o) => o && o.studentId
+    && !String(o.ruleId || '').startsWith('vw-t:') && !(String(o.ruleId || '').startsWith('vw-i:') && !o.goal && o.status !== 'mastered'));
   const open = list.filter((o) => o.status !== 'mastered');
   const isDue = (o) => Boolean(o.nextCheck) && o.nextCheck <= today;
   const byDue = (a, b) => (a.nextCheck || '9').localeCompare(b.nextCheck || '9') || String(b.createdAt).localeCompare(String(a.createdAt));
@@ -118,7 +124,8 @@ export const lessonMark = (o = {}, lesson = '') => (lesson ? (o.checks || []).fi
 /** the card's own lesson key: one mark per goal and day */
 export const dayLesson = (now = Date.now()) => `day:${iso(now)}`;
 
-export const checkQuestion = (o = {}) => CHECK_QUESTIONS[o.ruleId] || 'Küsi uus küsimus, kus see vorm on vajalik.';
+export const checkQuestion = (o = {}) => CHECK_QUESTIONS[o.ruleId]
+  || (String(o.ruleId || '').startsWith('vw-i:') ? 'Loo olukord, kus ta peab selle ise ütlema (rollimäng, telefonikõne).' : 'Küsi uus küsimus, kus see vorm on vajalik.');
 
 /** the rows of a practice sheet from goals (P4): the learner's own sentence to fix + the rule's practice */
 export function goalSheetSource(goals = []) {

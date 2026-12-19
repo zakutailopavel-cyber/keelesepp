@@ -11,7 +11,11 @@ const JUNK = [
 
 // Whisper sometimes loops („ja, ja, ja, …”, „to be able to be able …”): a word or a group of up to 6 words repeated
 // three or more times in a row is kept once.
-function collapseRepeats(text) {
+// `collapseRepeatsCount` also says how many repeated units were taken out (MEASURES_SPEC F7: a learner's real
+// repetition „eestlase, eestlase, eestlase” is a fluency measure, so the count is kept on the line as `repeats`)
+function collapseRepeats(text) { return collapseRepeatsCount(text).text; }
+function collapseRepeatsCount(text) {
+  let repeats = 0;
   const words = String(text || '').split(/\s+/).filter(Boolean);
   const norm = (w) => w.toLocaleLowerCase().replace(/[.,!?;:…"„“”]+/g, '');
   const out = [];
@@ -24,11 +28,11 @@ function collapseRepeats(text) {
       if (!unit) continue;
       let times = 1;
       while (i + n * (times + 1) <= words.length && words.slice(i + n * times, i + n * (times + 1)).map(norm).join(' ') === unit) times += 1;
-      if (times >= 3) { out.push(...words.slice(i, i + n)); i += n * times; skipped = true; }
+      if (times >= 3) { out.push(...words.slice(i, i + n)); i += n * times; repeats += times - 1; skipped = true; }
     }
     if (!skipped) { out.push(words[i]); i += 1; }
   }
-  return out.join(' ');
+  return { text: out.join(' '), repeats };
 }
 
 // whisper invents short English sentences on unclear speech („I'm going to talk to you”, „I just love it”) and the
@@ -44,10 +48,11 @@ function isEnglishNoise(text, lang = 'et') {
   return list.filter((w) => ENGLISH.has(w)).length / list.length >= 0.5;
 }
 
-function cleanText(text) {
-  const t = collapseRepeats(String(text || '').replace(/\s+/g, ' ').trim());
-  if (!t || JUNK.some((re) => re.test(t))) return '';
-  return t;
+function cleanText(text) { return cleanTextInfo(text).text; }
+function cleanTextInfo(text) {
+  const { text: t, repeats } = collapseRepeatsCount(String(text || '').replace(/\s+/g, ' ').trim());
+  if (!t || JUNK.some((re) => re.test(t))) return { text: '', repeats: 0 };
+  return { text: t, repeats };
 }
 
 // ── languages per phrase ────────────────────────────────────────
@@ -58,6 +63,10 @@ function parseVadSegments(output) {
     .map((m) => ({ startMs: Math.round(Number(m[1]) * 10), endMs: Math.round(Number(m[2]) * 10) }))
     .filter((s) => s.endMs > s.startMs);
 }
+// the learner's speech intervals (MEASURES_SPEC F3) as one flat list [start0, end0, …] in lesson ms (no nested arrays)
+function flatIntervals(segments, offsetMs = 0) {
+  return segments.flatMap((s) => [Math.round(offsetMs + s.startMs), Math.round(offsetMs + s.endMs)]);
+}
 // speech close together becomes one chunk (one phrase or a few), at most `maxMs` long
 function groupChunks(segments, { maxGapMs = 1200, maxMs = 25000, padMs = 200, totalMs = Infinity } = {}) {
   const chunks = [];
@@ -67,6 +76,17 @@ function groupChunks(segments, { maxGapMs = 1200, maxMs = 25000, padMs = 200, to
     else chunks.push({ ...s });
   }
   return chunks.map((c) => ({ startMs: Math.max(0, c.startMs - padMs), endMs: Math.min(totalMs, c.endMs + padMs) }));
+}
+// The learner's track is grouped more loosely (owner 2026-12-18, ASR audit): an A1/A2 learner speaks slowly with pauses,
+// the default grouping cut his speech into 1–2 s scraps (median 1.8 s) and the Estonian model guessed every scrap
+// without context — the same sound cut differently gave 35–57 % other words. Pauses up to 2 s stay inside one chunk,
+// a chunk up to 28 s (whisper's window is 30 s).
+const STUDENT_CHUNKS = { maxGapMs: 2000, maxMs: 28000 };
+// the learner's chunks with their finer parts (the default grouping inside each chunk): the second pass reads the parts
+// one by one, so the same sound is heard cut in another way (asrPipeline.js)
+function withParts(coarse, fine) {
+  return coarse.map((c) => ({ ...c, parts: fine.filter((f) => f.startMs < c.endMs && f.endMs > c.startMs)
+    .map((f) => ({ startMs: Math.max(c.startMs, f.startMs), endMs: Math.min(c.endMs, f.endMs) })) }));
 }
 // „auto-detected language: ru (p = 0.97)” → { lang, p }
 function parseDetectedLanguage(output) {
@@ -94,25 +114,40 @@ function tokenWords(tokens = []) {
     const text = String(t?.text || '');
     if (/^\[_.*\]$/.test(text.trim())) continue;
     const p = Number.isFinite(t?.p) ? t.p : 1;
-    if (!words.length || /^\s/.test(text)) words.push({ text: text.trim(), p });
-    else { const last = words[words.length - 1]; last.text += text; last.p = Math.min(last.p, p); }
+    const from = Number(t?.offsets?.from);
+    const to = Number(t?.offsets?.to);
+    if (!words.length || /^\s/.test(text)) words.push({ text: text.trim(), p, from, to });
+    else {
+      const last = words[words.length - 1];
+      last.text += text; last.p = Math.min(last.p, p);
+      if (Number.isFinite(to)) last.to = to;
+      if (!Number.isFinite(last.from)) last.from = from;
+    }
   }
   return words.filter((w) => w.text);
 }
 
 // whisper-cli -oj / -ojf output → lines with absolute time in the lesson; with token probabilities a line gets `unsure`:
 // indexes of its unsure words (in `text.split(' ')`), only when cleaning left the words as they were
-function parseWhisperJson(json, { speaker, offsetMs = 0 }) {
+// `wordTimes` (MEASURES_SPEC F1–F5, the learner's track): `wordMs` = the time of every word of `text.split(' ')` as one
+// flat list [start0, end0, start1, end1, …] in ms from the line's `startMs` (Firestore keeps no arrays in arrays, and
+// small numbers keep the document small); whisper's own token times (no DTW). Only when the words match the text.
+// `repeats`: how many repeated words / groups cleaning took out of the line.
+function parseWhisperJson(json, { speaker, offsetMs = 0, wordTimes = false }) {
   const items = Array.isArray(json?.transcription) ? json.transcription : [];
   return items.map((it) => {
-    const text = cleanText(it?.text);
+    const { text, repeats } = cleanTextInfo(it?.text);
     const line = { speaker, startMs: offsetMs + Number(it?.offsets?.from || 0), endMs: offsetMs + Number(it?.offsets?.to || 0), text };
+    if (repeats) line.repeats = repeats;
     if (Array.isArray(it?.tokens) && text) {
       const words = tokenWords(it.tokens).filter((w) => /[\p{L}\p{N}]/u.test(w.text));
       const said = text.split(' ');
       if (words.length === said.length) {
         const unsure = words.map((w, i) => (w.p < UNSURE_P ? i : -1)).filter((i) => i >= 0);
         if (unsure.length) line.unsure = unsure;
+        if (wordTimes && words.every((w) => Number.isFinite(w.from) && Number.isFinite(w.to))) {
+          line.wordMs = words.flatMap((w) => [Math.max(0, offsetMs + w.from - line.startMs), Math.max(0, offsetMs + w.to - line.startMs)]);
+        }
       }
     }
     return line;
@@ -126,19 +161,185 @@ function mergeDialogue(lines, { joinGapMs = 1500 } = {}) {
   const out = [];
   for (const l of sorted) {
     const last = out[out.length - 1];
-    if (last && last.speaker === l.speaker && (last.lang || '') === (l.lang || '') && l.startMs - last.endMs <= joinGapMs) {
+    if (last && last.speaker === l.speaker && (last.lang || '') === (l.lang || '') && Boolean(last.mixed) === Boolean(l.mixed) && l.startMs - last.endMs <= joinGapMs) {
       const shift = last.text.split(' ').length;
       if (l.unsure?.length) last.unsure = [...(last.unsure || []), ...l.unsure.map((i) => i + shift)];
+      if (l.asrCheck) last.asrCheck = (last.asrCheck || 0) + l.asrCheck;
+      // read twice only when both parts were; the word indexes move on like `unsure`
+      last.asr2 = Boolean(last.asr2 && l.asr2);
+      if (l.asrDel?.length) last.asrDel = [...(last.asrDel || []), ...l.asrDel.map((i) => i + shift)];
+      if (l.asrIns?.length) last.asrIns = [...(last.asrIns || []), ...l.asrIns.map((i) => i + shift)];
+      if (l.english) last.english = true;
+      if (l.repeats) last.repeats = (last.repeats || 0) + l.repeats;
+      // word times go on only when both parts have them (else the list would not match the words)
+      last.wordMs = last.wordMs && l.wordMs ? [...last.wordMs, ...l.wordMs.map((ms) => ms + l.startMs - last.startMs)] : null;
       last.text = `${last.text} ${l.text}`;
       last.endMs = Math.max(last.endMs, l.endMs);
-    } else out.push({ ...l, ...(l.unsure ? { unsure: [...l.unsure] } : {}) });
+    } else out.push({ ...l, ...(l.unsure ? { unsure: [...l.unsure] } : {}), ...(l.wordMs ? { wordMs: [...l.wordMs] } : {}), ...(l.asrDel ? { asrDel: [...l.asrDel] } : {}), ...(l.asrIns ? { asrIns: [...l.asrIns] } : {}) });
   }
   // repeated identical lines are a whisper loop, keep one
   return out.filter((l, i) => !(i > 0 && out[i - 1].speaker === l.speaker && out[i - 1].text === l.text))
-    .map(({ speaker, startMs, endMs, text, lang, unsure }) => ({
+    .map(({ speaker, startMs, endMs, text, lang, unsure, mixed, english, asrCheck, repeats, wordMs, asr2, asrDel, asrIns }) => ({
       speaker, startMs: Math.round(startMs), endMs: Math.round(endMs), text,
       ...(lang ? { lang } : {}), ...(unsure?.length ? { unsure } : {}),
+      ...(mixed ? { mixed: true } : {}), ...(english ? { english: true } : {}), ...(asrCheck ? { asrCheck } : {}),
+      ...(repeats ? { repeats } : {}), ...(wordMs?.length ? { wordMs: wordMs.map((ms) => Math.round(ms)) } : {}),
+      ...(asr2 ? { asr2: true } : {}), ...(asrDel?.length ? { asrDel } : {}), ...(asrIns?.length ? { asrIns } : {}),
     }));
+}
+
+// ── how sure the learner's words are: a second pass (owner 2026-12-18, ASR audit) ──
+// whisper's token probability marked only ~20 % of the words where two runs of the Estonian model disagree. Every
+// Estonian chunk of the learner is transcribed twice (the second run with another beam); a word of the first run that
+// the second run did not hear the same way is marked unsure, so an error on it goes to „kontrolli salvestisest” and
+// stays out of the error count, homework, Harjuta, the pet and the speech profile.
+const normWord = (w) => String(w || '').toLocaleLowerCase('et').replace(/[^\p{L}\p{N}-]+/gu, '');
+// indexes of `a` (word list) that have no equal word in `b` on the cheapest alignment (substituted or missing)
+function unmatchedWords(a, b) {
+  const x = a.map(normWord);
+  const y = b.map(normWord).filter(Boolean);
+  const n = x.length;
+  const m = y.length;
+  // a word without letters („–”) costs nothing to leave out
+  const del = (w) => (w === '' ? 0 : 1);
+  const D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 1; i <= n; i += 1) D[i][0] = D[i - 1][0] + del(x[i - 1]);
+  for (let j = 0; j <= m; j += 1) D[0][j] = j;
+  for (let i = 1; i <= n; i += 1) {
+    for (let j = 1; j <= m; j += 1) {
+      const same = x[i - 1] === '' || x[i - 1] === y[j - 1];
+      D[i][j] = Math.min(D[i - 1][j] + del(x[i - 1]), D[i][j - 1] + 1, D[i - 1][j - 1] + (same ? 0 : 1));
+    }
+  }
+  const out = [];
+  let i = n;
+  let j = m;
+  while (i > 0) {
+    const same = x[i - 1] === '' || (j > 0 && x[i - 1] === y[j - 1]);
+    if (j > 0 && D[i][j] === D[i - 1][j - 1] + (same ? 0 : 1)) { if (!same) out.push(i - 1); i -= 1; j -= 1; }
+    else if (j === 0 || D[i][j] === D[i - 1][j] + del(x[i - 1])) { if (x[i - 1] !== '') out.push(i - 1); i -= 1; }
+    else j -= 1;
+  }
+  return out.reverse();
+}
+// the same alignment, in more detail (level gate, owner 2026-12-18): `del` = indexes of `a` the second pass did not
+// hear at all, `ins` = for every word only the second pass heard, the index of `a` it stands before (a.length = after
+// the last word). „On kõik korras” vs „Mul on kõik korras” → ins [0]: a word the first pass lost.
+function alignWords(a, b) {
+  const x = a.map(normWord);
+  const y = b.map(normWord).filter(Boolean);
+  const n = x.length;
+  const m = y.length;
+  const del = (w) => (w === '' ? 0 : 1);
+  const D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 1; i <= n; i += 1) D[i][0] = D[i - 1][0] + del(x[i - 1]);
+  for (let j = 0; j <= m; j += 1) D[0][j] = j;
+  for (let i = 1; i <= n; i += 1) {
+    for (let j = 1; j <= m; j += 1) {
+      const same = x[i - 1] === '' || x[i - 1] === y[j - 1];
+      D[i][j] = Math.min(D[i - 1][j] + del(x[i - 1]), D[i][j - 1] + 1, D[i - 1][j - 1] + (same ? 0 : 1));
+    }
+  }
+  const out = { sub: [], del: [], ins: [] };
+  let i = n;
+  let j = m;
+  while (i > 0 || j > 0) {
+    const same = i > 0 && (x[i - 1] === '' || (j > 0 && x[i - 1] === y[j - 1]));
+    if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + (same ? 0 : 1)) { if (!same) out.sub.push(i - 1); i -= 1; j -= 1; }
+    else if (i > 0 && (j === 0 || D[i][j] === D[i - 1][j] + del(x[i - 1]))) { if (x[i - 1] !== '') out.del.push(i - 1); i -= 1; }
+    else { out.ins.push(i); j -= 1; }
+  }
+  return { sub: out.sub.reverse(), del: out.del.reverse(), ins: out.ins.reverse() };
+}
+// the lines of one chunk + the text of the second pass → the same lines, words the second pass heard differently added
+// to `unsure`; `asrCheck` = how many words of the line were marked by the comparison (for the numbers, not shown).
+// Level gate (2026-12-18): every line also gets `asr2: true` (it was read twice, so „both passes agree” can be told
+// from „no second reading”), `asrDel` = its words the second pass did not hear at all and `asrIns` = word indexes before
+// which the second pass heard an extra word (analysis/asrGate.js: a word count that differs = a likely dropped word).
+// An extra word between two lines goes to the later line (index 0); after the last word, to the last line (its length).
+function markDisagreement(lines, altText) {
+  const alt = String(altText || '').split(/\s+/).filter(Boolean);
+  const all = [];
+  lines.forEach((l, li) => String(l.text).split(' ').forEach((w, wi) => all.push({ li, wi, w })));
+  if (!all.length) return lines;
+  const diff = new Set(unmatchedWords(all.map((x) => x.w), alt));
+  const ops = alignWords(all.map((x) => x.w), alt);
+  const dels = new Set(ops.del);
+  const at = (k) => (k < all.length ? all[k] : { li: all[all.length - 1].li, wi: all[all.length - 1].wi + 1 });
+  return lines.map((l, li) => {
+    const marked = all.map((x, k) => (x.li === li && diff.has(k) ? x.wi : -1)).filter((k) => k >= 0);
+    const asrDel = all.map((x, k) => (x.li === li && dels.has(k) ? x.wi : -1)).filter((k) => k >= 0);
+    const asrIns = ops.ins.map(at).filter((p) => p.li === li).map((p) => p.wi);
+    const gate = { asr2: true, ...(asrDel.length ? { asrDel } : {}), ...(asrIns.length ? { asrIns } : {}) };
+    if (!marked.length) return { ...l, ...gate };
+    const unsure = [...new Set([...(l.unsure || []), ...marked])].sort((p, q) => p - q);
+    return { ...l, unsure, asrCheck: marked.length, ...gate };
+  });
+}
+
+// ── mixed phrases and invented English (owner 2026-12-18, ASR audit) ──
+// A learner's phrase with Russian and Estonian that went to the Russian model comes out all Russian (the Estonian is
+// translated: „Может на протяжении четырнадцати дней”) and the Estonian speech is lost. Such a chunk is also run
+// through the Estonian model; runs of real Estonian words (`isKnown`: the level word lists) in that text are kept as
+// an Estonian line with `mixed: true` (its errors are always „kontrolli”). One unknown word between known ones stays
+// (the learner's own wrong form); a run needs 3+ words, 2 of them known words of 3+ letters. The Estonian model
+// „translates” clear Russian too („А я же могу нажимать?” → „Teie, see on kui ma siin võtsin.”), so only a doubtful
+// Russian chunk is tried (`mixedCandidate`): detection under 0.95 (clear Russian is 0.98–1.0 in the audit set) or Latin
+// letters in the Russian text.
+const MIXED_RU_MAX = 0.95;
+function mixedCandidate(detected, ruText) {
+  return Boolean(detected && detected.lang === 'ru' && detected.p < MIXED_RU_MAX) || /[a-zõäöü]/i.test(String(ruText || ''));
+}
+const NOT_ET_LETTERS = /[cwxyqéèêëçãâàáíóúñ']/i;
+function estonianRuns(text, isKnown) {
+  const toks = String(text || '').split(/\s+/).filter(Boolean);
+  const runs = [];
+  let cur = [];
+  let long = 0;
+  let gap = 0;
+  const flush = () => {
+    while (cur.length && !isKnown(normWord(cur[cur.length - 1]))) cur.pop();
+    if (cur.length >= 3 && long >= 2) runs.push(cur.join(' '));
+    cur = []; long = 0; gap = 0;
+  };
+  for (const t of toks) {
+    const w = normWord(t);
+    if (!w) continue;
+    if (isKnown(w)) { cur.push(t); gap = 0; if (w.length >= 3) long += 1; continue; }
+    if (cur.length && gap === 0 && !NOT_ET_LETTERS.test(w) && /^[\p{L}-]+$/u.test(w) && !/[а-яё]/i.test(w)) { cur.push(t); gap = 1; continue; }
+    flush();
+  }
+  flush();
+  return runs;
+}
+// a long English sentence in an Estonian lesson (5+ words, mostly English words, no Estonian letters) is whisper's
+// invention on unclear speech („How many of the most found here to the one of the time?”): all its words are unsure
+const ENGLISH_MORE = new Set([...ENGLISH, 'how', 'many', 'most', 'found', 'one', 'time', 'then', "can't", 'cant', 'be', 'little', 'bit', 'more',
+  'have', 'has', 'with', 'for', 'not', 'was', 'were', 'they', 'he', 'she', 'can', 'will', 'would', 'could', 'should', 'there', 'their',
+  'about', 'from', 'out', 'up', 'if', 'when', 'like', 'some', 'people', 'think', 'want', 'get', 'got', 'say', 'said', 'see', 'come', 'make',
+  'in', 'on', 'at', 'by', 'or', 'no', 'as', 'who', 'why', 'where', 'years', 'ago', 'way', 'because', 'other', 'than', 'only', 'also']);
+function isLongEnglish(text) {
+  const list = String(text || '').toLowerCase().split(/\s+/).map((w) => w.replace(/^[^a-z']+|[^a-z']+$/g, '')).filter(Boolean);
+  if (list.length < 5 || /[õäöüšž]/i.test(text)) return false;
+  return list.filter((w) => ENGLISH_MORE.has(w)).length / list.length >= 0.5;
+}
+function markEnglish(line) {
+  if (!isLongEnglish(line.text)) return line;
+  return { ...line, unsure: line.text.split(' ').map((_, i) => i), english: true };
+}
+
+// Firestore's document limit is 1 MiB; a 60-min lesson with 2 500 learner words was ~310 KB before word times, which
+// add ~10 bytes a word twice (rawLines + transcript). Above `budget` bytes (JSON of both) word times are dropped, first
+// from rawLines (the transcript keeps them), then from the transcript; the lines and their text never change.
+const WORD_TIMES_BUDGET = 700000;
+function fitWordTimes(rawLines, transcript = null, { budget = WORD_TIMES_BUDGET, log = () => {} } = {}) {
+  let raw = rawLines;
+  let tr = transcript || mergeDialogue(raw);
+  const size = () => JSON.stringify(raw).length + JSON.stringify(tr).length;
+  const strip = (lines) => lines.map(({ wordMs, ...rest }) => rest);
+  if (size() > budget) { raw = strip(raw); log('word times left out of rawLines (document size)'); }
+  if (size() > budget) { tr = strip(tr); log('word times left out of the transcript (document size)'); }
+  return { rawLines: raw, transcript: tr };
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -215,6 +416,8 @@ function isBrokenAudio(err) {
 }
 
 module.exports = {
+  withParts, collapseRepeatsCount, cleanTextInfo, flatIntervals, fitWordTimes, WORD_TIMES_BUDGET,
   isBrokenAudio,
   parseHoursWindow, inHoursWindow,
+  STUDENT_CHUNKS, unmatchedWords, alignWords, markDisagreement, estonianRuns, mixedCandidate, MIXED_RU_MAX, isLongEnglish, markEnglish, normWord,
   isEnglishNoise, tokenWords, UNSURE_P, collapseRepeats, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage, isStaleTranscribing, pickModel, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, workerId, heartbeat };

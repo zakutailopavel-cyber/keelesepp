@@ -9,13 +9,14 @@
 .lr-tpanel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: var(--lr-tpanel-w); display: flex; flex-direction: column; min-height: 0;
   border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; }
 .lr-tpanel__head { flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 6px 0 10px; border-bottom: 1px solid var(--border-faint); }
-.lr-tpanel__tabs { flex: 1; display: flex; gap: 2px; min-width: 0; }
-.lr-tpanel__tabs button { position: relative; flex: 1 1 auto; min-width: 0; padding: 8px 6px 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font-size: .84rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.lr-tpanel__tabs { flex: 1; display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.lr-tpanel__tabs::-webkit-scrollbar { display: none; }
+.lr-tpanel__tabs button { position: relative; flex: 1 0 auto; padding: 8px 6px 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font-size: .84rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .lr-tpanel__tabs button:hover { color: var(--ink); }
 .lr-tpanel__tabs button.is-active { color: var(--green); border-bottom-color: var(--green); }
 .lr-tpanel__tabs button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: var(--radius-sm); }
 .lr-tpanel__fold { width: 34px; height: 34px; margin-bottom: 4px; color: var(--muted); }
-.lr-tpanel__body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 16px; display: grid; align-content: start; gap: 12px; }
+.lr-tpanel__body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; }
 .lr-tpanel__body[hidden] { display: none; }
 .lr-tpanel-badge { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 4px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--green); color: #fff; font-style: normal; font-size: 10.5px; font-weight: 800; vertical-align: 1px; }
 .lr-tpanel-open { position: absolute; top: 0; right: 0; z-index: 5; width: 44px; display: grid; justify-items: center; gap: 6px; padding: 10px 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); cursor: pointer; }

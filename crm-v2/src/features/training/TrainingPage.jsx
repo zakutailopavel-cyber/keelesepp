@@ -1,5 +1,6 @@
 import { ArrowLeft, Award, CalendarCheck, ClipboardCopy, ListChecks, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import { lazyComponent } from '../../app/lazyComponent.js';
 import { useAuth } from '../../app/AuthContext.jsx';
 import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingState, PageHeader, Select } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
@@ -8,6 +9,9 @@ import { studentsService } from '../../services/firebase/students.js';
 import { trainingCoursesService } from '../../services/firebase/trainingCourses.js';
 import { BUCKETS, CURRICULA, CURRICULUM_LABELS, DOCUMENTS, MAX_PARTICIPANTS, MIN_ATTENDANCE, MIN_FINAL_TEST, STATUSES, blankCourse, missingDocuments, nextDocumentNumber, normalizeCourse, reportText, sortCourses, suggestedDocument, toPercent, totalHours, validateCourse, withLessonAttendance, yearReport } from './trainingModel.js';
 import './training.css';
+
+// „Tulemused” (owner 2026-12-18): state exam certificates of our learners, loaded only when the tab is opened
+const ResultsTab = lazyComponent(() => import('../certificates/ResultsTab.jsx'));
 
 const TONE = { active: 'info', finished: 'success', archived: 'neutral' };
 const date = (iso) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : '');
@@ -114,8 +118,9 @@ function CourseEditor({ initial, courses, students, groups, repository, today, o
   </Card>;
 }
 
-export default function TrainingPage({ repository = trainingCoursesService, studentsRepository = studentsService, groupsRepository = groupsService, today = todayIso() }) {
+export default function TrainingPage({ repository = trainingCoursesService, studentsRepository = studentsService, groupsRepository = groupsService, certificatesRepository, today = todayIso() }) {
   const { user } = useAuth();
+  const [tab, setTab] = useState('courses');
   const [year, setYear] = useState(today.slice(0, 4));
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState('');
@@ -150,8 +155,13 @@ export default function TrainingPage({ repository = trainingCoursesService, stud
   </div>;
 
   return <div className="page-content training-page">
-    <PageHeader eyebrow="Täienduskoolitus" title="Kursused ja EHIS-e aruanne" description="Õppekavapõhised kursused, õppijate osalus ja lõputest, väljastatud tunnistused ja tõendid. Aasta tegevusnäitajad esitatakse EHIS-esse 31. märtsiks." actions={<Button onClick={() => { setNotice(''); setEditing(blankCourse()); }}><Plus size={17} /> Uus kursus</Button>} />
+    <PageHeader eyebrow="Täienduskoolitus" title="Kursused ja EHIS-e aruanne" description="Õppekavapõhised kursused, õppijate osalus ja lõputest, väljastatud tunnistused ja tõendid. Aasta tegevusnäitajad esitatakse EHIS-esse 31. märtsiks." actions={tab === 'courses' ? <Button onClick={() => { setNotice(''); setEditing(blankCourse()); }}><Plus size={17} /> Uus kursus</Button> : null} />
     {notice ? <div className="success-notice" role="status">{notice}<button aria-label="Sulge teade" onClick={() => setNotice('')}>×</button></div> : null}
+    <nav className="cert-tabs" role="tablist" aria-label="Kursused ja tulemused">
+      <button type="button" role="tab" aria-selected={tab === 'courses'} className={tab === 'courses' ? 'is-active' : ''} onClick={() => setTab('courses')}>Kursused ja EHIS-e aruanne</button>
+      <button type="button" role="tab" aria-selected={tab === 'results'} className={tab === 'results' ? 'is-active' : ''} onClick={() => setTab('results')}>Tulemused</button>
+    </nav>
+    {tab === 'results' ? <Suspense fallback={<LoadingState label="Laen tulemusi…" />}><ResultsTab courses={courses} students={state.data.students} today={today} user={user} lessonsOf={(ids) => repository.lessonsOf(ids)} {...(certificatesRepository ? { repository: certificatesRepository } : {})} /></Suspense> : <>
 
     <Card className="tr-toolbar">
       <Select label="Aruandeaasta" id="tr-year" value={year} onChange={(event) => setYear(event.target.value)}>{years.map((value) => <option key={value} value={value}>{value}</option>)}</Select>
@@ -183,5 +193,6 @@ export default function TrainingPage({ repository = trainingCoursesService, stud
         })}</tbody>
       </table></div> : <EmptyState title="Kursusi ei ole veel" description="Lisa esimene kursus: õppekava, kuupäevad ja õppijad. Aruande arvud tekivad lõppenud kursustest." />}
     </Card>
+    </>}
   </div>;
 }

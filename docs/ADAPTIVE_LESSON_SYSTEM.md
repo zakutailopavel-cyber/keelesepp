@@ -252,6 +252,9 @@ Only skills actually assessed should receive mastery values. Missing evidence is
 
 A separately validated projection boundary is required before adaptive evidence may update canonical mastery.
 
+Learner-voiced needs (2026-12-18): what the learner tried to say in Russian during recorded lessons („как будет…”) is a
+staff-only evidence source for vocabulary and grammar review, never a mastery value — see [INTENT_BANK.md](INTENT_BANK.md).
+
 ## Per-skill route recommendation
 
 `learningSessions.routeBySkill` is adaptive runtime state, not mastery.
@@ -655,3 +658,11 @@ Viimase 4 märgitud tunni grammatikaraskuste kaalud (`practiceFocus.topics`, uue
 punktideks (`studentPractice.withDifficulties`). Laused tulevad ainult läbitud kursuse tundidest (`coveredPool`): raskus
 ei ava ühtegi teemat ette.
 
+
+## Teaduslik alus, mõõdikud ja piloodi hindamine (2026-12-18)
+
+Tunnisalvestuse analüüsi (kõneprofiil, „Kõne tase”, eesmärgid) teaduslik alus kontrollitud viidetega:
+`docs/RESEARCH_BASIS.md`. Standardsed sujuvuse, keerukuse ja korrektsuse mõõdikud (valem, andmed, miinimummaht, ASR-i
+mõju, näitamine) ja võrdlus sellega, mida `profile.py` juba arvutab: `docs/MEASURES_SPEC.md`. Ausa võrdluse protokoll
+„süsteem vs tavaline tund” (pimehindamine, eelregistreeritud lävendid, nõusolekud, valimi piirid):
+`docs/PILOT_EVALUATION_PROTOCOL.md`.

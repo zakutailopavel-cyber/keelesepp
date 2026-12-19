@@ -76,6 +76,52 @@ describe('exam-part headers name the course exam', () => {
   });
 });
 
+// V7 gates (docs/V7_LESSON_CHECKLIST.md): the checks of the author's checklist a machine can make. Every lesson after
+// the first starts with a „missed the lesson” example; the decision leaves on the carry strip „Minu otsus”; the news
+// (twist) never stands on the first sheet and never before the pair task (infogap) it changes.
+describe.each(COURSE_MODULES.filter((mod) => String(mod.MODULE.id).startsWith('b1v7-')).map((mod) => [mod.MODULE.id, mod]))('V7 gates %s', (_id, mod) => {
+  it.each(Object.entries(mod.LESSONS))('%s: missed-lesson example, carry strip, news after the pair task', (lessonId, lesson) => {
+    const n = lessonId.slice(-3);
+    const discover = lesson.discover || [];
+    const practice = lesson.practice || [];
+    const ids = practice.map((b) => b.id);
+    if (lessonId !== 'b1v7-001') expect(discover.some((b) => /_d_(nolesson|default)$/.test(b.id))).toBe(true);
+    expect(discover.some((b) => b.type === 'twist')).toBe(false);
+    const twist = practice.findIndex((b) => b.type === 'twist');
+    if (twist > -1) expect(twist).toBeGreaterThan(practice.findIndex((b) => b.type === 'infogap'));
+    const carry = ids.indexOf(`${n}_p_carry`);
+    expect(carry).toBeGreaterThan(-1);
+    // the strip records the final choice: it stands after the pair task and the news
+    expect(carry).toBeGreaterThan(Math.max(twist, practice.findIndex((b) => b.type === 'infogap')));
+  });
+});
+
+// V7 gates from the live lesson 001 (owner, 2026-12-17): help speaks of the same people as the task next to it, and
+// the facts of role B (its numbers) never stand on role A's card. The transcript of a voice message is hidden on
+// screen by the chat block itself (engine/blocks/v7.test.jsx).
+describe.each(COURSE_MODULES.filter((mod) => String(mod.MODULE.id).startsWith('b1v7-')).map((mod) => [mod.MODULE.id, mod]))('V7 sheet gates %s', (_id, mod) => {
+  it.each(Object.entries(mod.LESSONS))('%s: help names the people of its task; role B numbers stay off role A', (lessonId, lesson) => {
+    const text = (b) => JSON.stringify(b?.data || {});
+    for (const list of [lesson.discover || [], lesson.practice || [], lesson.transfer || []]) {
+      const people = new Set(list.filter((b) => b.type === 'chat').flatMap((b) => (b.data.people || []).map((p) => p.name.split(' ')[0])));
+      list.forEach((b, i) => {
+        if (b.type !== 'hints') return;
+        const near = text(list[i - 1]) + text(list[i + 1]);
+        const named = [...people].filter((name) => text(b).includes(name));
+        expect(named.filter((name) => !near.includes(name)), `${b.id} names someone the neighbouring task does not`).toEqual([]);
+      });
+      for (const b of list.filter((x) => x.type === 'infogap')) {
+        const nums = (t) => new Set((String(t || '').match(/\d+(?:[,.]\d+)?/g) || []));
+        const a = nums(b.data.roleA);
+        // a shared total („12 õpilast 20-st”) is context, not a fact to find out
+        const totals = new Set((String(b.data.roleB || '').match(/\d+(?=-st\b)/g) || []));
+        const leaked = [...nums(b.data.roleB)].filter((n) => a.has(n) && !totals.has(n) && !/^[1-9]$/.test(n) && !String(b.data.task || '').includes(n));
+        expect(leaked, `${b.id}: role A shows role B's numbers`).toEqual([]);
+      }
+    }
+  });
+});
+
 // Regression of the live lesson 001 (owner, 2026-12-17): the learner reads whom and why the district is chosen
 // before the map; the districts, then both voice messages, then the task with its help next to it.
 describe('V7 lesson 001 Avasta order', () => {

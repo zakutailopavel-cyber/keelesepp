@@ -31,3 +31,7 @@
 @media (max-width: 640px) { .tr-toolbar .form-hint { margin: 0; } .tr-table .tr-percent { width: 60px; } }
 /* the app has no global warning badge tone (see cash/myCash.css): give it one on this page */
 .training-page .badge--warning { background: var(--warning-soft); color: var(--warning-text); }
+.cert-tabs { display: flex; gap: 4px; margin: 0 0 16px; border-bottom: 1px solid var(--gray-200); }
+.cert-tabs button { border: 0; border-bottom: 2px solid transparent; background: none; padding: 10px 14px; font: inherit; font-weight: 700; color: var(--gray-500); cursor: pointer; }
+.cert-tabs button.is-active { color: inherit; border-bottom-color: var(--primary); }
+.cert-tabs .badge { margin-left: 6px; }

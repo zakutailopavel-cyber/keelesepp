@@ -126,7 +126,7 @@ export default function LessonEndPanel({
               : <button type="button" className="vw-btn" disabled={Boolean(giving) || busy || ending} onClick={() => giveSheet(sheet)}>Anna kodutööks</button>) : null}</li>;
         })}</ul>
       </> : null}
-      {invitation.studentId ? <><h3 className="vw-heading">Eesmärgid</h3><RoomGoals studentId={invitation.studentId} lesson={invitation.id} end {...(goalsService ? { service: goalsService } : {})} /></> : null}
+      {invitation.studentId ? <><h3 className="vw-heading">Eesmärgid</h3><RoomGoals studentId={invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} end {...(goalsService ? { service: goalsService } : {})} /></> : null}
       <h3 className="vw-heading">Uued sõnad ({words.length})</h3>
       {words.length ? <><p className="vw-muted">{words.map((item) => item.word).join(', ')}</p><p className="vw-muted">Õpilane leiab need Sõnavaras kaardipakina „Tund {new Date().toLocaleDateString('et-EE', { day: 'numeric', month: 'short' })}”.</p></> : <p className="vw-muted">Sõnu ei lisatud („Sõnad”).</p>}
       <h3 className="vw-heading">Kodutöö ({homework.length})</h3>

@@ -1,0 +1,55 @@
+/* „Tund praegu” (NowPanel.jsx, mockup 1 2026-12-17): the step strip, the dark „now” card with do / say / wait, the
+   step's timer, „Valmis → …”, what comes next. Brand colours: blue (--green is the blue accent), black, white. */
+.lr-now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.lr-now__notice { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--warning-soft); color: var(--warning-text); font-size: .84rem; }
+.lr-now__notice .lr-text-btn { justify-self: start; }
+.lr-now__strip { list-style: none; margin: 0; padding: 0; display: flex; gap: 3px; }
+.lr-now__strip li { flex: 1 1 0; min-width: 0; }
+.lr-now__strip button { width: 100%; height: 28px; padding: 0 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-soft); color: var(--muted);
+  font-size: .68rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.lr-now__strip button:disabled { cursor: default; opacity: 1; }
+.lr-now__strip li.is-done button { background: var(--green-soft); border-color: transparent; color: var(--green-text); }
+.lr-now__strip li.is-now button { background: var(--green); border-color: var(--green); color: #fff; font-size: .74rem; }
+.lr-now__strip li.is-skipped button { border-style: dashed; text-decoration: line-through; }
+.lr-now__meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: -4px 0 0; color: var(--muted); font-size: .78rem; }
+.lr-now__meta .is-ok { color: var(--success-text); }
+.lr-now__meta .is-late { color: var(--danger-text); }
+.lr-now__muted { margin: 0; color: var(--muted); font-size: .8rem; }
+.lr-now__pad { padding: 10px 14px 12px; }
+.lr-now__card { border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.lr-now__card.is-over { border-color: var(--danger); }
+.lr-now__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 10px 14px 9px; background: #1c1c1e; color: #fff; }
+.lr-now__head small { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
+.lr-now__head h3 { margin: 2px 0 0; font-size: 1.05rem; line-height: 1.2; }
+.lr-now__time { flex: none; margin: 0; font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.lr-now__time span { font-size: .78rem; font-weight: 700; opacity: .72; }
+.lr-now__card.is-over .lr-now__time { color: #ff9b93; }
+.lr-now__bar { height: 4px; background: #3a3a3c; }
+.lr-now__bar i { display: block; height: 100%; background: var(--green); transition: width .4s linear; }
+.lr-now__card.is-over .lr-now__bar i { background: var(--danger); }
+.lr-now__rows { margin: 0; }
+.lr-now__row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border-faint); }
+.lr-now__row:first-child { border-top: 0; }
+.lr-now__row dt { padding-top: 2px; color: var(--muted); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.lr-now__row dd { margin: 0; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.lr-now__row.is-say { background: var(--green-soft); }
+.lr-now__row.is-say dt { color: var(--green); }
+.lr-now__row.is-say dd { font-size: 1rem; font-weight: 800; }
+.lr-now__aids { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.lr-now__aid { min-height: 40px; padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .84rem; font-weight: 800; cursor: pointer; }
+.lr-now__aid.is-open, .lr-now__aid:hover { background: var(--ink); color: #fff; }
+.lr-now__go { min-height: 46px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--green); color: #fff; font-size: .92rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--green-dark); }
+.lr-now__go:hover { filter: brightness(1.08); }
+.lr-now__go:focus-visible, .lr-now__aid:focus-visible, .lr-now__strip button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.lr-now__box { display: grid; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--green); border-radius: 12px; }
+.lr-now__box.is-soft { border: 0; background: var(--surface-soft); }
+.lr-now__box h4 { margin: 0; font-size: .86rem; }
+.lr-now__box ol, .lr-now__box ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: .86rem; line-height: 1.4; }
+.lr-now__wait { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--surface-soft); font-size: .8rem; }
+.lr-now__next { padding: 9px 12px; border: 1px dashed var(--border); border-radius: 12px; }
+.lr-now__next small { color: var(--muted); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.lr-now__next p { margin: 2px 0 0; font-size: .86rem; line-height: 1.4; }
+.lr-now__short { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--surface-soft); font-size: .8rem; line-height: 1.4; }
+.lr-now__private { margin: 0; color: var(--muted); font-size: .74rem; }
+.lr-now__strip li.is-now { flex: 0 0 auto !important; }
+.lr-now__strip li.is-now button { padding: 0 10px; }

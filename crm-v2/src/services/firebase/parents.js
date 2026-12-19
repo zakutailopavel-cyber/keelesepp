@@ -1,10 +1,13 @@
-import { arrayRemove, arrayUnion, collection, doc, documentId, getDocs, query, where, writeBatch } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, collection, doc, getDocs, writeBatch } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
+import { readUserDocs } from './userDocs.js';
 import { enrollmentKey, studentPersonKey } from './students.js';
 
 function clean(value) {
   return String(value || '').trim();
 }
+
+const byParentName = (left, right) => (left.displayName || left.email).localeCompare(right.displayName || right.email, 'et', { sensitivity: 'base' });
 
 const isPayerAccount = (parent) => parent.active && (parent.role === 'parent' || parent.parentRole === true || parent.roles?.includes('parent') || parent.selfPayer === true);
 
@@ -93,17 +96,20 @@ export const parentsService = {
       .map((item) => normalizeParent(item.id, item.data()))
       // payers: parents, and learners who pay for themselves (a parent account turned into the learner's own)
       .filter(isPayerAccount)
-      .sort((left, right) => (left.displayName || left.email).localeCompare(right.displayName || right.email, 'et', { sensitivity: 'base' }));
+      .sort(byParentName);
   },
 
   // the linked parents of one card, without reading every account
   async listByIds(ids = []) {
-    const unique = [...new Set(ids.filter(Boolean))];
-    if (!unique.length) return [];
     const { db } = requireFirebaseClient();
-    const chunks = Array.from({ length: Math.ceil(unique.length / 10) }, (_, index) => unique.slice(index * 10, index * 10 + 10));
-    const snapshots = await Promise.all(chunks.map((chunk) => getDocs(query(collection(db, 'users'), where(documentId(), 'in', chunk)))));
-    return snapshots.flatMap((snapshot) => snapshot.docs).map((item) => normalizeParent(item.id, item.data())).filter(isPayerAccount);
+    const docs = await readUserDocs(db, ids);
+    return docs.map((item) => normalizeParent(item.id, item.data())).filter(isPayerAccount).sort(byParentName);
+  },
+
+  // „Lapsevanemad” for a teacher (2026-12-18): only the payer accounts linked to the given (own) cards — never the
+  // whole users collection; the rules let a teacher read just these accounts (firestore.rules match /users)
+  async listForStudents(students = []) {
+    return this.listByIds(students.flatMap((student) => parentIdsOf(student)));
   },
 
   async updateCrm(parent, patch, user) {

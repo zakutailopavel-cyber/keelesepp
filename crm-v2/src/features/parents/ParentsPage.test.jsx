@@ -157,8 +157,12 @@ describe('ParentsPage', () => {
 
   it('shows a teacher only parents linked to teacher-scoped students and no finance or admin actions', async () => {
     const data = repositories();
+    data.repository.listForStudents = vi.fn().mockResolvedValue(parents.filter((parent) => parent.id === 'parent-1'));
     renderPage({ uid: 'teacher-1', displayName: 'Õpetaja', roles: ['teacher'] }, data);
     expect(await screen.findByText('Mari Ema')).toBeInTheDocument();
+    // never every account: only the parents of the teacher's own cards (2026-12-18)
+    expect(data.repository.list).not.toHaveBeenCalled();
+    expect(data.repository.listForStudents).toHaveBeenCalledWith(students);
     expect(screen.queryByText('Teine Vanem')).not.toBeInTheDocument();
     expect(data.studentRepository.list).toHaveBeenCalledWith(expect.objectContaining({ scopeTeacherUid: 'teacher-1' }));
     expect(data.invoiceRepository.list).not.toHaveBeenCalled();

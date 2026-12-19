@@ -45,16 +45,15 @@ describe('KokkuvoteTab — full data (fictional learner)', () => {
     expect(document.querySelector('.kokkuvote-review').textContent).toMatch(/retsept/);
   });
 
-  it('„Enne tundi” opens the short card; „Vanema aruanne” shows the text with a copy button, nothing is sent', async () => {
+  it('„Järgmine tund” replaces „Enne tundi” on Profiil; „Vanema aruanne” shows the text with a copy button, nothing is sent', async () => {
     const writeText = vi.fn().mockResolvedValue();
     Object.defineProperty(globalThis.navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin repository={fx.repository} now={fx.now} />);
     await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
-    fireEvent.click(screen.getByRole('button', { name: /Enne tundi/ }));
-    const before = screen.getByRole('dialog');
-    expect(within(before).getByText('Kaks viga')).toBeInTheDocument();
-    expect(within(before).getAllByRole('listitem').length).toBeGreaterThan(0);
-    fireEvent.click(within(before).getByRole('button', { name: 'Sulge' }));
+    // owner OK 2026-12-18 (mockup 5): the goals and what to bring are on top; the old „Enne tundi” card is gone here
+    expect(screen.getByRole('region', { name: 'Järgmine tund' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Enne tundi/ })).toBeNull();
+    expect(screen.getByText(/^Rohkem: järgmised sammud/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Vanema aruanne' }));
     const parent = screen.getByRole('dialog');
     const text = parent.querySelector('.kokkuvote-parent__text').textContent;

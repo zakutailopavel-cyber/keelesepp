@@ -111,6 +111,7 @@ h2{font-size:60px;line-height:.98;font-weight:800;margin-bottom:16px}
 .tile{border:2px solid var(--ink);border-radius:28px;padding:28px;background:#fff;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
 .tile:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
 .tile h3{font-family:Onest,sans-serif;font-size:30px;line-height:1.02;letter-spacing:-.03em}
+.tile .new~h3{padding-right:64px}
 .tile p{color:var(--muted);font-size:15px}
 .tile .go{margin-top:auto;font-weight:700}
 .new{position:absolute;top:22px;right:22px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:5px 11px;transform:rotate(7deg)}
@@ -194,7 +195,7 @@ h2{font-size:60px;line-height:.98;font-weight:800;margin-bottom:16px}
 .pc.hot{background:var(--ink);color:#fff;transform:translateY(-12px);box-shadow:0 12px 0 var(--blue)}
 .pc .t{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .pc .p{font-family:Onest,sans-serif;font-size:54px;font-weight:800;letter-spacing:-.04em;line-height:1}
-.pc .p small{font-size:17px;font-weight:500;letter-spacing:0;color:var(--muted)}.pc.hot .p small{color:#b9bcc6}
+.pc .p small{white-space:nowrap;font-size:17px;font-weight:500;letter-spacing:0;color:var(--muted)}.pc.hot .p small{color:#b9bcc6}
 .pc ul{list-style:none;display:grid;gap:8px;font-size:15px;margin-bottom:10px}.pc li:before{content:"✓ ";color:var(--blue);font-weight:800}
 .pc .btn{margin-top:auto;align-self:flex-start}
 .pc.hot .btn-line{background:transparent;color:#fff;border-color:#fff}
@@ -614,3 +615,8 @@ html[lang=ru] .hero h1{margin-bottom:38px}
 #proovi-kohe,#proovi{scroll-margin-top:84px}
 @media(min-width:961px){.hero-c h1{font-size:clamp(44px,4.4vw,62px)}.hc-copy{padding:32px 36px}.hc-photos{min-height:0}.hc-teach small{line-height:1.35}.hc-teach{gap:10px;padding:18px}}
 .hero-c .wrap.hc-trywrap{display:block}
+
+/* 2026-12-18: chat demo in the hero, in place of the small picture and the teachers card (owner) */
+.hc-photos .hc-chat{position:relative;right:auto;bottom:auto;width:auto;margin:0;grid-row:span 2;display:flex;flex-direction:column;box-shadow:8px 8px 0 var(--blue)}
+.hc-photos .hc-chat .msgs{flex:1;max-height:none;min-height:180px}
+@media(max-width:960px){.hc-photos .hc-chat{grid-column:span 2;grid-row:auto;margin:0 8px 8px 0}.hc-photos .hc-chat .msgs{max-height:300px}}

@@ -87,6 +87,9 @@ export const ROUTE_ACCESS = Object.freeze({
   '/kuu-vordlus': ACCESS.ADMIN,
   // „Firma kuu” (owner 2026-12-04): the owner alone — the route needs admin, the page itself checks the owner's e-mail
   '/firma-kuu': ACCESS.ADMIN,
+  // the pedagogy pilot (owner OK 2026-12-18): the admin runs it; a rater's page is for staff (the rules check the set)
+  '/piloot': ACCESS.ADMIN,
+  '/pimehindamine': ACCESS.STAFF,
   '/ai/connect': ACCESS.ADMIN,
 });
 

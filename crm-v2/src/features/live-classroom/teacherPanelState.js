@@ -1,9 +1,11 @@
-import { BookOpen, ClipboardCheck, Languages, ListChecks, Target } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Languages, ListChecks, Target, Timer } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 // The state of the teacher's side panel in the lesson room (TeacherSidePanel.jsx): open / folded and the tab, kept in
 // this browser (a per-viewer convenience; a private window starts from the default).
 export const PANEL_TABS = Object.freeze([
+  // „Tund praegu” (mockup 1, 2026-12-17): the step of the lesson's own minute plan — only in lessons that have one
+  { id: 'now', label: 'Praegu', icon: Timer },
   { id: 'words', label: 'Sõnad', icon: Languages },
   { id: 'rules', label: 'Reeglid', icon: BookOpen },
   { id: 'plan', label: 'Plaan', icon: ListChecks },

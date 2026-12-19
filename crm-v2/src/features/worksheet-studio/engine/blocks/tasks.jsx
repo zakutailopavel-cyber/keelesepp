@@ -109,7 +109,7 @@ export const choice = {
                 const on = multi ? cur.includes(oi) : cur === oi;
                 const toggle = () => ctx.set(key, multi ? (on ? cur.filter((x) => x !== oi) : [...cur, oi]) : oi);
                 return (
-                  <button type="button" key={oi} className={`ws-opt ${on ? 'on' : ''} ${ctx.state(key) && on ? 'is-' + ctx.state(key) : ''}`} disabled={!ctx.interactive} onClick={toggle}>
+                  <button type="button" key={oi} className={`ws-opt ${on ? 'on' : ''} ${ctx.state(key) && on ? 'is-' + ctx.state(key) : ''}`} aria-pressed={on} disabled={!ctx.interactive} onClick={toggle}>
                     <span className={multi ? 'ws-box' : 'ws-dot'} /><Md text={opt.text} />
                   </button>
                 );
@@ -161,7 +161,7 @@ export const truefalse = {
         <div className="ws-tf-row" key={i}>
           <span>{(ctx.start || 0) + i + (ctx.numFrom ?? 1)}. <span data-edit={`statements.${i}.text`}><Md text={s.text} /></span></span>
           {['true', 'false'].map((v) => (
-            <button type="button" key={v} disabled={!ctx.interactive} className={`ws-tfbox ${ctx.get(`${i}`) === v ? 'on' : ''} ${ctx.get(`${i}`) === v && ctx.state(`${i}`) ? 'is-' + ctx.state(`${i}`) : ''}`} onClick={() => ctx.set(`${i}`, v)} aria-label={v === 'true' ? 'Õige' : 'Vale'} />
+            <button type="button" key={v} disabled={!ctx.interactive} className={`ws-tfbox ${ctx.get(`${i}`) === v ? 'on' : ''} ${ctx.get(`${i}`) === v && ctx.state(`${i}`) ? 'is-' + ctx.state(`${i}`) : ''}`} onClick={() => ctx.set(`${i}`, v)} aria-pressed={ctx.get(`${i}`) === v} aria-label={v === 'true' ? 'Õige' : 'Vale'} />
           ))}
         </div>
       ))}

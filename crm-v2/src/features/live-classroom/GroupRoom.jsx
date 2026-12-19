@@ -129,7 +129,6 @@ export default function GroupRoom({
   });
   // -- the teacher's lesson plan and the members' attendance (liveLessonPlans/{roomId}, staff-only) --
   const defaultSteps = useMemo(() => defaultPlanSteps({ minutes: 60 }), []);
-  const planState = useLessonPlan({ roomKey: roomId, kind: 'group', user, enabled: teacher, defaultSteps, ...(planService ? { service: planService } : {}) });
   const [presence, setPresence] = useState([]);
   useEffect(() => {
     if (!teacher || !service.subscribePresence) return undefined;
@@ -140,6 +139,11 @@ export default function GroupRoom({
     const seen = presence.find((item) => item.uid === member.studentUid);
     return { studentId: member.studentId, name: member.studentName, joinedAt: invitation?.respondedAt || null, online: Boolean(seen?.online) };
   });
+  // the clock starts by itself when the first member is in the room now (a fresh heartbeat — a closed tab can leave
+  // `online: true` behind; useGroupCall beats every 20 s)
+  const studentHere = (room?.members || []).some((member) => presence.some((item) => item.uid === member.studentUid && item.online
+    && Date.now() - (Date.parse(String(item.lastSeenIso || '')) || 0) < 90_000));
+  const planState = useLessonPlan({ roomKey: roomId, kind: 'group', user, enabled: teacher, defaultSteps, studentHere, ...(planService ? { service: planService } : {}) });
   const roomStart = timestampMillis(room?.createdAt) || 0;
   // recording (teacher): one recording per student — the teacher's microphone + that student's audio — on the
   // student's own invitation, so each student gets their own lesson analysis (consent from the student card)
