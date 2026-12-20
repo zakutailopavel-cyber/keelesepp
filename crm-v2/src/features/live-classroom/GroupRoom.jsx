@@ -1,11 +1,13 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { ArrowLeft, Columns2, LibraryBig, Rows2, MessageSquare, Mic, MicOff, MoreHorizontal, Phone, PhoneOff, Redo2, Send, Sparkles, Timer, Undo2, Users, Video, VideoOff, X } from 'lucide-react';
+import { ArrowLeft, Columns2, Drama, LibraryBig, Rows2, MessageSquare, Mic, MicOff, MoreHorizontal, Phone, PhoneOff, Redo2, Send, Sparkles, Timer, Undo2, Users, Video, VideoOff, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { holdReloads } from '../../app/staleBuild.js';
 import { CountdownBadge, CountdownControls } from './CountdownTimer.jsx';
 import { useCountdown } from './useCountdown.js';
 import { QuickPollCard, QuickPollPanel } from './QuickPoll.jsx';
 import { useQuickPoll } from './useQuickPoll.js';
+import Rollimang from './rollimang/Rollimang.jsx';
+import { useRollimang } from './rollimang/useRollimang.js';
 import { pageSelectionText } from '../board/selectionText.js';
 import { saveGroupBoardCopies } from './groupBoardCopies.js';
 import StudentBoard from '../board/StudentBoard.jsx';
@@ -89,7 +91,7 @@ function GroupChat({ messages, me, closed, onSend }) {
 export default function GroupRoom({
   roomId, role, user, onLeave, onEnd, turnInvitationId = '', service = liveGroupRoomsService, boardService = groupBoardService,
   library, callOptions = {}, recordings = [], myInvitation = null, recordingService, invitations = [], planService, countdownService, pollService, boardCopies,
-  momentsService, deviceCheck,
+  momentsService, deviceCheck, gameService,
 }) {
   const teacher = role === 'teacher';
   // no page reload during the lesson (staleBuild.js): it would drop the call
@@ -127,6 +129,14 @@ export default function GroupRoom({
     studentIdOf: (uid) => members.find((member) => member.studentUid === uid)?.studentId || '',
     ...(pollService ? { service: pollService } : {}),
   });
+  // „Rollimäng” (liveGames/{roomId}): Maffia over the board; a student's screen gets only his own role
+  const rm = useRollimang({ roomId, user, teacher, enabled: Boolean(room) && !closed, playerUids: room?.memberUids || [], timer, ...(gameService ? { service: gameService } : {}) });
+  const gameLive = Boolean(rm.game && !['off', 'setup'].includes(rm.game.phase));
+  const [gameOpen, setGameOpen] = useState(false);
+  // a student's game screen opens by itself at every new phase; „Tahvel” hides it until the next one
+  const [gameHiddenAt, setGameHiddenAt] = useState('');
+  const gamePhaseKey = rm.game ? `${rm.game.game}:${rm.game.round}:${rm.game.phase}` : '';
+  const gameShown = !closed && (teacher ? gameOpen : gameLive && gameHiddenAt !== gamePhaseKey);
   // -- the teacher's lesson plan and the members' attendance (liveLessonPlans/{roomId}, staff-only) --
   const defaultSteps = useMemo(() => defaultPlanSteps({ minutes: 60 }), []);
   const [presence, setPresence] = useState([]);
@@ -222,6 +232,8 @@ export default function GroupRoom({
           {!folded('chat') ? <button type="button" className={`lr-icon ${panel === 'chat' ? 'is-active' : ''}`} aria-label="Vestlus" title="Vestlus" onClick={() => setPanel(panel === 'chat' ? '' : 'chat')}><MessageSquare size={18} />{unread ? <span className="lr-badge">{unread}</span> : null}</button> : null}
           {teacher && !closed && !folded('timer') ? <button type="button" className={`lr-icon ${panel === 'timer' || timer.active ? 'is-active' : ''}`} aria-label="Taimer" title="Taimer" onClick={() => setPanel(panel === 'timer' ? '' : 'timer')}><Timer size={18} /></button> : null}
           {teacher && !closed && !folded('poll') ? <button type="button" className={`lr-icon ${panel === 'poll' || (quick.poll && quick.poll.status !== 'closed') ? 'is-active' : ''}`} aria-label="Kiirküsimus" title="Kiirküsimus" onClick={() => setPanel(panel === 'poll' ? '' : 'poll')}><Sparkles size={18} /></button> : null}
+          {teacher && !closed && !folded('game') ? <button type="button" className={`lr-icon ${gameOpen || gameLive ? 'is-active' : ''}`} aria-label="Rollimäng" title="Rollimäng (Maffia)" onClick={() => setGameOpen(!gameOpen)}><Drama size={18} /></button> : null}
+          {!teacher && !closed && gameLive && !gameShown ? <button type="button" className="lr-text-btn is-active" onClick={() => setGameHiddenAt('')}><Drama size={17} /><span className="lr-label">Mäng</span></button> : null}
           {teacher && !closed && !folded('materials') ? <button type="button" aria-label="Materjalid" title="Materjalid" className={`lr-text-btn ${panel === 'materials' ? 'is-active' : ''}`} onClick={() => setPanel(panel === 'materials' ? '' : 'materials')}><LibraryBig size={17} /><span className="lr-label">Materjalid</span></button> : null}
           {teacher && recordingCount ? <span className="lr-pill lr-rec" role="status"><span className="lr-rec__dot" aria-hidden="true" />Salvestan ({recordingCount})</span> : null}
           {teacher && recordingCount && transcriber.known && !transcriber.online ? <span className="lr-pill lr-rec is-off" title={transcriberLabel(transcriber)}>Mac ei transkribeeri</span> : null}
@@ -239,6 +251,7 @@ export default function GroupRoom({
           {teacher && folded('plan') ? <button type="button" role="menuitem" onClick={() => pick('plan')}>Tunniplaan ja kohalolu</button> : null}
           {teacher && !closed && folded('timer') ? <button type="button" role="menuitem" onClick={() => pick('timer')}><Timer size={16} aria-hidden="true" /> Taimer{timer.active ? ' · käib' : ''}</button> : null}
           {teacher && !closed && folded('poll') ? <button type="button" role="menuitem" onClick={() => pick('poll')}><Sparkles size={16} aria-hidden="true" /> Kiirküsimus</button> : null}
+          {teacher && !closed && folded('game') ? <button type="button" role="menuitem" onClick={() => { setMenu(false); setGameOpen(!gameOpen); }}><Drama size={16} aria-hidden="true" /> Rollimäng</button> : null}
           {teacher && !closed && folded('materials') ? <button type="button" role="menuitem" onClick={() => pick('materials')}><LibraryBig size={16} aria-hidden="true" /> Materjalid</button> : null}
         </div> : null}
       </header>
@@ -264,6 +277,7 @@ export default function GroupRoom({
             {teacher && !closed ? <GroupLessonHints members={hintMembers} user={user} {...(recordingService ? { service: recordingService } : {})} /> : null}
           </div>
           {!teacher && !closed ? <QuickPollCard quick={quick} timer={timer} /> : null}
+          {gameShown ? <Rollimang rm={rm} teacher={teacher} user={user} room={room} timer={timer} onHide={() => (teacher ? setGameOpen(false) : setGameHiddenAt(gamePhaseKey))} /> : null}
         </main>
         <FloatingLayer inset={{ ...FLOAT_INSET, right: panel && globalThis.innerWidth > 760 ? 362 : 0 }}>
           <FloatingWindow key={orientation} id={`group-${orientation}`} label="Grupi video" heightFor={heightFor} presets={presets}
