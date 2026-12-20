@@ -65,13 +65,21 @@ analüüsib nende abil oma tunde. Kutsestandard: B.3.1, B.3.2.
 | ped-006 | Õpiväljundid, kooskõla ja õppimist toetav tagasiside (Bloomi taksonoomia, konstruktiivne kooskõla, tagurpidi kavandamine, kujundav hindamine, Hattie & Timperley, CEFR-i kirjeldajad, ise- ja kaaslasehindamine, valiidsus) |
 | ped-007 | Mooduli 1 eksam |
 
-### Moodul 2. Teise keele omandamise teooriad (*second language acquisition*, SLA)
+### Moodul 2. Teise keele omandamise teooriad (*second language acquisition*, SLA) (valmis)
 
 **Õpiväljund:** selgitab peamisi SLA teooriaid ja uurimistulemusi ning hindab nende tähendust ET2 tunni jaoks. B.3.2.
-Tunnid: 1) SLA kui uurimisvaldkond, vahekeel (Selinker), arengujärjestused; 2) sisend ja märkamine (Krashen, Schmidt,
-VanPatten); 3) interaktsioon ja väljund (Long, Swain), tähendusläbirääkimine; 4) eksplitsiitne ja implitsiitne teadmine,
-liidese küsimus (DeKeyser, N. Ellis), vormile keskendumine; 5) individuaalsed erinevused: vanus, keeleandekus, strateegiad;
-6) mitmekeelsus, transfeer ja ülekeelsus (*translanguaging*) Eesti koolis. Eksam ped-014.
+
+| ID | Teema |
+|---|---|
+| ped-008 | SLA kui uurimisvaldkond, vahekeel ja arengujärjestused (Corderi veaanalüüs, Selinkeri viis protsessi, kivistumine ja stabiliseerumine, varieeruvus, morfeemiuuringud, Goldschneider & DeKeyser, eituse ja küsimuse etapid, töödeldavuse teooria ja õpetatavuse hüpotees, EVKK, U-kujuline areng, võrdlusviga, sotsiaalne pööre) |
+| ped-009 | Sisend ja märkamine (sisend ja vastuvõtt, Krasheni viis hüpoteesi ja nende kriitika, Schmidti märkamise hüpotees, Tomlin & Villa, N. Ellise õpitud tähelepanu, VanPatteni sisendi töötlemine ja töötlemisõpetus, struktureeritud sisend, sisendi rõhutamine, õpetajakõne ja laiendatud lugemine) |
+| ped-010 | Interaktsioon ja väljund (Longi interaktsiooni hüpotees 1983/1996, tähendusläbirääkimine, Varonis & Gass, Pica jt ülesandetüübid, Foster, ülesande hädavajalikkus, Swaini väljundi hüpotees ja kolm funktsiooni, keelelised episoodid, ühine rekonstrueerimine, ümbersõnastused ja õhutused, individuaal- ja veebitund, CEFR-i interaktsioon) |
+| ped-011 | Eksplitsiitne ja implitsiitne teadmine (R. Ellise mõõtmine, automatiseerunud eksplitsiitne teadmine, liidese kolm seisukohta, FonF/FonFs ja vormile keskendumise liigid, Norris & Ortega, Spada & Tomita, Goo jt, harjutamine ja ülekanduv töötlemine, pedagoogiline reegel) |
+| ped-012 | Individuaalsed erinevused (kriitilise perioodi hüpotees, kiirus ja lõpptase, vanuseuuringud kuni Hartshorne jt 2018, kooliõpe ja Muñoz, hääldus ja Flege, keeleandekus Carroll/Skehan/LLAMA, töömälu, õpistrateegiad Oxford ja O’Malley & Chamot, kriitika ja eneseregulatsioon, õppimisstiilid ja isiksus) |
+| ped-013 | Mitmekeelsus, transfeer ja ülekeelsus Eesti koolis (Grosjean, Cooki mitmikpädevus, CEFR-i mitmekeelne pädevus, keelteülene mõju, psühhotüpoloogia, vene–eesti positiivne ja negatiivne transfeer, Cumminsi vastastikune sõltuvus ja BICS/CALP, ülekeelsus, pedagoogiline ja jätkusuutlik ülekeelsus, eestikeelsele õppele üleminek 2024–2030) |
+| ped-014 | Mooduli 2 eksam (juhtum „Minu kodu”, test 57 punkti, essee õppija keele arengust) |
+
+Märkus järgmistele agentidele: keeleveana märgitud näide kirjutatakse märgiga `∗` (U+2217), mitte `*` — lehe märgistuses muudab kaks `*` samas lõigus teksti kaldkirjaks ja märk kaob (moodulis 1 kasutatakse veel `*`).
 
 ### Moodul 3. Eesti keele struktuur õpetaja vaates
 
