@@ -7,7 +7,7 @@ import { liveLessonInvitationsService } from './liveLessonInvitations.js';
 // student gets a normal invitation whose roomKey is the room id (so the usual invitation window and accept flow
 // work); the call is a WebRTC mesh with signals addressed from one participant to another; the group board lives in
 // `groupBoards/{roomId}`.
-export const MAX_GROUP_STUDENTS = 4;
+export const MAX_GROUP_STUDENTS = 8;
 const clean = (value) => String(value ?? '').trim();
 
 export const liveGroupRoomsService = {
