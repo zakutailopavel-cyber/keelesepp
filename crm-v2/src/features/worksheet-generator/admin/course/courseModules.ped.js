@@ -2,5 +2,6 @@
 // course for the teacher of Estonian as a second language, in Estonian (docs/PEDAGOOGIKA_KURSUS.md). Nobody is assigned
 // automatically: only a card that names it in `extraCourses` sees it in „Minu kursus” (self-study/selfStudyModel.js).
 import * as pedM01 from './ped/module01.js';
+import * as pedM04 from './ped/module04.js';
 
-export const MODULES = [pedM01];
+export const MODULES = [pedM01, pedM04];
