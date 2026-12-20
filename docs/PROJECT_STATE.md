@@ -1,6 +1,6 @@
-## 2026-12-21 — Tahvel: mitme objekti valik, joondamine, grupi suurus, kontekstimenüü (agent/board-selection)
+## 2026-12-21 — Tahvel: mitme objekti valik, joondamine, grupi suurus, kontekstimenüü (agent/board-selection, PR #1879)
 
-- **Main:** `899101e` (21.12.2026, #1875 ühendatud). **Haru:** `agent/board-selection`, draft-PR `main` vastu; ühendamata,
+- **Main:** `899101e` (21.12.2026, #1875 ühendatud). **Haru:** `agent/board-selection`, draft-PR #1879 `main` vastu; ühendamata,
   deploy'ta. Tahvli auditi (`printimiseks/tahvel-audit/AUDIT.md`) samm A3 + P2. `firestore.rules`, `storage.rules`,
   `functions/` puutumata, uusi välju pole.
 - **Tehtud:** Cmd/Ctrl+A valib kõik (ainult kui klahv on tahvli oma), Esc tühistab; nooled nihutavad 1 / Shift 10
