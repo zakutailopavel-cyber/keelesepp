@@ -1,6 +1,6 @@
 ## 2026-12-21 — Grupitund kihtides: Tund (rühma maatriks + ühine viga) / ⋯ Rohkem / Lõpeta tund (agent/group-room-layers)
 
-- **Main:** `d8c3516` (21.12.2026, pärast #1874). **Haru:** `agent/group-room-layers`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Main:** `d8c3516` (21.12.2026, pärast #1874). **Haru:** `agent/group-room-layers`, draft-PR #1883 `main` vastu; ühendamata, deploy'ta.
 - **Eesmärk:** omanik 21.12.2026 „да, слои и для групповых уроков” — #1867 kolm kihti ka grupitunnis (makett C
   `printimiseks/max-vaade-makett/1-tund.png`).
 - **Tehtud:** grupitunnil on nüüd tööleht: „⋯ Rohkem → Tööleht kõigile” määrab õppekava lehe igale liikmele (sama
