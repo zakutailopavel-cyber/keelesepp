@@ -365,3 +365,129 @@ describe('Punker — „Välismaailma käigud” and the absurd deck on one shar
   });
 });
 
+
+describe('Punker — „Dünaamika”: the teacher\'s client moves the round on by itself (owner 2026-12-20)', () => {
+  let service;
+  let stamp = 100;
+  beforeEach(() => { service = memoryGameService(); vi.spyOn(Math, 'random').mockReturnValue(0.999); });
+  afterEach(() => { vi.restoreAllMocks(); });
+  const doc = () => service.docs.get('liveGames/room1');
+  const cards = () => service.docs.get('liveGames/room1/key/state').cards;
+  const update = async (patch) => { await act(async () => { await service.update('room1', patch); }); };
+  const start = vi.fn();
+  // the room's countdown as useCountdown gives it: running with time left, or just ended (a new timer each time)
+  const running = (ms = 20_000) => ({ actions: { start, stop: vi.fn() }, active: true, running: true, expired: false, remainingMs: ms, countdown: { label: 'Rollimäng', running: true, updatedAt: stamp } });
+  const ended = () => { stamp += 1; return { ...running(0), expired: true, countdown: { label: 'Rollimäng', running: true, updatedAt: stamp } }; };
+  function Clocked({ uid, clock, teacher = false }) {
+    const user = { uid, displayName: uid };
+    const rm = useRollimang({ roomId: 'room1', user, teacher, playerUids: room.memberUids, timer: clock, service });
+    return <div data-testid={`seat-${uid}`}><Rollimang rm={rm} teacher={teacher} user={user} room={room} timer={clock} onHide={() => {}} /></div>;
+  }
+  const table = (clock) => <><Clocked uid="t" teacher clock={clock} />{MEMBERS.map((member) => <Clocked key={member.studentUid} uid={member.studentUid} clock={clock} />)}</>;
+  async function begin(clock = running()) {
+    start.mockClear();
+    const view = render(table(clock));
+    await click(seat('t').getByRole('button', { name: /Punker/ }));
+    await click(seat('t').getByRole('button', { name: /Läänemeri tõusis/ }));
+    await click(seat('t').getByRole('button', { name: /Jaga kaardid ja alusta/ }));
+    return { tick: async (next) => { await act(async () => { view.rerender(table(next)); }); } };
+  }
+  const wait = (ms) => act(() => new Promise((resolve) => { globalThis.setTimeout(resolve, ms); }));
+
+  it('„Ava kaart” starts with a 1-minute timer and closes itself 3 s after everyone has opened', async () => {
+    await begin();
+    expect(start).toHaveBeenCalledWith(60_000, 'Rollimäng');
+    expect(seat('t').getByRole('button', { name: /Automaatne · sees/ })).toBeTruthy();
+    // 4 players: 20 s of „Ava kaart” left + 4 speeches + „Arutelu” + the vote ≈ 8 min
+    expect(seat('t').getByText(/Ava kaart · voor 1\/2 · ~8 min/)).toBeTruthy();
+    for (const member of MEMBERS) {
+      await click(seat(member.studentUid).getByRole('button', { name: /Amet/ }));
+      await click(seat(member.studentUid).getByRole('button', { name: /Ava kaart: Amet/ }));
+    }
+    expect(doc().phase).toBe('open');
+    await wait(3300);
+    expect(doc()).toMatchObject({ phase: 'speak', speaker: 0 });
+    expect(start).toHaveBeenLastCalledWith(60_000, 'Rollimäng');
+  }, 10_000);
+
+  it('the speaker\'s time ends → the next one; after the last → „Arutelu”; its end → „Hääletus”; all voted → closed', async () => {
+    const { tick } = await begin();
+    await update({ ...doc(), phase: 'speak', queue: ['u1', 'u2', 'u3', 'u4'], speaker: 0, opened: Object.fromEntries(MEMBERS.map((m) => [m.studentUid, { amet: cards()[m.studentUid].amet }])) });
+    // Boris waits: who speaks before him, and a ready start from his profession
+    expect(seat('u3').getByText(/Valmistu: järgmisena räägib Boris, siis sina\./)).toBeTruthy();
+    expect(seat('u2').getByText('⏳ Valmistu: sina räägid järgmisena!')).toBeTruthy();
+    expect(seat('u2').getByText(/Valmis algus: „Ma olen /)).toBeTruthy();
+    // a still running timer does nothing; „+30 s” adds to it
+    await tick(running(12_000));
+    expect(doc().speaker).toBe(0);
+    await click(seat('t').getByRole('button', { name: '+30 s' }));
+    expect(start).toHaveBeenLastCalledWith(42_000, 'Rollimäng');
+    // the time is over: the next speaker, once (the same ended timer never moves it twice)
+    await tick(ended());
+    expect(doc().speaker).toBe(1);
+    await tick({ ...running(0), expired: true, countdown: { label: 'Rollimäng', running: true, updatedAt: stamp } });
+    expect(doc().speaker).toBe(1);
+    await tick(ended());
+    await tick(ended());
+    expect(doc().speaker).toBe(3);
+    await tick(ended());
+    expect(doc().phase).toBe('talk');
+    expect(start).toHaveBeenLastCalledWith(180_000, 'Rollimäng');
+    await tick(ended());
+    expect(doc().phase).toBe('vote');
+    expect(start).toHaveBeenLastCalledWith(60_000, 'Rollimäng');
+    await tick(running(40_000));
+    for (const [uid, name] of [['u1', 'Dima'], ['u2', 'Dima'], ['u3', 'Dima'], ['u4', 'Anna']]) await click(seat(uid).getAllByRole('button', { name: new RegExp(name) })[0]);
+    expect(doc().result).toBeNull();
+    await wait(3300);
+    expect(doc().result).toMatchObject({ outUid: 'u4' });
+  }, 10_000);
+
+  it('„⚡ Automaatne · väljas”: an ended timer moves nothing (the teacher clicks himself)', async () => {
+    const { tick } = await begin();
+    await click(seat('t').getByRole('button', { name: /Automaatne · sees/ }));
+    expect(seat('t').getByRole('button', { name: /Automaatne · väljas/ })).toBeTruthy();
+    await update({ ...doc(), phase: 'talk' });
+    await tick(ended());
+    expect(doc().phase).toBe('talk');
+    await click(seat('t').getByRole('button', { name: /Automaatne · väljas/ }));
+  });
+
+  it('a world move holds the round; its end closes it and the speaker\'s paused time comes back', async () => {
+    const { tick } = await begin();
+    await update({ round: 2, phase: 'speak', alive: ['u2', 'u3', 'u4'], opened: { u1: cards().u1 }, queue: ['u2', 'u3', 'u4', 'u1'], speaker: 0 });
+    await tick(running(25_000));
+    await click(seat('u1').getByRole('button', { name: /Kuulujutt/ }));
+    await click(within(seat('u1').getByRole('group', { name: 'Kellele?' })).getByRole('button', { name: 'Kati' }));
+    await click(seat('u1').getByRole('button', { name: /Saada õpetajale: Kuulujutt/ }));
+    await click(seat('t').getByRole('button', { name: '▶ Käivita' }));
+    expect(start).toHaveBeenLastCalledWith(30_000, 'Rollimäng');
+    expect(seat('t').getByText(/Ootab, kuni välismaailma käik lõpeb/)).toBeTruthy();
+    // the rumour's 30 s are over: it closes itself, Boris still speaks with his 25 s back
+    await tick(ended());
+    expect(doc().wm).toBeNull();
+    expect(doc().speaker).toBe(0);
+    expect(start).toHaveBeenLastCalledWith(25_000, 'Rollimäng');
+  });
+
+  it('a phone buzzes when it is his turn and when a world move appears', async () => {
+    const vibrate = vi.fn();
+    Object.defineProperty(globalThis.navigator, 'vibrate', { value: vibrate, configurable: true });
+    await begin();
+    expect(vibrate).not.toHaveBeenCalled();
+    await update({ ...doc(), phase: 'speak', queue: ['u1', 'u2', 'u3', 'u4'], speaker: 0 });
+    // u1 (his turn) — and nobody else
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    await update({ speaker: 1 });
+    expect(vibrate).toHaveBeenCalledTimes(2);
+    delete globalThis.navigator.vibrate;
+  });
+
+  it('a player back in the bunker with every card open is done in „Ava kaart” (nobody waits for him)', async () => {
+    await begin();
+    await update({ round: 2, phase: 'open', opened: { u1: cards().u1 }, turn: { u2: 2, u3: 2 } });
+    expect(seat('u1').getByText(/Kõik sinu kaardid on avatud/)).toBeTruthy();
+    expect(seat('t').getByText(/Ootan: Dima/)).toBeTruthy();
+    expect(seat('t').queryByText(/Ootan: Anna/)).toBeNull();
+  });
+});

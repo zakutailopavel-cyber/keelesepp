@@ -7,12 +7,17 @@ import {
 import { DEFAULT_SCENARIO, scenarioOf } from './scenarios.js';
 import { PUNKER_ID, worldMoveOf } from './punkerData.js';
 import {
-  TALK_MS, applyOpens, breakCard, closeKnock, closePunkerVote, closeWorldMove, dealCards, endPunker, fateCount, isPunker, jointVote,
+  applyOpens, breakCard, closeKnock, closePunkerVote, closeWorldMove, dealCards, endPunker, fateCount, isPunker, jointVote,
   nextPunkerRound, pickSetting, punkerError, sabotageResult, sendEvent, startPunker, startWorldMove, swapOut, toPunkerVote, toSpeak, toTalk,
-  wmAnswers, wmReplyId, wmStep, worldPicks,
+  wmAnswers, wmCanStart, wmReplyId, wmStep, worldPicks,
 } from './punker.js';
+import { AUTO_KEY, EXTRA_MS, OPEN_MS, REVOTE_MS, TALK_MS, VOTE_MS, autoStep, punkerSpeakMs, wmHolds } from './punkerTempo.js';
 
+// one step of the game (phase, round, speaker): a paused phase timer comes back only to the same step
+const phaseMark = (game) => `${game?.round}:${game?.phase}:${game?.speaker}`;
 const quietly = (start) => { try { return start(); } catch { return () => {}; } };
+const readAuto = () => { try { return globalThis.localStorage?.getItem(AUTO_KEY) !== '0'; } catch { return true; } };
+const saveAuto = (on) => { try { globalThis.localStorage?.setItem(AUTO_KEY, on ? '1' : '0'); } catch { /* private mode */ } };
 
 /**
  * The room's „Rollimäng” (rollimang.js). Everyone follows the public game doc; a student also only his own role and
@@ -30,6 +35,8 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [override, setOverride] = useState('');
+  // Punker „⚡ Automaatne” (the teacher's client moves the round on when a timer ends or everyone is done)
+  const [auto, setAutoState] = useState(readAuto);
 
   useEffect(() => (on ? quietly(() => service.subscribe(roomId, setGame, () => setGame(null))) : undefined), [on, roomId, service]);
   useEffect(() => (on && teacher && game ? quietly(() => service.subscribeKey(roomId, setKey, () => setKey(null))) : undefined), [on, teacher, roomId, service, Boolean(game)]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -50,6 +57,8 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
 
   // --- the host's side effects (teacher) ---
   const written = useRef({});
+  const latest = useRef(null); // the newest actions (for the timed automatic step)
+  const paused = useRef(null); // { mark, ms }: the phase's time left while a world move runs
   // the komissar's check: as soon as he chooses, the answer appears on his own card
   useEffect(() => {
     if (!teacher || !night?.checked || !game || !key) return;
@@ -113,6 +122,14 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
 
   const startTimer = (ms) => timer?.actions?.start?.(ms, TIMER_LABEL);
   const stopTimer = () => { if (timer?.active && timer.countdown?.label === TIMER_LABEL) timer.actions?.stop?.(); };
+  // Punker: the speech of `who` (60 s in round 1, 45 s later, the outside world 30 s; Maffia: rollimang.js)
+  const speechMs = (who) => (punker ? punkerSpeakMs(game, who) : speakMs(game, who));
+  // the room timer of this game: its end is used for ONE automatic step (`used` = its updatedAt), and a click that moves
+  // the game on uses it up too — so a late snapshot of an old, ended timer never moves the game twice
+  const ours = timer?.countdown?.label === TIMER_LABEL ? timer.countdown : null;
+  const [spent, setSpent] = useState(0);
+  const spendTimer = () => { if (ours) setSpent(ours.updatedAt); };
+  const expired = Boolean(ours && timer?.expired && ours.updatedAt !== spent);
 
   const uids = playerUids.join('|');
   const actionsApi = {
@@ -126,8 +143,10 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
         const dealt = dealCards(players, Math.random, setting.deck);
         const next = startPunker({ roomId, teacherUid: uid, playerUids: players, ...setting, gameNo: (game?.game || 0) + 1 });
         written.current = {};
-        stopTimer();
-        return run(() => service.start(roomId, { game: next, roles: Object.fromEntries(players.map((item) => [item, 'punker'])), cards: dealt, user }), 'Mängu ei saanud alustada.');
+        return run(async () => {
+          await service.start(roomId, { game: next, roles: Object.fromEntries(players.map((item) => [item, 'punker'])), cards: dealt, user });
+          startTimer(OPEN_MS);
+        }, 'Mängu ei saanud alustada.');
       }
       const deck = plan || defaultPlan(players.length);
       const problem = planError(deck, players.length);
@@ -154,38 +173,52 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
       if (patch.queue.length) startTimer(speakMs(game, patch.queue[0]));
     }, 'Päeva ei saanud alustada.'),
     next: () => run(async () => {
+      spendTimer();
       const patch = nextSpeaker(game);
       await service.update(roomId, patch);
       const who = game.queue[patch.speaker];
-      if (who) startTimer(speakMs(game, who)); else stopTimer();
+      if (who) startTimer(speechMs(who)); else stopTimer();
     }, 'Järgmist kõnelejat ei saanud valida.'),
     vote: () => run(async () => { await service.update(roomId, toVote()); stopTimer(); }, 'Hääletust ei saanud alustada.'),
-    closeVote: () => run(() => service.update(roomId, punker ? closePunkerVote(game, cards, votes, joint) : closeVote(game, roles, votes)), 'Hääletust ei saanud lõpetada.'),
+    closeVote: () => run(async () => {
+      spendTimer();
+      const patch = punker ? closePunkerVote(game, cards, votes, joint) : closeVote(game, roles, votes);
+      await service.update(roomId, patch);
+      if (!punker) return;
+      if (patch.phase === 'revote') startTimer(REVOTE_MS); else stopTimer();
+    }, 'Hääletust ei saanud lõpetada.'),
     // Punker
     speak: () => run(async () => {
+      spendTimer();
       const patch = toSpeak(game, cards);
       await service.update(roomId, patch);
-      if (patch.queue.length) startTimer(speakMs(game, patch.queue[0]));
+      if (patch.queue.length) startTimer(speechMs(patch.queue[0]));
     }, 'Kõnet ei saanud alustada.'),
-    talk: () => run(async () => { await service.update(roomId, toTalk()); startTimer(TALK_MS); }, 'Arutelu ei saanud alustada.'),
-    punkerVote: () => run(async () => { await service.update(roomId, toPunkerVote()); stopTimer(); }, 'Hääletust ei saanud alustada.'),
-    nextRound: () => run(async () => { await service.update(roomId, nextPunkerRound(game)); stopTimer(); }, 'Uut vooru ei saanud alustada.'),
+    talk: () => run(async () => { spendTimer(); await service.update(roomId, toTalk()); startTimer(TALK_MS); }, 'Arutelu ei saanud alustada.'),
+    punkerVote: () => run(async () => { spendTimer(); await service.update(roomId, toPunkerVote()); startTimer(VOTE_MS); }, 'Hääletust ei saanud alustada.'),
+    nextRound: () => run(async () => { await service.update(roomId, nextPunkerRound(game)); startTimer(OPEN_MS); }, 'Uut vooru ei saanud alustada.'),
+    // „+30 s” for the running step (the speaker, „Arutelu”, „Ava kaart”, the vote, a world move)
+    more: () => (ours ? startTimer((timer.remainingMs || 0) + EXTRA_MS) : startTimer(EXTRA_MS)),
+    setAuto: (on) => { saveAuto(on); setAutoState(Boolean(on)); },
     endPunker: () => run(async () => { await service.update(roomId, endPunker(game, cards)); stopTimer(); }, 'Mängu ei saanud lõpetada.'),
     event: (id) => run(() => service.update(roomId, sendEvent(game, id)), 'Sündmust ei saanud saata.'),
     news: () => startTimer(JOURNALIST_MS),
     // „Välismaailma käigud” (teacher): start a pick on everyone's screen, its steps, close it
     worldMove: (pick) => run(async () => {
+      // the phase's time left waits while the move runs, and comes back when it is over (see the effect below)
+      if (!paused.current) paused.current = { mark: phaseMark(game), ms: ours && !wmHolds(game) ? Math.max(15_000, timer.remainingMs || 0) : 0 };
+      spendTimer();
       await service.update(roomId, startWorldMove(game, pick));
       const ms = worldMoveOf(pick.kind)?.ms;
       if (ms) startTimer(ms);
     }, 'Käiku ei saanud käivitada.'),
-    knockVote: () => run(async () => { await service.update(roomId, wmStep(game, 'vote')); stopTimer(); }, 'Hääletust ei saanud alustada.'),
-    closeKnock: () => run(() => service.update(roomId, closeKnock(game)), 'Hääletust ei saanud lõpetada.'),
-    swapOut: (outUid) => run(() => service.update(roomId, swapOut(game, cards, outUid)), 'Vahetust ei saanud teha.'),
-    sabotage: (solved) => run(async () => { await service.update(roomId, sabotageResult(game, solved)); stopTimer(); }, 'Tulemust ei saanud salvestada.'),
-    breakCard: (uid, kind) => run(() => service.update(roomId, breakCard(game, uid, kind)), 'Kaarti ei saanud märkida.'),
-    revealFake: () => run(() => service.update(roomId, wmStep(game, 'reveal')), 'Ei saanud avada.'),
-    closeWorldMove: () => run(async () => { await service.update(roomId, closeWorldMove()); stopTimer(); }, 'Käiku ei saanud lõpetada.'),
+    knockVote: () => run(async () => { spendTimer(); await service.update(roomId, wmStep(game, 'vote')); stopTimer(); }, 'Hääletust ei saanud alustada.'),
+    closeKnock: () => run(() => { spendTimer(); return service.update(roomId, closeKnock(game)); }, 'Hääletust ei saanud lõpetada.'),
+    swapOut: (outUid) => run(() => { spendTimer(); return service.update(roomId, swapOut(game, cards, outUid)); }, 'Vahetust ei saanud teha.'),
+    sabotage: (solved) => run(async () => { spendTimer(); await service.update(roomId, sabotageResult(game, solved)); stopTimer(); }, 'Tulemust ei saanud salvestada.'),
+    breakCard: (uid, kind) => run(() => { spendTimer(); return service.update(roomId, breakCard(game, uid, kind)); }, 'Kaarti ei saanud märkida.'),
+    revealFake: () => run(() => { spendTimer(); return service.update(roomId, wmStep(game, 'reveal')); }, 'Ei saanud avada.'),
+    closeWorldMove: () => run(async () => { spendTimer(); await service.update(roomId, closeWorldMove()); }, 'Käiku ei saanud lõpetada.'),
     night: () => run(async () => { await service.update(roomId, toNight(game)); stopTimer(); }, 'Ööd ei saanud alustada.'),
     showRules: (show) => run(() => service.update(roomId, { showRules: Boolean(show) }), 'Reegleid ei saanud näidata.'),
     note: (kind, text) => run(() => service.updateKey(roomId, { notes: addNote(key?.notes || [], { kind, text, round: game?.round || 0 }) }), 'Märget ei saanud salvestada.'),
@@ -204,6 +237,34 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
     fate: (answer) => run(() => service.act(roomId, { uid, game: game.game, round: game.round, phase: 'fate', target: answer }), 'Häält ei saanud saata.'),
   };
 
+  // --- Punker „⚡ Automaatne” (teacher; punkerTempo.js autoStep): the next speaker, „Arutelu”, „Hääletus”, the close ---
+  useEffect(() => { latest.current = actionsApi; });
+  const voted = teacher && punker && game && voteOpen(game) ? Object.keys(votes).length : 0;
+  const plan = teacher && punker && auto && !busy ? autoStep(game, { expired, voted }) : { step: '', delay: 0 };
+  const planMark = plan.step && game ? `${game.game}:${phaseMark(game)}:${wmReplyId(game.wm)}:${plan.step}:${expired ? ours.updatedAt : voted}` : '';
+  useEffect(() => {
+    if (!planMark || written.current.auto === planMark) return undefined;
+    const go = () => {
+      if (written.current.auto === planMark) return;
+      written.current.auto = planMark;
+      const act = latest.current;
+      ({ speak: act.speak, next: act.next, talk: act.talk, vote: act.punkerVote, close: act.closeVote, closeWm: act.closeWorldMove, knockVote: act.knockVote })[plan.step]?.();
+    };
+    if (!plan.delay) { go(); return undefined; }
+    const id = globalThis.setTimeout(go, plan.delay);
+    return () => globalThis.clearTimeout(id);
+  }, [planMark]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a world move is over (closed or finished): the phase's paused time comes back (the same phase and speaker), or the
+  // move's own timer stops — its end must not move the round on
+  useEffect(() => {
+    const saved = paused.current;
+    if (!teacher || !punker || !saved || !game || wmHolds(game) || busy) return;
+    paused.current = null;
+    if (saved.mark !== phaseMark(game)) return;
+    spendTimer();
+    if (saved.ms && wmCanStart(game)) startTimer(saved.ms); else stopTimer();
+  });
+
   const mine = myRole && game && myRole.game === game.game ? myRole : null;
   const myMove = myAction && game && myAction.game === game.game && myAction.round === game.round && myAction.phase === game.phase ? myAction.target : '';
   const myText = myMove ? myAction.text : '';
@@ -213,7 +274,7 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
   const myJoint = thisRound && myAction.phase === 'joint' && myAction.item === game.phase ? myAction.target : '';
   const myReply = myAction?.reply && game?.wm && myAction.reply.id === wmReplyId(game.wm) ? myAction.reply.answer : '';
   return {
-    game, scenario, roles, cards, myCards: mine?.cards || {}, myText, myFate, myPick, myJoint, myReply, picks, joint, night, votes, notes: key?.notes || [], checks: key?.checks || [], myRole: mine, myMove, override,
+    game, scenario, roles, cards, auto, autoPlan: plan.step, myCards: mine?.cards || {}, myText, myFate, myPick, myJoint, myReply, picks, joint, night, votes, notes: key?.notes || [], checks: key?.checks || [], myRole: mine, myMove, override,
     error, busy, actions: actionsApi, clearError: () => setError(''),
   };
 }

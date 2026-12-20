@@ -1,3 +1,35 @@
+## 2026-12-20 — Punker: dünaamika + täismängu kontroll 7 brauseris (agent/punker-dynamic)
+
+- **Main:** `eb8cf21` (20.12.2026, sisaldab #1860). **Haru:** `agent/punker-dynamic`, PR `main` vastu (vt GitHub), ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026):** „kontrolli, et kõik töötab ja mäng oleks dünaamiline”: voor ≤ 10–12 min, õpetajal vähe
+  klikke, igaühel alati tegevus.
+- **Kontroll (emulaatorid, ilma videota):** `rollimang-group` e2e — õpetaja + 6 õpilast: terve Maffia (regressioon), Punker 1
+  (Tavaline pakk, käsitsi: kuulujutt, altkäemaks, sabotaaž „Ei lahendatud” → katkine kaart, sündmus, viik → uus hääletus,
+  Punkri saatus) ja **uus Punker 2** (Absurdne pakk, ⚡ Automaatne: automaatne 1. voor, „+30 s”, Koputus → tagasi + vahetus,
+  Vale uudis, Ühine hääl → viik → uus hääletus, sabotaaž lahendatud, saatus). Faas kõigil 6-l, väljas olija näeb kohe
+  oma nuppe, midagi ei jäänud rippuma.
+- **Leitud ja parandatud vead:** (1) Koputusega tagasi tulnud mängijal on kõik kaardid avatud → järgmises voorus „Vali üks
+  kaart” ilma valikuta ja õpetaja „Ootan: …” ootas teda lõputult; nüüd loetakse ta valmis (`openDone`), telefonis „Kõik sinu
+  kaardid on avatud”. (2) Õpetaja paneelis „valib …” väljas olijal, kelle käik oli juba käivitatud, aga ühine hääl kirjutas
+  `actions`-doki üle → „✓ käik tehtud”. (3) Valitud vastus sinisel „Sinu käik” kaardil oli nähtamatu (CSS).
+- **Dünaamika (uus `rollimang/punkerTempo.js`):** ⚡ Automaatne (vaikimisi sees, lüliti paneelis): Ava kaart sulgub, kui kõik
+  avasid (3 s) või 60 s; kõneleja aeg täis → järgmine, viimase järel Arutelu; Arutelu 3 min täis → Hääletus (60 s; uus
+  hääletus 45 s); kõik hääletasid → tulemus (Ühise hääle voorus ainult aja lõpus). „+30 s”. Välismaailma käik peatab faasi
+  taimeri ja see tuleb tagasi; Kuulujutt/Altkäemaks sulguvad 30 s järel, Koputuse kõne järel algab hääletus. Kõned 1. voorus
+  60 s, hiljem 45 s. Telefon: vibratsioon + piiks (sinu kord, uus käik), „⏳ Valmistu: järgmisena räägib X, siis sina” +
+  valmis algus „Ma olen <amet>. Kuna ma oskan …”, leht kerib selle juurde; „voor 2/3 · ~8 min”.
+- **Numbrid (6 mängijat):** õpetaja klikid voorus 11–12 → 1 („Järgmine voor”, + käigud); 1. voor ≈ 12–13 → ≤ 11 min,
+  2.–3. voor ≈ 13–14 → ≈ 10½–11 min koos käikudega. Tabel: `docs/ROLLIMANG.md` § Dünaamika.
+- **Failid:** `rollimang/{punkerTempo,punkerTempo.test,useRollimang}.js`, `Punker.jsx`, `Rollimang.test.jsx`, `rollimang.css`,
+  `e2e/tests/rollimang-group.spec.cjs`, `docs/ROLLIMANG.md`. Andmeskeem ei muutunud; `firestore.rules` ja `functions/` EI muutunud.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 55 faili, 369 testi läbi; eslint `rollimang/` 0 viga; emulaator
+  (Java 21) `live-games` + `live-countdown` 2/2 läbi; `rollimang-group` e2e läbi (≈ 1 min, `ROLLIMANG_CALL=0`). Pildid
+  `printimiseks/rollimang-makett/build-punker3/` (väljaspool repot), vaadatud.
+- **Piirangud:** automaatika jookseb õpetaja kliendis (ekraan peab olema lahti); piiks võib vaikida enne esimest puudutust,
+  iPhone ei vibreeri; päris telefonidel ja videokõnega pole proovitud.
+- **Järgmine ohutu samm:** omanik vaatab pildid `build-punker3/` ja ühendab PR-i; esimeses päris grupitunnis vaadata, kas
+  45 s kõned ja 3 min arutelu sobivad.
+
 ## 2026-12-20 — Punker: välismaailma käigud + absurdne pakk (agent/punker-valismaailm)
 
 - **Main:** `68790c8` (20.12.2026). **Haru:** `agent/punker-valismaailm`, PR #1860 (`main` vastu), ühendamata, deploy'ta.
