@@ -173,7 +173,7 @@ export const PED_004 = {
       ['Õppija ütleb: „Ma lugesin sõnad viis korda üle ja tundsin, et tean, aga testis ei tulnud meelde.”', 'Tuttavuse tunne ülelugemisest ei ole meenutamine.', 'Õppija on visuaalne õppija ja vajab pilte.', 'Viis korda on liiga vähe, vaja on kümme korda.'],
       ['Õppijad, kes kirjutasid uue sõnaga lause oma elust, mäletasid sõna paremini kui need, kes tõlkisid sõnu loendist.', 'Kaasatus ja töötlemise sügavus olid suuremad.', 'Lause kirjutamine võttis vähem aega.', 'Tõlkimine on alati keelatud tehnika.'],
       ['Õpetaja segab kordamistestis täis- ja osasihitise lauseid. Õppijad kurdavad, et see on raske.', 'See on soovitav raskus põimitud harjutamise kaudu.', 'See on kõrvaline kognitiivne koormus.', 'See on unustamiskõvera tõend.'],
-      ['Õppija teab sõna „käsi” tähendust, kuid kirjutab „*Mul valutab käsi ja ma ei saa liigutada käsi”.', 'Puudu on vormi ja kasutuse teadmine (kätt).', 'Puudu on tähenduse teadmine.', 'Puudu on hääldamise teadmine.'],
+      ['Õppija teab sõna „käsi” tähendust, kuid kirjutab „∗Mul valutab käsi ja ma ei saa liigutada käsi”.', 'Puudu on vormi ja kasutuse teadmine (kätt).', 'Puudu on tähenduse teadmine.', 'Puudu on hääldamise teadmine.'],
     ], 'g_analyys'),
     gaps('p4_p_gaps', 'Täienda laused.', 'Kirjuta lünka sobiv termin sõnapangast.', [
       'Õpitu meenutamine mälust on [meenutamisharjutus].',

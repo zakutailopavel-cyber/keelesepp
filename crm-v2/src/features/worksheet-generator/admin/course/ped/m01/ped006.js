@@ -55,7 +55,7 @@ export const PED_006 = {
       'Tagasiside ei ole alati kasulik. Kluger ja DeNisi (1996) leidsid meta-analüüsis, et rohkem kui kolmandikul tagasisidesekkumistest oli negatiivne mõju sooritusele, eriti siis, kui tagasiside suunas tähelepanu isikule, mitte ülesandele. Shute (2008) võttis kokku kujundava tagasiside soovitused: tagasiside olgu konkreetne, keskendugu ülesandele ja strateegiale, olgu õigel ajal ning arvestagu õppija taset (algajale rohkem otsest juhendamist, edasijõudnule rohkem vihjeid). Keeletunni suulise veaparanduse liike (ümbersõnastus, selgitustaotlus, metalingvistiline vihje jt) käsitleb moodul 6.',
     ]),
     keyBox('p6_d_feedback', 'Tagasiside neli tasandit ühe vea näitel', [
-      'Õppija kirjutas: „*Ma lugesin raamat läbi.”',
+      'Õppija kirjutas: „∗Ma lugesin raamat läbi.”',
       '**Ülesanne:** „Sõna *raamat* vorm on vale. Õige: raamatu.”',
       '**Protsess:** „Kui tegevus on lõpetatud (läbi), on sihitis täissihitis — ainsuses omastav.”',
       '**Eneseregulatsioon:** „Sinu kontrollküsimus oli: kas tegevus on lõpetatud? Kasuta seda kõigi sihitiste juures ja märgi ise kolm kahtlast kohta.”',
