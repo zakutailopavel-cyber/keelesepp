@@ -60,6 +60,24 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 | Firestore indexes (`firestore.indexes.json`) | not recorded | — | `firebase firestore:indexes` (read-only) |
 | Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-28 10:26 release commit | `89455c3` `[deploy] Release 2026-11-28 10:26 UTC` (#1387 calendar quick mark shows at once) | release commit on main; Vercel status success; site answers 200 |
 
+### Firestore rules size (limit 256 000 B compiled)
+
+- 2026-12-20, `agent/rules-compact` (draft PR #1877, **not deployed yet**): main `89a5abd` (rules identical to `51c7fa0`) compiled **255 981 B** (19 B free) →
+  **218 438 B** (**37 562 B free**). One mechanical change: every `request.resource.data` → `nd()` and `resource.data`
+  → `od()` (two top-level helpers returning exactly those values). Proof of equivalence: substituting back and removing
+  the helper block gives the old file byte for byte; full emulator suite 275/275 before and after, same test names.
+  Guard: `functions/firestore-rules-shorthand.test.js` (part of `npm test --prefix functions`) fails on a new
+  spelled-out `request.resource.data` / `resource.data`.
+- Measured in rules-size-probe-c1939a through the Rules API (the firebase CLI shows the refusal only as 409/503):
+  ruleset + `PATCH releases/cloud.firestore` with N padding matches, read „actual: N bytes”; compare with the old file at
+  the same N (base 300 → 307 833, new 300 → 270 290; base 1 → 256 150, base 2 → 256 319, so the base itself is
+  256 150 − 169). `tools/rules-compile-probe/probe.sh --size` pads 700/800, which now breaks the separate 256 KB
+  **source** limit — use the REST variant or ≤ 300 padding matches.
+- What costs bytes (probe 2026-12-20): every identifier and string literal by its length, every occurrence (literals
+  are not shared); a function body once + ~30 B per call; `let` / a parameter as cheap as a short name; comments and
+  whitespace nothing. `hasOnly(L) && hasAll(L)` costs ~2× the list; `keys().size() == N` instead of the `hasAll` half
+  is ~100 B cheaper (not applied yet).
+
 ## Cloud Functions
 
 Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`; single functions after that:
