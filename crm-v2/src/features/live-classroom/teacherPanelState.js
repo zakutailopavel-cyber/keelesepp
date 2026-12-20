@@ -13,16 +13,19 @@ export const PANEL_TABS = Object.freeze([
   // the learner's goals and today's marks (review 2026-12-17): learner/RoomGoals.jsx
   { id: 'goals', label: 'Eesmärgid', icon: Target },
 ]);
-const TAB_IDS = PANEL_TABS.map((tab) => tab.id);
+// 'lesson' = Kiht 1 „Tund” of the layered room (LessonLayer.jsx, 2026-12-20); the tabs above are Kiht 2 „⋯ Rohkem”
+export const LESSON_LAYER = 'lesson';
+const TAB_IDS = [LESSON_LAYER, ...PANEL_TABS.map((tab) => tab.id)];
 const STORE = 'keelesepp.liveTeacherPanel';
 
-export function readPanelState(width = globalThis.innerWidth || 1280) {
+export function readPanelState(width = globalThis.innerWidth || 1280, startTab = '') {
   let saved = null;
   try { saved = JSON.parse(globalThis.localStorage?.getItem(STORE) || 'null'); } catch { saved = null; }
   return {
     // first time: open on a wide screen, folded on a tablet (the sheet needs the room)
     open: typeof saved?.open === 'boolean' ? saved.open : width >= 1100,
-    tab: TAB_IDS.includes(saved?.tab) ? saved.tab : 'plan',
+    // the layered room always opens on Kiht 1 (`startTab`); otherwise the last tab of this browser
+    tab: startTab || (TAB_IDS.includes(saved?.tab) ? saved.tab : 'plan'),
   };
 }
 
@@ -30,9 +33,9 @@ function savePanelState(state) {
   try { globalThis.localStorage?.setItem(STORE, JSON.stringify(state)); } catch { /* private window */ }
 }
 
-/** The panel's state: { open, tab, show(tab), fold(), unfold() } — remembered in this browser. */
-export function useTeacherPanel() {
-  const [state, setState] = useState(() => readPanelState());
+/** The panel's state: { open, tab, show(tab), fold(), unfold() } — remembered in this browser. `startTab`: the tab a new room opens on. */
+export function useTeacherPanel({ startTab = '' } = {}) {
+  const [state, setState] = useState(() => readPanelState(undefined, startTab));
   const update = useCallback((patch) => setState((current) => {
     const next = { ...current, ...patch };
     savePanelState(next);

@@ -46,11 +46,11 @@ function services() {
   };
 }
 
-function renderRoom(role, s) {
+function renderRoom(role, s, extra = {}) {
   const user = role === 'teacher' ? { uid: 'teach', displayName: 'Pavel', roles: ['teacher'] } : { uid: 'stud', displayName: 'Julia', roles: ['student'] };
   render(<MemoryRouter><LiveRoom invitation={invitation} role={role} user={user} callProps={s.call} boardService={s.board} messagesRepository={s.chat} library={s.library}
     worksheetProps={{ homework: s.homework, library: s.library }} recordingService={{ subscribeForStudent: vi.fn(() => vi.fn()) }} countdownService={s.countdown}
-    streams={{ local: null, remote: null }} onLeave={vi.fn()} onEndLesson={vi.fn()} student={{ subject: 'Eesti keel', recordingConsent: false }} /></MemoryRouter>);
+    streams={{ local: null, remote: null }} onLeave={vi.fn()} onEndLesson={vi.fn()} student={{ subject: 'Eesti keel', recordingConsent: false }} {...extra} /></MemoryRouter>);
 }
 
 // the accessible name keeps the full page title; the visible label is compact (BoardPageTabs)
@@ -109,7 +109,8 @@ describe('„Õpilane räägib · otse” in the teacher side panel', () => {
   afterEach(() => { globalThis.matchMedia = realMatchMedia; });
   it('is on top of the teacher panel in an Estonian lesson and never in the learner\'s room', async () => {
     renderRoom('teacher', services());
-    const card = await screen.findByRole('region', { name: 'Õpilane räägib · otse', hidden: true });
+    // a busy runner renders the whole teacher room slowly
+    const card = await screen.findByRole('region', { name: 'Õpilane räägib · otse', hidden: true }, { timeout: 5000 });
     // the card has no consent (student card recordingConsent false): it says so instead of listening
     expect(within(card).getByRole('status', { hidden: true }).textContent).toContain('nõusolekut pole');
   });
@@ -117,5 +118,43 @@ describe('„Õpilane räägib · otse” in the teacher side panel', () => {
     renderRoom('student', services());
     await screen.findByRole('tablist', { name: 'Tahvli lehed' });
     expect(screen.queryByRole('region', { name: 'Õpilane räägib · otse', hidden: true })).toBe(null);
+  });
+});
+
+describe('the layered live lesson (teacher, desktop / tablet)', () => {
+  const realMatchMedia = globalThis.matchMedia;
+  beforeEach(() => { globalThis.matchMedia = (query) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }); });
+  afterEach(() => { globalThis.matchMedia = realMatchMedia; globalThis.localStorage?.removeItem?.('keelesepp.liveTeacherPanel'); });
+  const planService = () => ({ subscribe: vi.fn((key, onChange) => { globalThis.queueMicrotask(() => onChange(null)); return vi.fn(); }), save: vi.fn(async () => {}) });
+
+  it('Kiht 1 is the default view; the other tools wait behind „Rohkem”', async () => {
+    renderRoom('teacher', services(), { planService: planService() });
+    const lesson = await screen.findByRole('region', { name: 'Tund praegu', hidden: true }, { timeout: 5000 });
+    expect(within(lesson).getByRole('region', { name: 'Praegu: Soojendus', hidden: true })).toBeInTheDocument();
+    expect(within(lesson).getByRole('region', { name: 'Abiline', hidden: true })).toBeInTheDocument();
+    // the bar keeps only the essentials: no chat / timer / poll buttons, they are in the menu
+    expect(screen.queryByRole('button', { name: 'Vestlus' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Taimer' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Rohkem' }));
+    const menu = screen.getByRole('menu', { name: 'Rohkem' });
+    for (const name of [/Vestlus/, /Taimer/, /Kiirküsimus/, /Materjalid/, /Sõnad/, 'Vead ja reeglid', 'Eesmärgid', /Tunniplaan ja kohalolu/, 'Anna kodutöö']) {
+      expect(within(menu).getByRole('menuitem', { name })).toBeInTheDocument();
+    }
+  });
+
+  it('„Lõpeta tund” opens one screen: what was done, homework, marking — ending works as before', async () => {
+    const onEndLesson = vi.fn();
+    renderRoom('teacher', services(), { planService: planService(), onEndLesson, homeworkService: { listForLesson: vi.fn(async () => []), createFromLesson: vi.fn() } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Lõpeta tund' }));
+    const end = await screen.findByRole('region', { name: 'Tunni lõpp' });
+    expect(await within(end).findByRole('region', { name: 'Mis tehti' }, { timeout: 5000 })).toBeInTheDocument();
+    for (const name of ['Kodutöö', 'Märkimine']) expect(within(end).getByRole('region', { name })).toBeInTheDocument();
+    expect(within(end).getByRole('group', { name: 'Kohalolu: Julia' })).toBeInTheDocument();
+    // a held mark needs the note: untick the calendar mark to end without one (the same rule as the drawer)
+    fireEvent.click(within(end).getByRole('checkbox', { name: /Märgi tund kalendris|Tund ei olnud kalendris/ }));
+    fireEvent.click(within(end).getByRole('button', { name: 'Lõpeta ilma kokkuvõtteta' }));
+    await waitFor(() => expect(onEndLesson).toHaveBeenCalledWith(expect.objectContaining({ confirmed: true, endMark: 'skip' })));
+    fireEvent.click(within(end).getByRole('button', { name: /Tagasi tundi/ }));
+    expect(screen.queryByRole('region', { name: 'Tunni lõpp' })).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import LiveRoom from '../../features/live-classroom/LiveRoom.jsx';
 import { worksheetPageTitle } from '../../features/board/boardModel.js';
 import DeviceCheckNotice from '../../features/device-check/DeviceCheckNotice.jsx';
+import { defaultPlanSteps } from '../../features/live-classroom/lessonPlan.js';
 
 // sheet-lab ?live=1: the real Live Classroom (student side) around the lab sheet, every service faked in memory — to try
 // typing into the sheet with the whole room (tab bar, dock, video windows, poll card, pet) on top. &focus=<blockId> puts
@@ -14,6 +15,8 @@ import DeviceCheckNotice from '../../features/device-check/DeviceCheckNotice.jsx
 // &hints=1 the teacher's „Täna harjutada” box; &device=1 the teacher's warning about the student's device.
 // &screen=1 the other side shares a wide screen (a drawn 2560×1280 desktop with small text: ScreenStage zoom);
 // &sharing=1 the teacher shares the screen (the „Juhi vaadet” hint).
+// The layered lesson (2026-12-20, teacher): &plan=1 the lesson plan runs at its third step (10 min in); &marks=1 the
+// teacher's „Viga” marks on the sheet (Abiline shows them).
 // With &liveRole=teacher a right-click on a task opens the teacher's block menu (its actions change the in-memory sheet).
 const noop = () => {};
 const params = new globalThis.URLSearchParams(globalThis.location?.search || '');
@@ -107,7 +110,15 @@ function services(assignment) {
         { said: 'Eile ma läksin poodi.', corrected: 'Eile läksin ma poodi.', kind: 'sõnajärg', startMs: 2000 },
       ] } }] : []),
     },
-    plan: { subscribe: (_k, onChange) => { onChange(null); return noop; }, save: async () => {} },
+    plan: (() => {
+      const listeners = new Set();
+      const at = (min) => new Date(Date.now() - min * 60_000).toISOString();
+      let stored = flag('plan') ? { steps: defaultPlanSteps({ minutes: 60 }).map((step, i) => ({ ...step, spentMs: i === 0 ? 4 * 60_000 : i === 1 ? 3 * 60_000 : 0 })), current: 2, startedAt: at(10), stepStartedAt: at(3), attendance: {} } : null;
+      return {
+        subscribe: (_k, onChange) => { listeners.add(onChange); onChange(stored); return () => listeners.delete(onChange); },
+        save: async (_k, value) => { stored = { ...(stored || {}), ...value }; listeners.forEach((fn) => fn(stored)); },
+      };
+    })(),
     moments: { add: async (r) => ({ id: 'm1', ...r }), addMany: async (rs) => rs.map((r, i) => ({ id: `m${i}`, ...r })), setLabel: async () => {}, remove: async () => {} },
     // „Sõnad” of the lesson: one word of the teacher (linked to the lesson) and one the student added himself just now
     words: (() => {
@@ -145,7 +156,13 @@ function fakeScreen() {
 }
 
 export default function LiveRoomLab({ assignment, focus = '' }) {
-  const s = useMemo(() => services(focus ? { ...assignment, liveFocus: { blockId: focus } } : assignment), [assignment, focus]);
+  const s = useMemo(() => {
+    const marks = flag('marks') ? { annotations: [
+      { id: 'm1', color: 'error', selectedText: 'lähen', parandus: 'läksin', selgitus: 'Eile → lihtminevik.' },
+      { id: 'm2', color: 'error', selectedText: 'minema', parandus: 'minna', selgitus: 'vaja + da-tegevusnimi.' },
+    ] } : {};
+    return services({ ...assignment, ...marks, ...(focus ? { liveFocus: { blockId: focus } } : {}) });
+  }, [assignment, focus]);
   const auth = useMemo(() => ({ user }), []);
   // the teacher's „Kõneaeg” pill shows once there is a local stream (the fake camera)
   const [streams, setStreams] = useState({ local: null, remote: null });
