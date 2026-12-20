@@ -1,0 +1,36 @@
+/* „Õpilane räägib · otse” (LiveSpeechCard.jsx): a compact card on top of the teacher's side panel, site colours only. */
+.lr-tpanel__live { flex: none; max-height: 46%; display: flex; min-height: 0; padding: 10px 12px; border-bottom: 1px solid var(--border-faint); }
+.lr-live { display: flex; flex-direction: column; gap: 6px; min-height: 0; width: 100%; }
+.lr-live__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lr-live__head h3 { margin: 0; font-size: .74rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.lr-live__status { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.lr-live__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.lr-live__status.is-listening { color: var(--green); }
+.lr-live__status.is-listening i { background: var(--success, #16a34a); box-shadow: 0 0 0 3px var(--success-soft); }
+.lr-live__status.is-offline, .lr-live__status.is-off { color: var(--danger-text); }
+.lr-live__status.is-offline i, .lr-live__status.is-off i { background: var(--danger); }
+.lr-live__lines { list-style: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto; display: grid; gap: 0; font-size: .9rem; line-height: 1.45; }
+.lr-live__lines li { padding: 6px 0; border-bottom: 1px solid var(--border-faint); color: var(--ink); }
+.lr-live__lines li:last-child { border-bottom: 0; }
+.lr-live__lines li.is-checking { color: var(--green); }
+.lr-live__lines time { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+.lr-live__err { display: inline; padding: 0 1px; border: 0; border-radius: 4px; background: transparent; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.lr-live__err u { text-decoration: underline 2px; text-decoration-color: var(--danger); text-underline-offset: 3px; color: var(--danger-text); }
+.lr-live__err.is-unsure u { text-decoration-style: dashed; text-decoration-color: var(--muted); color: inherit; }
+.lr-live__err:hover, .lr-live__err.is-picked { background: var(--green-soft); }
+.lr-live__err:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.lr-live__err svg { vertical-align: -2px; margin-left: 2px; color: var(--success-text); }
+.lr-live__fix { color: var(--success-text); font-weight: 800; }
+.lr-live__empty, .lr-live__foot, .lr-live__note { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.35; }
+.lr-live__note { color: var(--danger-text); }
+.lr-live__helper { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--green); border-radius: var(--radius-sm); background: var(--surface); }
+.lr-live__helper p { margin: 0; font-size: .88rem; }
+.lr-live__helper s { color: var(--danger-text); }
+.lr-live__helper small { color: var(--muted); }
+.lr-live__helper-head { display: flex; align-items: center; justify-content: space-between; font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.lr-live__close { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.lr-live__close:hover { background: var(--surface-soft); color: var(--ink); }
+.lr-live__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.lr-live__btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.lr-live__btn.is-primary { border-color: var(--green); background: var(--green); color: #fff; }
+.lr-live__btn:disabled { opacity: .6; cursor: default; }

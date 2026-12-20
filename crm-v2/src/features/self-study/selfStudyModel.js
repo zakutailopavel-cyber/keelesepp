@@ -1,6 +1,7 @@
 import { LEVELS, coursePath, courseKeyFor } from '../students/levelProgress.js';
 import { learnerCourse } from '../students/learnerCourse.js';
 import { mainSubject, tracksOf } from '../students/subjects.js';
+import { PED_LEVEL } from '../curriculum/pedCurriculum.js';
 
 // „Õpi ise” (owner 2026-10-12): the course on one's own. Progress of a lesson = its three sheets (Avasta, Harjuta,
 // Kasuta) from the student's worksheet assignments (self-study or given by the teacher), whatever the source.
@@ -141,10 +142,30 @@ const gradeOf = (student) => Number(String(student?.grade || '').match(/\d+/)?.[
  * of the level he already has (B1 for a B1 card) is not. A course named by a non-CEFR level („Eelkool”, „9. klass”).
  * A card with no matching course sees all but the children's courses, which a pupil above grade 3 is not offered.
  * `lessons` = his journal: the course he is on (learnerCourse.js) opens first when it is offered.
+ * A private course (PRIVATE_COURSES) is never offered by any of these rules: only a card that names it in
+ * `extraCourses` (an array of catalogue level keys, set by the admin) sees it — next to its own courses, not instead.
  * → { offered: catalogue levels, current: the one to open }
  */
 export function courseChoice(student, levels = [], touchedLessonIds = new Set(), lessons = []) {
+  const extra = extraCoursesOf(student);
+  const all = levels;
+  levels = levels.filter((entry) => !PRIVATE_COURSES.has(entry.key));
+  const assigned = all.filter((entry) => extra.has(entry.key));
   if (!student) return { offered: levels, current: levels[0] || null };
+  const choice = courseChoiceOpen(student, levels, touchedLessonIds, lessons);
+  if (!assigned.length) return choice;
+  // the card's own course still opens first; the assigned course is one more choice on „Minu kursus” (the level
+  // buttons), and the one that opens when the catalogue has no other course for him
+  const offered = [...choice.offered.filter((entry) => !assigned.includes(entry)), ...assigned];
+  return { offered, current: choice.current || assigned[0] };
+}
+
+// courses for the teacher himself (owner 2026-12-20: „Õpetaja pedagoogika”, curriculum/pedCurriculum.js): in Õppevara for
+// staff, but a learner card sees them only when the card names them in `extraCourses`
+export const PRIVATE_COURSES = new Set([PED_LEVEL]);
+export const extraCoursesOf = (student) => new Set((Array.isArray(student?.extraCourses) ? student.extraCourses : []).map((key) => String(key || '').trim()).filter(Boolean));
+
+function courseChoiceOpen(student, levels, touchedLessonIds, lessons) {
   const main = mainSubject(student);
   const path = coursePath(student.level, student.targetLevel);
   const exists = (key) => levels.some((entry) => entry.key === key);

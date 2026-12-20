@@ -379,7 +379,7 @@ function workerId(host) {
 // `recordingIds` (all parts of the lesson) and `detail` („vead 12/40”) only while analysing: the CRM shows the progress
 // hours / windowOpen / progress (owner 2026-11-24: „я должен через сайт видеть прогресс”): the site shows the night
 // window, whether it is open now and how far the lesson being transcribed is (parts done / all)
-function heartbeat({ host, state = 'idle', recordingId = '', recordingIds = null, detail = '', startedAt, hours = '', windowOpen = null, progress = null, now = new Date() }) {
+function heartbeat({ host, state = 'idle', recordingId = '', recordingIds = null, detail = '', startedAt, hours = '', windowOpen = null, progress = null, live = null, now = new Date() }) {
   return {
     host: String(host || '').slice(0, 100), state, recordingId, startedAt, lastSeenAt: now.toISOString(),
     hours: String(hours || '').slice(0, 20),
@@ -387,6 +387,8 @@ function heartbeat({ host, state = 'idle', recordingId = '', recordingIds = null
     ...(progress && Number(progress.total) > 0 ? { progress: { done: Math.max(0, Math.min(Number(progress.done) || 0, Number(progress.total))), total: Number(progress.total) } } : {}),
     ...(Array.isArray(recordingIds) && recordingIds.length ? { recordingIds: recordingIds.slice(0, 20).map(String) } : {}),
     ...(detail ? { detail: String(detail).slice(0, 80) } : {}),
+    // „Õpilane räägib · otse”: the live loop is on (the room's browser cuts the learner's short files only then)
+    ...(live && typeof live === 'object' ? { live: { on: live.on === true, lessons: Math.max(0, Number(live.lessons) || 0), lagMs: Math.max(0, Math.round(Number(live.lagMs) || 0)) } } : {}),
   };
 }
 

@@ -273,13 +273,16 @@ function createLearnerEmailService({ db, deliver, settingsId = SETTINGS_PATH[1],
       const users = await accountsFor(students.flatMap((card) => [...studentUidsOf(card), ...parentUidsOf(card)]));
       const targets = allTargets(announcement, students, users);
       const answered = await db.collection("announcementResponses").where("announcementId", "==", announcement.id).get();
+      // optional e-mail text of its own (owner 2026-12-19: the key points in the letter itself, not only „log in”)
+      const emailDoc = await db.collection("announcementEmails").doc(announcement.id).get();
+      const emailBody = emailDoc.exists ? clean(emailDoc.data().body, 5000) : "";
       const answeredKeys = new Set(answered.docs.map((doc) => doc.data().targetKey));
       const messages = [];
       for (const target of targets.filter((item) => !answeredKeys.has(item.key))) {
         for (const uid of target.uids) {
           const email = core.normEmail(users.get(uid)?.email);
           if (!core.validEmail(email) || messages.some((message) => message.email === email)) continue;
-          messages.push({ key: `${target.key}|${core.emailHash(email)}`, email, audience: target.kind, profileLanguage: clean(target.kind === "student" ? students.find((card) => card.id === target.studentId)?.preferredLanguage : users.get(uid)?.preferredLanguage, 4), data: { title: announcement.title, body: announcement.body, studentName: target.studentName } });
+          messages.push({ key: `${target.key}|${core.emailHash(email)}`, email, audience: target.kind, profileLanguage: clean(target.kind === "student" ? students.find((card) => card.id === target.studentId)?.preferredLanguage : users.get(uid)?.preferredLanguage, 4), data: { title: announcement.title, body: announcement.body, emailBody, studentName: target.studentName } });
         }
       }
       return { type: "announcement", messages };

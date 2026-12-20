@@ -44,7 +44,13 @@ async function loadDoc(set) {
   const { KIDS_MODULES } = await import('../../features/worksheet-generator/admin/course/kids/sheets.js');
   const { MATH_MODULES } = await import('../../features/worksheet-generator/admin/course/math/sheets.js');
   const mod = [...COURSE_MODULES, ...KIDS_MODULES, ...MATH_MODULES].find((item) => item.LESSONS?.[lessonId]);
-  if (!mod) throw new Error(`${lessonId}: no such lesson`);
+  if (!mod) {
+    // „Sorteerimata” (admin/sorteerimata, docs/SORTEERIMATA.md): materials outside the courses, built without a module
+    const { SORTEERIMATA_SHEETS } = await import('../../features/worksheet-generator/admin/sorteerimata/index.js');
+    const loose = SORTEERIMATA_SHEETS.find((s) => s.lessonId === lessonId && s.phase === phase);
+    if (loose) return loose.doc;
+    throw new Error(`${lessonId}: no such lesson`);
+  }
   return buildCourseSheet(mod, lessonId, phase);
 }
 
@@ -84,11 +90,14 @@ function boardService() {
   // ?pair=1 has two boards on one page: every listener of a page hears its changes
   const emit = (pageId) => (listeners[key(pageId)] || new Set()).forEach((fn) => fn([...(data[key(pageId)] || [])]));
   let next = 0;
+  // &lat=250: a new element is answered (and shown) only after this many ms, as a slow Firestore `addDoc` — to try
+  // typing into a new text before the server has answered (tahvel audit 2026-12-20, T1)
+  const lat = Math.max(0, Number(params.get('lat')) || 0);
   return {
     root: 'whiteboards',
     subscribePages: (_s, onChange) => { onChange(pages); return () => {}; },
     subscribeElements: (_s, pageId, onChange) => { (listeners[key(pageId)] ||= new Set()).add(onChange); onChange([...(data[key(pageId)] || [])]); return () => listeners[key(pageId)].delete(onChange); },
-    add: async (_s, pageId, element) => { next += 1; const id = `el-${next}`; data[key(pageId)] = [...(data[key(pageId)] || []), { id, ...element, revision: 1 }]; emit(pageId); return id; },
+    add: async (_s, pageId, element) => { if (lat) await new Promise((resolve) => { globalThis.setTimeout(resolve, lat); }); next += 1; const id = `el-${next}`; data[key(pageId)] = [...(data[key(pageId)] || []), { id, ...element, revision: 1 }]; emit(pageId); return id; },
     update: async (_s, pageId, element, patch) => { data[key(pageId)] = (data[key(pageId)] || []).map((item) => (item.id === element.id ? { ...item, ...patch } : item)); emit(pageId); },
     remove: async (_s, pageId, id) => { data[key(pageId)] = (data[key(pageId)] || []).filter((item) => item.id !== id); emit(pageId); },
     clear: async () => 0, addPage: async () => 'pg-2', renamePage: async () => {},

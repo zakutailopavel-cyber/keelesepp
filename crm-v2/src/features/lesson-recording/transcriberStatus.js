@@ -14,12 +14,14 @@ export function transcriberState(workers = [], now = Date.now()) {
     .sort((a, b) => b.seen - a.seen);
   const latest = workers.map((w) => ({ ...w, seen: Date.parse(w?.lastSeenAt || '') || 0 })).sort((a, b) => b.seen - a.seen)[0] || null;
   const lastSeenAt = latest?.lastSeenAt || '';
-  if (!alive.length) return { known: true, online: false, busy: false, host: latest?.host || '', analyzing: [], lastSeenAt, hours: latest?.hours || '', windowOpen: null, current: null };
+  if (!alive.length) return { known: true, online: false, busy: false, host: latest?.host || '', analyzing: [], lastSeenAt, hours: latest?.hours || '', windowOpen: null, current: null, live: false };
   // what the Macs are analysing right now: the lesson's parts and the step („vead 12/40”, „kokkuvõte”)
   const analyzing = alive.filter((w) => w.state === 'analyzing').map((w) => ({ ids: [...(w.recordingIds || []), w.recordingId].filter(Boolean), detail: w.detail || '' }));
   const working = alive.find((w) => w.state === 'transcribing' || w.state === 'analyzing') || null;
   const current = working ? { state: working.state, recordingId: working.recordingId || '', recordingIds: working.recordingIds || [], detail: working.detail || '', progress: working.progress || null } : null;
-  return { known: true, online: true, busy: alive.some((w) => w.state === 'transcribing'), host: alive[0].host || alive[0].id || '', analyzing, lastSeenAt, hours: alive[0].hours || '', windowOpen: typeof alive[0].windowOpen === 'boolean' ? alive[0].windowOpen : null, current };
+  return { known: true, online: true, busy: alive.some((w) => w.state === 'transcribing'), host: alive[0].host || alive[0].id || '', analyzing, lastSeenAt, hours: alive[0].hours || '', windowOpen: typeof alive[0].windowOpen === 'boolean' ? alive[0].windowOpen : null, current,
+    // „Õpilane räägib · otse”: a fresh Mac has its live loop on (the room cuts the learner's short files only then)
+    live: alive.some((w) => w.live?.on === true) };
 }
 
 // staff only (rules); `enabled` false → no subscription
@@ -33,7 +35,7 @@ export function useTranscriberStatus({ service = lessonRecordingsService, enable
     const timer = setInterval(() => setNow(Date.now()), 30 * 1000);
     return () => { stop(); clearInterval(timer); };
   }, [service, enabled]);
-  if (!enabled || workers === null) return { known: false, online: false, busy: false, host: '', analyzing: [], lastSeenAt: '', hours: '', windowOpen: null, current: null };
+  if (!enabled || workers === null) return { known: false, online: false, busy: false, host: '', analyzing: [], lastSeenAt: '', hours: '', windowOpen: null, current: null, live: false };
   return transcriberState(workers, now);
 }
 

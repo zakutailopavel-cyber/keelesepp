@@ -10,6 +10,7 @@ import { prepRoomKey } from '../worksheet-studio/roomWorksheetChoices.js';
 import ActiveLessonsMenu from './ActiveLessonsMenu.jsx';
 import { InviteWaitPill, InviteWaitSteps, useInviteWait } from './InviteWait.jsx';
 import { homeworkService } from '../../services/firebase/homework.js';
+import { MAX_GROUP_STUDENTS } from '../../services/firebase/liveGroupRooms.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
 import LearnerSnapshotCard from '../learner/LearnerSnapshotCard.jsx';
 import { fileKind } from './roomMaterials.js';
@@ -125,7 +126,7 @@ export default function TeacherWorkspace({
           {openGroups.map((item) => <Button key={item.id} variant="secondary" onClick={() => onOpenGroup?.(item.id)}><Users size={16} /> Tagasi grupitundi: {item.title}</Button>)}
           {group ? <>
             <Input aria-label="Tunni pealkiri" value={title} maxLength={160} placeholder="Grupitunni pealkiri" onChange={(event) => onTitle(event.target.value)} />
-            <Button loading={invitingGroup} disabled={!groupIds.length} onClick={onInviteGroup}><Users size={18} /> Kutsu grupp tundi ({groupIds.length}/4)</Button>
+            <Button loading={invitingGroup} disabled={!groupIds.length} onClick={onInviteGroup}><Users size={18} /> Kutsu grupp tundi ({groupIds.length}/{MAX_GROUP_STUDENTS})</Button>
           </> : pending ? <>
             {pending.guestUrl ? <GuestLinkBox url={pending.guestUrl} studentName={pending.studentName} />
               : wait ? <InviteWaitPill wait={wait} /> : <span className="lr-pill lw-pending" role="status">Kutse saadetud — ootan: {pending.studentName}</span>}
@@ -150,9 +151,9 @@ export default function TeacherWorkspace({
             <button type="button" aria-label="Tee uuesti" title="Tee uuesti" className="lr-icon" disabled={!history.canRedo} onClick={() => boardRef.current?.redo()}><Redo2 size={18} /></button>
           </div> : null}
           {group ? <div className="lw-group" role="group" aria-label="Grupi õpilased">
-            <p>Vali kuni 4 õpilast. Kõik näevad üksteist ja ühist grupi tahvlit; igaühe oma tahvel jääb alles.</p>
+            <p>Vali kuni {MAX_GROUP_STUDENTS} õpilast. Kõik näevad üksteist ja ühist grupi tahvlit; igaühe oma tahvel jääb alles.</p>
             <div className="lw-group__list">{visible.map((item) => <label key={item.id} className={groupIds.includes(item.id) ? 'is-on' : ''}>
-              <input type="checkbox" checked={groupIds.includes(item.id)} disabled={!item.invitationStudentUid || (!groupIds.includes(item.id) && groupIds.length >= 4)} onChange={() => onToggleGroup?.(item.id)} />
+              <input type="checkbox" checked={groupIds.includes(item.id)} disabled={!item.invitationStudentUid || (!groupIds.includes(item.id) && groupIds.length >= MAX_GROUP_STUDENTS)} onChange={() => onToggleGroup?.(item.id)} />
               <span><strong>{item.name}</strong><small>{studentLine(item)}</small></span>
             </label>)}</div>
           </div> : student ? <StudentBoard
@@ -229,7 +230,7 @@ function PhoneTop({ onBack, studentsState, group, student, visible, search, setS
 
 // the bottom-right main action on a phone: invite (or the guest link), cancel a sent invitation, or invite the group
 function PhoneAction({ group, groupIds, invitingGroup, onInviteGroup, pending, cancelling, onCancel, student, inviting, onInvite, linking, onGuestLink }) {
-  if (group) return <button type="button" className="lr-phone-action is-start" disabled={invitingGroup || !groupIds.length} onClick={onInviteGroup}><Users size={16} aria-hidden="true" /> Kutsu grupp ({groupIds.length}/4)</button>;
+  if (group) return <button type="button" className="lr-phone-action is-start" disabled={invitingGroup || !groupIds.length} onClick={onInviteGroup}><Users size={16} aria-hidden="true" /> Kutsu grupp ({groupIds.length}/{MAX_GROUP_STUDENTS})</button>;
   if (pending) return <button type="button" className="lr-phone-action lw-phone-cancel" disabled={cancelling} onClick={onCancel}><XCircle size={16} aria-hidden="true" /> Tühista kutse</button>;
   if (!student) return null;
   if (student.invitationStudentUid) return <button type="button" className="lr-phone-action is-start" disabled={inviting} onClick={onInvite}><GraduationCap size={16} aria-hidden="true" /> Kutsu tundi</button>;

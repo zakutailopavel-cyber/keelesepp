@@ -84,12 +84,19 @@ export function saveLayout(id, layout, storage = globalThis.localStorage) {
   } catch { return false; }
 }
 
-/** Height of a group strip of `count` 16:10 tiles: a column (one under another) or a row, 6 px apart. */
+/**
+ * Height of a group strip of `count` 16:10 tiles, 6 px apart: a row, or a column of `cols` tiles side by side (more
+ * than 4 people in a column → 2 side by side, so 7–9 tiles still fit on a laptop screen; owner 2026-12-20).
+ */
 export const STRIP_GAP = 6;
+export const STRIP_GRID_FROM = 5;
+export const stripCols = (count, row) => (!row && count >= STRIP_GRID_FROM ? 2 : 1);
 export const stripHeight = (count, row) => (w) => {
   const n = Math.max(1, count);
   if (row) return Math.round(((w - STRIP_GAP * (n - 1)) / n) * 0.625);
-  return Math.round(n * w * 0.625 + STRIP_GAP * (n - 1));
+  const cols = stripCols(n, row);
+  const rows = Math.ceil(n / cols);
+  return Math.round(rows * ((w - STRIP_GAP * (cols - 1)) / cols) * 0.625 + STRIP_GAP * (rows - 1));
 };
 
 /** Free room the board keeps on the right for a worksheet: a window anchored to the right edge (not minimized). */

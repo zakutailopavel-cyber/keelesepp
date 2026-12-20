@@ -54,16 +54,28 @@ export function createBoardService(root = 'whiteboards') {
       .filter((page) => !page.isSnapshot)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
   },
-  async add(studentId, pageId, data, user) {
+  // a new element's id made on this device (the same random id `addDoc` makes): the board shows a new text and opens
+  // its editor before the server has answered, and later writes find the element by it (tahvel audit 2026-12-20, T1)
+  newElementId(studentId, pageId) {
     const { db } = requireFirebaseClient();
-    const reference = await addDoc(elementsRef(db, studentId, pageId), {
+    return doc(elementsRef(db, studentId, pageId)).id;
+  },
+  // `id`: an id from newElementId (written with setDoc, a create for the rules like addDoc); else a new one
+  async add(studentId, pageId, data, user, { id = '' } = {}) {
+    const { db } = requireFirebaseClient();
+    const record = {
       ...data,
       updatedAt: serverTimestamp(),
       updatedByUid: user.uid,
       updatedByName: authorName(user),
       lastClientId: makeClientId(),
       revision: 1,
-    });
+    };
+    if (id) {
+      await setDoc(doc(elementsRef(db, studentId, pageId), id), record);
+      return id;
+    }
+    const reference = await addDoc(elementsRef(db, studentId, pageId), record);
     return reference.id;
   },
   async update(studentId, pageId, element, patch, user) {

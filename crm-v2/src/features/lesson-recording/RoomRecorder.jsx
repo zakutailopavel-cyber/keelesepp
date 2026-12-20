@@ -4,6 +4,7 @@ import { Circle, FileText, Square } from 'lucide-react';
 import { Button } from '../../components/ui/index.js';
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import { AUDIO_BITS, TrackRecorder, clock } from './trackRecorder.js';
+import { LiveChunker } from './liveChunker.js';
 import { Transcript } from './TranscriptView.jsx';
 import './lessonRecording.css';
 
@@ -12,9 +13,11 @@ export { AUDIO_BITS };
 // Teacher control in the lesson room. Needs the student's consent on the student card.
 // `auto`: recording starts by itself as soon as the teacher's microphone is on and stops (files closed) when the call
 // ends or the room is left; a manual stop is respected until the next call. Only with consent on the student card.
+// `live` („Õpilane räägib · otse”, 2026-12-20): while recording, the learner's track is also cut into short files for
+// the school Mac's live text (liveChunker.js); the 5-minute files are unchanged.
 export default function RoomRecorder({
   invitation, user, streams, consent, subject = '', service = lessonRecordingsService, auto = false,
-  onStateChange,
+  onStateChange, live: liveText = false,
 }) {
   const [recording, setRecording] = useState(null);
   const [elapsed, setElapsed] = useState(0);
@@ -46,6 +49,18 @@ export default function RoomRecorder({
     if (c.student) { c.student.rec.stop(); c.student = null; }
     if (remote?.getAudioTracks?.().length) c.student = { source: remote, rec: recorder('student', remote) };
   }, [recording, streams?.remote]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the learner's short live files: only while recording with consent (the recording itself needs it) and the Mac listens
+  const remoteStream = streams?.remote || null;
+  useEffect(() => {
+    if (!recording?.id || !liveText || !remoteStream?.getAudioTracks?.().length || typeof service.uploadLiveChunk !== 'function') return undefined;
+    const recordingId = recording.id;
+    const chunker = new LiveChunker({
+      stream: remoteStream, t0: ctx.current.t0,
+      onChunk: (chunk) => { service.uploadLiveChunk({ recordingId, ...chunk }).catch(() => { /* live text is a help: a lost file is skipped */ }); },
+    });
+    return () => chunker.stop();
+  }, [recording?.id, liveText, remoteStream, service]);
 
   // the teacher switched the microphone (new local stream): continue on the new one
   useEffect(() => {
