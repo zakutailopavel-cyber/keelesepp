@@ -26,6 +26,90 @@
 - **Lõpetamata:** tahvli kerimine lõpeb pärast lehte tühjas alas (LEIUD 2.4); „Edasi” ei keri tahvlit sammu ülesandeni;
   V7 „Kontrolli end” õpetajal kokku tõmbamata (LEIUD 1.8); minutiplaani sammude nimed tulevad sisust („пункт 1”).
 - **Järgmine ohutu samm:** omanik vaatab draft-PR #1874 ekraanipildid ja proovib ühte tundi; seejärel ühendamine ja release.
+## 2026-12-20 — Reegli skeem suurelt: avaneb veebitunni PEAL, pikk skeem mahub (agent/rule-viewer-zindex)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/rule-viewer-zindex`, PR `main` vastu; ühendamata, deploy'ta.
+- **Viga:** veebitunnis avas sinine suurendusnupp (töölehe reeglikaart ja tahvli „Grammatikareegel”) skeemi tunniruumi ALLA
+  (`.gr-viewer` z-index 1000 < `.lr` 1300) — midagi polnud näha; pikk skeem lõigati alt ära ka väljaspool tundi.
+- **Tehtud:** `crm-v2/src/features/grammar-rules/grammarRules.css` — `.gr-viewer` z-index 1550 (üle ruumi kihtide ≤ 1500,
+  alla kontekstimenüü 2000 ja kinnitusdialoogi 2100), `overflow: auto`; pilt `max-width: calc(100vw - 24px)`,
+  `max-height: calc(100dvh - 24px)`, `object-fit: contain`. Portaal `document.body`-sse, Esc ja taustaklõps olid juba olemas.
+  Test `ruleBookmark.test.jsx`: Esc sulgeb + `.gr-viewer` z-index > `.lr` z-index (loeb CSS-faile).
+- **Kontroll:** `npx vitest run src/features/grammar-rules src/features/live-classroom` — 64 faili, 470/470 läbi; `npm run build` OK.
+  Päris tunnis brauseris EI vaadatud.
+- **Järgmine ohutu samm:** omanik ühendab PR-i; pärast release'i avada veebitunnis reegli skeem suurelt ja vaadata telefonis.
+## 2026-12-20 — Pank: „Seo arve/maksega” + nutikam sidumine + 1200 hoiatus (agent/bank-manual-link, PR #1872)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/bank-manual-link`, draft-PR #1872 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omaniku „да” 20.12.2026):** 20.12 lugemisaudit leidis 16 makstud ettevõtte arvet (nov–dets), mis jäid
+  „Ootab panka”: paneel ei saatnud `choice.paymentIds`, matcher peatus liiga vara / ei liitnud makseid / liiga lai aken.
+- **Tehtud:** `BankBooksPanel.jsx` dialoog „Seo arve/maksega” (sissetulev rida „Kinnita vasted” / „Ilma dokumendita read”;
+  1200 / 2500 real pärast „Tühista”), maksja ootavad maksed + otsing, mitme valik, summa vs rida; hoiatusplokk „Kirjendatud
+  kontole 1200 / 2500, kuigi maksja makse ootab panka” + hoiatus 1200 / 2500 valimisel. Server `bank-statement.js`
+  `confirmLine`/`execute`: käsitsi valik ainult pangaga sidumata mitte-sularaha, mitte-ettemaksu, mitte-FIE maksed, summa =
+  rida. Matcher `bank-statement-core.js`: tühistatud/tundmatu arve number ei peata; makstud arve → enne ettemaksu maksja
+  enda makse; 2–5 makse summa; aken −7…+10 p; `payerNameMatches` (üks sõna) + lapse nimi selgituses. `accounting-core.js`
+  `waiting.payments` + `studentName`, `names`.
+- **Failid:** `functions/{bank-statement-core.js, bank-statement-core.test.js, bank-statement.js, accounting-core.js,
+  finance-emulator.integration.js}`, `crm-v2/src/features/accounting/{BankBooksPanel.jsx, BankBooksPanel.test.jsx,
+  bankBooks.js, bankBooks.test.js, accounting.css}`, `docs/ACCOUNTING.md` („Pangapõhine raamatupidamine”), see kirje.
+  Avalik leping: `/bank-statement/confirm { choice: { paymentIds } }` nüüd valideeritud (400/409). `firestore.rules` EI muutunud.
+- **Kontroll:** `node --test` bank-statement-core + accounting-bank-books + accounting-core — 59/59 läbi; `npx vitest run
+  src/features/accounting` — 13 faili, 136/136 läbi; crm-v2 eslint muudetud failid 0 viga; `vite build` OK. Emulaatori
+  plokk lisatud, kohalikult EI käivitatud (Java 8) — CI „Financial Core emulator”. Ekraanipilt (väljamõeldud andmed):
+  `raamatupidaja-2026/built-seo-maksega.png` (repo-väline kaust). Päris kontoga EI vaadatud.
+- **Riskid:** üheosaline nimi võib sobida mitmele (kaitse: summa + aken + ainult soovitus); „matched” rida (uus makse +
+  ettemaks) siit ei avane — pangatehing tühistada Finantsides.
+- **Käsitsi väravad:** omanik ühendab → `firebase deploy --only functions:financeApi` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md` → saidi release.
+- **Lõpetamata:** 16 rida parandab raamatupidaja ise (kustutab 1200 käsikanded, „Seo arve/maksega”).
+- **Järgmine ohutu samm:** pärast deploy'd raamatupidajaga üks 1200 rida läbi teha ja kontrollida „Kuu kontroll” → Korras.
+## 2026-12-20 — „Abiline” võtab vihjeid õpilase otse kõnest (agent/abiline-live-speech, PR #1869)
+
+- **Main:** `3218953` (20.12.2026). **Haru:** `agent/abiline-live-speech`, draft-PR #1869 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026: „да, Abiline пусть берёт ошибки из живой речи”):** Kiht 1 „Abiline” näitab ka otse-teksti
+  (#1864) võimalikke vigu, mitte ainult lehe märkeid.
+- **Tehtud (ainult UI + loogika):** otse-tekst loetakse LiveRoomis üks kord (`useLiveLines`) ja „✓ Vigade hulka” / „Lisa
+  kodutöösse” on üks ühine tegevuste komplekt (`useLiveErrorActions`, sama `lessonMoments.add` / `homework.createFromLesson`
+  mis otse-kaardil) — mõlemad kaardid kasutavad sama; andmekirjutusi ei dubleerita. Vead rühmitatakse tüübi järgi (sõnajärg,
+  kääne, verbi vorm, sõna vorm, sõna puudu, liigne sõna, sõnavalik); korduv tüüp (2×+) tuleb kohe pärast lehe märkeid,
+  üksik viga pärast ülesandeid. Vihje: kiip „otse kõne” + „võimalik viga”, nt „2× kääne · poes → poodi”, õpetaja käik
+  („Ära katkesta. Pärast küsi küsimus, mis vajab sama vormi…”), „Selgita” (õiged laused), „✓ Vigade hulka”, „Lisa
+  kodutöösse”, „Järgmine”. Kodutöösse ega vigade hulka ei lähe midagi ilma klõpsuta. Spämmi vastu: ekraanil olev vihje
+  jääb paigale kuni „Järgmine”; edasi lükatud tüüp tuleb tagasi alles siis, kui see kordub ja on möödas ≥ 3 min. Lehe
+  vihjed nagu enne. Labor: `&speech=1` (LiveRoomi labori-prop `labRecording`).
+- **Paneeli kõrgus (koordinaatori kontroll):** otse-kaart ja „Praegu” ei kattu (staatiline paigutus, mõõdetud 1440×900 ja
+  1024×768: otse-kaardi alumine serv = tunni osa ülemine serv); eelmine pilt oli keritud tunni osaga. Kihis 1 on otse-kaart
+  nüüd madalam (`.lr-tpanel__live.is-layered`, max `min(28%, 200px)`, read keritakse kaardi sees) ja varjuga serv, et
+  „Praegu” mahub tervikuna ja „Abiline” algab ekraanil; Abiline nupud võivad 900 px kõrgusel jääda kerimise taha.
+- **Lisa (omanik 20.12.2026, sama PR): õpilase lühifailid jäävad alles** — „единственный способ тренировать систему”.
+  `tools/lesson-transcriber/liveTranscript.js` + `index.js`: `live-*` faile enam ei kustutata (ka hilinenud ja tunni
+  lõpus töötlemata); iga rida saab `audio` (faili nimi) ja `audioOffsetMs`; eluiga = tunni muu heli (`deleteOldAudio`
+  kustutab terve kausta 60 päeva pärast, `isAudioExpired`). Kuna failid jäävad kausta: loend algab uusima tehtud seq-i
+  lähedalt (`fromSeq` → GCS `startOffset`, `LIST_BACK` 10), Maci taaskäivitusel loetakse tehtud seq-id `live-lines.json`-ist
+  (vanu ridu ei kirjutata „skipped”-iks üle). CRM: ▶ iga otse-rea ja Abiline otse-vihje juures (`LiveAudioButton.jsx`,
+  URL küsitakse alles vajutusel olemasoleva `lessonRecordings.audioUrl`-iga; `storage.rules` lubab salvestuse õpetajal ja
+  adminil kausta lugeda — reegleid EI muudetud). „✓ Vigade hulka” treeningpaar: `lessonMoments` reegel (`hasOnly`) ei luba
+  uusi välju, seega lisavälju EI kirjutata; paar seotakse `recordingId` + `atMs` == rea `startMs` kaudu (rida →
+  ASR-tekst, parandus, `audio`). **Maci töötaja vajab uuendamist** (vt allpool).
+- **Failid:** `crm-v2/src/features/live-classroom/{useLiveSpeech.js, LiveAudioButton.jsx, liveAbiline.test.jsx}` (uued),
+  `liveSpeech.js`, `tools/lesson-transcriber/{liveTranscript.js, liveTranscript.test.js, index.js, README.md}`,
+  `docs/LESSON_RECORDING.md`, `{liveLayers.js,
+  LessonLayer.jsx, LiveSpeechCard.jsx, LiveRoom.jsx, TeacherSidePanel.jsx, liveLayers.css}`, `crm-v2/src/test/sheetLab/liveRoomLab.jsx`,
+  `ARCHITECTURE.md` § Live Classroom („Abiline” from live speech). Andmed, `firestore.rules`, `storage.rules`, `functions/`,
+  `tools/lesson-transcriber` EI muutunud.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 58 faili, 397/397 läbi (uus `liveAbiline.test.jsx` 9/9);
+  `tools/lesson-transcriber` `npm test` — 180/180 läbi;
+  eslint muudetud failid 0 viga / 0 hoiatust; `npm run build` OK. Ekraanipilt laborist
+  (`sheet-lab.html?live=1&liveRole=teacher&plan=1&speech=1`, 1440×900 ja 1024×768, kerimata): `printimiseks/live-abiline-makett/built-abiline-otse.png`, `built-abiline-otse-tablet.png`.
+- **Riskid / piirangud:** päris tunnis proovimata; vea tüüp on lõppude järgi arvatud (võib eksida, nt lühike sisseütlev);
+  GEC + ASR võivad eksida — seepärast alati „võimalik viga”; grupituba muutmata.
+- **Lõpetamata:** küsimus „Küsi: …” on tüübi üldine käik, mitte lausest tehtud; grupitoa kihid.
+- **Maci töötaja uuendus (pärast PR-i ühendamist, omaniku loal):** kooli Macis `cd <repo> && git pull` (värske `main`),
+  `cd tools/lesson-transcriber && npm test`, siis `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`; logis
+  `live line … ` ilma `live delete`-ita. Enne uuendust kustutab vana töötaja failid edasi (ridadel pole `audio`, ▶ ei ilmu).
+- **Järgmine ohutu samm:** omanik vaatab `built-abiline-otse.png` ja proovib ühes eesti keele tunnis (Mac `live.on`).
+
 ## 2026-12-20 — „Tunni tagasiside õpetajale”: järgmise hommiku tagasiside tunni õpetajale (agent/teacher-lesson-review)
 
 - **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/teacher-lesson-review`, draft-PR `main` vastu; ühendamata, deploy'ta.
@@ -84,7 +168,7 @@
   — 92 faili, 634/634 läbi (koormuse all aeglane `LiveRoom.tabs` otse-kaardi test sai `findByRole` timeout 5000);
   `npm run build` OK; eslint muudetud failid 0 viga. Ekraanipildid laborist (`sheet-lab.html?set=course:a2-002:practice&live=1&liveRole=teacher&plan=1&marks=1`,
   1440×900 ja 1024×768): `printimiseks/live-abiline-makett/built-kiht1|kiht2-menu|kiht2-panel|kiht3-desktop|tablet.png`.
-- **Riskid / piirangud:** päris tunnis proovimata; Abiline ei loe veel otse-teksti vigu (need jäävad otse-kaardile);
+- **Riskid / piirangud:** päris tunnis proovimata; Abiline ei loe veel otse-teksti vigu (tehtud: `agent/abiline-live-speech`);
   samm ei liigu ajaga ise (käsitsi või esiletõstetud ülesande järgi, nagu enne); grupituba muutmata.
 - **Lõpetamata:** Abiline + otse-teksti vead ühte voogu; grupitoa kihid.
 - **Järgmine ohutu samm:** omanik vaatab ekraanipilte ja annab ühe proovitunni tagasiside PR #1867 alla.

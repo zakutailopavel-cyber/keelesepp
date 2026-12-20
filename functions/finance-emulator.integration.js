@@ -4758,6 +4758,29 @@ test("Pangapõhine raamatupidamine: LHV import → sure matches paid with the ba
     const resync = await financeRequest(token, "/accounting/sync", {});
     assert.equal(resync.body.created, 0, "nothing is booked twice");
 
+    // „Seo arve/maksega” (2026-12-20): the accountant links a line the matcher did not find to the waiting typed payment
+    await Promise.all([
+      db.collection("payments").doc("bb-typed-806").set({ invoiceId: "bb-inv-804", invoiceNum: "KS-2036-804", studentId: "bb-s4", paidAt: "2036-10-14", amountCents: 5000, amount: 50, method: "bank", status: "active" }),
+      db.collection("payments").doc("bb-cash-807").set({ invoiceId: "bb-inv-804", invoiceNum: "KS-2036-804", studentId: "bb-s4", paidAt: "2036-10-14", amountCents: 7000, amount: 70, method: "cash", status: "active" }),
+    ]);
+    const manual = await financeRequest(token, "/bank-statement/import", { csv: csvOf([["2036-10-15", "C", "70.00", "TUNDMATU MAKSJA", "EE000000000000000999", "ulekanne", "007"]]), fileName: "okt3.csv", requestId: "bb_import_0004" });
+    assert.equal(manual.body.unmatched, 1, JSON.stringify(manual.body));
+    const link = (paymentIds, n) => financeRequest(token, "/bank-statement/confirm", { lineId: "lhv_BB007", choice: { paymentIds }, requestId: `bb_link_000${n}` });
+    assert.equal((await link(["bb-typed-806"], 1)).status, 400, "the sum must equal the bank line");
+    assert.equal((await link(["bb-cash-807"], 2)).status, 400, "cash is not bank money");
+    assert.equal((await link(["bb-typed-802"], 3)).status, 409, "a payment linked to another line");
+    const linkedNow = await link(["bb-typed-804"], 4);
+    assert.equal(linkedNow.status, 200, JSON.stringify(linkedNow.body));
+    assert.equal((await lineRef("007").get()).data().state, "matched");
+    assert.equal((await lineRef("007").get()).data().match.confidence, "manual");
+    const typed804 = (await db.collection("payments").doc("bb-typed-804").get()).data();
+    assert.deepEqual([typed804.bankStatementLineId, typed804.bankDate, typed804.paidAt], ["lhv_BB007", "2036-10-15", "2036-10-14"]);
+    const afterLink = await financeRequest(token, "/accounting/sync", {});
+    assert.equal(afterLink.status, 200, JSON.stringify(afterLink.body));
+    assert.equal(afterLink.body.waiting.payments.some((p) => p.id === "bb-typed-804"), false, "no longer waiting");
+    assert.equal((await entry("auto_payment_bb-typed-804")).data().date, "2036-10-15", "booked on the bank date");
+    assert.ok((await entry("auto_invoice_bb-inv-804")).exists, "and its invoice with it");
+
     // a categorised line with a live entry cannot be reopened; the migration overview is read-only
     assert.equal((await financeRequest(token, "/bank-statement/uncategorize", { lineId: "lhv_BB005", reason: "vale" })).status, 409);
     const review = await financeRequest(token, "/accounting/bank-books/review", { from: "2036-01-01", to: "2036-12-31" });

@@ -66,6 +66,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| financeApi | 2026-12-20 21:32 UTC | `f336671` (#1872 bank lines: manual „Seo arve/maksega” (choice.paymentIds, exact sum, no cash/advance/FIE), smarter matching — cancelled/unknown invoice no. keeps searching, same payer's entered payment before advance, sums 2–5 payments, date window −7…+10 days, one-word payer names; owner's „4 да” 2026-12-20). From fresh `origin/main`, „Deploy complete”. |
 | (no deploy needed) | 2026-12-20 | `a02fdff` (#1852 Rollimäng: in `functions/` only the new emulator test `live-games-emulator.integration.js` and the `test:emulator` script in `functions/package.json` changed — no function code, nothing to deploy). |
 | learnerEmailsTick | 2026-12-19 20:55 UTC | `b3dabaa` (#1841 announcement e-mail may carry its own text from `announcementEmails/<id>`). From the PR branch merged with `origin/main`, „Deploy complete”. |
 | syncStaffUidsFromStudent, syncStaffUidsFromUser | 2026-12-18 20:50 UTC | `7ca0c09` (#1819 new triggers keeping `users.staffUids` in sync with the cards). From the PR branch merged with `origin/main`, „Deploy complete”. |

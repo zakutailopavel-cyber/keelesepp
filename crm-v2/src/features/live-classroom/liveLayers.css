@@ -3,6 +3,9 @@
 
 /* Kiht 1 in the side panel */
 .lr-tpanel__live[hidden] { display: none; }
+/* Kiht 1: the live text is one card of three — lower so „Praegu” and „Abiline” fit on a 900 px screen; the lesson part
+   under it scrolls on its own, and the shadow shows where it goes under the live card's edge */
+.lr-tpanel__live.is-layered { max-height: min(28%, 200px); position: relative; z-index: 1; box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .28); background: var(--surface); }
 .lr-tpanel__head--lesson { gap: 6px; padding: 8px 6px 8px 14px; }
 .lr-tpanel__title { flex: 1; margin: 0; font-size: .95rem; font-weight: 800; color: var(--ink); }
 .lr-tpanel__more { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -101,3 +104,13 @@
 .ll-goals__list li.is-done i { background: #3859ff; }
 .ll-goals__list b { font-variant-numeric: tabular-nums; font-size: .82rem; }
 .ll-goals__list span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* „Abiline” from live speech (2026-12-20): the „otse kõne” chip marks a hint from the learner's live speech */
+.ll-hint__src { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: var(--radius-pill, 999px); font-size: .72rem; font-weight: 600; border: 1px solid var(--green); color: var(--green); background: var(--green-soft, var(--surface)); }
+.ll-hint.is-speech { border-color: var(--green); border-style: dashed; }
+.ll-hint__title { margin: 0; font-weight: 700; font-size: .92rem; color: var(--ink); }
+.ll-hint__examples { margin: 0; padding-left: 18px; font-size: .86rem; line-height: 1.4; color: var(--ink); }
+/* ▶ the learner's short file of a line (LiveAudioButton.jsx) */
+.lr-live__play { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin: 0 4px 0 2px; padding: 0; vertical-align: -4px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--green); cursor: pointer; }
+.lr-live__play:hover, .lr-live__play[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft, var(--surface)); }
+.lr-live__play.is-error { color: var(--muted); }
+.lr-live__play:disabled { opacity: .6; cursor: progress; }
