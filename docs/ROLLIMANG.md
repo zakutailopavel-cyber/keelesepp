@@ -64,3 +64,8 @@ seadistusekraanile lisa valik (praegu alati vaikimisi stsenaarium).
   avatud (nagu Kiirküsimusel).
 - Käsitsi rollide jagamine on mudelis (`dealRoles(..., { manual })`), aga mitte veel seadistusekraanil.
 - Märkmed ei lähe tunni raporti; need jäävad mängu `key/state` dokki.
+
+
+## Reeglite piirang (2026-12-20)
+
+Kompileeritud `firestore.rules` on 256 000 B piiri lähedal (main ≈ 253 500 B). Seetõttu on `liveGames` reeglid kompaktsed: õpilane kirjutab ainult oma `actions/{uid}` (uid = tema), loeb ainult avalikku dokumenti, oma `roles/{uid}` ja oma käiku; `key/state` ja teiste rollid loeb ainult toa õpetaja. Mängu, vooru, faasi, rolli, elusoleku ja „mitte enda poolt” kontrollib **õpetaja klient** (`currentMoves`, `nightActors`, `maffiaChoice`, `tallyVotes`), mis jätab sobimatu käigu arvestamata. Avalikku dokumenti saab kirjutada ainult avatud toa õpetaja ja elava mängija roll ei tohi seal olla avalik.

@@ -2028,43 +2028,17 @@ service cloud.firestore {
       }
     }
 
-    // „Rollimäng” (Maffia) of a group room (docs/ROLLIMANG.md): the room's teacher hosts; a player reads the public doc,
-    // only his own roles/{uid} and actions/{uid}; key/state and all moves are the teacher's. No living role is public.
+    // „Rollimäng” (docs/ROLLIMANG.md): the room's teacher hosts; a player reads the public doc and only his own
+    // roles/{uid} and actions/{uid}; no living player's role is ever public. Compact: rules size limit.
     match /liveGames/{roomId} {
-      function lgGame() { return get(/databases/$(database)/documents/liveGames/$(roomId)).data; }
-      allow read: if signedIn() && (resource == null || resource.data.teacherUid == uid() || resource.data.playerUids.hasAny([uid()]) || isAdmin());
-      allow create, update: if signedIn()
-        && request.resource.data.keys().hasOnly(['roomId', 'teacherUid', 'scenario', 'game', 'round', 'phase', 'playerUids', 'alive', 'revealed',
-          'votes', 'voted', 'candidates', 'result', 'morning', 'queue', 'speaker', 'rules', 'counts', 'winner', 'review', 'showRules', 'tally', 'updatedAt'])
-        && request.resource.data.roomId == roomId && request.resource.data.teacherUid == uid()
-        && get(liveGroupRoomPath(roomId)).data.teacherUid == uid() && get(liveGroupRoomPath(roomId)).data.status == 'open'
-        && request.resource.data.playerUids is list && request.resource.data.playerUids.size() <= 12
-        && get(liveGroupRoomPath(roomId)).data.memberUids.hasAll(request.resource.data.playerUids)
-        && request.resource.data.alive is list && request.resource.data.playerUids.hasAll(request.resource.data.alive)
-        && request.resource.data.game is int && request.resource.data.round is int
-        && request.resource.data.phase in ['setup', 'night', 'morning', 'day', 'vote', 'revote', 'end', 'off']
-        && request.resource.data.revealed is map
-        && (request.resource.data.phase == 'end' || !request.resource.data.revealed.keys().hasAny(request.resource.data.alive))
-        && request.resource.data.updatedAt == request.time;
-      allow delete: if signedIn() && resource.data.teacherUid == uid();
-
+      function lgT() { return get(/databases/$(database)/documents/liveGames/$(roomId)).data.teacherUid == uid(); }
+      allow read: if signedIn() && (resource == null || resource.data.teacherUid == uid() || uid() in resource.data.playerUids);
+      allow write: if signedIn() && get(liveGroupRoomPath(roomId)).data.teacherUid == uid() && get(liveGroupRoomPath(roomId)).data.status == 'open' && (request.resource == null
+        || (request.resource.data.teacherUid == uid() && (request.resource.data.phase == 'end' || !request.resource.data.revealed.keys().hasAny(request.resource.data.alive))));
       match /{part}/{docId} {
-        allow read: if signedIn() && ((part != 'key' && docId == uid()) || lgGame().teacherUid == uid() || isAdmin());
-        allow write: if signedIn() && part in ['roles', 'key'] && getAfter(/databases/$(database)/documents/liveGames/$(roomId)).data.teacherUid == uid();
-        // a player's move: only his own, in this game/round/phase, while he is alive, on a living player;
-        // at night only the maffia, the komissar and the doctor (by his role doc of this game); no vote for himself
-        allow create, update: if signedIn() && part == 'actions' && docId == uid()
-          && request.resource.data.keys().hasOnly(['uid', 'game', 'round', 'phase', 'target', 'at'])
-          && request.resource.data.uid == uid() && request.resource.data.at == request.time
-          && request.resource.data.game == lgGame().game && request.resource.data.round == lgGame().round
-          && request.resource.data.phase == lgGame().phase
-          && request.resource.data.target is string && lgGame().alive.hasAll([uid(), request.resource.data.target])
-          && (
-            (lgGame().phase in ['vote', 'revote'] && request.resource.data.target != uid())
-            || (lgGame().phase == 'night'
-              && get(/databases/$(database)/documents/liveGames/$(roomId)/roles/$(uid())).data.game == lgGame().game
-              && get(/databases/$(database)/documents/liveGames/$(roomId)/roles/$(uid())).data.role in ['maffia', 'komissar', 'arst'])
-          );
+        allow read: if signedIn() && ((part != 'key' && docId == uid()) || lgT());
+        allow write: if signedIn() && getAfter(/databases/$(database)/documents/liveGames/$(roomId)).data.teacherUid == uid();
+        allow create, update: if signedIn() && part == 'actions' && docId == uid() && request.resource.data.uid == uid();
       }
     }
 
