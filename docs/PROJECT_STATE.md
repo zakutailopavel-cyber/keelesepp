@@ -38,10 +38,11 @@
   üleslaadimisel ainult contentType.
 - **CRM:** `consentModel.js` → `recordingAllowed` (ainult selge `false` keelab), `recordingState`, `RETENTION_ET/RU`.
   Kasutusel: `LiveRoom.jsx`, `LiveClassroomPage.jsx`, `ClassroomRecordButton.jsx`, `RoomRecorder.jsx` (tekstid; reegli
-  `permission-denied` → selge teade), `StudentRecordingsPanel.jsx` („Salvestatakse (leping)” / „Ei salvesta”),
-  `StudentForm.jsx` („Tunde salvestatakse (leping)”, vaikimisi linnuke, + säilitamise tekst), `StudentProfilePage.jsx`
-  (otsustamata kaardi salvestamine kirjutab `true`), `LiveSpeechCard.jsx`/`liveSpeech.js` („ei salvesta”),
-  `guideContent.js` (ET+RU uus tekst). **Eemaldatud:** ühekordne küsimus `RecordingConsentPrompt.jsx` (+ test) /student ja
+  `permission-denied` → selge teade), `StudentRecordingsPanel.jsx` (teadet pole),
+  `StudentForm.jsx` (ainult vaikne linnuke „Ei salvesta”, vaikimisi maas, selgitusteta), `StudentProfilePage.jsx`
+  (otsustamata kaardi salvestamine kirjutab `true`), `LiveSpeechCard.jsx`/`liveSpeech.js` („Ei salvesta.”),
+  `guideContent.js` (nõusoleku mainimine eemaldatud). Omanik 21.12: „лишних надписей на сайте не надо” — nõusoleku ja
+  säilitamise tekste saidil pole (ka kaardil ega juhendis); tunniruumi „Tundi salvestatakse” näidik jääb. **Eemaldatud:** ühekordne küsimus `RecordingConsentPrompt.jsx` (+ test) /student ja
   /parent lehelt.
 - **Reeglite sõltuvus (avatud):** `firestore.rules` `lessonRecordings` create nõuab endiselt
   `recordingConsent == true` (vaikimisi false) → kaart ilma salvestatud väärtuseta saab salvestuse alguses keeldumise.
