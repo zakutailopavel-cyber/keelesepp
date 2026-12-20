@@ -7,6 +7,8 @@ import { KONTROLLTOO_KOHAKAANDED } from './kontrolltooKohakaanded.js';
 import { RASKEMAD_KOHAKAANDED } from './raskemadKohakaanded.js';
 import { MAFFIA_B2 } from './maffiaB2.js';
 import { MOTTEKAARDID } from './mottekaardid.js';
+import { KAANDED_5KL } from './kaanded5kl.js';
+import { SILBID_ALGUSTAHT_5KL } from './silbidAlgustaht5kl.js';
 
 export const SORTEERIMATA = [
   KONTROLLTOO_KOHAKAANDED,
@@ -14,6 +16,9 @@ export const SORTEERIMATA = [
   MAFFIA_B2,
   // 30 mind maps × 2 sheets (owner 2026-12-20, docs/MOTTEKAARDID.md)
   ...MOTTEKAARDID,
+  // 5. klass, eesti keel emakeelena (owner 2026-12-20)
+  KAANDED_5KL,
+  SILBID_ALGUSTAHT_5KL,
 ];
 
 export const SORTEERIMATA_RECORDS = sorteerimataRecords(SORTEERIMATA);

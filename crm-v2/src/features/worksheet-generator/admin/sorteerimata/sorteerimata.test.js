@@ -81,6 +81,27 @@ describe('Sorteerimata materials', () => {
     expect(doc.meta.teacherPage.notes.join(' ')).toContain('Kokku 60 p');
   });
 
+  it('the 5th-grade case lesson keeps the paper key and its plan on the teacher\'s sheet', () => {
+    const doc = sheet('srt-kaanded-5kl-emakeel', 'discover');
+    const key = Object.fromEntries(answerKeyOf(doc).map((t) => [t.id, t]));
+    const table = key['srt-k5-1'].items.map((i) => i.answer);
+    expect(table).toHaveLength(14);
+    expect(table[2]).toBe('osastav · keda? mida? · -d, -t, – · jõulupuud · jõulupuid/jõulupuusid');
+    expect(table[13]).toBe('kaasaütlev · kellega? millega? · -ga · jõulupuuga · jõulupuudega');
+    expect(key['srt-k5-3'].items.map((i) => i.answer)).toEqual(['päikesetõusu', 'lund', 'labidaga', 'lumehange / lumehangesse', 'lumememmega', 'kööki', 'poodi', 'vahukoore', 'Poest', 'bussijuhina', 'jõulupuu', 'kingituseta']);
+    expect(key['srt-k5-4'].items.map((i) => i.answer)).toEqual(['kingitustega', 'lumehelvestest', 'päkapikkudeks', 'küünlaid', 'suuskadega', 'jalgu / jalgasid', 'puudele / puile', 'tähtede']);
+    expect(sheet('srt-kaanded-5kl-emakeel', 'practice').meta.displayLabel).toMatch(/Õpetajale/);
+  });
+
+  it('the 5th-grade syllable and capital-letter sheet keeps the paper key', () => {
+    const doc = sheet('srt-silbitamine-algustaht-5kl-emakeel', 'discover');
+    const key = Object.fromEntries(answerKeyOf(doc).map((t) => [t.id, t]));
+    expect(key['srt-sa5-1'].items.map((i) => i.answer).slice(0, 2)).toEqual(['pä-ka-pikk · 3', 'kin-gi-tus · 3']);
+    expect(key['srt-sa5-3'].note).toContain('ilu|saim (mitte i|lu)');
+    expect(key['srt-sa5-5'].note).toContain('**K**uressaare');
+    expect(key['srt-sa5-6'].items.map((i) => i.answer)).toEqual(['jaanuaris', 'lätlane', 'Kadaka teel', '„Väike prints”', 'vabariigi aastapäeval', 'peaminister']);
+  });
+
   it('Õppevara shows the records under one level „Sorteerimata”', () => {
     const lessons = SORTEERIMATA_RECORDS.map((r) => ({ ...r, worksheetPhases: { discover: { title: 'x', status: 'published', version: 1, publishedVersion: 1 } } }));
     const items = buildLibraryItems(lessons, []);
