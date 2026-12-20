@@ -1,3 +1,29 @@
+## 2026-12-20 — Tahvel: tekst avaneb kohe, kiirklahvid ei võta tähti (agent/board-text-instant, PR #1875)
+
+- **Main:** `541aa66` (20.12.2026). **Haru:** `agent/board-text-instant`, draft-PR #1875 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk:** tahvli auditi (`printimiseks/tahvel-audit/AUDIT.md`) samm A1 tekstiosa — omanik: „teksti sisestamine
+  veebitunnis on halb”. Ainult tekst; reeglid, `storage.rules`, `functions/` puutumata, uusi Firestore'i välju pole.
+- **Tehtud:** uus tekst/märkmepaber/viide on tahvlil ja redaktor fookuses enne serveri vastust (`addNow`; Firestore'i id
+  seadmes `newElementId` + `add(…, { id })` = `setDoc`; muu teenus: ajutine `local-…` id vahetatakse); salvestus ootab
+  id-d; keelatud loomine eemaldab elemendi + viga. Kiirklahvid ignoreerivad välja/IME klahve (`textInput.js isTypingKey`).
+  Topeltklõps → kursor klõpsatud tähe juures. `RichTextEditor` oma undo/redo (tähed järjest = 1 samm, Enter/kleepimine/
+  vorming eraldi; brauseri menüü ka), Enter IME ajal ei murra rida. Märkmepaber kirjutatakse oma paberil, kasvab,
+  mõõdetud `h` salvestatakse. `BoardTextEditor.jsx` (memo) — trükkimine ei joonista tahvlit; elementide joonised
+  vahemälus (`renderCached`, `sameElement`); trükkimise sõnum kõnes ≤ 150 ms, viimane kohe blur'il. Labor `&lat=`.
+- **Failid:** `crm-v2/src/features/board/{StudentBoard.jsx, BoardTextEditor.jsx (uus), RichTextEditor.jsx, textInput.js
+  (uus), boardModel.js (noteBox), board.css (.sb-editor--note), boardTextInstant.test.jsx (uus)}`,
+  `crm-v2/src/services/firebase/studentBoard.js` (`newElementId`, `add` 5. argument), `crm-v2/src/test/sheetLab/main.jsx`
+  (`&lat=`), `ARCHITECTURE.md` (Live Classroom → „Board text input”), see kirje.
+- **Kontroll:** vitest board + live-classroom + lesson-recording + services/firebase + worksheet-studio — 273 faili,
+  2080 testi läbi; `npm run build` OK; eslint 0 viga. Labor (Playwright, auditi skriptid): latentsus 250/600 ms — tekst
+  `Tere õäöü šž Привет` täielik, Kustutaja ei lülitu (enne kadus `Tere `); töölehe lehel sama. Klahv → kaader 150 objekti
+  CPU×4 p50 81,7 → 6,5 ms (p95 85,9 → 11,3); grupi lohistamine p95 68 → 42 ms. Paar: õpilane näeb trükkimist.
+- **Riskid / piirangud:** kaks inimest ühes tekstis — viimane salvestaja võidab (T6); vanad lõigatud märkmed parandavad
+  kõrguse alles muutmisel; päris Firestore'iga ja päris tunnis EI proovitud. Konflikt võimalik `agent/live-sheet-clean`
+  haruga `StudentBoard.jsx`-is (teine piirkond).
+- **Lõpetamata:** T6 (lukk „Õpetaja kirjutab…”), T7–T10, S1–S12, P2 — järgmised PR-id auditi järgi.
+- **Järgmine ohutu samm:** omanik vaatab labori/preview'i läbi ja ühendab PR #1875; siis A2 eraldi PR-is (T6 lukk kõne kaudu).
+
 ## 2026-12-20 — „Tunni tagasiside õpetajale”: järgmise hommiku tagasiside tunni õpetajale (agent/teacher-lesson-review)
 
 - **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/teacher-lesson-review`, draft-PR `main` vastu; ühendamata, deploy'ta.
