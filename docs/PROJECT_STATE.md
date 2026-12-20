@@ -1,6 +1,6 @@
 ## 2026-12-20 — Heli kontroll: teine tuvastaja kuulab iga märgitud viga üle (agent/asr-audio-check)
 
-- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/asr-audio-check`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/asr-audio-check`, draft-PR #1871 `main` vastu; ühendamata, deploy'ta.
 - **Eesmärk (omanik „Делай” 20.12.2026):** õppija vigadest paljud on Whisperi valesti kuuldud sõnad, Whisperi enda
   kindlus (0,76–1,0) seda ei näita. Teine, sõltumatu eesti tuvastaja (TalTechNLP/xls-r-300m-et, CTC, CC-BY-4.0) kuulab
   öises analüüsis õppija heli vea ümber üle.
