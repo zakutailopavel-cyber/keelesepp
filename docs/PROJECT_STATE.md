@@ -1,3 +1,12 @@
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 2 (agent/ped-m02)
+
+- **Alus:** haru `agent/pedagoogika-kursus` (PR #1842, avatud), `main` viimati kontrollitud 20.12.2026. **Haru:** `agent/ped-m02`, PR haru `agent/pedagoogika-kursus` vastu.
+- **Tehtud:** moodul 2 „Teise keele omandamise teooriad”: `admin/course/ped/module02.js`, `ped/m02/ped008–ped014.js` (6 tundi: loeng 2500–2600 sõna, 8–9 hinnatavat ülesannet, 2-nädalane praktika; eksam ped-014: juhtum, test 57 p, essee); `courseModules.ped.js` → `MODULES = [pedM01, pedM02]`. Õppevara kirjed ja testid võtavad mooduli automaatselt.
+- **Allikad:** kirjandus reaalsetest ja kontrollitavatest allikatest; veebis üle kontrollitud Eslon & Metslang 2007 (ERÜ aastaraamat 3, 99–116), Hartshorne jt 2018, Cenoz & Gorter 2017, eestikeelsele õppele ülemineku ajakava (hm.ee).
+- **Kontroll:** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2063 testi läbi, 0 viga; eslint `ped/` puhas; review.mjs ped-008, ped-010, ped-014 renderdatud (`printimiseks/pedagoogika/m02/`), leiud puuduvad (essee joonelehe hoiatus on ootuspärane).
+- **Piirangud:** sisu ei ole keeletoimetaja ega Astra üle vaadanud; artiklite lehekülgi tasub lugemisel kontrollida. Moodulis 1 kaovad paarilised vea-tärnid (`*`) kaldkirja alla — parandus eraldi.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast #1842 ühendamist ühendada see PR ja avaldada tunnid ped-008…ped-014.
+
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 1 (agent/pedagoogika-kursus)
 
 - **Main:** `5e61f39` (20.12.2026). **Haru:** `agent/pedagoogika-kursus`, draft-PR (vt GitHub).
