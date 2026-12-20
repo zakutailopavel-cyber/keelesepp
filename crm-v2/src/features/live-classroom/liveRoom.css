@@ -283,6 +283,9 @@ html:has(> body .lr), body:has(.lr) { overflow: hidden; }
 /* group strip: the tiles one under another, or in a row */
 .lg-strip { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
 .lg-strip.is-row { flex-direction: row; }
+/* 5+ people in a column: two tiles side by side (floatingLayout.js stripCols) */
+.lg-strip.is-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.lg-strip.is-grid .lr-tile { flex: none; aspect-ratio: 16 / 10; }
 .lg-strip .lr-tile { position: relative; inset: auto; flex: 1 1 0; width: auto; height: auto; min-height: 0; min-width: 0; border-radius: 14px; }
 /* the other side's shared screen in the main area (fitted, aspect kept) and the „Ekraan / Tahvel” switch */
 /* over the board's page tab bar (z 7): the shared screen takes the whole field and its bar (zoom, full screen) is not

@@ -235,3 +235,13 @@ test("texts: the lesson moved e-mail shows old and new time; the series move say
   const schedule = core.composeLearnerEmail("newSchedule", core.sampleData("newSchedule"), { language: "ru" });
   assert.ok(schedule.text.includes("по понедельникам в 16:00"));
 });
+
+test("an announcement e-mail carries its own fuller text when there is one, else the in-app body", () => {
+  const settings = core.normalizeSettings({});
+  const own = core.composeLearnerEmail("announcement", { title: "Uus aasta", body: "Lühike tekst.", emailBody: "• Uued hinnad\n• Maksmine 10. kuupäevaks" }, { settings });
+  assert.match(own.text, /Uued hinnad/);
+  assert.doesNotMatch(own.text, /Lühike tekst/);
+  assert.match(own.html, /Maksmine 10\. kuupäevaks/);
+  const plain = core.composeLearnerEmail("announcement", { title: "Uus aasta", body: "Lühike tekst." }, { settings });
+  assert.match(plain.text, /Lühike tekst/);
+});

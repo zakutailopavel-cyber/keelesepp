@@ -62,6 +62,9 @@ test('heartbeat doc for the lesson room', () => {
   assert.equal(busy.windowOpen, true);
   assert.deepEqual(busy.progress, { done: 4, total: 4 });
   assert.equal('progress' in heartbeat({ host: 'm', progress: { done: 0, total: 0 }, now }), false);
+  // „Õpilane räägib · otse”: the live loop's state for the room
+  assert.deepEqual(heartbeat({ host: 'm', live: { on: true, lessons: 2, lagMs: 4321.6 }, now }).live, { on: true, lessons: 2, lagMs: 4322 });
+  assert.equal('live' in heartbeat({ host: 'm', now }), false);
 });
 
 test('a lesson a dead transcriber had taken goes back to the queue', () => {

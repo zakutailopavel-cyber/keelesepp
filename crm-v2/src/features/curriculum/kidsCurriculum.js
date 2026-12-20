@@ -12,7 +12,7 @@ import { CLUB_11 } from '../worksheet-generator/admin/course/kids/club11.js';
 import { clubParts, extraLine, planLines, youngParts } from '../worksheet-generator/admin/course/kids/plans.js';
 import { phrase, teacherRun } from '../worksheet-generator/admin/course/kids/teacherSheet.js';
 
-export const KIDS_VERSION = '2026-12-20.1';
+export const KIDS_VERSION = '2026-12-20.2';
 const pad = (n) => String(n).padStart(3, '0');
 const wordsOf = (lesson) => lesson.words.map((w) => (Array.isArray(w) ? w[0] : w));
 // a lesson with its own detailed run (kids/teacherSheet.js) has the same steps here as on its teacher sheet

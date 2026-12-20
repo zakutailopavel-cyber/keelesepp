@@ -6,7 +6,7 @@ import { callIceServers, mediaConstraints } from './useLiveCall.js';
 import { openMedia } from './mobileMedia.js';
 import { callErrorKind, clientErrors } from '../client-errors/clientErrorReporter.js';
 
-// Group lesson call (owner, 2026-10-04: up to 4 students, no paid video server): a WebRTC mesh — one
+// Group lesson call (owner, 2026-10-04: up to 4 students, 8 since 2026-12-20; no paid video server): a WebRTC mesh — one
 // RTCPeerConnection per pair of participants. For every pair the participant with the smaller uid makes the offer, so
 // two browsers never offer to each other at the same time; the other answers as soon as its camera is on.
 const RECOVERY_DELAY_MS = 1500;

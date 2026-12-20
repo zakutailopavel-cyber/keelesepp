@@ -831,10 +831,25 @@ Basis: the ASR audit's item 1 (owner wants the system „even more accurate”).
 accuracy cannot be measured (the audit measured only disagreement between readings), and teachers had pressed „Pole
 viga” / „Viga” 0 times in a month. The loop:
 
-1. **Correct a line** (CRM UI — **mockup only**, waits for the owner's OK: ▶ plays one transcript line, ✎ edits it,
-   „Rida oli müra” empties it; mockup in the owner's shared folder `accuracy/`). The document is
-   `transcriptCorrections/{recordingId}_{lineIdx}` (`lineIdx` = index in that part's own `transcript` array), built by
-   `crm-v2/src/features/lesson-recording/transcriptCorrection.js correctionEntry` (for the future function that writes it).
+1. **Correct a line** (CRM UI, built 2026-12-20 from the approved mockup `accuracy/`, PR „transcript-corrections”):
+   „Tunni tekst” (`TranscriptView.jsx Transcript editable`, inside `RecordingText` — student card → Areng → Tunnid →
+   „Tunni analüüs”, and Tunnid → a lesson row) gives every line ▶ (that line: start −1 s … end +1 s, a line without
+   `endMs` until the next line's start; `transcriptCorrection.js lineClip` + `recordingAudio.js useClipPlayer`) and ✎
+   (textarea + „Salvesta” / „Tühista” / „Rida oli müra” = empty correction; hint „Kirjuta nii, nagu õpilane päriselt
+   ütles — ka vigadega.”). A corrected line shows the corrected text, a green „parandatud” and „oli: ~~original~~” — only
+   while the line still has that original (as the Mac). Default filter „Õpilane” (the training data). The live view
+   during the lesson (RoomRecorder) stays read-only. The document is `transcriptCorrections/{recordingId}_{lineIdx}`
+   (`lineIdx` = index in that part's own `transcript` array; a joined lesson keeps each line's `src`, `srcIdx`,
+   `srcStartMs` from `lessonTimeline.js joinRecordingParts`), built by `transcriptCorrection.js correctionEntry`
+   and written by `services/firebase/transcriptCorrections.js save` (setDoc; no delete — saving again overwrites; taking
+   a correction back writes the recogniser's text with `keepSame`). `listForLesson` reads a lesson's corrections in one
+   `recordingId in [...]` query (+ `teacherUid == uid` for a teacher).
+   **Rules** (`firestore.rules` `match /transcriptCorrections/{id}`): read = admin or the doc's `teacherUid`; create/update
+   only by **the recording's own teacher** (`get(lessonRecordings/{recordingId}).teacherUid == uid`, `teacherUid ==
+   byUid == uid`, id = `recordingId + '_' + string(lineIdx)`); no delete. Admins see others' corrections read-only. No
+   key list or size limits in the rule: the compiled rules were ≈ 19 bytes under the 256 000 B limit with it (measured
+   2026-12-20 in `rules-size-probe-c1939a`); the Mac's `accuracy.js usableCorrection` checks types and applies a
+   correction only when `original` equals the stored line. Emulator test `functions/transcript-corrections-emulator.integration.js`.
 2. **The analysis uses it** (`tools/lesson-transcriber/accuracy.js applyCorrections`, `index.js lessonCorrections`):
    when a lesson is analysed, the Mac reads its parts' corrections (one `in` query) and puts the corrected text in place
    of the recogniser's — only while the stored line still has the text that was corrected (a re-transcription changes
@@ -859,6 +874,91 @@ viga” / „Viga” 0 times in a month. The loop:
   counted, not in homework / Harjuta / pet). More than half unknown → still dropped (mostly words that do not exist).
 - `ANALYSIS_VERSION` is unchanged on purpose: old lessons are not re-analysed (owner decision if wanted).
 - Risk: more „kontrolli” lines in the teacher's error list for A1/A2 lessons; the gemma second look still drops noise.
+
+## Otse transkriptsioon (live): „Õpilane räägib · otse” (2026-12-20, PR „live-transcript”)
+
+Owner 2026-12-20: „учитель входит в урок, ведёт его, система сама подсказывает где ошибки, что с ними делать, как ученик
+говорит”. During a recorded web lesson the teacher sees, a few seconds after the learner spoke, the learner's own words
+(only the learner's audio track) with possible errors underlined and the fix next to them, plus one-tap actions.
+Approved mockup: card „Õpilane räägib · otse” + „Abiline” (`printimiseks/live-abiline-makett/makett.png`, outside the repo).
+
+**Data path — no Firestore rule, no Storage rule change.** `firestore.rules` is at its compiled-size limit (≈ 255 981 /
+256 000 B after the transcript-corrections PR), and the learner may read the `lessonRecordings` doc while it records
+(„Tundi salvestatakse” indicator), so nothing live goes into Firestore. Everything sits in the recording's own Storage
+folder, whose existing rule (`storage.rules` `lessonRecordings/{recordingId}/{fileName}`) lets only the recording's
+teacher write (while `recording`, audio < 20 MB) and only that teacher and admins read:
+
+1. **Browser (teacher's room, `RoomRecorder.jsx` + `liveChunker.js`).** Only while the recording runs (so only with
+   `recordingConsent` on the card — the same gate), only for Estonian lessons (`recordingLanguage(subject) === 'et'`) and
+   only while a fresh Mac heartbeat says `live.on` (`transcriberStatus.js` → `live`). A second MediaRecorder on the
+   learner's incoming track (the 5-minute recording is untouched) cuts short standalone files: at a pause ≥ 600 ms after
+   ≥ 2.5 s, at most 8 s; a file with < 400 ms of speech is thrown away in the browser (the VAD is `talkMeter.js`
+   `createVad` on an AnalyserNode that is never connected to the speakers). Upload:
+   `lessonRecordings/{recordingId}/live-{seq 6 digits}-{startMs}.{webm|m4a|ogg}` (`lessonRecordingsService.uploadLiveChunk`;
+   `startMs` = ms from the recording start, the clock of the 5-minute files and „Hetk”). A lost upload is ignored.
+2. **School Mac (`tools/lesson-transcriber/liveTranscript.js`, wired in `index.js` `liveLoop`).** A separate loop that runs
+   at **any hour** (not limited by `TRANSCRIBE_HOURS`), beside the night batch and the old 5-minute `liveWork`. It listens
+   (`onSnapshot`, Admin SDK) to `lessonRecordings` with `status == 'recording'` (not `mode: 'classroom'`, not English),
+   lists `live-*` files of the newest **3** such lessons (`MAX_LESSONS`; every 1 s while files come, every 3 s otherwise),
+   and for each file oldest first: download → 16 kHz WAV → whisper.cpp with TalTech's Estonian model (`-l et`, beam
+   `LIVE_BEAM` = 5, `--vad` with the Silero model, `-mc 0 -sns`, no language detection, no second pass) → one line →
+   every Estonian sentence of 2+ words to the GEC model (`llammas-gec`, 15 s timeout, `keep_alive 15m`) → `judgeCorrection`
+   + `gecNoise` (the same filters as the lesson analysis; a sentence with an unsure word keeps its errors `unsure`) → word
+   spans (`wordChanges`; a word-order fix or more than two changes = one span over the changed part, `wholeChange`).
+   A file older than **30 s** (`MAX_LAG_MS`) when its turn comes is **skipped** (a `skipped` line, the card counts them):
+   late live text is useless and the queue must never grow. **The files are kept** (owner 2026-12-20: audio + ASR text +
+   the teacher-confirmed error = training data; also late and unworked ones) and are deleted with the lesson's audio
+   after 60 days (`deleteOldAudio`, whole folder). The worker lists from near the newest handled seq (`fromSeq`, GCS
+   `startOffset`) and after a restart skips the seqs already in the lines file. Each line is logged
+   with `asr … ms`, `gec … ms`, `lag … ms`.
+3. **Lines file.** The Mac writes all lines of a lesson into one Storage file (the last 200 lines):
+   `lessonRecordings/{recordingId}/live-lines.json` = `{ v: 1, updatedAt, lines: [{ seq, startMs, endMs, text, unsure[],
+   errors[{ from, to, fix, kind, unsure? }], status: 'checking' | 'done' | 'skipped', lagMs, at, checked?, audio,
+   audioOffsetMs? }] }` — `audio` = the line's kept short file, `audioOffsetMs` = where its speech starts in that file.
+   `from` / `to` are word indexes in `text.split(' ')` (from == to: a missing word). A line is written twice: first
+   `checking` (the text, as soon as whisper is done), then `done` with the errors. It is deleted with the lesson's audio
+   after 60 days (`deleteOldAudio` deletes the whole folder). After a Mac restart mid-lesson the file is read back first.
+4. **Teacher card (`live-classroom/LiveSpeechCard.jsx`, `liveSpeech.js`, `liveSpeech.css`).** On top of the teacher's side
+   panel (`TeacherSidePanel` `top`), visible on every tab, desktop/tablet only; never rendered for the learner or a guest
+   link. It polls the lines file (`subscribeLiveLines`: `getMetadata` every 1.5 s, the file itself only when its generation
+   changed; 4.5 s while the file does not exist yet). Newest line at the bottom, autoscroll unless the teacher scrolled
+   up; time = minute:second of the recording; errors red underlined + „→ fix” in green, `unsure` ones dashed grey
+   („võib olla valesti kuuldud”). Status dot: **kuulab** / **Mac pole kättesaadav** (no fresh heartbeat) / **otse tekst on
+   Macis välja lülitatud** (`LIVE_TRANSCRIPT=off`) / **nõusolekut pole** / **ootab salvestust**. A tap on an error opens
+   „Abiline”: **✓ Vigade hulka** saves a „Hetk” (`lessonMoments`, existing rules) labelled `Viga: <said> → <fix>` at the
+   place of the line in the recording (`atMs = line.startMs`), so it is listed in „Tunni analüüs” → „Hetked” and plays from
+   there; **Lisa kodutöösse** gives „Paranda oma lause tunnist: „<sentence>”” as a homework task of this lesson
+   (`homework.createFromLesson`, due in 7 days, the answer is not given away). The whole text stays in the nightly
+   transcript and analysis as before. **▶** next to a line (and on Abiline's live hint) plays the learner's own short file
+   from `audioOffsetMs` (`LiveAudioButton.jsx`; the URL is asked with `lessonRecordings.audioUrl` only on the press — the
+   existing Storage read of the folder by the recording's teacher and admins). Training pair: a „Hetk” saved from a live
+   error has `recordingId` + `atMs` == the line's `startMs` → its line in `live-lines.json` (ASR text, fix) and its `audio`
+   file; `lessonMoments` rules allow no extra fields (`hasOnly`), so nothing more is written there.
+5. **Heartbeat.** `transcriberStatus/{host}.live = { on, lessons, lagMs }` (lib.js `heartbeat`); staff read it already.
+
+**Limits.** At most 3 lessons at once (the newest); files later than 30 s are skipped; the GEC is a model's guess — the
+card says „võimalik viga” and a teacher confirms with one tap; English lessons get no live text (the GEC is Estonian);
+the browser stops cutting files as soon as the Mac's heartbeat is older than 3 min or says `live.on: false`, so no audio
+waits for a Mac that is not there. Switch off on the Mac: `LIVE_TRANSCRIPT=off` in the plist. Costs: no new service;
+Storage ops ≈ 1 list/s per live lesson + 1 metadata read / 1.5 s per teacher card (a few cents per lesson-hour at most).
+
+**Measured (2026-12-20, school Mac M5 Pro, while the production worker was transcribing; load 16–20).** A 5-s file
+(learner-like speech, synthetic voice): ffmpeg 25–45 ms, whisper 1.0–1.9 s (beam 1 and 5 alike, model load included),
+GEC 0.9–2.4 s for two sentences → 2.0–4.1 s per file. Expected delay from the end of the learner's sentence to the line
+in the card ≈ 0.6 s pause + upload ≈ 0.5 s + Mac poll ≤ 1 s + 2–4 s work + card poll ≤ 1.5 s ≈ **5–8 s**.
+
+**Deploy:** nothing in `firestore.rules` / `storage.rules` / `functions/`. The site (release) and the **Mac worker update**
+(repo `git pull` on the school Mac + `tools/lesson-transcriber/install-mac.sh`, or the coordinator's copy to
+`~/KeeleSeppTranscriber/app` + `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`). Order does not matter: the
+browser cuts files only after the updated Mac announces `live.on`.
+
+## Tunni tagasiside õpetajale (2026-12-20, PR „teacher-lesson-review”)
+
+After each fresh lesson's analysis the Mac also writes an Estonian review for the lesson's teacher (numbers from the
+transcript, 3 good + 3 to change with ▶, next lesson) into `lessonRecordings/{firstPartId}/teacher-review.json` +
+`teacherReviews/…/index.json`; the teacher's answer goes to `teacher-review-response.json`. These two files are left out
+of the folder's general read rule: only the lesson's teacher and the owner read them. Full description:
+`docs/TEACHER_LESSON_REVIEW.md`.
 
 ## Data and rules
 
@@ -931,6 +1031,8 @@ viga” / „Viga” 0 times in a month. The loop:
   - Labs (fictional data): `/own-lab.html` (the card), `/tunni-lab.html?teacher` (the block).
 - `transcriberStatus/{workerId}`: staff read, written only by the worker (Admin SDK).
 - Storage: `lessonRecordings/{recordingId}/*` written only by the recording teacher while `recording`, audio < 20 MB.
+  The same folder also holds the live text's short files `live-{seq}-{startMs}.webm` (kept, deleted with the folder after 60 days) and
+  `live-lines.json` (written by the Mac, read by the teacher's card) — „Otse transkriptsioon (live)” above.
 - Tests: `functions/lesson-recording-emulator.integration.js` (rules; not in `test:emulator`, run it by name),
   `tools/lesson-transcriber` `npm test` (`lib.test.js` merging, junk filter, retention; `analysis.test.js` analysis
   helpers and the „Pole viga” filter; `monologue.test.js` the monthly monologue job), `crm-v2/src/features/lesson-recording/lessonRecording.test.jsx` (UI),

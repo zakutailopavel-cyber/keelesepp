@@ -29,14 +29,18 @@ export function useQuickPoll({
     if (!on) return undefined;
     return quietly(() => service.subscribe(kind, roomId, setPoll, () => setPoll(null)));
   }, [on, kind, roomId, service]);
+  // the answers and the key only once the poll doc exists: before the room's first question the rules refuse them
+  // (they read the poll's teacherUid), and a refused listener never comes back (2026-12-20: in a new group room the
+  // teacher saw „Vastanud 0/6” while all six had answered)
+  const hasPoll = Boolean(poll);
   useEffect(() => {
-    if (!on || !teacher || !service.subscribeAnswers) return undefined;
+    if (!on || !teacher || !hasPoll || !service.subscribeAnswers) return undefined;
     return quietly(() => service.subscribeAnswers(kind, roomId, setAnswers, () => setAnswers([])));
-  }, [on, teacher, kind, roomId, service]);
+  }, [on, teacher, hasPoll, kind, roomId, service]);
   useEffect(() => {
-    if (!on || !teacher || !service.subscribeKey) return undefined;
+    if (!on || !teacher || !hasPoll || !service.subscribeKey) return undefined;
     return quietly(() => service.subscribeKey(kind, roomId, setKey, () => setKey(null)));
-  }, [on, teacher, kind, roomId, service]);
+  }, [on, teacher, hasPoll, kind, roomId, service]);
   useEffect(() => {
     if (!on || teacher || !service.subscribeMyAnswer) return undefined;
     return quietly(() => service.subscribeMyAnswer(kind, roomId, uid, setMyAnswer, () => setMyAnswer(null)));

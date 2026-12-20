@@ -124,6 +124,26 @@ contentHint are not transmitted, so they cannot identify a screen). Peers withou
 way (screen replaces the camera track, announced with `slot: false`). The share takes the main area (`ScreenStage.jsx`,
 „Ekraan / Tahvel” switch); group rooms have no screen share.
 
+Board text input (2026-12-20 `agent/board-text-instant`, tahvel audit `printimiseks/tahvel-audit/AUDIT.md` T1–T5, P1;
+the same `StudentBoard` on a plain page and on a worksheet page): a new text, note or callout is **optimistic** — the
+element is shown and its editor focused in the same pointer event, before the server answers (`addNow`). The
+Firestore service makes the id on the device (`newElementId` = `doc(collection).id`; `add(…, { id })` writes it with
+`setDoc`, a create for the rules exactly like `addDoc`; no new fields, `firestore.rules` untouched); a service without
+`newElementId` (tests, sheet-lab) gets a local `local-…` id that is swapped under the open editor when `add` resolves.
+Saves of a still-pending element wait for its id (`settled`); a refused create removes it and shows the error. Board
+keys (`onKey`) and every board hotkey ignore a key when `textInput.js isTypingKey` says it belongs to typing (target or
+focused element is a field, or `isComposing` / keyCode 229). The editor lives in `BoardTextEditor.jsx` (memo): typing
+changes only its own state; the board keeps the text in `draftRef` and sends it to the other side over the call with
+its own 150 ms throttle (`typingPush`; the last state is flushed at blur, the end after the save). The plain textarea
+(note, callout) is uncontrolled, so the browser's undo works; `RichTextEditor` keeps its own undo history (typed letters
+in a row = one step, Enter / paste / each format = own step; Cmd/Ctrl+Z, Shift+Cmd+Z, Ctrl+Y and Edit-menu
+`historyUndo/Redo`), ignores Enter during IME composition, and opens with `initialCaret` from the double-click point
+(`caretOffsetAt` on the shown `.sb-text` / `.sb-note`). A note is edited on its own paper (`.sb-editor--note`) and its
+measured height is saved (`h`) when it grew. Element drawings are cached per element object (`renderCached`; deps:
+scale, worksheet, staff, room, anchor spots, gap heights; handlers reach current state through `acts`), and unchanged
+elements keep their object across snapshots (`sameElement`), so a cursor, a remote letter or a selection does not
+rebuild 150 drawings. Lab: `sheet-lab.html?room=1&board=1&lat=250` delays `add` like a slow server.
+
 Room on small screens (2026-11-05 `agent/live-room-small-screens`, 1:1 and group, teacher and student): `.lr` is
 exactly the viewport (`100dvh`, page scroll locked with `body:has(.lr)`); the top bar is one row of fixed height
 (`--lr-top-h`, 52 px when the window is ≤ 820 px high; phones ≤ 760 px keep two rows). `topBarFit.js`
@@ -150,6 +170,42 @@ until the step changes — `pickByHand`), `attendance.<studentId>`
 started from the calendar hands its mark through `lessonHandoff.js` to the calendar's `completeFromSchedule`
 (Kohal/Hilines → `Toimunud`, Puudub → `Puudus_eta`); group rooms are not linked to calendar groups, so their marks stay
 in the plan. The student sees only „Samm X/Y” over the data channel.
+
+Layered live lesson (teacher, 1:1 room, desktop / tablet ≥ 761 px; owner OK on the mockup 2026-12-20,
+`printimiseks/live-abiline-makett/`; `LessonLayer.jsx`, `EndScreen.jsx`, pure `liveLayers.js`, `liveLayers.css`). UI only —
+no new data, rules or functions. **Kiht 1 „Tund”** (default view, `useTeacherPanel({ startTab: 'lesson' })`): the side panel
+shows the live text card („Õpilane räägib · otse”), „Praegu” (`NowCard`: step n/m, step time and bar, „Ütle: …” from the
+lesson's own minute plan or `DEFAULT_FLOW` lines of the default Soojendus/Avasta/Harjuta/Kasuta/Kokkuvõte plan, „Järgmine”,
+◀ / „Edasi ▶” → the same `liveLessonPlans` writes as „Tunniplaan”; auto-start on join and `useFollowFocus` unchanged),
+„Abiline” (`AssistantCard`: one hint at a time from `assistantHints` — the teacher's „Viga” marks on the room's sheets with
+the fix, tasks with wrong answers, learner talk < 40 % in the last 10 min, the step's typical error / silent prompt;
+„Hiljem/Järgmine” hides it for the session, the talk hint returns after 10 min; „Lisa kodutöösse” = `homework.createFromLesson`
+as the live text card does) and the talk share (one `useTalkMeter` in LiveRoom feeds Kiht 1 and the top-bar pill shown only
+while the panel is folded). **Kiht 2 „⋯ Rohkem”**: every foldable top-bar button is always folded into the „Rohkem” menu
+(`fold = all foldSteps`), plus „Juhi vaadet”, Sõnad, Vead ja reeglid, Eesmärgid, Tunni sammud; the side panel's tabs
+(Praegu details, Sõnad, Reeglid, Plaan, Kodutöö, Eesmärgid) sit behind the panel's „⋯ Rohkem” / „← Tund”; the plan tab
+stays mounted (sheet teacher-page portal) and the live card stays mounted but hidden. Top bar keeps: back, info, title,
+clock, recording, Hetk, mic / camera / screen / call, „Rohkem”, „Lõpeta tund”. **Kiht 3 „Lõpeta tund”**: `EndScreen` over
+the room (region „Tunni lõpp”) lays the existing `LessonEndPanel` out in three columns via its `columns` prop — 1 Mis tehti
+(plan steps done / skipped / ahead, minutes, talk share, today's mistakes, pages, words, goals), 2 Kodutöö (unfinished
+sheets, given homework, „Anna kodutöö” → Kiht 2), 3 Märkimine (`AttendanceList` from LessonPlanPanel — same `attendance`
+save —, note, difficulties, calendar mark, the two end buttons). Summary, handoff, board copy and `endMark` are unchanged.
+Phones and narrow windows keep the old drawer „Tunni lõpp” and bar. Lab: `sheet-lab.html?set=…&live=1&liveRole=teacher&plan=1&marks=1`.
+
+„Abiline” from live speech (owner 2026-12-20, PR „abiline-live-speech”; `useLiveSpeech.js`, `liveLayers.js`
+`speechErrorGroups` / `speechTopic` / `SPEECH_TOPICS`): LiveRoom reads `live-lines.json` once (`useLiveLines`) and keeps one
+set of live-error actions (`useLiveErrorActions`: „✓ Vigade hulka” = `lessonMoments.add` with `errorMomentLabel` at the
+learner's ms, „Lisa kodutöösse” = `homework.createFromLesson` with `homeworkTask`) shared by `LiveSpeechCard` (props
+`feed`, `actions`; without them it reads and acts on its own) and `AssistantCard` (`live`, `liveActions`), so an error taken
+in one card shows as taken in the other. The live errors (lines with `status: done`) are grouped by type — sõnajärg, kääne,
+verbi vorm, sõna vorm, sõna puudu, liigne sõna, sõnavalik (the same split as the transcriber's `errorTopics`) — the newest
+example is shown and acted on; a type heard only as `unsure` counts from 2 times. Order in `assistantHints`: sheet „Viga”
+marks → repeated live types (2×+) → tasks → single live errors → talk → step error / silent prompt. Live hints carry the
+chip „otse kõne” + „võimalik viga”, a teacher move (ask a question that needs the form, do not interrupt), „Selgita” (the
+corrected sentences), „✓ Vigade hulka”, „Lisa kodutöösse”, „Järgmine”. Nothing is added without a click. Anti-spam: the hint
+on screen is pinned (`pin`) until „Järgmine”, so new lines never replace it; a live type moved past comes back only when it
+repeats again and ≥ `LIVE_AGAIN_MS` (3 min) passed. Lab: `…&live=1&liveRole=teacher&plan=1&speech=1` (fake recording via
+LiveRoom's lab-only `labRecording` prop, invented lines).
 
 Countdown timer (teacher tool, 1:1 and group; `countdown.js`, `useCountdown.js`, `CountdownTimer.jsx`,
 `services/firebase/liveCountdown.js`): one map `countdown { running, remainingMs, durationMs, label, by, updatedAt }` on

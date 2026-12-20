@@ -1,5 +1,5 @@
 import {
-  STORAGE_KEY, clampRect, fitWidth, fromAnchored, loadLayout, rightInset, saveLayout, snapRect, stripHeight, toAnchored, validLayout,
+  STORAGE_KEY, clampRect, fitWidth, fromAnchored, loadLayout, rightInset, saveLayout, snapRect, stripCols, stripHeight, toAnchored, validLayout,
 } from './floatingLayout.js';
 
 const bounds = { w: 1000, h: 600 };
@@ -77,5 +77,10 @@ describe('floatingLayout: board inset and group strip', () => {
     expect(stripHeight(3, false)(160)).toBe(312);
     expect(stripHeight(3, true)(612)).toBe(125);
     expect(stripHeight(0, false)(160)).toBe(100);
+    // 5+ people in a column: two side by side (7 = 4 rows of 147 px tiles at 300 px)
+    expect(stripCols(7, false)).toBe(2);
+    expect(stripCols(7, true)).toBe(1);
+    expect(stripCols(4, false)).toBe(1);
+    expect(stripHeight(7, false)(300)).toBe(386);
   });
 });

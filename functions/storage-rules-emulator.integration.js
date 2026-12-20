@@ -134,3 +134,97 @@ test('classroom recording: room track files by the recording teacher only', asyn
   await admin.firestore().doc(`lessonRecordings/${id}`).update({ status: 'uploaded' });
   assert.equal(await upload(teacher, `lessonRecordings/${id}/room_002.webm`, 'audio/webm'), 403, 'closed after „Lõpeta”');
 });
+
+// „Õpilane räägib · otse” (2026-12-20): the learner's short live files and the Mac's live-lines.json sit in the same
+// folder, under the same rule — no rules change: the recording's teacher uploads the short files while it records and
+// reads the lines; the learner (who reads the recording document while it records) never reads the lines file.
+test('live text: short files by the recording teacher, lines file not for the learner', async () => {
+  safe();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const teacher = await account('teacher');
+  const other = await account('teacher');
+  const learner = await account('student');
+  const id = `inv-live_${Date.now()}`;
+  await admin.firestore().doc(`lessonRecordings/${id}`).set({ invitationId: 'inv-live', teacherUid: teacher.uid, studentId: 'st-live', studentUid: learner.uid, status: 'recording', segments: [] });
+  assert.equal(await upload(teacher, `lessonRecordings/${id}/live-000000-1200.webm`, 'audio/webm'), 200);
+  assert.equal(await upload(other, `lessonRecordings/${id}/live-000001-9000.webm`, 'audio/webm'), 403, 'not another teacher');
+  assert.equal(await upload(learner, `lessonRecordings/${id}/live-000001-9000.webm`, 'audio/webm'), 403, 'not the learner');
+  await admin.storage().bucket(BUCKET).file(`lessonRecordings/${id}/live-lines.json`).save(JSON.stringify({ v: 1, lines: [] }), { contentType: 'application/json' });
+  assert.equal(await read(teacher, `lessonRecordings/${id}/live-lines.json`), 200, 'the teacher reads the live lines');
+  assert.equal(await read(learner, `lessonRecordings/${id}/live-lines.json`), 403, 'the learner never reads them');
+  assert.equal(await read(other, `lessonRecordings/${id}/live-lines.json`), 403, 'nor another teacher');
+});
+
+// „Tunni tagasiside õpetajale” (owner 2026-12-20): the review of a lesson, the teacher's answer and the lists are read
+// only by the lesson's teacher and the owner — not by another admin, another teacher or the learner.
+const OWNER_EMAIL = 'zakutailo.pavel@gmail.com';
+async function ownerAccount() {
+  const password = 'emulator-only-owner-password';
+  const signUp = await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: OWNER_EMAIL, password, returnSecureToken: true }),
+  });
+  let body = await signUp.json();
+  if (!body.idToken) {
+    // another emulator test made the owner's account already: give it a known password and sign in
+    const existing = await admin.auth().getUserByEmail(OWNER_EMAIL);
+    await admin.auth().updateUser(existing.uid, { password });
+    body = await (await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: OWNER_EMAIL, password, returnSecureToken: true }),
+    })).json();
+  }
+  assert.ok(body.idToken);
+  const uid = JSON.parse(Buffer.from(body.idToken.split('.')[1], 'base64url')).sub;
+  await admin.firestore().doc(`users/${uid}`).set({ role: 'admin', email: OWNER_EMAIL }, { merge: true });
+  return { token: body.idToken, uid };
+}
+const uploadJson = async (who, path, data, metadata = {}) => {
+  const boundary = 'emulatorboundary';
+  const body = [`--${boundary}`, 'Content-Type: application/json; charset=utf-8', '', JSON.stringify({ name: path, contentType: 'application/json', metadata }), `--${boundary}`, 'Content-Type: application/json', '', JSON.stringify(data), `--${boundary}--`, ''].join('\r\n');
+  const response = await fetch(`http://${storageHost}/v0/b/${BUCKET}/o?name=${encodeURIComponent(path)}`, { method: 'POST', headers: { ...auth(who), 'Content-Type': `multipart/related; boundary=${boundary}`, 'X-Goog-Upload-Protocol': 'multipart' }, body });
+  return response.status;
+};
+
+test('teacher review: only the lesson\'s teacher and the owner', async () => {
+  safe();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const owner = await ownerAccount();
+  const boss = await account('admin');
+  const teacher = await account('teacher');
+  const other = await account('teacher');
+  const learner = await account('student');
+  const id = `inv-review_${Date.now()}`;
+  await admin.firestore().doc(`lessonRecordings/${id}`).set({ invitationId: 'inv-review', teacherUid: teacher.uid, studentId: 'st-review', studentUid: learner.uid, status: 'done', segments: [] });
+  const bucket = admin.storage().bucket(BUCKET);
+  const review = `lessonRecordings/${id}/teacher-review.json`;
+  await bucket.file(review).save(JSON.stringify({ v: 1 }), { contentType: 'application/json', metadata: { metadata: { teacherUid: teacher.uid } } });
+  await bucket.file(`lessonRecordings/${id}/teacher_000.webm`).save('audio', { contentType: 'audio/webm' });
+  assert.equal(await read(teacher, review), 200, 'the lesson\'s teacher reads the review');
+  assert.equal(await read(owner, review), 200, 'the owner reads it');
+  assert.equal(await read(boss, review), 403, 'another admin does not');
+  assert.equal(await read(other, review), 403, 'nor another teacher');
+  assert.equal(await read(learner, review), 403, 'nor the learner');
+  assert.equal(await read(boss, `lessonRecordings/${id}/teacher_000.webm`), 200, 'the admin still hears the recording itself');
+  assert.equal(await uploadJson(teacher, review, { v: 1, forged: true }, { teacherUid: teacher.uid }), 403, 'nobody writes the review from the browser');
+
+  const answer = `lessonRecordings/${id}/teacher-review-response.json`;
+  assert.equal(await uploadJson(other, answer, { status: 'read' }, { teacherUid: other.uid }), 403, 'another teacher does not answer');
+  assert.equal(await uploadJson(teacher, answer, { status: 'read' }, {}), 403, 'the answer carries the teacher');
+  assert.equal(await uploadJson(teacher, answer, { status: 'disagree', text: 'x'.repeat(9000) }, { teacherUid: teacher.uid }), 403, 'small files only');
+  assert.equal(await uploadJson(teacher, answer, { status: 'read' }, { teacherUid: teacher.uid }), 200, 'the teacher answers');
+  assert.equal(await uploadJson(teacher, answer, { status: 'disagree', text: 'Õpilane oli haige.' }, { teacherUid: teacher.uid }), 200, 'and changes the answer');
+  assert.equal(await read(owner, answer), 200, 'the owner reads the answer');
+  assert.equal(await read(teacher, answer), 200);
+  assert.equal(await read(boss, answer), 403, 'another admin does not');
+  assert.equal(await read(learner, answer), 403);
+
+  const mine = `teacherReviews/${teacher.uid}/index.json`;
+  await bucket.file(mine).save(JSON.stringify({ v: 1, items: [] }), { contentType: 'application/json', metadata: { metadata: { teacherUid: teacher.uid } } });
+  await bucket.file('teacherReviews/index.json').save(JSON.stringify({ v: 1, items: [] }), { contentType: 'application/json' });
+  assert.equal(await read(teacher, mine), 200, 'the teacher reads the own list');
+  assert.equal(await read(owner, mine), 200);
+  assert.equal(await read(other, mine), 403);
+  assert.equal(await read(boss, mine), 403);
+  assert.equal(await read(owner, 'teacherReviews/index.json'), 200, 'the owner reads the list of all teachers');
+  assert.equal(await read(boss, 'teacherReviews/index.json'), 403);
+  assert.equal(await read(teacher, 'teacherReviews/index.json'), 403);
+});

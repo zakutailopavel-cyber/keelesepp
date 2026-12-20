@@ -8,6 +8,8 @@ import { cardsFromErrors, focusTopics, homeworkFromAnalysis, parentNoteFromAnaly
 import { lessonSummariesService } from '../../services/firebase/lessonSummaries.js';
 import { Badge, Button, Card, EmptyState, Input, Modal, LoadingState } from '../../components/ui/index.js';
 import { RECORDING_STATUS, lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
+import { transcriptCorrectionsService } from '../../services/firebase/transcriptCorrections.js';
+import { correctionId, lineClip, lineCorrection, lineSource, sourceRecording } from './transcriptCorrection.js';
 import { applyErrorReview, errorKey, errorRuleId } from './errorReview.js';
 import FixRule from '../grammar-rules/FixRule.jsx';
 import { ERROR_CLIP_MS, ERROR_LEAD_MS, canPlayAt, playableSegments, useClipPlayer } from './recordingAudio.js';
@@ -55,20 +57,98 @@ export function LineText({ line }) {
   ));
 }
 
-export function Transcript({ recording, newestFirst = false }) {
+const LINE_HINT = 'Kirjuta nii, nagu õpilane päriselt ütles — ka vigadega.';
+
+// One line of „Tunni tekst” with ▶ (that line from the recording, −1 s … +1 s) and ✎ (the teacher's correction:
+// ground truth for the transcriber's accuracy, transcriptCorrection.js; owner OK of the mockup 2026-12-20)
+function CorrectableLine({ line, correction, canEdit, onSave, playing, onPlay, canPlay }) {
+  const [draft, setDraft] = useState(null);
+  const [busy, setBusy] = useState('');
+  const [failure, setFailure] = useState('');
+  const fixed = Boolean(correction);
+  const save = async (text, key) => {
+    setBusy(key); setFailure('');
+    try { await onSave(text); setDraft(null); } catch (err) { setFailure(err?.message || 'Salvestamine ei õnnestunud.'); } finally { setBusy(''); }
+  };
+  const editing = draft !== null;
+  return <li className={`is-${line.speaker}${fixed ? ' is-corrected' : ''}${editing ? ' is-editing' : ''}`}>
+    <time>{clock(line.startMs)}</time>
+    <b>{SPEAKER[line.speaker] || line.speaker}{line.lang && LANGUAGE[line.lang] ? <small className="transcript__lang"> · {line.lang.toUpperCase()}</small> : null}</b>
+    <p>{fixed ? <>{correction.corrected ? correction.corrected : <em className="transcript__noise">rida oli müra</em>} <span className="transcript__fixed">parandatud</span>
+      {correction.corrected !== correction.original ? <small className="transcript__was">oli: <s>{correction.original}</s></small> : null}</> : <LineText line={line} />}</p>
+    {canPlay || canEdit ? <span className="transcript__acts">
+      {canPlay ? <button type="button" className={`transcript__ib is-play${playing ? ' is-on' : ''}`} aria-pressed={playing} aria-label={playing ? `Peata ${clock(line.startMs)}` : `Kuula rida ${clock(line.startMs)}`} onClick={onPlay}>
+        {playing ? <Square size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}</button> : null}
+      {canEdit ? <button type="button" className={`transcript__ib${editing ? ' is-on' : ''}`} aria-pressed={editing} aria-label={`Paranda rida ${clock(line.startMs)}`} onClick={() => { setFailure(''); setDraft(editing ? null : (correction ? correction.corrected : String(line.text ?? ''))); }}>
+        <PenLine size={12} aria-hidden="true" /></button> : null}
+    </span> : null}
+    {editing ? <div className="transcript__edit">
+      <textarea aria-label="Parandatud rida" rows="2" maxLength={2000} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} />
+      <div className="transcript__edit-row">
+        <Button loading={busy === 'save'} disabled={Boolean(busy) || !draft.trim()} onClick={() => save(draft, 'save')}>Salvesta</Button>
+        <Button variant="secondary" disabled={Boolean(busy)} onClick={() => setDraft(null)}>Tühista</Button>
+        <Button variant="secondary" className="transcript__noise-btn" loading={busy === 'noise'} disabled={Boolean(busy)} onClick={() => save('', 'noise')}>Rida oli müra</Button>
+        <span className="form-hint">{LINE_HINT}</span>
+      </div>
+      {failure ? <p className="form-error" role="alert">{failure}</p> : null}
+    </div> : null}
+  </li>;
+}
+
+// `editable` (after the lesson, staff): ▶ and ✎ at each line, the teacher's corrections read in one query; the
+// live view during the lesson (RoomRecorder) stays read-only. Student lines first: they are the training data.
+export function Transcript({ recording, newestFirst = false, editable = false, isAdmin = false, level = '', audio = lessonRecordingsService, corrections: correctionsService = transcriptCorrectionsService }) {
+  const user = useContext(AuthContext)?.user || null;
+  // only the lesson's own teacher writes (firestore.rules: no admin override, the 256 KB rules limit); an admin sees
+  // the corrections of every lesson read-only
+  const canEdit = Boolean(editable && user?.uid && recording.teacherUid === user.uid);
+  const showFixes = Boolean(editable && user?.uid && (canEdit || isAdmin));
+  const hasStudent = recording.transcript.some((l) => l.speaker === 'student');
   const [q, setQ] = useState('');
-  const [who, setWho] = useState('all');
+  const [who, setWho] = useState(editable && hasStudent ? 'student' : 'all');
   const [lang, setLang] = useState('all');
+  const [fixes, setFixes] = useState({});
+  const [loadError, setLoadError] = useState('');
+  const partIds = useMemo(() => (Array.isArray(recording.parts) && recording.parts.length ? recording.parts : [recording.id]).filter(Boolean), [recording.parts, recording.id]);
+  const partKey = partIds.join('|');
+  useEffect(() => {
+    if (!showFixes || !correctionsService?.listForLesson) return undefined;
+    let alive = true;
+    correctionsService.listForLesson({ ids: partKey.split('|'), user, isAdmin })
+      .then((found) => { if (alive) setFixes(found || {}); })
+      .catch(() => { if (alive) setLoadError('Parandusi ei saanud laadida.'); });
+    return () => { alive = false; };
+  }, [showFixes, correctionsService, partKey, user, isAdmin]);
+  const segments = useMemo(() => (editable ? playableSegments(recording) : []), [editable, recording]);
+  const { audioRef, ...player } = useClipPlayer(audio);
+  const canPlay = Boolean(editable && audio?.audioUrl && segments.length);
   const langs = useMemo(() => Object.keys(LANGUAGE).filter((key) => recording.transcript.some((l) => l.lang === key)), [recording.transcript]);
   const lines = useMemo(() => {
-    const list = recording.transcript.filter((l) => (who === 'all' || l.speaker === who) && (lang === 'all' || l.lang === lang) && (!q || String(l.text).toLocaleLowerCase('et').includes(q.toLocaleLowerCase('et'))));
+    const needle = q.toLocaleLowerCase('et');
+    const list = recording.transcript.map((line, index) => ({ line, index }))
+      .filter(({ line: l }) => (who === 'all' || l.speaker === who) && (lang === 'all' || l.lang === lang) && (!q || String(l.text).toLocaleLowerCase('et').includes(needle)));
     return newestFirst ? [...list].reverse() : list;
   }, [recording.transcript, q, who, lang, newestFirst]);
   const studentWords = wordsIn(recording.transcript.filter((l) => l.speaker === 'student'));
   const learned = recording.language === 'en' ? 'en' : 'et';
   const share = studentLanguageShare(recording.transcript, learned);
+  const fixedCount = showFixes ? recording.transcript.filter((line, i) => lineCorrection(fixes, recording, line, i)).length : 0;
+  const saveLine = (line, index) => async (text) => {
+    const source = sourceRecording(recording, line, index);
+    const at = lineSource(recording, line, index);
+    const had = Boolean(lineCorrection(fixes, recording, line, index));
+    const entry = await correctionsService.save({ recording: source, lineIdx: at.idx, text, user, level, keepSame: had });
+    if (entry) setFixes((current) => ({ ...current, [correctionId(entry.recordingId, entry.lineIdx)]: entry }));
+  };
+  const playLine = (key, index) => {
+    if (player.playingId === key) { player.stop(); return; }
+    const clip = lineClip(recording.transcript, index);
+    const line = recording.transcript[index];
+    if (clip) player.play(segments, clip.ms, { id: key, track: line.speaker === 'teacher' ? 'teacher' : 'student', lead: clip.lead, length: clip.length });
+  };
   return (
     <div className="transcript">
+      {editable && (canEdit || canPlay) ? <p className="form-hint transcript__intro">Iga rea juures: ▶ kuula seda kohta salvestisest{canEdit ? ' · ✎ paranda rida. Parandus läheb analüüsi ja täpsuse mõõtmisse' : ''}.{fixedCount ? ` Parandatud ridu: ${fixedCount}.` : ''}</p> : null}
       <div className="transcript__tools">
         <Input id={`transcript-search-${recording.id || 'x'}`} label="Otsi" value={q} onChange={(e) => setQ(e.target.value)} placeholder="sõna tekstist" />
         <div className="transcript__who" role="group" aria-label="Kes räägib">
@@ -79,9 +159,17 @@ export function Transcript({ recording, newestFirst = false }) {
         </div> : null}
         <span className="transcript__stat">Õpilane ütles {studentWords} sõna{share.known ? `, neist ${IN_LANGUAGE[learned]} ${share.inLang} (${share.share}%)` : ''}</span>
       </div>
-      {lines.length ? <ol className="transcript__lines">{lines.map((l, i) => (
-        <li key={`${l.startMs}-${i}`} className={`is-${l.speaker}`}><time>{clock(l.startMs)}</time><b>{SPEAKER[l.speaker] || l.speaker}{l.lang && LANGUAGE[l.lang] ? <small className="transcript__lang"> · {l.lang.toUpperCase()}</small> : null}</b><p><LineText line={l} /></p></li>
-      ))}</ol> : <EmptyState title="Midagi ei leitud" />}
+      {lines.length ? <ol className={`transcript__lines${editable && (canEdit || canPlay) ? ' is-editable' : ''}`}>{lines.map(({ line: l, index }) => {
+        if (!editable) return <li key={`${l.startMs}-${index}`} className={`is-${l.speaker}`}><time>{clock(l.startMs)}</time><b>{SPEAKER[l.speaker] || l.speaker}{l.lang && LANGUAGE[l.lang] ? <small className="transcript__lang"> · {l.lang.toUpperCase()}</small> : null}</b><p><LineText line={l} /></p></li>;
+        const at = lineSource(recording, l, index);
+        const key = `line-${at.id}-${at.idx}`;
+        return <CorrectableLine key={key} line={l} correction={showFixes ? lineCorrection(fixes, recording, l, index) : null} canEdit={canEdit} onSave={saveLine(l, index)}
+          canPlay={canPlay && canPlayAt(l.startMs, segments)} playing={player.playingId === key} onPlay={() => playLine(key, index)} />;
+      })}</ol> : <EmptyState title="Midagi ei leitud" />}
+      {editable && canPlay ? <audio ref={audioRef} preload="none" hidden aria-hidden="true" /> : null}
+      {editable && player.failure ? <p className="form-error" role="alert">{player.failure}</p> : null}
+      {loadError ? <p className="form-error" role="alert">{loadError}</p> : null}
+      {editable && (canEdit || canPlay) ? <p className="form-hint">Punktiiriga alla joonitud = arvuti ei olnud kindel. ▶ mängib selle rea (algus −1 s kuni lõpp +1 s).</p> : null}
     </div>
   );
 }
@@ -399,7 +487,7 @@ const WAITING = {
 // The text of one recording as it is now: analysis + transcript when done, otherwise what it waits for.
 // „Hetked” (the teacher's marks from the room) and the lesson's audio come first, whatever the text's status.
 // `isAdmin`: „Kuidas õpilane räägib” (analysis.profile) is a two-week pilot for admins only (owner 2026-12-09).
-export function RecordingText({ recording, transcriber = null, reviewService, onChanged = null, moments = [], history = [], sheets = null, studentName = '', studentId = '', isAdmin = false }) {
+export function RecordingText({ recording, transcriber = null, reviewService, onChanged = null, moments = [], history = [], sheets = null, studentName = '', studentId = '', isAdmin = false, level = '' }) {
   const marks = <LessonMoments recording={recording} moments={moments} errors={Array.isArray(recording.analysis?.errors) ? recording.analysis.errors : []} service={reviewService || lessonRecordingsService} />;
   if (recording.status === RECORDING_STATUS.done) {
     const ai = analysisStatus(recording, transcriber || {});
@@ -422,7 +510,7 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
         <Fold title="Arvud ja võrdlus" hint="tunni hinnang · kõne osa · küsimused">
           <LessonVerdict recording={recording} history={history} /><Analysis recording={recording} />
         </Fold>
-        <Fold title="Tunni tekst" hint={`${words('student')} + ${words('teacher')} sõna · otsing · kes räägib`}><Transcript recording={recording} /></Fold>
+        <Fold title="Tunni tekst" hint={`${words('student')} + ${words('teacher')} sõna · ▶ kuula rida · ✎ paranda`}><Transcript recording={recording} editable isAdmin={isAdmin} level={level} audio={reviewService?.audioUrl ? reviewService : lessonRecordingsService} /></Fold>
       </>
       : <>{marks}<p className="form-hint">Salvestisest ei leitud kõnet (liiga lühike või vaikne).</p></>;
   }
@@ -431,7 +519,7 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
 
 // Teacher/admin: the student's Live Classroom lessons; each opens the lesson analysis (transcript) or its board.
 // `inline` (one lesson opened from the student card): the text of each recording is shown right away.
-export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService, history: allLessons = null, sheets = null, studentName = '', isAdmin = false }) {
+export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService, history: allLessons = null, sheets = null, studentName = '', isAdmin = false, level = '' }) {
   const [open, setOpen] = useState(null);
   const transcriber = useTranscriberStatus(transcriberService ? { service: transcriberService } : {});
   const statuses = rows.map((row) => analysisStatus(row.recording, transcriber));
@@ -460,7 +548,7 @@ export default function LessonsCard({ rows, studentId, loading, error, onReload,
               {r && !inline ? <Button variant="secondary" onClick={() => setOpen(r)}><BarChart3 size={15} /> Tunni analüüs</Button> : null}
               {r || row.pageId ? <Link className="button button--secondary" to={`/board/${studentId}${row.pageId ? `?page=${encodeURIComponent(row.pageId)}` : ''}`}><PenLine size={15} /> Tahvel</Link> : null}
             </span>
-            {inline && r ? <div className="lesson-rows__text"><RecordingText recording={r} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} isAdmin={isAdmin} /></div> : null}
+            {inline && r ? <div className="lesson-rows__text"><RecordingText recording={r} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} isAdmin={isAdmin} level={level} /></div> : null}
             {!r && row.moments?.length ? <div className="lesson-rows__text"><LessonMoments moments={row.moments} /></div> : null}
           </div>;
         })}</div>
@@ -468,7 +556,7 @@ export default function LessonsCard({ rows, studentId, loading, error, onReload,
       {open ? <Modal open title={`Tunni analüüs · ${dateLabel(open.startedAt)} · ${open.title || 'Tund'}`} onClose={() => setOpen(null)} className="modal--transcript">
         {(() => {
           const row = rows.find((item) => item.recording?.id === open.id);
-          return <RecordingText recording={row?.recording || open} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row?.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} isAdmin={isAdmin} />;
+          return <RecordingText recording={row?.recording || open} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row?.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} isAdmin={isAdmin} level={level} />;
         })()}
       </Modal> : null}
     </Card>

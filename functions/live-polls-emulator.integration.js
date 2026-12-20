@@ -154,3 +154,16 @@ test("group room: only the group's teacher asks its members; a member answers, o
   assert.equal(stored.correctIndex, 2);
   assert.ok(stored.updatedAt.toMillis() > Date.now() - 60000, "server time");
 });
+
+test("group room of six (owner 2026-12-20, rooms up to 8): the question goes to all six members", async () => {
+  safe();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const [teacher, ...six] = await Promise.all(Array.from({ length: 7 }, (_, index) => account(index ? "student" : "teacher", db)));
+  const room = `room-poll6-${Math.random().toString(36).slice(2)}`;
+  const pollId = `group_${room}`;
+  const uids = six.map((person) => person.uid);
+  await db.doc(`liveGroupRooms/${room}`).set({ teacherUid: teacher.uid, memberUids: uids, members: uids.map((uid, index) => ({ studentUid: uid, studentId: `s${index}` })), status: "open", title: "Grupp", createdAt: admin.firestore.Timestamp.now(), closedAt: null });
+  assert.equal(await commit(teacher, ask(pollId, question(teacher.uid, uids, room, { kind: "group" }), 0)), 200, "six participants");
+  assert.equal(await commit(six[5], [answer(pollId, six[5], 1, 1)]), 200, "the sixth answers");
+});

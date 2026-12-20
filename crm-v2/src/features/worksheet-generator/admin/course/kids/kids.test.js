@@ -8,6 +8,7 @@ import { BLOCKS, scoreDocument } from '../../../../worksheet-studio/engine/regis
 import { COLORING_PICTURES } from '../../../../worksheet-studio/engine/blocks/kidsPictures.js';
 import { coloringKey } from '../../../../worksheet-studio/engine/blocks/kids.jsx';
 import fs from 'node:fs';
+import { KIDS_ILLUSTRATIONS, illSrc } from './illustrations.js';
 
 // the teacher sheet (teacherSheet.js): plan lines „0–7: name [where] — …” between the headers „1. osa” and „2. osa”
 const planParts = (plan) => {
@@ -125,9 +126,13 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
         // the first game is in part 1, the second one on the carpet in the middle of part 2 (review 2026-11-28)
         expect(parts[0].filter((s) => /Игра/.test(s.name)).length, lessonId).toBe(1);
         expect(parts[1].filter((s) => /Игра/.test(s.name)).length, lessonId).toBe(1);
-        // part 2 always colours and writes; the home sheet has the parents' note first
-        expect(practice.blocks.map((b) => b.type), lessonId).toEqual(expect.arrayContaining(['coloring', 'tracing']));
-        expect(practice.blocks.find((b) => b.type === 'tracing').data.rows.length, lessonId).toBeLessThanOrEqual(3);
+        // part 2 colours and writes — but an oral screen lesson (`screen`, owner 2026-12-20: speak more, print less) has
+        // the board game, the big scene picture and the picture cards instead; the home sheet has the parents' note first
+        if (lesson.screen) expect(practice.blocks.map((b) => b.type), lessonId).toEqual(['boardgame', 'image', 'text', ...pictured(lesson).map(() => 'image')]);
+        else {
+          expect(practice.blocks.map((b) => b.type), lessonId).toEqual(expect.arrayContaining(['coloring', 'tracing']));
+          expect(practice.blocks.find((b) => b.type === 'tracing').data.rows.length, lessonId).toBeLessThanOrEqual(3);
+        }
         expect(transfer.blocks[0].data.heading, lessonId).toMatch(/Vanemale/);
       });
     });
@@ -278,7 +283,8 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
       // the teacher sheet (meta.teacherPage, not printed with the pupils' sheets): both parts add up to 45
       planParts(discover.meta.teacherPage.plan).forEach((steps) => expect(steps.reduce((a, s) => a + s.min, 0), lessonId).toBe(45));
       // the sheet opens with the words: the lesson's words and the harder words side by side
-      expect(discover.blocks.slice(0, 2).map((b) => b.id.replace(/^k11_\d+_/, '')), lessonId).toEqual(['p_words', 'p_words2']);
+      // (a lesson may open with a story told in pictures first: `pictureStory`, k11-006)
+      expect(discover.blocks.filter((b) => !/_p_pstory\d*$/.test(b.id)).slice(0, 2).map((b) => b.id.replace(/^k11_\d+_/, '')), lessonId).toEqual(['p_words', 'p_words2']);
       // the cards to cut: questions, word cards (12 words), harder words, pair cards and role cards
       expect(types(transfer), lessonId).toEqual(expect.arrayContaining(['profiles', 'rolecards']));
       const words = transfer.blocks.find((b) => b.id.endsWith('_d_words'));
@@ -296,6 +302,18 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
       // page 2 of part 1 is never the dialogue alone: the comic, or two short written tasks read aloud
       expect(types(discover).includes('comic') || (types(discover).includes('gaps') && types(discover).includes('wordorder')), lessonId).toBe(true);
       [discover, practice, transfer].forEach((doc) => expect(doc.free || [], lessonId).toEqual([]));
+    });
+  });
+
+  it('real illustrations (owner 2026-12-20): every „ill:” picture of a lesson has its brief and its file (WebP ≤ 150 KB)', () => {
+    const used = new Set(JSON.stringify(KIDS_PROGRAMS).match(/ill:[\w-]+/g).map((x) => x.slice(4)));
+    used.forEach((id) => expect(KIDS_ILLUSTRATIONS[id], `brief ${id}`).toBeDefined());
+    Object.entries(KIDS_ILLUSTRATIONS).forEach(([id, brief]) => {
+      const file = `public${illSrc(id)}`;
+      expect(fs.existsSync(file), file).toBe(true);
+      expect(fs.statSync(file).size, file).toBeLessThanOrEqual(150 * 1024);
+      ['lesson', 'scene', 'learningJob', 'alt'].forEach((key) => expect(brief[key], `${id} ${key}`).toBeTruthy());
+      expect(used.has(id), `${id} is not used by any lesson`).toBe(true);
     });
   });
 });

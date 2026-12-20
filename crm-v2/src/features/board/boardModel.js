@@ -44,6 +44,16 @@ export const textBoxOf = (element, text = element?.text || '', fontSize = elemen
   return textBox(text, fontSize, Math.max(TEXT_MIN_WIDTH, Math.min(TEXT_MAX_WIDTH, set)));
 };
 
+// a sticky note grows taller with its text instead of cutting it (tahvel audit 2026-12-20, T5): .sb-note is 15 px
+// letters, line height 1.35 and 10 px padding; the width stays the note's own
+export const NOTE_FONT = 15;
+export function noteBox(element = {}, text = element.text || '') {
+  const w = Math.max(40, Number(element.w) || 180);
+  const perLine = Math.max(1, Math.floor((w - 20) / (NOTE_FONT * GLYPH)));
+  const rows = String(text).split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / perLine)), 0);
+  return { w, h: Math.max(Number(element.h) || 140, Math.round(rows * NOTE_FONT * 1.35 + 20)) };
+}
+
 // the topmost text or note under a board point (for editing with a double click or the text tool)
 export function textAt(elements = [], point) {
   for (let index = elements.length - 1; index >= 0; index -= 1) {

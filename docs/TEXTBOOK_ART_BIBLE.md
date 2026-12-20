@@ -60,6 +60,8 @@ the learning content (a timetable, a sign, a price tag) and then short, Estonian
 a blue scarf; new in the club, the children help him. Files `crm-v2/public/kids-art/kriksu-{wave,think,oops,happy}.svg`
 (kids-art line style, 300×300). He opens every meeting in a comic (`comic` block) and marks the surprise squares of the
 board game (`boardgame` block); the club children are Mia (kids-art `girl`) and Mark (`boy`), the child is „Sina” (`child`).
+Since 2026-12-20 the kids lessons use real children's-book illustrations of the same cast (Mia, Kriksu, Mia's family):
+`crm-v2/public/kids-art/ill/*.webp`, briefs in `admin/course/kids/illustrations.js`, rules in `docs/KIDS_GROUPS_PROGRAM.md`.
 
 Rules: the cast returns across modules (lexical/visual recycling). A new extra person is drawn plainly in grey.
 Names, ages and looks never change; clothes may change by situation but keep the identity mark.

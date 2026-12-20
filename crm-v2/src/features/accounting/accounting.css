@@ -969,3 +969,18 @@
 .partner-badge--supplier { color: #8a4b00;color:light-dark(#8a4b00,#f0b86e); }
 .partner-badge--customer { color: #0b5a3a;color:light-dark(#0b5a3a,#7fd8ae); }
 .partner-badge--other { color: #3c4a8c;color:light-dark(#3c4a8c,#a9b5f2); }
+/* „Seo arve/maksega” (2026-12-20): brand blue / black / white */
+.bank-books__warn { color: var(--danger-text); flex-basis: 100%; font-size: .82rem; margin: 2px 0 0; }
+.bank-books__alert { border: 1px solid var(--green); border-radius: 14px; padding: 14px 16px; }
+.modal.bank-link { width: min(860px, 100%); }
+.bank-link .modal__body { display: grid; gap: 12px; }
+.bank-link h3 { font-size: 1rem; margin: 4px 0 0; }
+.bank-link__line { background: var(--surface-alt); border-radius: 12px; display: grid; gap: 4px 16px; grid-template-columns: max-content 1fr; margin: 0; padding: 12px 14px; }
+.bank-link__line dt { color: var(--muted); }
+.bank-link__line dd { margin: 0; overflow-wrap: anywhere; }
+.bank-link__table tr.is-selected td { background: color-mix(in srgb, var(--green) 9%, transparent); }
+.bank-link__table input[type="checkbox"] { height: 18px; width: 18px; }
+.bank-link__far { color: var(--danger-text); }
+.bank-link__sum { font-variant-numeric: tabular-nums; margin: 0 auto 0 0; }
+.bank-link__sum.is-ok strong { color: var(--green); }
+.bank-link__sum.is-off strong { color: var(--danger-text); }

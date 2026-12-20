@@ -46,6 +46,16 @@ function AttendanceRow({ mark, onMark }) {
 }
 
 /**
+ * The attendance rows alone (Kiht 3 „Lõpeta tund”): the same marks and the same save as „Tunniplaan” → „Kohalolu”.
+ */
+export function AttendanceList({ planState, participants = [], startMs = 0 }) {
+  const { plan, save } = planState;
+  const marks = attendanceMarks(participants, plan.attendance, startMs);
+  const mark = (item, status, lateMinutes) => save({ ...plan, attendance: { ...plan.attendance, [item.studentId]: markValue(item, status, lateMinutes) } });
+  return marks.length ? <ul className="lr-attendance">{marks.map((item) => <AttendanceRow key={`${item.studentId}:${item.status}:${item.lateMinutes}`} mark={item} onMark={mark} />)}</ul> : <p className="lr-muted">Õpilasi ei ole.</p>;
+}
+
+/**
  * Drawer content: the agenda with a timer per step and in total, „Järgmine samm”, editing, and the attendance of the
  * participants (prefilled from who joined and when; a click saves the teacher's mark).
  */

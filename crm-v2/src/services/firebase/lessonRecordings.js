@@ -1,5 +1,5 @@
 import { arrayUnion, collection, deleteField, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
+import { getBytes, getDownloadURL, getMetadata, ref, uploadBytesResumable } from 'firebase/storage';
 import './storageClient.js';
 import { requireFirebaseClient } from './client.js';
 import { localDate } from '../../utils/localDate.js';
@@ -21,6 +21,11 @@ const MAX_SEGMENT_BYTES = 19 * 1024 * 1024;
 export function recordingLanguage(subject = '') {
   return /inglise|english/i.test(subject) ? 'en' : 'et';
 }
+
+// „Õpilane räägib · otse”: a short live file of the learner's track (tools/lesson-transcriber/liveTranscript.js reads it)
+export const liveChunkName = (seq, startMs, ext = 'webm') => `live-${String(Math.max(0, seq)).padStart(6, '0')}-${Math.max(0, Math.round(startMs))}.${ext}`;
+
+export const LIVE_LINES_FILE = 'live-lines.json';
 
 // a classroom recording's id: never the pattern of a Live one (`<invitationId>_<ms>`), checked by the rules
 export const classroomRecordingId = (studentId, now = Date.now()) => `class_${studentId}_${now}`;
@@ -108,6 +113,48 @@ export const lessonRecordingsService = {
     const segment = { track, seq, path, startMs: Math.round(startMs), durationMs: Math.round(durationMs) };
     await updateDoc(doc(db, 'lessonRecordings', recordingId), { segments: arrayUnion(segment), updatedAt: new Date().toISOString() });
     return segment;
+  },
+
+  // „Õpilane räägib · otse” (2026-12-20): one short file of the learner's track for the school Mac's live text
+  // (liveChunker.js). Storage only, in the recording's own folder (same rule as the 5-minute files); no Firestore write.
+  async uploadLiveChunk({ recordingId, seq, blob, startMs, ext = 'webm' }) {
+    if (!recordingId || !blob?.size || blob.size > MAX_SEGMENT_BYTES) return null;
+    const { storage } = requireFirebaseClient();
+    const type = String(blob.type || 'audio/webm').split(';')[0];
+    const path = `lessonRecordings/${recordingId}/${liveChunkName(seq, startMs, ext)}`;
+    await new Promise((resolve, reject) => {
+      const task = uploadBytesResumable(ref(storage, path), blob, { contentType: type });
+      task.on('state_changed', null, reject, resolve);
+    });
+    return path;
+  },
+  // the live lines the Mac writes into `lessonRecordings/{recordingId}/live-lines.json` (Storage: the recording's teacher
+  // and admins read it; no Firestore rule, and the learner — who reads the recording doc while it records — never gets
+  // it). Polled: the file's metadata every `everyMs`, the file itself only when it changed. Returns stop().
+  subscribeLiveLines(recordingId, onData, onError, { everyMs = 1500 } = {}) {
+    const { storage } = requireFirebaseClient();
+    const fileRef = ref(storage, `lessonRecordings/${recordingId}/${LIVE_LINES_FILE}`);
+    let stopped = false; let seen = ''; let timer = 0; let misses = 0;
+    const poll = async () => {
+      if (stopped) return;
+      try {
+        const meta = await getMetadata(fileRef);
+        misses = 0;
+        const version = `${meta.generation || ''}:${meta.updated || ''}`;
+        if (version !== seen) {
+          const data = JSON.parse(new globalThis.TextDecoder().decode(await getBytes(fileRef)));
+          seen = version;
+          if (!stopped) onData(Array.isArray(data?.lines) ? data.lines : []);
+        }
+      } catch (error) {
+        // not there yet (the learner has not spoken): wait longer; anything else is told once and polling goes on
+        if (error?.code === 'storage/object-not-found') misses += 1;
+        else if (!seen) onError?.(error);
+      }
+      if (!stopped) timer = globalThis.setTimeout(poll, misses > 20 ? everyMs * 3 : everyMs);
+    };
+    poll();
+    return () => { stopped = true; globalThis.clearTimeout(timer); };
   },
 
   // „Tekst kohe”: the teacher asks for the text of what was just said (the recorder closes its files first); the
