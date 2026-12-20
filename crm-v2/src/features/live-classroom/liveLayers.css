@@ -90,3 +90,8 @@
   .vw-panel--columns > .vw-col:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) { .vw-panel--columns { grid-template-columns: minmax(0, 1fr); } }
+/* „Abiline” from live speech (2026-12-20): the „otse kõne” chip marks a hint from the learner's live speech */
+.ll-hint__src { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: var(--radius-pill, 999px); font-size: .72rem; font-weight: 600; border: 1px solid var(--green); color: var(--green); background: var(--green-soft, var(--surface)); }
+.ll-hint.is-speech { border-color: var(--green); border-style: dashed; }
+.ll-hint__title { margin: 0; font-weight: 700; font-size: .92rem; color: var(--ink); }
+.ll-hint__examples { margin: 0; padding-left: 18px; font-size: .86rem; line-height: 1.4; color: var(--ink); }

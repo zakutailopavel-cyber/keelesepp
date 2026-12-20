@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, ClipboardPlus, MoreHorizontal } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ClipboardPlus, MoreHorizontal } from 'lucide-react';
 import { homeworkService as defaultHomework } from '../../services/firebase/homework.js';
 import { localDate } from '../../utils/localDate.js';
 import { clockLabel, goToStep, nextStep, startPlan } from './lessonPlan.js';
 import { samePlan } from './teacherPlanSteps.js';
 import { percent, TALK_TARGET } from './talkMeter.js';
 import { assistantHints, markHomeworkTask, nowStep } from './liveLayers.js';
+import { liveErrorKey } from './useLiveSpeech.js';
 import './liveLayers.css';
 
 const inWeek = () => localDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
@@ -55,18 +56,30 @@ export function NowCard({ planState, teacherPlan = null, pickByHand = false, onM
 
 /**
  * „Abiline” (Kiht 1): one concrete hint at a time (liveLayers.js assistantHints) — the teacher's „Viga” marks on the
- * sheet with the fix, tasks with wrong answers, too little learner talk, the step's typical error. „Hiljem” shows the
- * next one; „Lisa kodutöösse” uses the same homework call as the live text card.
+ * sheet with the fix, error types the learner repeats in live speech („Otse kõne · võimalik viga”), tasks with wrong
+ * answers, too little learner talk, the step's typical error. The hint on screen stays until the teacher presses
+ * „Järgmine” (a new live error never pushes it away). „Lisa kodutöösse” of a sheet mark uses the same homework call as
+ * the live text card; a live error's „✓ Vigade hulka” / „Lisa kodutöösse” are the live text card's own actions
+ * (`liveActions`, useLiveErrorActions) — nothing is added without the teacher's click.
  */
-export function AssistantCard({ invitation, user, today, now, errors = [], talk, listening = false, onMore, homework = defaultHomework }) {
+export function AssistantCard({ invitation, user, today, now, errors = [], talk, live = [], liveActions = null, listening = false, onMore, homework = defaultHomework }) {
   const [dismissed, setDismissed] = useState({});
   const [explain, setExplain] = useState('');
   const [busy, setBusy] = useState(false);
   const [given, setGiven] = useState({});
   const [note, setNote] = useState('');
-  const hints = assistantHints({ today, now, errors, talk, dismissed });
-  const hint = hints[0] || null;
-  const later = () => { setExplain(''); setNote(''); setDismissed((current) => ({ ...current, [hint.key]: Date.now() })); };
+  const [pinned, setPinned] = useState('');
+  const hints = assistantHints({ today, now, errors, talk, live, dismissed });
+  const idOf = (item) => item?.pin || item?.key || '';
+  const index = Math.max(0, hints.findIndex((item) => idOf(item) === pinned));
+  const hint = hints[index] || null;
+  const shownId = idOf(hint);
+  // the hint on screen is remembered (state adjusted while rendering, React's pattern for derived state)
+  if (shownId && shownId !== pinned) setPinned(shownId);
+  const later = () => {
+    setExplain(''); setNote(''); setPinned('');
+    setDismissed((current) => ({ ...current, [hint.key]: Date.now() }));
+  };
   const toHomework = async () => {
     if (!hint || busy || typeof homework?.createFromLesson !== 'function') return;
     setBusy(true); setNote('');
@@ -77,24 +90,41 @@ export function AssistantCard({ invitation, user, today, now, errors = [], talk,
       setNote(err?.message || 'Ei õnnestunud. Proovi uuesti.');
     } finally { setBusy(false); }
   };
+  const speech = hint?.kind === 'speech';
+  const liveDone = speech ? liveActions?.done?.[liveErrorKey(hint.line, hint.error)] || {} : {};
+  const liveBusy = Boolean(liveActions?.busy);
+  const canExplain = speech ? hint.examples?.length > 0 : hint?.kind === 'mark' && Boolean(hint.why);
   return <section className="ll-card ll-assist" aria-label="Abiline">
     <header className="ll-assist__head">
       <p className="ll-kicker">Abiline</p>
       <span className={`ll-assist__status${listening ? ' is-on' : ''}`}><i aria-hidden="true" />{listening ? 'Kuulab' : 'Vaatab lehte'}</span>
     </header>
-    {hint ? <div className="ll-hint" role="status">
-      <p className="ll-hint__where">{hint.where}{hints.length > 1 ? <span> · 1 / {hints.length}</span> : null}</p>
-      {hint.kind === 'mark' ? <p className="ll-hint__fix"><s>{hint.said}</s>{hint.fix ? <> → <b>{hint.fix}</b></> : null}</p> : null}
+    {hint ? <div className={`ll-hint${speech ? ' is-speech' : ''}`} role="status">
+      <p className="ll-hint__where">
+        {/* the source: live speech gets its chip; a sheet hint says „Lehel · …” itself */}
+        {speech ? <span className="ll-hint__src is-speech">otse kõne</span> : null}
+        {hint.where}{hints.length > 1 ? <span> · {index + 1} / {hints.length}</span> : null}
+      </p>
+      {speech ? <p className="ll-hint__title">{hint.title}</p> : null}
+      {(hint.kind === 'mark' || speech) && (hint.said || hint.fix) ? <p className="ll-hint__fix">{hint.said ? <s>{hint.said}</s> : null}{hint.fix ? <>{hint.said ? ' → ' : '+ '}<b>{hint.fix}</b></> : null}</p> : null}
       {hint.text ? <p className="ll-hint__text">{hint.text}</p> : null}
-      {explain === hint.key && hint.why ? <p className="ll-hint__text">{hint.why}</p> : null}
+      {explain === hint.key && hint.kind === 'mark' ? <p className="ll-hint__text">{hint.why}</p> : null}
+      {explain === hint.key && speech ? <ul className="ll-hint__examples">
+        {hint.examples.map((example, i) => <li key={i}>Õige lause: „{example.right}”</li>)}
+      </ul> : null}
       <div className="ll-hint__actions">
-        {hint.kind === 'mark' && hint.why ? <button type="button" className="ll-btn" aria-pressed={explain === hint.key} onClick={() => setExplain(explain === hint.key ? '' : hint.key)}>Selgita</button> : null}
+        {canExplain ? <button type="button" className="ll-btn" aria-pressed={explain === hint.key} onClick={() => setExplain(explain === hint.key ? '' : hint.key)}>Selgita</button> : null}
         {hint.kind === 'mark' ? <button type="button" className="ll-btn is-primary" disabled={busy || given[hint.key]} onClick={toHomework}><ClipboardPlus size={14} aria-hidden="true" /> {given[hint.key] ? 'Kodutöös' : 'Lisa kodutöösse'}</button> : null}
+        {speech && liveActions ? <>
+          <button type="button" className="ll-btn" disabled={liveBusy || liveDone.mark} onClick={() => liveActions.act(hint.line, hint.error, 'mark')}><Check size={14} aria-hidden="true" /> {liveDone.mark ? 'Vigade hulgas' : 'Vigade hulka'}</button>
+          <button type="button" className="ll-btn" disabled={liveBusy || liveDone.homework} onClick={() => liveActions.act(hint.line, hint.error, 'homework')}><ClipboardPlus size={14} aria-hidden="true" /> {liveDone.homework ? 'Kodutöös' : 'Lisa kodutöösse'}</button>
+        </> : null}
         {hint.kind === 'task' ? <button type="button" className="ll-btn" onClick={() => onMore?.('rules')}>Kõik vead</button> : null}
-        <button type="button" className="ll-btn" onClick={later}>{hints.length > 1 ? 'Järgmine' : 'Hiljem'}</button>
+        <button type="button" className={`ll-btn${speech ? ' is-primary' : ''}`} onClick={later}>{hints.length > 1 ? 'Järgmine' : 'Hiljem'}</button>
       </div>
       {note ? <p className="lr-error" role="alert">{note}</p> : null}
-    </div> : <p className="ll-muted">Praegu pole midagi teha. Kui märgid lehel vea („Viga”) või õpilane eksib ülesandes, tuleb vihje siia.</p>}
+      {speech && liveActions?.note ? <p className="lr-error" role="alert">{liveActions.note}</p> : null}
+    </div> : <p className="ll-muted">Praegu pole midagi teha. Kui märgid lehel vea („Viga”), õpilane eksib ülesandes või kordab rääkides sama viga, tuleb vihje siia.</p>}
   </section>;
 }
 
@@ -113,12 +143,12 @@ export function TalkCard({ talk, today }) {
  * Kiht 1 „Tund” in the teacher's side panel (under the live text card that TeacherSidePanel puts on top): „Praegu”,
  * „Abiline” and the talk share. `onMore(tab)` opens a tool of Kiht 2; `onEnd` opens Kiht 3.
  */
-export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, listening, invitation, user, homework, onMore, onEnd }) {
+export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, live = [], liveActions = null, listening, invitation, user, homework, onMore, onEnd }) {
   const same = Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps);
   const now = useMemo(() => nowStep(planState.plan, planState.clock, same ? teacherPlan.details : {}), [planState.plan, planState.clock, same, teacherPlan]);
   return <div className="ll-layer">
     <NowCard planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} onMore={onMore} onEnd={onEnd} />
-    <AssistantCard invitation={invitation} user={user} today={today} now={now} errors={same ? teacherPlan.errors : []} talk={talk} listening={listening} onMore={onMore} {...(homework ? { homework } : {})} />
+    <AssistantCard invitation={invitation} user={user} today={today} now={now} errors={same ? teacherPlan.errors : []} talk={talk} live={live} liveActions={liveActions} listening={listening} onMore={onMore} {...(homework ? { homework } : {})} />
     <TalkCard talk={talk} today={today} />
     <button type="button" className="ll-more" onClick={() => onMore?.('')}><MoreHorizontal size={16} aria-hidden="true" /> Sõnad, vead, plaan, kodutöö, eesmärgid</button>
   </div>;

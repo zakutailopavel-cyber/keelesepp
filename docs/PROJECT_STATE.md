@@ -1,3 +1,29 @@
+## 2026-12-20 — „Abiline” võtab vihjeid õpilase otse kõnest (agent/abiline-live-speech)
+
+- **Main:** `3218953` (20.12.2026). **Haru:** `agent/abiline-live-speech`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026: „да, Abiline пусть берёт ошибки из живой речи”):** Kiht 1 „Abiline” näitab ka otse-teksti
+  (#1864) võimalikke vigu, mitte ainult lehe märkeid.
+- **Tehtud (ainult UI + loogika):** otse-tekst loetakse LiveRoomis üks kord (`useLiveLines`) ja „✓ Vigade hulka” / „Lisa
+  kodutöösse” on üks ühine tegevuste komplekt (`useLiveErrorActions`, sama `lessonMoments.add` / `homework.createFromLesson`
+  mis otse-kaardil) — mõlemad kaardid kasutavad sama; andmekirjutusi ei dubleerita. Vead rühmitatakse tüübi järgi (sõnajärg,
+  kääne, verbi vorm, sõna vorm, sõna puudu, liigne sõna, sõnavalik); korduv tüüp (2×+) tuleb kohe pärast lehe märkeid,
+  üksik viga pärast ülesandeid. Vihje: kiip „otse kõne” + „võimalik viga”, nt „2× kääne · poes → poodi”, õpetaja käik
+  („Ära katkesta. Pärast küsi küsimus, mis vajab sama vormi…”), „Selgita” (õiged laused), „✓ Vigade hulka”, „Lisa
+  kodutöösse”, „Järgmine”. Kodutöösse ega vigade hulka ei lähe midagi ilma klõpsuta. Spämmi vastu: ekraanil olev vihje
+  jääb paigale kuni „Järgmine”; edasi lükatud tüüp tuleb tagasi alles siis, kui see kordub ja on möödas ≥ 3 min. Lehe
+  vihjed nagu enne. Labor: `&speech=1` (LiveRoomi labori-prop `labRecording`).
+- **Failid:** `crm-v2/src/features/live-classroom/{useLiveSpeech.js, liveAbiline.test.jsx}` (uued), `{liveLayers.js,
+  LessonLayer.jsx, LiveSpeechCard.jsx, LiveRoom.jsx, liveLayers.css}`, `crm-v2/src/test/sheetLab/liveRoomLab.jsx`,
+  `ARCHITECTURE.md` § Live Classroom („Abiline” from live speech). Andmed, `firestore.rules`, `storage.rules`, `functions/`,
+  `tools/lesson-transcriber` EI muutunud.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 58 faili, 394/394 läbi (uus `liveAbiline.test.jsx` 6/6);
+  eslint muudetud failid 0 viga / 0 hoiatust; `npm run build` OK. Ekraanipilt laborist
+  (`sheet-lab.html?live=1&liveRole=teacher&plan=1&speech=1`, 1440×900): `printimiseks/live-abiline-makett/built-abiline-otse.png`.
+- **Riskid / piirangud:** päris tunnis proovimata; vea tüüp on lõppude järgi arvatud (võib eksida, nt lühike sisseütlev);
+  GEC + ASR võivad eksida — seepärast alati „võimalik viga”; grupituba muutmata.
+- **Lõpetamata:** küsimus „Küsi: …” on tüübi üldine käik, mitte lausest tehtud; grupitoa kihid.
+- **Järgmine ohutu samm:** omanik vaatab `built-abiline-otse.png` ja proovib ühes eesti keele tunnis (Mac `live.on`).
+
 ## 2026-12-20 — Veebitund kihtides: Tund / ⋯ Rohkem / Lõpeta tund (agent/live-room-layers, PR #1867)
 
 - **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/live-room-layers`, draft-PR #1867 `main` vastu; ühendamata, deploy'ta.
@@ -19,7 +45,7 @@
   — 92 faili, 634/634 läbi (koormuse all aeglane `LiveRoom.tabs` otse-kaardi test sai `findByRole` timeout 5000);
   `npm run build` OK; eslint muudetud failid 0 viga. Ekraanipildid laborist (`sheet-lab.html?set=course:a2-002:practice&live=1&liveRole=teacher&plan=1&marks=1`,
   1440×900 ja 1024×768): `printimiseks/live-abiline-makett/built-kiht1|kiht2-menu|kiht2-panel|kiht3-desktop|tablet.png`.
-- **Riskid / piirangud:** päris tunnis proovimata; Abiline ei loe veel otse-teksti vigu (need jäävad otse-kaardile);
+- **Riskid / piirangud:** päris tunnis proovimata; Abiline ei loe veel otse-teksti vigu (tehtud: `agent/abiline-live-speech`);
   samm ei liigu ajaga ise (käsitsi või esiletõstetud ülesande järgi, nagu enne); grupituba muutmata.
 - **Lõpetamata:** Abiline + otse-teksti vead ühte voogu; grupitoa kihid.
 - **Järgmine ohutu samm:** omanik vaatab ekraanipilte ja annab ühe proovitunni tagasiside PR #1867 alla.

@@ -27,6 +27,7 @@ import TalkMeter from './TalkMeter.jsx';
 import { useTalkMeter } from './useTalkMeter.js';
 import { todayMistakes } from './todayMistakes.js';
 import LessonLayer from './LessonLayer.jsx';
+import { useLiveErrorActions, useLiveLines } from './useLiveSpeech.js';
 import EndScreen from './EndScreen.jsx';
 import { LESSON_LAYER } from './teacherPanelState.js';
 import RecordingIndicator from '../lesson-recording/RecordingIndicator.jsx';
@@ -239,6 +240,8 @@ export default function LiveRoom({
   planService, countdownService, momentsService, pollService, boardCopies, stageNotice = null,
   // sheet-lab only (liveRoomLab.jsx &screen=1 / &sharing=1): parts of the call state shown without a real call
   labCall = null,
+  // sheet-lab only (&speech=1): a running recording without a call, so the live text and „Abiline” can be tried
+  labRecording = null,
 }) {
   const teacher = role === 'teacher';
   // no page reload during the lesson (staleBuild.js): it would drop the call
@@ -276,7 +279,8 @@ export default function LiveRoom({
   // recording starts by itself with the call when the student card has consent
   const [recState, setRecState] = useState({ recording: false, error: '', recordingId: '', t0: 0 });
   // „Hetk” marks keep their place in the running recording (or only the clock time without one)
-  const momentRecording = useMemo(() => (recState.recording && recState.recordingId ? { id: recState.recordingId, t0: recState.t0 } : null), [recState.recording, recState.recordingId, recState.t0]);
+  const recordingNow = useMemo(() => (recState.recording && recState.recordingId ? { id: recState.recordingId, t0: recState.t0 } : null), [recState.recording, recState.recordingId, recState.t0]);
+  const momentRecording = labRecording || recordingNow;
   const consent = student ? student.recordingConsent === true : null;
   // is the transcriber on the school Mac running? (the recording itself never depends on it)
   const transcriber = useTranscriberStatus({ ...(recordingService ? { service: recordingService } : {}), enabled: teacher });
@@ -287,6 +291,10 @@ export default function LiveRoom({
   // cut only while the school Mac says its live loop runs (heartbeat `live.on`)
   const liveCard = teacher && !guest && recordingLanguage(subject) === 'et';
   const liveText = liveCard && transcriber.online && transcriber.live;
+  // the live lines are read once and shared: the live text card shows them, „Abiline” takes hints from their errors;
+  // one set of „✓ Vigade hulka” / „Lisa kodutöösse” actions serves both cards
+  const liveFeed = useLiveLines(liveCard ? momentRecording?.id || '' : '', recordingService || undefined);
+  const liveActions = useLiveErrorActions({ invitation, user, recording: momentRecording, moments: momentsService || undefined, homework: homeworkService || undefined });
 
   useEffect(() => {
     const timer = globalThis.setInterval(() => setNow(Date.now()), 1000);
@@ -773,9 +781,9 @@ export default function LiveRoom({
         </FloatingLayer>
 
         {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }}
-          lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText}
+          lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText} live={liveFeed.lines} liveActions={liveActions}
             invitation={invitation} user={user} {...(homeworkService ? { homework: homeworkService } : {})} onMore={showMore} onEnd={openEnd} />}
-          top={liveCard ? <LiveSpeechCard invitation={invitation} user={user} recording={momentRecording} consent={consent} transcriber={transcriber}
+          top={liveCard ? <LiveSpeechCard invitation={invitation} user={user} recording={momentRecording} consent={consent} transcriber={transcriber} feed={liveFeed} actions={liveActions}
             {...(recordingService ? { service: recordingService } : {})} {...(momentsService ? { moments: momentsService } : {})} {...(homeworkService ? { homework: homeworkService } : {})} /> : null}
           tabs={{
           now: teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} /> : null,
