@@ -114,19 +114,34 @@ tegevusi. B.3.2.
 | ped-027 | Grammatika (Norris & Ortega, Spada & Tomita, Ellis 2006, eksplitsiitne/implitsiitne, DeKeyser, Long: vormidele/vormile/tähendusele, ennetav ja reageeriv, PPP ja kriitika, TBLT Ellis / Willis / Long, Swan vs Ellis, sisendi esiletõstmine, töötlemisõpetus, teadvustamine, diktogloss, õpetatavus, Paulston, Swani pedagoogiline reegel, spiraalne programm, emakeele kasutus) |
 | ped-028 | Mooduli 4 eksam (juhtum „Uus kodu”, test 57 punkti, essee kahe osaoskuse või keelevahendiga tunnist) |
 
-### Moodul 5. Hindamine ja testimine
+### Moodul 5. Hindamine ja testimine (valmis)
 
 **Õpiväljund:** koostab ja analüüsib keeletesti, hindab õppijate soorituse CEFR-i ja Harno hindamisjuhendite järgi. B.3.2.
-Tunnid: 1) testimise põhimõisted: valiidsus, reliaablus, praktilisus, mõju; 2) CEFR ja tasemekirjeldused; 3) Harno
-tasemeeksamid A2–C1 ja 9. klassi e-eksam; 4) produktiivsete oskuste hindamine ja hindajatevaheline kokkulepe;
-5) testiülesannete koostamine ja analüüs; 6) kujundav hindamine ja hindamisest teavitamine. Eksam ped-035.
 
-### Moodul 6. Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus
+| ID | Teema |
+|---|---|
+| ped-029 | Testimise põhimõisted (hindamine/testimine/evalveerimine, testiliigid, norm- ja kriteeriumipõhisus, konstrukt, valiidsuse klassikaline tüpoloogia, Messicku ühtne käsitus, Kane'i argumendipõhine valideerimine, Weiri sotsiokognitiivne raamistik, X = T + E, reliaabluse liigid, SEM, Bachmani ja Palmeri kasulikkus, tagasimõju Alderson & Wall, õiglus, ALTE) |
+| ped-030 | CEFR ja tasemekirjeldused (van Ek, tegevuspõhine lähenemine, tasemed ja plusstasemed, üldskaala ja enesehindamise tabel, tegevused ja pädevused, sõsarväljaanne 2020 ja vahendamine, North ja kirjelduste skaleerimine, kriitika Fulcher/Alderson/Hulstijn/Little, testi sidumise käsiraamat, eestikeelsed tõlked 2007 ja 2023, Hausenberg jt 2008, Kerge 2008, keelemapp) |
+| ped-031 | Harno tasemeeksamid A2–C1 (määrus nr 24 / 2011, osad, kestus, toor- ja kaalutud punktid, 60 % ja 0 punkti reegel, 45 % ja kuus kuud, tulemusvahemikud, kaks hindajat, ALTE), põhikooli eesti keel teise keelena e-eksam 2027 (PRÕK § 23 lg 1–1³), gümnaasiumi B2-ga ühitatud riigieksam, tagasimõju ja oma proovieksam |
+| ped-032 | Produktiivsete oskuste hindamine (soorituspõhine hindamine, holistiline/analüütiline/põhitunnuse skaala, skaala koostamine, Harno kriteeriumid, hindajaefektid ja Eckes, koolitus Weigle/Lumley & McNamara, rääkimine ja Brown 2003, täpne ja naaberkokkulangevus, Coheni kappa arvutusnäitega, Landis & Koch kriitikaga, mitmetahuline Raschi mudel, kalibreerimine ja modereerimine koolis) |
+| ped-033 | Testiülesannete koostamine ja analüüs (spetsifikatsioon ja kavand, ülesandetüübid ja meetodiefekt, valikvastuse reeglid Haladyna jt, kolm varianti Rodriguez 2005, lugemis-/kuulamis-/sõnavara-/grammatikaülesanded, eeltestimine, p ja D, distraktorianalüüs, Cronbachi alfa, KR-20, SEM ja lävend arvutusnäitega) |
+| ped-034 | Kujundav hindamine ja teavitamine (hindamise kolm funktsiooni, viis võtmestrateegiat, klassiruumi keelehindamine Rea-Dickins jt, PGS § 29 ja PRÕK §-d 19–22 sh protsendiskaala, hinded vs kommentaarid Butler 1988, hindamisuuringud Brookhart jt 2016 ja Guskey 2015, enesehindamine ja keelemapp, e-päevik ja andmekaitse, hindamispädevus) |
+| ped-035 | Mooduli 5 eksam (juhtum „9. klassi proovieksam enne e-eksamit”, test 57 punkti, essee oma kursuse hindamissüsteemist) |
+
+### Moodul 6. Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus (valmis)
 
 **Õpiväljund:** kavandab tunni ja kursuse, juhib rühmatööd ning valib põhjendatud veaparanduse viisi. B.3.2, B.3.3.
-Tunnid: 1) vajaduste analüüs ja kursuse kavandamine; 2) tunniplaan ja tunni etapid; 3) õppematerjali valik ja kohandamine;
-4) klassijuhtimine ja rühma dünaamika; 5) suuline veaparandus (Lyster & Ranta); 6) kirjalik tagasiside ja vigade analüüs.
-Eksam ped-042.
+Kood: `ped/module06.js`, tunnid `ped/m06/ped036.js` … `ped042.js`.
+
+| ID | Teema |
+|---|---|
+| ped-036 | Vajaduste analüüs ja kursuse kavandamine (Nation & Macalister, õppekava/ainekava/kursuseprogramm, Munby, Hutchinson & Waters, Brindley, West, Long 2005 ja triangulatsioon, Serafini jt, keskkonnaanalüüs, neli lõime, täienduskoolituse standard, programmitüübid, Wilkins, Long & Crookes, Breen, Prabhu, spiraal, Richards 2013 edasi/keskelt/tagurpidi, kursuse hindamine) |
+| ped-037 | Tunniplaan ja tunni etapid (põhi- ja kõrvaleesmärk, PPP ja Skehani kriitika, TTT, ESA, Willise raamistik, vastuvõtuoskuse tund, Gagné, Rosenshine, ICQ/CCQ, interaktsiooni mustrid, Foster & Skehan, Bygate, varuplaan, tööjada, individuaal- ja veebitund) |
+| ped-038 | Õppematerjali valik ja kohandamine (Tomlinson, Allwright–O’Neill, kasutuseelne/-aegne/-järgne hindamine, Littlejohni kolm tasandit, autentsus Widdowson/Gilmore, tekstikatvus, lihtsustamine vs laiendamine Yano jt / Oh / Crossley jt, McDonough jt kohandamise võtted, Jolly & Bolitho, AutÕS § 19 p 2, õppija kui materjali allikas) |
+| ped-039 | Klassijuhtimine ja rühma dünaamika (Emmer & Stough, Korpershoek jt, Kounin, kokkulepped ja rutiinid, Tuckman, Dörnyei & Murphey, Dörnyei 2001, Long & Porter, Storch, Johnson & Johnson, IRF, Walsh, Rowe, astmeline sekkumine, veebirühm) |
+| ped-040 | Suuline veaparandus (Hendrickson, viga/eksimus, Lyster & Ranta 1997 kuus liiki ja jaotus, reaktsioon ja parandus, kaks mõõdet, Lyster 1998, Mackey jt 2000, Doughty & Varela, Sheen 2004/2008, Ammar & Spada, Lyster 2004, Ellis jt 2006, Russell & Spada, Li, Lyster & Saito, Brown 2016, ajastus, Burt, õppijate hoiakud, hääldus ja sõnavara) |
+| ped-041 | Kirjalik tagasiside ja vigade analüüs (Hyland & Hyland, fokuseeritud vs kõikehõlmav, otsene vs kaudne, Ferris & Roberts, Chandler, Ellis 2010 kaasatus, Han & Hyland, Storch & Wigglesworth, Carless & Boud, sihthüpotees, Lennon, pinnastrateegia, Vann jt, kohustuslikud kontekstid, rühma veaprofiil, Butler 1988, vigade päevik, AWE) |
+| ped-042 | Mooduli 6 eksam (juhtum: B1-kursus „Eesti keel tööl”; test 57 punkti; essee oma kursuse kavandamisest ja tagasisidesüsteemist) |
 
 ### Moodul 7. Ealine pedagoogika ja kaasav haridus (valmis)
 
