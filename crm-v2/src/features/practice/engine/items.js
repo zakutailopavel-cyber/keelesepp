@@ -20,6 +20,7 @@ export const TYPE_LABELS = {
   listen: { et: 'Kuula ja pane kokku', ru: 'Послушай и собери', en: 'Listen and build' },
   picture: { et: 'Mis on pildil?', ru: 'Что на картинке?', en: 'What is in the picture?' },
   hear: { et: 'Kuula ja vali pilt', ru: 'Послушай и выбери картинку', en: 'Listen and pick the picture' },
+  say: { et: 'Ütle valjusti', ru: 'Скажи вслух', en: 'Say it aloud' },
 };
 
 const EDGE = /^[.,!?;:„”“"«»‚‘’'()[\]…–—-]+|[.,!?;:„”“"«»‚‘’'()[\]…–—-]+$/g;
@@ -47,6 +48,7 @@ export const sentenceOf = (s) => String(s || '').split('|').map((p) => p.trim())
 
 // how a learner answers this item: 'tiles' | 'options' | 'type'
 export function inputOf(item) {
+  if (item.type === 'say') return 'voice'; // „Vea ring” „Ütle valjusti” (errorLoop.js): a recording, never graded here
   if (item.type === 'build' || item.type === 'listen') return 'tiles';
   if (item.type === 'transform') return item.input === 'tiles' && item.orders?.length ? 'tiles' : 'type';
   if (item.type === 'picture' && item.input === 'type') return 'type';
@@ -62,6 +64,9 @@ export function tileSet(item) {
 // response: { tiles: [...] } | { option: '…' } | { text: '…' } → { verdict: 'correct'|'almost'|'wrong', expected, letters }
 export function checkItem(item, response = {}) {
   const mode = inputOf(item);
+  // „Ütle valjusti”: a sent recording counts as done ('said', the teacher / the Mac listens later), „Ei saa praegu
+  // rääkida” as 'skipped'; `voice` = the Storage path ('' when it could not be stored)
+  if (mode === 'voice') return response.skip ? { verdict: 'skipped', expected: sentenceOf(item.sentence || ''), letters: [] } : { verdict: 'said', expected: sentenceOf(item.sentence || ''), letters: [], voice: String(response.voice || '') };
   if (mode === 'tiles') {
     const r = compareOrder(response.tiles || [], item.orders || []);
     return { verdict: r.verdict, expected: item.answers?.[0] ? sentenceOf(item.answers[0]) : (r.expected || []).join(' '), letters: [] };

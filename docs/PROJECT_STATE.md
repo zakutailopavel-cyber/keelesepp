@@ -1,3 +1,40 @@
+## 2026-12-21 — „Vea ring”: kinnitatud viga → 3 kaarti Harjutuses → kordus 1/7/21 → „Parandatud ✓ / Kordub” (agent/error-loop)
+
+- **Main:** `899101e` (20.12.2026). **Haru:** `agent/error-loop`, mis **põhineb `agent/rules-compact` (PR #1877) peal** —
+  ilma selleta reeglid ei mahu; draft-PR `main` vastu (diff näitab ka #1877 muudatusi kuni see on ühendatud). Ühendamata, deploy'ta.
+- **Eesmärk (Astra ülevaade 21.12: „цикл не замкнут”, `useLiveSpeech.js` andis ainult tekstikodutöö `voice: false`):**
+  õpetaja kinnitatud viga jõuab õpilase isiklikku harjutusse, kordub ja lõpuks on tõend, kas viga kadus.
+- **Tehtud:** `practice/engine/errorLoop.js` (puhas): kirje, `loopStats`, ülekandelause otsing (ainult läbitud tundide
+  ja tema enda parandatud lausetest, midagi ei leiutata), `loopStatus`. `ownSentences.js` teeb komplektist 3 kaarti
+  (vali · ütle valjusti · uus lause), `ownSchedule.js` sama graafik vahedega [7, 21] (`item.ownGaps`), üks liikumine
+  võtme kohta, `voice` tee. `items.js`/`session.js`: tüüp `say` (sisend `voice`, otsus `said`/`skipped`).
+  `SayAloud.jsx` + `PracticeLesson.jsx` (`onVoice`, „Saada”, „Ei saa praegu rääkida”), `PracticeItem.jsx` (kaardi 1/3…3/3).
+  Õpetaja: `useLiveSpeech.js` „✓ Vigade hulka” loob ka komplekti (märge jääb, kui komplekt ei salvestu);
+  `LiveSpeechCard.jsx` vihje; `OwnPracticeBlock.jsx` „＋ Vea ringi” rea kaupa. Töötajad: `learner/ErrorLoopBox.jsx` skill-
+  lehel Rääkimine (`SkillPage.jsx`, andmed `KokkuvoteTab.jsx`). Õpilane: `StudentPracticePage.jsx` loeb komplektid,
+  laadib salvestuse (`services/firebase/practiceErrors.js`).
+- **Andmed/reeglid:** uus kogu `practiceErrors/{id}` (`firestore.rules`, nd()/od() stiil): loob/kustutab kaardi õpetaja
+  või admin (`staffCanAccessStudent`, `teacherUid == uid`), loeb õpilase enda konto (`userRole != 'parent'` +
+  `studentAccountOwns`), update keelatud. `users.practice.own[key].voice` (olemasolev vaba kaart, reeglit ei muudetud).
+  Storage: olemasolev `homework/{studentId}/…` reegel. Functions'it EI muudetud.
+- **Kontroll:** `npx vitest run src/features/practice src/features/live-classroom src/features/learner
+  src/features/lesson-recording src/features/students src/features/vocabulary src/services` → 279 faili / 1 984 testi
+  läbi, sh uued `errorLoop.test.js` 9/9, `errorLoop.ui.test.jsx` 2/2, `errorLoop.live.test.jsx` 2/2; `npm run build` OK;
+  eslint 0 viga (1 vana hoiatus). Emulaator: `practice-errors-emulator.integration.js` läbi (lisatud `test:emulator`
+  nimekirja); `node --test functions/firestore-rules-shorthand.test.js` 3/3. Suurus (rules-size-probe-c1939a, CLI):
+  kompileerub; +150 täitematchi (~25 KB) release OK, +250 keeldub → kompileeritud ≈ 214–231 KB, vaba ≥ 25 KB.
+  `student-presence-emulator` test „staff read many … accounts” kukub ka baasharul ilma minu muudatuseta (403) — vana.
+- **Ekraanipildid:** `printimiseks/vea-ring/built-1-vali.png`, `built-2-utle.png`, `built-3-uus-lause.png` (telefon
+  390×844), `built-4-profiil-badge.png` (töötaja „Profiil”) — lab `crm-v2/vea-ring-lab.html`, väljamõeldud laused.
+- **Riskid / piirid:** „Ütle valjusti” salvestust ei kontrolli veel keegi automaatselt (Mac'i ASR-järjekorda pole);
+  ülekandes võib vale vorm uues lauses harva olla ka õige; „Kordub” võrdleb ainult sama vale → sama õige sõna (teise
+  sõna sama käändeviga ei tunne). Õpilane loeb oma lause, mitte transkripti; vanemale ei ole midagi uut.
+- **Käsitsi väravad:** #1877 ühendada ja deploy'da enne seda; siis `firebase deploy --only firestore:rules` → „Deploy
+  complete” → `DEPLOY_LEDGER.md` → release.
+- **Lõpetamata:** Mac'i ASR kontroll `vearing_*` failidele; komplekti kustutamine õpetaja UI-st (reegel lubab).
+- **Järgmine ohutu samm:** pärast #1877 deploy'd rebase `main` peale ja omaniku proovitund: üks „✓ Vigade hulka” →
+  järgmisel hommikul õpilase Harjutuses 3 kaarti.
+
 ## 2026-12-20 — firestore.rules kokku: 255 981 B → 218 438 B, käitumine sama (agent/rules-compact, PR #1877)
 
 - **Main:** `51c7fa0` (20.12.2026). **Haru:** `agent/rules-compact`, draft-PR #1877 `main` vastu; ühendamata, deploy'ta.

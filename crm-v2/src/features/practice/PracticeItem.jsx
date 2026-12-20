@@ -36,7 +36,11 @@ const OWN_TEXT = {
   title: { ru: 'Исправь свою фразу', en: 'Fix your own sentence' },
   said: { ru: 'Ты сказал на уроке:', en: 'You said in the lesson:' },
   how: { ru: 'Как правильно?', en: 'What is right?' },
+  say: { ru: 'Скажи правильную фразу вслух', en: 'Say the right sentence aloud' },
+  new: { ru: 'Та же форма в новой фразе', en: 'The same form in a new sentence' },
 };
+// „Vea ring” (engine/errorLoop.js): which of the three cards of a confirmed error this is
+const LOOP_STEP = { vali: '1 / 3', ütle: '2 / 3', uus: '3 / 3' };
 const shortDate = (iso) => {
   const at = Date.parse(iso || '');
   if (!Number.isFinite(at)) return '';
@@ -59,13 +63,30 @@ function OwnPrompt({ item, lang, filled }) {
   const input = inputOf(item);
   const local = (key) => (lang !== 'et' ? OWN_TEXT[key][lang] || OWN_TEXT[key].ru : '');
   const date = shortDate(item.lessonDate);
+  const step = item.loop ? LOOP_STEP[item.loopStep] || '' : '';
+  if (item.type === 'say' || item.loopStep === 'uus') {
+    const say = item.type === 'say';
+    return (
+      <div className="pr-prompt pr-own">
+        <p className="pr-prompt__task">
+          <strong>{say ? 'Ütle valjusti' : 'Uus lause · sama vorm'}</strong>
+          {local(say ? 'say' : 'new') ? <span lang={lang}>{local(say ? 'say' : 'new')}</span> : null}
+        </p>
+        <p className="pr-own__chip"><Mic size={14} aria-hidden="true" /> Sinu viga tunnist{date ? ` · ${date}` : ''}{step ? ` · ${step}` : ''}</p>
+        {say ? null : <>
+          <p className="pr-own__how">Vali õige vorm{local('how') ? <span lang={lang}> · {local('how')}</span> : null}</p>
+          <p className="pr-own__gap" lang="et">{item.before ? `${item.before} ` : ''}<span className={`pr-own__slot${filled ? ' is-filled' : ''}`} aria-label={filled ? `lünk: ${filled}` : 'lünk'}>{filled || '\u00a0'}</span>{item.after ? `${/^[.,!?;:…”»)]/.test(item.after) ? '' : ' '}${item.after}` : ''}</p>
+        </>}
+      </div>
+    );
+  }
   return (
     <div className="pr-prompt pr-own">
       <p className="pr-prompt__task">
         <strong>Paranda oma lause</strong>
         {local('title') ? <span lang={lang}>{local('title')}</span> : null}
       </p>
-      <p className="pr-own__chip"><Mic size={14} aria-hidden="true" /> Sinu lause tunnist{date ? ` · ${date}` : ''}</p>
+      <p className="pr-own__chip"><Mic size={14} aria-hidden="true" /> Sinu lause tunnist{date ? ` · ${date}` : ''}{step ? ` · ${step}` : ''}</p>
       <div className="pr-source pr-own__said">
         <p className="pr-own__label">Tunnis ütlesid nii{local('said') ? <span lang={lang}> · {local('said')}</span> : null}</p>
         <p className="pr-source__text" lang="et"><SaidSentence text={item.from} span={item.saidSpan} /></p>

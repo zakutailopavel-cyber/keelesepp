@@ -8,6 +8,7 @@ import { lessonRecordingsService } from '../../services/firebase/lessonRecording
 import { libraryService } from '../../services/firebase/library.js';
 import { petsService } from '../../services/firebase/pets.js';
 import { presenceService } from '../../services/firebase/presence.js';
+import { practiceErrorsService } from '../../services/firebase/practiceErrors.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { extractCourseItems } from '../practice/engine/extract.js';
 import { practiceCourseFor } from '../practice/studentPractice.js';
@@ -52,6 +53,8 @@ const kokkuvoteRepository = {
   presence: (studentId) => presenceService.forStudent(studentId),
   // „Mis oli raske?” of his lessons: staff-only marks, never on the lesson record (services/firebase/lessonStaffMarks.js)
   marks: (studentId) => lessonStaffMarksService.listForStudent(studentId),
+  // „Vea ring” (practice/engine/errorLoop.js): the errors his teachers confirmed — shown on the skill page Rääkimine
+  loops: (studentId) => practiceErrorsService.listForStudent(studentId),
   curriculum: () => libraryService.listCurriculum(),
   // Harjuta course items of his course; buildStudentSummary keeps only the lessons already held (coveredPool).
   // The course file loads only when this tab opens.
@@ -79,13 +82,13 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     const settle = (fn) => Promise.resolve().then(fn).catch(() => null);
     const listAssignments = homeworkApi?.listWorksheetAssignmentsByStudentIds ? () => homeworkApi.listWorksheetAssignmentsByStudentIds([studentId]) : () => repository.assignments(studentId);
     const listRecordings = recordingApi?.listForStudent ? () => recordingApi.listForStudent({ studentId, user, isAdmin }) : () => repository.recordings({ studentId, user, isAdmin });
-    const [assignments, recordings, stats, words, presence, curriculum, items, marks] = await Promise.all([
+    const [assignments, recordings, stats, words, presence, curriculum, items, marks, loops] = await Promise.all([
       settle(listAssignments), settle(listRecordings), settle(() => repository.stats(studentId)), settle(() => repository.words(studentId)),
       settle(() => repository.presence?.(studentId)), settle(() => repository.curriculum?.()), settle(() => repository.courseItems?.(course)),
-      settle(() => repository.marks?.(studentId)),
+      settle(() => repository.marks?.(studentId)), settle(() => repository.loops?.(studentId)),
     ]);
     return {
-      assignments: assignments || [], recordings: recordings || [], stats: stats || [], words: words || [], marks: marks || [],
+      assignments: assignments || [], recordings: recordings || [], stats: stats || [], words: words || [], marks: marks || [], loops: loops || [],
       practice: presence?.practice || null, hasAccount: typeof presence?.hasAccount === 'boolean' ? presence.hasAccount : null, curriculum: curriculum || [], items: items || [],
       partial: [assignments, recordings, stats, words].some((item) => item === null),
       loadedAt: Date.now(),
@@ -111,7 +114,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     // „Õpilase pilt” (owner OK 2026-12-11): staff only — this tab is shown to admins and teachers, never to families
     const picture = studentPicture({ recordings, lessons, assignments, practice, student, hasAccount: state.data.hasAccount ?? null, now: at });
     // „Profiil” (owner OK 2026-12-16): one level (Keeleprofiil, Estonian L2 only) + skill tiles on top of this tab
-    const profile = (subject || subjectsOf(card)[0] || '') === 'Eesti keel' ? { data: { assignments, recordings, words, practice }, view: keeleprofiilView({ assignments, recordings, words, practice, now: at }), now: at } : null;
+    const profile = (subject || subjectsOf(card)[0] || '') === 'Eesti keel' ? { data: { assignments, recordings, words, practice, loops: state.data.loops }, view: keeleprofiilView({ assignments, recordings, words, practice, now: at }), now: at } : null;
     return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings, picture, profile, harjutaGrammar: practice?.grammar || null };
   }, [state.data, keep, student, card, subject, lessons, schedule, now, isAdmin]);
 

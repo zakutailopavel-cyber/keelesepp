@@ -129,3 +129,14 @@
 @media (max-width: 760px) { .pf-next__grid { grid-template-columns: 1fr; } }
 .pf-goal__ticks { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--pf-mut); }
 .pf-goal__ticks label { display: inline-flex; gap: 5px; align-items: center; }
+/* „Vea ring” (ErrorLoopBox.jsx): confirmed errors, their practice step and the proof */
+.pf-loop { background: var(--pf-blue-soft); }
+.pf-loop h3 { color: var(--pf-blue-text); }
+.pf-loop__list { list-style: none; padding: 0 !important; }
+.pf-loop__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid rgba(0,0,0,.06); }
+.pf-loop__badge { padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #fff; border: 1px solid currentColor; }
+.pf-loop__badge.is-fixed { color: var(--pf-good); }
+.pf-loop__badge.is-recurs { color: var(--pf-bad); }
+.pf-loop__badge.is-practising, .pf-loop__badge.is-waiting { color: var(--pf-blue-text); }
+.pf-loop__why { color: var(--muted, #667); }
+.pf-loop__voice { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--pf-blue); border-radius: 999px; background: none; color: var(--pf-blue-text); font: inherit; font-size: 12px; cursor: pointer; }

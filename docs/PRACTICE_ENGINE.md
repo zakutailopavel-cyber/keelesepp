@@ -125,6 +125,37 @@ grammarPoints, missed, minutes }`.
 `features/practice/events.js`: `announcePractice({ kind, items, correct, minutes, grammarPoints })` (window event
 `ks-practice-done`) and `onPractice(fn)`; the lesson announces once at its end. Nothing is stored (phase 3).
 
+## Vea ring — kinnitatud viga → harjutus → kordus → tõend (2026-12-21, `engine/errorLoop.js`)
+
+Õpetaja **kinnitab** vea (live-kõne kaardis / Abilises „✓ Vigade hulka”, või „Tunni analüüs” → „Harjutusse lähevad”
+reas „＋ Vea ringi”) → `practiceErrors/{id}` → õpilase Harjutuses (ainult tema enda lause tunnist — mitte kunagi ette,
+owner 2026-12-01) kolm kaarti ühe võtmega:
+
+1. **vali** — tema lause („Tunnis ütlesid nii: Ma lähen poes”) → õige vorm 3 valikust (sama `ownSentences.js` valik;
+   mitmesõnaline viga → klotsid / kirjutamine);
+2. **ütle valjusti** (`type: 'say'`, `SayAloud.jsx`) — kuulab õige lause, salvestab ≤ 20 s; brauser EI hinda. Fail →
+   Storage `homework/{studentId}/vearing_<key>_<ms>.<ext>` (olemasolev õpilase kausta reegel), tee →
+   `users/{uid}.practice.own[key].voice`. Mac'i ASR-kontrolli selle jaoks veel pole: „Profiil” näitab „salvestus ·
+   õpetaja/Mac kontrollib” ja õpetaja kuulab. „Ei saa praegu rääkida” = `skipped`, ei muuda graafikut;
+3. **uus lause** — sama sõnavorm teises lauses: läbitud kursusetundide lause (`coveredPool`) või tema teine parandatud
+   tunnilause, ≤ 14 sõna, kus on täpselt sama õige vorm. Midagi ei leiutata — lauset ei leitud → komplektis 2 kaarti.
+
+**Graafik** = olemasolev `ownSchedule.js` (teist ajastajat pole): esimene kord `visibleFrom` (järgmine hommik 08:00
+talveaeg, +1 p), õige → +7 p, õige → +21 p, õige 21. päeval → `done` (step 3). Komplekt liigub üks kord harjutuse kohta;
+1. või 3. kaardi vale vastus → homme uuesti (step 0). Päevas kuni `LOOP_MAX` = 2 komplekti.
+
+**Tõend (ainult töötajad):** „Profiil” → Rääkimine → „Vea ring”: `loopStatus()` — *Ootab harjutamist*, *Harjutab
+· n/3 kordust* (+ järgmine kuupäev), **Parandatud ✓** (21. päeva kordus õige JA ükski hilisem analüüsitud tund ei sisalda
+sama viga), **Kordub** (hilisem tund: sama vale sõna → sama õige sõna; kaalub üle harjutuse tulemuse). Õpilane näeb ainult
+oma kaarte; vanem ei näe midagi (reegel loeb `userRole != 'parent'`).
+
+**Andmed / reeglid:** `practiceErrors/{id}` { studentId, teacherUid, said ≤ 300, corrected ≤ 300, span { said, corrected
+}, kind?, rule?, date, visibleFrom, invitationId?, recordingId?, createdAt } — loob/kustutab kaardi õpetaja või admin,
+loeb õpilase enda konto; uuendada ei saa. Live: id `v` + 19 juhusliku märki; „Tunni analüüs”: `a<lause key>` (teine
+vajutus leiab olemasoleva). Test: `functions/practice-errors-emulator.integration.js`.
+
+Lab (ainult dev): `crm-v2/vea-ring-lab.html` (kolm kaarti) ja `?vaade=profiil` (töötaja vaade).
+
 ## Components
 
 - `PracticeLesson.jsx` — progress bar, prompt, answer, feedback panel (green / amber / red, rule line, grammar term

@@ -74,6 +74,28 @@ export function correctedSentence(text, error) {
   return sentenceAt(fixed, error.from);
 }
 
+/**
+ * „✓ Vigade hulka” → „Vea ring” (practice/engine/errorLoop.js): the learner's sentence of the error, the right one and
+ * the changed words in each ({ said, corrected, span: { said: [a, b], corrected: [a, b] } }), or null.
+ */
+export function loopFromLine(line, error) {
+  const words = clean(line?.text).split(' ').filter(Boolean);
+  if (!error || !Number.isInteger(error.from) || !Number.isInteger(error.to) || error.from > words.length) return null;
+  const said = sentenceAt(line.text, error.from);
+  // the first word of that sentence in the line
+  let first = 0;
+  for (const sentence of clean(line.text).split(/(?<=[.!?…])\s+/)) {
+    const n = sentence.split(' ').filter(Boolean).length;
+    if (error.from < first + n || error.from === words.length) break;
+    first += n;
+  }
+  if (error.from === words.length) first = words.length - said.split(' ').filter(Boolean).length;
+  const fixWords = clean(error.fix).split(' ').filter(Boolean).length;
+  const from = error.from - first;
+  const to = Math.min(error.to, words.length) - first;
+  return { said, corrected: correctedSentence(line.text, error), span: { said: [from, to], corrected: [from, from + fixWords] } };
+}
+
 // „✓ Vigade hulka”: the „Hetk” label (≤ 80 characters, lessonMoments) of a confirmed error
 export function errorMomentLabel(error) {
   const said = clean(error?.said) || '…';

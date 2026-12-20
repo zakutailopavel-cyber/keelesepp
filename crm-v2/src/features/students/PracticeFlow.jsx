@@ -95,7 +95,7 @@ export function WeekCard({ learnDays = [], today }) {
  */
 export default function PracticeFlow({
   plan, today, streak = 0, pet = null, petStage = 1, lang = 'et', language = '', words = [], wordsService, readOnly = false,
-  loadPractice, onTick, onReact, onGrammar, autoStart = false, onLeave, learnDays = [], reward = null, tomorrow = 0, thanks = null, totalXp = 0, petSlot = null,
+  loadPractice, onTick, onReact, onGrammar, autoStart = false, onLeave, learnDays = [], reward = null, tomorrow = 0, thanks = null, totalXp = 0, petSlot = null, onVoice,
 }) {
   const active = useMemo(() => plan.steps.filter((step) => step.state !== 'empty'), [plan]);
   const [mode, setMode] = useState('overview'); // overview | run | between | finale
@@ -213,7 +213,7 @@ export default function PracticeFlow({
           : practice?.error ? <div className="pf-actions"><p role="alert">{practice.error}</p><Button onClick={skip}>Edasi</Button></div>
             : practice?.items?.length ? <Suspense fallback={<p className="form-hint" role="status">Laen…</p>}>
               <PracticePlanLine rows={practice.plan} />
-              <PracticeLesson key={`sentences-${today.date}`} items={practice.items} lang={lang === 'en' ? 'en' : 'ru'} bare gain onStep={onLessonStep}
+              <PracticeLesson key={`sentences-${today.date}`} items={practice.items} lang={lang === 'en' ? 'en' : 'ru'} bare gain onStep={onLessonStep} onVoice={onVoice}
                 aside={pet?.kind && !pet.optedOut ? <PetFace pet={pet} stage={petStage} mood="happy" /> : null}
                 onExit={pause} onDone={() => afterStep('sentences')}
                 onFinish={(summary, results) => {

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import FixDiff from './FixDiff.jsx';
 import { ChevronLeft } from 'lucide-react';
 import ErrorHomework from '../lesson-recording/ErrorHomework.jsx';
+import ErrorLoopBox from './ErrorLoopBox.jsx';
 import { useClipPlayer } from '../lesson-recording/recordingAudio.js';
 import { ErrorList, Good, Harjuta, LessonRows, Listen, Sheets, Texts, Why } from './SkillDetailPanel.jsx';
 import { skillDetail } from './skillDetail.js';
@@ -67,6 +68,9 @@ export default function SkillPage({ skill, data, now, onBack, reviewService = nu
           </ul>
         ) : <p className="skd-note">Selle kohta pole veel piisavalt andmeid.</p>}
       </div>
+
+      {/* „Vea ring” (practice/engine/errorLoop.js): the confirmed spoken errors and their proof — staff only */}
+      {skill === 'raakimine' && data?.loops?.length ? <ErrorLoopBox loops={data.loops} practice={data.practice} recordings={recordings} /> : null}
 
       {page.topics.length ? <div className="pf-box is-bad"><h3>✗ Vead reegli kaupa{page.counts.errors ? ` · ${page.counts.errors}` : ''}</h3></div> : null}
       {page.topics.map((t, i) => (
