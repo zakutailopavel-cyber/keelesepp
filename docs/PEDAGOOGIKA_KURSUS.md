@@ -161,11 +161,27 @@ Märkus: põhikooli- ja gümnaasiumiseaduse HEV-sätted muutusid 01.09.2025 (HEV
 tuge või erituge, § 46 lg 6; andekus on § 37 lg 4 all, mitte HEV); ainekava sihttasemed on kehtivas redaktsioonis kõrgemad
 kui 2011. aastal (9. kl eakohane B2, gümnaasium C1). Kontrollitud Riigi Teatajast 20.12.2026.
 
-### Moodul 8. Digivahendid, LAK-õpe ja keelekümblus
+### Moodul 8. Digivahendid, LAK-õpe ja keelekümblus (valmis)
 
-**Õpiväljund:** valib ja põhjendab digivahendeid ning keele- ja aineõppe lõimimise viise. B.3.2, B.3.4. Tunnid:
-1) digipädevus ja TPACK; 2) veebi- ja hübriidõpe; 3) tehisintellekt keeleõppes; 4) keele- ja aineõppe lõimimine (LAK-õpe,
-*CLIL*); 5) keelekümblus Eestis; 6) üleminek eestikeelsele õppele: õpetaja roll. Eksam ped-056.
+**Õpiväljund:** valib ja põhjendab digivahendeid ning keele- ja aineõppe lõimimise viise. B.3.2, B.3.4.
+Kood: `ped/module08.js`, tunnid `ped/m08/ped050.js` … `ped056.js`.
+
+| ID | Teema |
+|---|---|
+| ped-050 | Digipädevus ja TPACK (Warschaueri CALL-i etapid, Baxi normaliseerumine, DigComp 2.2, DigCompEdu 6 valdkonda / 22 pädevust / 6 taset, Eesti õpetaja digipädevusmudel, kutsestandard v12 B.2 ja A.6, Shulman → Mishra & Koehler, kontekstiteadmine Mishra 2019, Graham, Angeli & Valanides, Archambault & Barnett, Willermark, SAMR ja Hamilton jt, Clark–Kozma, Grgurović jt, Plonsky & Ziegler, Chapelle'i 6 kriteeriumi, Mayeri printsiibid ja liiasus keeleõppes, diginatiivide müüt Kirschner & De Bruyckere, Sõnaveeb, Keeleklikk/Keeletee/Keelelend, TartuNLP) |
+| ped-051 | Veebi- ja hübriidõpe (kaug-, veebi-, hübriid-, HyFlex- ja pööratud õpe, Hodges jt hädaolukorra kaugõpe, Moore'i interaktsioonid ja transaktsiooniline kaugus, Hillman jt liides, uurimiskogukond ja Rourke & Kanuka, Bernard jt, Means jt, Ziegler 2016, Vitta & Al-Hoorie, Kern 1995, sünkroonne vs asünkroonne, Hampel & Stickler, Bailenson, hübriidkursus ja Beatty, individuaalne veebitund) |
+| ped-052 | Tehisintellekt keeleõppes (suured keelemudelid, hallutsinatsioon, kallutatus, väike keel, Kasneci jt, masintõlge Lee 2020 ja Klimova jt, AWE Stevenson & Phakiti, vestlusrobotid Huang jt ja Kohnke jt, väljund ja soovitavad raskused, kognitiivne mahalaadimine Risko & Gilbert, tuvastajad Liang jt, EL-i määrus 2024/1689 art 4, art 5 ja III lisa p 3, digiomnibus, UNESCO 2023 ja 2024, TI-Hüpe, materjali kontroll, kasutuskokkulepe, hindamise ümberkujundamine) |
+| ped-053 | LAK-õpe (CLIL ja CBI, Met'i jätkum, LAK-õpe Eesti mõistena, submersioon, 4C ja keele kolmik, Cumminsi teljed, Gibbonsi moodusjätkum, Dalton-Puffer 2013 kognitiivsed diskursusefunktsioonid eesti keele vahenditega, toestus ja Mohan, Dalton-Puffer 2007/2011, Bruton, Paran, Cenoz jt, Lyster 2007, Short 1993, Mehisto & Asser, LAK-õpe Eestis alates 2000 / LAK-kuu / alates 1.09.2024 üleminekuklassides) |
+| ped-054 | Keelekümblus Eestis (St. Lambert ja Lambert & Tucker, aditiivne ja subtraktiivne kakskeelsus, Johnson & Swaini põhitunnused, mudelid, Lindholm-Leary, HTM määrus nr 11 § 7, Kanada tulemused Genesee / Swain & Lapkin / Harley & Swain / Swain 1985 ja 1988, Eesti programmi ajalugu 1998–2015, Selliov 2016, Sau-Ek jt 2011, Asser 2003, valikukallutatus, kümblusõpetaja töövõtted, Tedick & Lyster, õppetunnid üleminekule) |
+| ped-055 | Üleminek eestikeelsele õppele ja õpetaja roll (RT I, 28.12.2022, 8; PGS § 21 lg 1, 2, 6, § 74¹, § 99¹, § 100¹⁵, § 100¹⁶; VV määrus nr 84 § 9 p 7¹, Keeleamet; PRÕK § 15 lg 3¹, § 17 lg 1, § 23 lg 1–1², ainekava sihttasemed A2/B1/B2, GRÕK C1; tegevuskava, Keelesamm; Spolsky, Ricento & Hornberger, Menken & García, Ruiz, Fullan, Hall & Hord CBAM, Horwitz 1996, Medgyes, Friend jt, Honigsfeld & Dove, Corson, B.3.3–B.3.4) |
+| ped-056 | Mooduli 8 eksam (juhtum: 5. klass pärast üleminekut — loodusõpetus, eesti keel, veebikodutööd, tehisintellekt, lapsevanem; test 57 punkti; essee oma töö digivahenditest või aine- ja keeleõppe lõimimisest) |
+
+Kontrollitud 20.12.2026 (Riigi Teataja, hm.ee, harno.ee, eki.ee, kutseregister.ee, europarl.europa.eu): ülemineku ajakava ja
+keelenõuded kehtivast PGS-ist ja VV määrusest nr 84; keelekümblusmudelid HTM määrusest nr 11 (kehtiv redaktsioon, § 7);
+PRÕK § 23 lg 1¹ (B1/B2 eksam) ja § 17 lg 1. Ettevaatlikult sõnastatud: EL-i tehisintellekti määruse suure riskiga nõuete
+edasilükkamine 2.12.2027-ni (Euroopa Parlamendi andmetel, õpetajal soovitatakse kontrollida EUR-Lexist); TI-Hüppe arvud
+on programmi algse teate järgi; Eesti keelekümbluse tulemused on esitatud koos valikukallutatuse hoiatusega; vene keele
+(emakeele) arengu kohta Eesti uuringuid ei leitud ja seda on tekstis nii öeldud.
 
 ### Moodul 9. Eesti haridussüsteem, õigus ja eetika
 

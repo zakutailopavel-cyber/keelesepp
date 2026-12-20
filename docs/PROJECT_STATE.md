@@ -1,3 +1,11 @@
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 8 „Digivahendid, LAK-õpe ja keelekümblus” (agent/ped-m08)
+
+- **Main:** `f3feacb` (20.12.2026, sisaldab mooduleid 1–7) liidetud. **Haru:** `agent/ped-m08`, PR baasiga `main` (vt GitHub).
+- **Tehtud:** `ped/module08.js`, `ped/m08/ped050–ped056.js` (digipädevus ja TPACK, veebi- ja hübriidõpe, tehisintellekt keeleõppes, LAK-õpe, keelekümblus Eestis, üleminek eestikeelsele õppele ja õpetaja roll; eksam ped-056: juhtum 5. klassist pärast üleminekut, test 57 p, essee); `courseModules.ped.js` (+moodul 8); `docs/PEDAGOOGIKA_KURSUS.md` (moodul 8 valmis, tundide sisu, kontrollitud faktid). Loengud 2570–2700 sõna, 8–9 hinnatavat ülesannet (≥ 52 punkti), 2-nädalane praktika.
+- **Allikad ja õigusaktid:** kontrollitud veebist 20.12.2026: PGS §-d 21, 74¹, 99¹, 100¹⁵–100¹⁶ (kehtiv), RT I, 28.12.2022, 8; VV määrus nr 84 § 9 p 7¹ (C1); PRÕK § 15 lg 3¹, § 17 lg 1, § 23 lg 1–1², ET2 ainekava A2/B1/B2, GRÕK C1; HTM määrus nr 11 (27.04.2022) § 7 keelekümblusmudelid; harno.ee keelekümbluse aastaraamat 2014; Selliov 2016; Sau-Ek jt 2011; DigCompEdu; kutsestandard v12; EL-i määrus 2024/1689; TI-Hüpe; Liang jt 2023; Vitta & Al-Hoorie 2023.
+- **Kontroll:** pärast `origin/main` ühendamist `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` ja `src/features/worksheet-generator` — 124 faili (1 vahele), 2795 testi läbi, 13 vahele, 0 viga; eslint `ped/` 0 viga; `review.mjs ped-053 ped-056 --phases discover,practice` — leide pole, pildid (omaniku masinas, väljaspool repot) `printimiseks/pedagoogika/m08/`, vaadatud üle. Eesti keele korrektuur tehtud eraldi läbivaatusena.
+- **Piirangud:** sisu ei ole keeletoimetaja ega teine metoodik üle vaadanud. Ettevaatlikult sõnastatud: EL-i tehisintellekti määruse suure riskiga nõuete edasilükkamine 2.12.2027-ni (Euroopa Parlamendi andmetel), TI-Hüppe arvud (algne teade), keelekümbluse tulemused (valikukallutatus). Vene keele arengu kohta keelekümbluses Eesti uuringuid ei leitud. Avaldamata.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ped-050…ped-056.
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 10 (agent/ped-m10)
 
 - **Main:** kontrollitud `origin/main` f3feacb (20.12.2026), ühendatud harusse.
