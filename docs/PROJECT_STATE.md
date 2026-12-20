@@ -1,6 +1,6 @@
 ## 2026-12-20 — Punker: välismaailma käigud + absurdne pakk (agent/punker-valismaailm)
 
-- **Main:** `68790c8` (20.12.2026). **Haru:** `agent/punker-valismaailm`, PR `main` vastu (vt GitHub), ühendamata, deploy'ta.
+- **Main:** `68790c8` (20.12.2026). **Haru:** `agent/punker-valismaailm`, PR #1860 (`main` vastu), ühendamata, deploy'ta.
 - **Eesmärk (omanik 20.12.2026):** „lisa need käigud mängu ja anna uus stsenaarium”.
 - **Tehtud:** väljas olijad valivad igas voorus telefonis ühe käigu — Kuulujutt, Koputus (tagasi punkrisse jah/ei +
   kes läheb asemel välja), Saboteerimine (1× mängus, lahendamata → õpetaja märgib avatud kasuliku kaardi „katki”, finaalis ei
