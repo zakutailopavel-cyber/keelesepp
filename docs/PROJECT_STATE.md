@@ -12,13 +12,17 @@
   kodutöösse”, „Järgmine”. Kodutöösse ega vigade hulka ei lähe midagi ilma klõpsuta. Spämmi vastu: ekraanil olev vihje
   jääb paigale kuni „Järgmine”; edasi lükatud tüüp tuleb tagasi alles siis, kui see kordub ja on möödas ≥ 3 min. Lehe
   vihjed nagu enne. Labor: `&speech=1` (LiveRoomi labori-prop `labRecording`).
+- **Paneeli kõrgus (koordinaatori kontroll):** otse-kaart ja „Praegu” ei kattu (staatiline paigutus, mõõdetud 1440×900 ja
+  1024×768: otse-kaardi alumine serv = tunni osa ülemine serv); eelmine pilt oli keritud tunni osaga. Kihis 1 on otse-kaart
+  nüüd madalam (`.lr-tpanel__live.is-layered`, max `min(28%, 200px)`, read keritakse kaardi sees) ja varjuga serv, et
+  „Praegu” mahub tervikuna ja „Abiline” algab ekraanil; Abiline nupud võivad 900 px kõrgusel jääda kerimise taha.
 - **Failid:** `crm-v2/src/features/live-classroom/{useLiveSpeech.js, liveAbiline.test.jsx}` (uued), `{liveLayers.js,
-  LessonLayer.jsx, LiveSpeechCard.jsx, LiveRoom.jsx, liveLayers.css}`, `crm-v2/src/test/sheetLab/liveRoomLab.jsx`,
+  LessonLayer.jsx, LiveSpeechCard.jsx, LiveRoom.jsx, TeacherSidePanel.jsx, liveLayers.css}`, `crm-v2/src/test/sheetLab/liveRoomLab.jsx`,
   `ARCHITECTURE.md` § Live Classroom („Abiline” from live speech). Andmed, `firestore.rules`, `storage.rules`, `functions/`,
   `tools/lesson-transcriber` EI muutunud.
 - **Kontroll:** `npx vitest run src/features/live-classroom` — 58 faili, 394/394 läbi (uus `liveAbiline.test.jsx` 6/6);
   eslint muudetud failid 0 viga / 0 hoiatust; `npm run build` OK. Ekraanipilt laborist
-  (`sheet-lab.html?live=1&liveRole=teacher&plan=1&speech=1`, 1440×900): `printimiseks/live-abiline-makett/built-abiline-otse.png`.
+  (`sheet-lab.html?live=1&liveRole=teacher&plan=1&speech=1`, 1440×900 ja 1024×768, kerimata): `printimiseks/live-abiline-makett/built-abiline-otse.png`, `built-abiline-otse-tablet.png`.
 - **Riskid / piirangud:** päris tunnis proovimata; vea tüüp on lõppude järgi arvatud (võib eksida, nt lühike sisseütlev);
   GEC + ASR võivad eksida — seepärast alati „võimalik viga”; grupituba muutmata.
 - **Lõpetamata:** küsimus „Küsi: …” on tüübi üldine käik, mitte lausest tehtud; grupitoa kihid.
