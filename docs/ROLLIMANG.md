@@ -208,7 +208,12 @@ komissari vastus, vaimud, avalik hääletus, taimer jookseb õpilase ekraanil, �
 „Näita märkmeid kõigile”, „Lõpeta mäng” sulgeb mängu kõigil); **terve Punker** (Ava kaart, puuduja kaardi avab „Kõne”,
 boonuskaart, kõne, arutelu, salajane hääletus põhjendusega, viik → uus hääletus, Välismaailm räägib, sündmus,
 välismaailma käigud: kuulujutt, altkäemaks (vastab ainult sihtmärk), saboteerimine → katkine kaart,
-3 vooru → Punkri saatus, välismaailma hääl jah/ei, märkmed kõigile). Iga faasi järel vaadatakse kõigi 6 õpilase
+3 vooru → Punkri saatus, välismaailma hääl jah/ei, märkmed kõigile). **Teine Punkri mäng** (20.12.2026, „Absurdne” pakk, ⚡ Automaatne
+sees): 1. voor ilma õpetaja klikita (kõik avavad → Kõne ise; iga kõneleja aeg lõpeb — test lõpetab ruumi taimeri admin-SDK-ga
+— → järgmine; viimase järel Arutelu, siis Hääletus; kõik hääletasid → tulemus ise), „+30 s”, „Valmistu …” vihje, telefoni
+vibratsioon (loendur `window.__buzz`); Koputus → tagasi (3 : 2) → vahetus, väljaminija näeb kohe oma käigunuppe; Vale uudis;
+tagasitulija (kõik kaardid avatud) ei blokeeri „Ava kaart”; Ühine hääl teeb viigi → uus hääletus; sabotaaž lahendatud.
+Esimene Punkri mäng mängitakse automaatikata (iga samm klikiga). Iga faasi järel vaadatakse kõigi 6 õpilase
 faasiriba. Saladus: iga õpilane loeb oma ID-tokeniga REST-i kaudu — oma `roles/{uid}` 200, teise `roles`, `key/state`
 ja teise `actions` 403; avalikus dokis pole ühtki avamata kaarti; õpilase ekraanil pole rollisilte.
 
@@ -222,7 +227,7 @@ npx --yes firebase-tools@15.22.3 emulators:exec --project demo-keelesepp-e2e --o
 
 (`bash e2e/run.sh rollimang-group` teeb sama, aga käivitab ka Functions emulaatori.) `ROLLIMANG_CALL=0` jätab kõne
 vahele (kiirem, nõrgal masinal). Pildid: `ROLLIMANG_SHOTS` (vaikimisi `e2e/test-results/rollimang`), vea korral
-`fail-0…6.png` (0 = õpetaja). Kestus ≈ 1 min.
+`fail-0…6.png` (0 = õpetaja). Kestus ≈ 1 min (`ROLLIMANG_CALL=0`).
 
 Teadaolev: 7 võltsvideoga brauserit ühes nõrgas Macis ujutavad **Firestore emulaatori** kuulamiskanalid üle
 (`firestore-debug.log`: „too many pending messagings in the back channel”), pärast seda ei saa ükski leht enam

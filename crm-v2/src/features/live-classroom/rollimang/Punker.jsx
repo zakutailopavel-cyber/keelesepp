@@ -458,7 +458,12 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
   const myTurn = game.phase === 'speak' && game.queue[game.speaker] === me;
   useNudge(myTurn ? `speak:${game.game}:${game.round}:${game.speaker}` : wm ? `wm:${wmReplyId(wm)}` : '');
   const prep = prepHint(game, me, names);
-  const prepBox = prep ? <div className={`pk-task pk-prep ${prep.soon ? 'is-soon' : ''}`} role="status"><b>⏳ {prep.line}</b><span>Valmis algus: {prep.ready}</span><span className="rm-ru">{prep.ru}</span></div> : null;
+  // a new step, his turn or „you are next”: the phone scrolls to it (he may have opened a card at the bottom)
+  const top = useRef(null);
+  const cue = useRef(null);
+  const focus = `${game.phase}:${game.round}:${myTurn}:${Boolean(prep?.soon)}`;
+  useEffect(() => { (cue.current || top.current)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); }, [focus]);
+  const prepBox = prep ? <div ref={cue} className={`pk-task pk-prep ${prep.soon ? 'is-soon' : ''}`} role="status"><b>⏳ {prep.line}</b><span>Valmis algus: {prep.ready}</span><span className="rm-ru">{prep.ru}</span></div> : null;
   if (view === 'watch') return <div className="rm-solo"><h2 className="rm-h">Mäng käib</h2><p className="rm-muted">Sa ei ole selles mängus. Kuula ja märgi üles head laused.</p></div>;
   if (view === 'end') {
     const out = !game.alive.includes(me);
@@ -468,7 +473,7 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
       <Fate game={game} names={names} players={players} />
     </div>;
   }
-  const status = <div className="pk-small">Punker · {roundLabel(game, timer)} · {view === 'world' ? 'sina oled' : game.phase === 'speak' && game.queue[game.speaker] === me ? <b>sinu kord</b> : isVote(game.phase) ? 'hääletus' : PUNKER_STEPS.find((step) => step.id === game.phase)?.label.toLowerCase()}</div>;
+  const status = <div className="pk-small" ref={top}>Punker · {roundLabel(game, timer)} · {view === 'world' ? 'sina oled' : game.phase === 'speak' && game.queue[game.speaker] === me ? <b>sinu kord</b> : isVote(game.phase) ? 'hääletus' : PUNKER_STEPS.find((step) => step.id === game.phase)?.label.toLowerCase()}</div>;
   if (view === 'world') {
     const world = worldOf(game.world);
     const speaking = game.phase === 'speak' && game.queue[game.speaker] === me;
@@ -480,7 +485,7 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
       <WorldMoveMine rm={rm} game={game} me={me} names={names} />
       <WorldPicker rm={rm} game={game} me={me} names={names} />
       {prepBox}
-      {speaking ? <div className="pk-turn">🎙 Sinu kord · {mmss(roomLeft(timer) ?? punkerSpeakMs(game, me))}</div> : null}
+      {speaking ? <div ref={cue} className="pk-turn">🎙 Sinu kord · {mmss(roomLeft(timer) ?? punkerSpeakMs(game, me))}</div> : null}
       <div className="pk-task is-dim"><b>📻 Raadiouudis (30 s)</b><span>Räägi, mis väljas toimub. Kasuta kaudset kõneviisi: {world.radio}</span><span className="rm-ru">Расскажи, что происходит снаружи, в косвенном наклонении: «…olevat…».</span></div>
       <div className="pk-task is-dim"><b>❓ Raske küsimus punkrile</b><span>„Mida te teeksite, kui …?” — punker peab vastama. Näiteks: {world.question}</span><span className="rm-ru">Задай бункеру трудный вопрос — бункер должен ответить.</span></div>
       <div className="pk-task is-dim"><b>🗳 Lõpus</b><span>Välismaailm hääletab: kas punkri valik oli õige?</span></div>
@@ -512,7 +517,7 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
     <EventBanner game={game} />
     <WorldMoveBanner game={game} names={names} />
     <WorldMoveMine rm={rm} game={game} me={me} names={names} />
-    {speaking ? <div className="pk-turn" role="status">🎙 Sinu kord · {mmss(roomLeft(timer) ?? punkerSpeakMs(game, me))}</div> : null}
+    {speaking ? <div ref={cue} className="pk-turn" role="status">🎙 Sinu kord · {mmss(roomLeft(timer) ?? punkerSpeakMs(game, me))}</div> : null}
     {prepBox}
     <h3 className="pk-h3">Minu kaardid</h3>
     {game.phase === 'open' ? <p className="pk-small">{allOpen ? '✓ Kõik sinu kaardid on avatud. Oota kõnet.' : done ? '✓ Kaart on avatud. Oota kõnet.' : game.round === 1 ? 'Esimeses voorus avad oma ameti. Puuduta kaarti ja vajuta „Ava kaart”.' : 'Vali üks kaart, mille avad kõigile.'}<span className="rm-ru">{done ? 'Карта открыта. Жди речи.' : 'Выбери одну карту, которую откроешь всем.'}</span></p> : null}
