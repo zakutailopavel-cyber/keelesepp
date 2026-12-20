@@ -7,6 +7,7 @@ import { samePlan } from './teacherPlanSteps.js';
 import { percent, TALK_TARGET } from './talkMeter.js';
 import { assistantHints, markHomeworkTask, nowStep } from './liveLayers.js';
 import { liveErrorKey } from './useLiveSpeech.js';
+import LiveAudioButton from './LiveAudioButton.jsx';
 import './liveLayers.css';
 
 const inWeek = () => localDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
@@ -60,9 +61,10 @@ export function NowCard({ planState, teacherPlan = null, pickByHand = false, onM
  * answers, too little learner talk, the step's typical error. The hint on screen stays until the teacher presses
  * „Järgmine” (a new live error never pushes it away). „Lisa kodutöösse” of a sheet mark uses the same homework call as
  * the live text card; a live error's „✓ Vigade hulka” / „Lisa kodutöösse” are the live text card's own actions
- * (`liveActions`, useLiveErrorActions) — nothing is added without the teacher's click.
+ * (`liveActions`, useLiveErrorActions) — nothing is added without the teacher's click. ▶ plays the learner's own short
+ * file of the shown error (`liveAudio` = useLiveLines().audioUrl).
  */
-export function AssistantCard({ invitation, user, today, now, errors = [], talk, live = [], liveActions = null, listening = false, onMore, homework = defaultHomework }) {
+export function AssistantCard({ invitation, user, today, now, errors = [], talk, live = [], liveActions = null, liveAudio = null, listening = false, onMore, homework = defaultHomework }) {
   const [dismissed, setDismissed] = useState({});
   const [explain, setExplain] = useState('');
   const [busy, setBusy] = useState(false);
@@ -105,7 +107,7 @@ export function AssistantCard({ invitation, user, today, now, errors = [], talk,
         {speech ? <span className="ll-hint__src is-speech">otse kõne</span> : null}
         {hint.where}{hints.length > 1 ? <span> · {index + 1} / {hints.length}</span> : null}
       </p>
-      {speech ? <p className="ll-hint__title">{hint.title}</p> : null}
+      {speech ? <p className="ll-hint__title">{hint.title}<LiveAudioButton line={hint.line} audioUrl={liveAudio} /></p> : null}
       {(hint.kind === 'mark' || speech) && (hint.said || hint.fix) ? <p className="ll-hint__fix">{hint.said ? <s>{hint.said}</s> : null}{hint.fix ? <>{hint.said ? ' → ' : '+ '}<b>{hint.fix}</b></> : null}</p> : null}
       {hint.text ? <p className="ll-hint__text">{hint.text}</p> : null}
       {explain === hint.key && hint.kind === 'mark' ? <p className="ll-hint__text">{hint.why}</p> : null}
@@ -143,12 +145,12 @@ export function TalkCard({ talk, today }) {
  * Kiht 1 „Tund” in the teacher's side panel (under the live text card that TeacherSidePanel puts on top): „Praegu”,
  * „Abiline” and the talk share. `onMore(tab)` opens a tool of Kiht 2; `onEnd` opens Kiht 3.
  */
-export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, live = [], liveActions = null, listening, invitation, user, homework, onMore, onEnd }) {
+export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, live = [], liveActions = null, liveAudio = null, listening, invitation, user, homework, onMore, onEnd }) {
   const same = Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps);
   const now = useMemo(() => nowStep(planState.plan, planState.clock, same ? teacherPlan.details : {}), [planState.plan, planState.clock, same, teacherPlan]);
   return <div className="ll-layer">
     <NowCard planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} onMore={onMore} onEnd={onEnd} />
-    <AssistantCard invitation={invitation} user={user} today={today} now={now} errors={same ? teacherPlan.errors : []} talk={talk} live={live} liveActions={liveActions} listening={listening} onMore={onMore} {...(homework ? { homework } : {})} />
+    <AssistantCard invitation={invitation} user={user} today={today} now={now} errors={same ? teacherPlan.errors : []} talk={talk} live={live} liveActions={liveActions} liveAudio={liveAudio} listening={listening} onMore={onMore} {...(homework ? { homework } : {})} />
     <TalkCard talk={talk} today={today} />
     <button type="button" className="ll-more" onClick={() => onMore?.('')}><MoreHorizontal size={16} aria-hidden="true" /> Sõnad, vead, plaan, kodutöö, eesmärgid</button>
   </div>;

@@ -30,9 +30,9 @@ const invitation = { id: 'lab-inv', roomKey: 'lab-inv', studentId: 'lab-student'
 
 // invented live lines (public repo): „poes” for „poodi” twice, one word-order slip, one line still being checked
 const labLiveLines = [
-  { seq: 1, startMs: 412000, text: 'Eile ma läksin poes ja ostsin leiba.', errors: [{ from: 3, to: 4, fix: 'poodi', kind: 'vorm' }], status: 'done' },
-  { seq: 2, startMs: 431000, text: 'Täna ma olen väga väsinud.', errors: [{ from: 0, to: 3, fix: 'Täna olen ma', kind: 'sõnajärg' }], status: 'done' },
-  { seq: 3, startMs: 455000, text: 'Homme ma lähen jälle poes, sest seal on head saiad.', errors: [{ from: 4, to: 5, fix: 'poodi,', kind: 'vorm' }], status: 'done' },
+  { seq: 1, startMs: 412000, text: 'Eile ma läksin poes ja ostsin leiba.', errors: [{ from: 3, to: 4, fix: 'poodi', kind: 'vorm' }], status: 'done', audio: 'live-000001-412000.webm', audioOffsetMs: 300 },
+  { seq: 2, startMs: 431000, text: 'Täna ma olen väga väsinud.', errors: [{ from: 0, to: 3, fix: 'Täna olen ma', kind: 'sõnajärg' }], status: 'done', audio: 'live-000002-431000.webm', audioOffsetMs: 200 },
+  { seq: 3, startMs: 455000, text: 'Homme ma lähen jälle poes, sest seal on head saiad.', errors: [{ from: 4, to: 5, fix: 'poodi,', kind: 'vorm' }], status: 'done', audio: 'live-000003-455000.webm', audioOffsetMs: 400 },
   { seq: 4, startMs: 470000, text: 'Mulle meeldib seal käia.', errors: [], status: 'checking' },
 ];
 const labRecording = flag('speech') ? { id: 'lab-rec', t0: Date.now() - 8 * 60_000 } : null;
@@ -116,6 +116,8 @@ function services(assignment) {
       subscribeForStudent: (_q, onChange) => { onChange(flag('rec') ? [{ id: 'rec-1', status: 'recording' }] : []); return noop; },
       subscribeTranscribers: (onChange) => { onChange(flag('speech') ? [{ host: 'lab-mac', state: 'idle', lastSeenAt: new Date().toISOString(), live: { on: true } }] : []); return noop; },
       subscribeLiveLines: (_id, onData) => { onData(flag('speech') ? labLiveLines : []); return noop; },
+      // ▶ in the lab: no real file (the button shows; pressing it says the sound cannot be played)
+      audioUrl: async () => { throw new Error('lab: no audio'); },
       listForStudent: async () => (flag('hints') ? [{ id: 'r1', invitationId: 'inv-old', startedAt: '2026-11-01T10:00:00Z', analysis: { errors: [
         { said: 'Täna ma olen väsinud.', corrected: 'Täna olen ma väsinud.', kind: 'sõnajärg', startMs: 1000 },
         { said: 'Eile ma läksin poodi.', corrected: 'Eile läksin ma poodi.', kind: 'sõnajärg', startMs: 2000 },

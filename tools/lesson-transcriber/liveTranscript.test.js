@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { mergeLines, LINES_FILE, parseChunkName, chunkName, wordChanges, wholeChange, sentencesWithOffsets, lineErrors, joinLines, plan, createLiveWorker } = require('./liveTranscript');
+const { LIST_BACK, mergeLines, LINES_FILE, parseChunkName, chunkName, wordChanges, wholeChange, sentencesWithOffsets, lineErrors, joinLines, plan, createLiveWorker } = require('./liveTranscript');
 
 test('chunk names: written and read back, other files ignored', () => {
   assert.equal(chunkName(12, 63500), 'live-000012-63500.webm');
@@ -62,22 +62,22 @@ test('plan: newest lessons first (max 3), late files skipped, done ones ignored,
 
 function fakeIo({ files = {}, lessons = [{ id: 'r1', teacherUid: 't1', language: 'et', startedAt: 'x' }], text = 'Ma lähen kool.' } = {}) {
   let clock = 50000;
-  const writes = []; const deleted = [];
+  const writes = []; const listed = [];
   return {
-    writes, deleted, tick: (ms) => { clock += ms; },
+    writes, listed, files, tick: (ms) => { clock += ms; },
     io: {
       now: () => clock,
       listLessons: async () => lessons,
-      listFiles: async (id) => (files[id] || []).filter((f) => !deleted.includes(f.name)),
-      transcribe: async (item) => { clock += 800; return text ? [{ text, startMs: item.startMs, endMs: item.startMs + 3000, unsure: [] }] : []; },
+      // like GCS startOffset: names from `live-<fromSeq>-` on (the kept files stay in the folder)
+      listFiles: async (id, { fromSeq = 0 } = {}) => { listed.push(fromSeq); return (files[id] || []).filter((f) => f.name >= chunkName(fromSeq, 0).replace(/-0\.webm$/, '-')); },
+      transcribe: async (item) => { clock += 800; return text ? [{ text, startMs: item.startMs + 400, endMs: item.startMs + 3000, unsure: [] }] : []; },
       gec: async (s) => { clock += 300; return s.replace('kool.', 'kooli.'); },
       writeLine: async (id, seq, data) => { writes.push({ id, seq, ...data }); },
-      deleteFile: async (id, name) => { deleted.push(name); },
     },
   };
 }
 
-test('worker: a file → a checking line, then the done line with errors, file deleted, latency kept', async () => {
+test('worker: a file → a checking line, then the done line with errors and its kept audio file, latency kept', async () => {
   const f = fakeIo({ files: { r1: [{ name: chunkName(4, 12000), createdMs: 49000 }] } });
   const w = createLiveWorker(f.io);
   const r = await w.step();
@@ -87,22 +87,24 @@ test('worker: a file → a checking line, then the done line with errors, file d
   assert.equal(last.seq, 4); assert.equal(last.startMs, 12000); assert.equal(last.text, 'Ma lähen kool.');
   assert.deepEqual(last.errors, [{ from: 2, to: 3, fix: 'kooli', kind: 'vorm' }]);
   assert.equal(last.lagMs, 2100);
-  assert.deepEqual(f.deleted, [chunkName(4, 12000)]);
-  // listed again soon: nothing more to do
+  assert.equal(last.audio, chunkName(4, 12000));
+  assert.equal(last.audioOffsetMs, 400);
+  // the file is kept; listed again soon: nothing more to do, the listing starts near the newest handled seq
   f.tick(2000);
   assert.equal((await w.step()).worked, 0);
+  assert.deepEqual(f.listed, [0, 0]);
+  assert.equal(f.writes.length, 2);
 });
 
 test('worker: late files are skipped with a marker line; silence writes nothing; English lessons ignored', async () => {
   const late = fakeIo({ files: { r1: [{ name: chunkName(1, 0), createdMs: 1000 }] } });
   await createLiveWorker(late.io).step();
   assert.deepEqual(late.writes.map((x) => x.status), ['skipped']);
-  assert.deepEqual(late.deleted, [chunkName(1, 0)]);
+  assert.equal(late.writes[0].audio, chunkName(1, 0)); // the late file is kept too
 
   const quiet = fakeIo({ text: '', files: { r1: [{ name: chunkName(2, 0), createdMs: 49500 }] } });
   await createLiveWorker(quiet.io).step();
   assert.deepEqual(quiet.writes, []);
-  assert.deepEqual(quiet.deleted, [chunkName(2, 0)]);
 
   const en = fakeIo({ lessons: [{ id: 'r1', language: 'en' }], files: { r1: [{ name: chunkName(2, 0), createdMs: 49500 }] } });
   await createLiveWorker(en.io).step();
@@ -117,6 +119,25 @@ test('worker: a lesson without live files is listed rarely', async () => {
   const w = createLiveWorker(f.io, { idleListMs: 10000, activeListMs: 1500 });
   await w.step(); f.tick(2000); await w.step(); f.tick(9000); await w.step();
   assert.equal(lists, 2);
+});
+
+test('worker: kept files are not redone — later listings start near the newest seq, a restart reads live-lines.json', async () => {
+  const names = Array.from({ length: 30 }, (_, i) => chunkName(i, i * 4000));
+  const f = fakeIo({ files: { r1: names.map((name) => ({ name, createdMs: 49900 })) } });
+  const w = createLiveWorker(f.io, { maxLagMs: 1e9 });
+  await w.step();
+  assert.equal(f.writes.filter((x) => x.status === 'done').length, 30);
+  f.files.r1.push({ name: chunkName(30, 120000), createdMs: 60000 });
+  f.tick(2000);
+  assert.equal((await w.step()).worked, 1);
+  assert.equal(f.listed.at(-1), 29 - LIST_BACK);
+
+  // a new worker (the Mac restarted): seqs 0–29 are already lines, only 30 is new; nothing is marked „skipped”
+  const again = fakeIo({ files: { r1: [...f.files.r1] } });
+  again.io.handledSeqs = async () => Array.from({ length: 30 }, (_, i) => i);
+  await createLiveWorker(again.io).step();
+  assert.deepEqual(again.writes.map((x) => [x.seq, x.status]), [[30, 'checking'], [30, 'done']]);
+  assert.equal(again.listed[0], 29 - LIST_BACK);
 });
 
 test('mergeLines: a line replaces its own seq, order kept, only the last lines stay', () => {

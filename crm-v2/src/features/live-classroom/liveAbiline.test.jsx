@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AssistantCard } from './LessonLayer.jsx';
+import LiveAudioButton from './LiveAudioButton.jsx';
 import { LIVE_AGAIN_MS, assistantHints, speechErrorGroups, speechTopic } from './liveLayers.js';
-import { liveLines } from './liveSpeech.js';
+import { liveAudioPath, liveLines } from './liveSpeech.js';
 import { useLiveErrorActions } from './useLiveSpeech.js';
 
 // invented live lines (public repo): the learner says „poes” for „poodi” twice, one word-order slip, one unsure form
 const docs = [
-  { seq: 1, startMs: 60000, text: 'Eile ma läksin poes.', errors: [{ from: 3, to: 4, fix: 'poodi.', kind: 'vorm' }], status: 'done' },
+  { seq: 1, startMs: 60000, text: 'Eile ma läksin poes.', errors: [{ from: 3, to: 4, fix: 'poodi.', kind: 'vorm' }], status: 'done', audio: 'live-000001-60000.webm', audioOffsetMs: 350 },
   { seq: 2, startMs: 70000, text: 'Täna ma olen väsinud.', errors: [{ from: 0, to: 3, fix: 'Täna olen ma', kind: 'sõnajärg' }], status: 'done' },
   { seq: 3, startMs: 80000, text: 'Homme ma lähen jälle poes.', errors: [{ from: 4, to: 5, fix: 'poodi.', kind: 'vorm' }], status: 'done' },
   { seq: 4, startMs: 90000, text: 'Ma tahan süüa leib.', errors: [{ from: 3, to: 4, fix: 'leiba.', kind: 'vorm', unsure: true }], status: 'done' },
@@ -101,5 +102,33 @@ describe('AssistantCard with live speech', () => {
     expect(card).toHaveTextContent('2 / 2');
     fireEvent.click(within(card).getByRole('button', { name: 'Järgmine' }));
     expect(card).toHaveTextContent('2× kääne');
+  });
+});
+
+describe('▶ the learner\'s kept short file', () => {
+  it('a line keeps its file name and offset; odd names are never played', () => {
+    expect(lines[0]).toMatchObject({ audio: 'live-000001-60000.webm', audioOffsetMs: 350 });
+    expect(liveAudioPath('inv-1_1000', lines[0])).toBe('lessonRecordings/inv-1_1000/live-000001-60000.webm');
+    expect(liveLines([{ seq: 1, text: 'Tere', audio: '../secret.webm', status: 'done' }]).lines[0].audio).toBe('');
+    expect(liveAudioPath('inv-1_1000', { audio: '../x.webm' })).toBe('');
+  });
+
+  it('asks for the URL only on the press and plays from the speech start', async () => {
+    const played = [];
+    const original = globalThis.Audio;
+    globalThis.Audio = class { constructor(src) { this.src = src; this.currentTime = 0; } addEventListener() {} pause() {} async play() { played.push([this.src, this.currentTime]); } };
+    try {
+      const audioUrl = vi.fn(async () => 'https://example.invalid/a.webm');
+      render(<LiveAudioButton line={lines[0]} audioUrl={audioUrl} />);
+      expect(audioUrl).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Kuula õpilase heli' }));
+      await waitFor(() => expect(played).toEqual([['https://example.invalid/a.webm', 0.35]]));
+      expect(await screen.findByRole('button', { name: 'Peata õpilase heli' })).toBeTruthy();
+    } finally { globalThis.Audio = original; }
+  });
+
+  it('a line without a file has no ▶', () => {
+    const { container } = render(<LiveAudioButton line={lines[1]} audioUrl={vi.fn()} />);
+    expect(container.innerHTML).toBe('');
   });
 });

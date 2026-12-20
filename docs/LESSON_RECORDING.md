@@ -906,12 +906,15 @@ teacher write (while `recording`, audio < 20 MB) and only that teacher and admin
    + `gecNoise` (the same filters as the lesson analysis; a sentence with an unsure word keeps its errors `unsure`) → word
    spans (`wordChanges`; a word-order fix or more than two changes = one span over the changed part, `wholeChange`).
    A file older than **30 s** (`MAX_LAG_MS`) when its turn comes is **skipped** (a `skipped` line, the card counts them):
-   late live text is useless and the queue must never grow. The file is deleted after it is done; when a lesson leaves
-   `recording`, its remaining `live-*` audio files are deleted (the 5-minute files stay the archive). Each line is logged
+   late live text is useless and the queue must never grow. **The files are kept** (owner 2026-12-20: audio + ASR text +
+   the teacher-confirmed error = training data; also late and unworked ones) and are deleted with the lesson's audio
+   after 60 days (`deleteOldAudio`, whole folder). The worker lists from near the newest handled seq (`fromSeq`, GCS
+   `startOffset`) and after a restart skips the seqs already in the lines file. Each line is logged
    with `asr … ms`, `gec … ms`, `lag … ms`.
 3. **Lines file.** The Mac writes all lines of a lesson into one Storage file (the last 200 lines):
    `lessonRecordings/{recordingId}/live-lines.json` = `{ v: 1, updatedAt, lines: [{ seq, startMs, endMs, text, unsure[],
-   errors[{ from, to, fix, kind, unsure? }], status: 'checking' | 'done' | 'skipped', lagMs, at, checked? }] }`.
+   errors[{ from, to, fix, kind, unsure? }], status: 'checking' | 'done' | 'skipped', lagMs, at, checked?, audio,
+   audioOffsetMs? }] }` — `audio` = the line's kept short file, `audioOffsetMs` = where its speech starts in that file.
    `from` / `to` are word indexes in `text.split(' ')` (from == to: a missing word). A line is written twice: first
    `checking` (the text, as soon as whisper is done), then `done` with the errors. It is deleted with the lesson's audio
    after 60 days (`deleteOldAudio` deletes the whole folder). After a Mac restart mid-lesson the file is read back first.
@@ -926,7 +929,11 @@ teacher write (while `recording`, audio < 20 MB) and only that teacher and admin
    place of the line in the recording (`atMs = line.startMs`), so it is listed in „Tunni analüüs” → „Hetked” and plays from
    there; **Lisa kodutöösse** gives „Paranda oma lause tunnist: „<sentence>”” as a homework task of this lesson
    (`homework.createFromLesson`, due in 7 days, the answer is not given away). The whole text stays in the nightly
-   transcript and analysis as before.
+   transcript and analysis as before. **▶** next to a line (and on Abiline's live hint) plays the learner's own short file
+   from `audioOffsetMs` (`LiveAudioButton.jsx`; the URL is asked with `lessonRecordings.audioUrl` only on the press — the
+   existing Storage read of the folder by the recording's teacher and admins). Training pair: a „Hetk” saved from a live
+   error has `recordingId` + `atMs` == the line's `startMs` → its line in `live-lines.json` (ASR text, fix) and its `audio`
+   file; `lessonMoments` rules allow no extra fields (`hasOnly`), so nothing more is written there.
 5. **Heartbeat.** `transcriberStatus/{host}.live = { on, lessons, lagMs }` (lib.js `heartbeat`); staff read it already.
 
 **Limits.** At most 3 lessons at once (the newest); files later than 30 s are skipped; the GEC is a model's guess — the
@@ -1016,7 +1023,7 @@ browser cuts files only after the updated Mac announces `live.on`.
   - Labs (fictional data): `/own-lab.html` (the card), `/tunni-lab.html?teacher` (the block).
 - `transcriberStatus/{workerId}`: staff read, written only by the worker (Admin SDK).
 - Storage: `lessonRecordings/{recordingId}/*` written only by the recording teacher while `recording`, audio < 20 MB.
-  The same folder also holds the live text's short files `live-{seq}-{startMs}.webm` (deleted by the Mac after use) and
+  The same folder also holds the live text's short files `live-{seq}-{startMs}.webm` (kept, deleted with the folder after 60 days) and
   `live-lines.json` (written by the Mac, read by the teacher's card) — „Otse transkriptsioon (live)” above.
 - Tests: `functions/lesson-recording-emulator.integration.js` (rules; not in `test:emulator`, run it by name),
   `tools/lesson-transcriber` `npm test` (`lib.test.js` merging, junk filter, retention; `analysis.test.js` analysis

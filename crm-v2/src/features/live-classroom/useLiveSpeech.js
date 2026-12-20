@@ -8,14 +8,17 @@ import { lessonMomentsService } from '../../services/firebase/lessonMoments.js';
 import { homeworkService } from '../../services/firebase/homework.js';
 import { localDate } from '../../utils/localDate.js';
 import { momentRecord } from '../lesson-recording/lessonMoments.js';
-import { errorMomentLabel, homeworkTask, liveLines, sentenceAt } from './liveSpeech.js';
+import { errorMomentLabel, homeworkTask, liveAudioPath, liveLines, sentenceAt } from './liveSpeech.js';
 
 const inWeek = () => localDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
 const NONE = Object.freeze({ lines: [], skipped: 0, failed: false });
+const NO_AUDIO = null;
 
 /**
  * The lines of one recording (lessonRecordings/{id}/live-lines.json, polled by the service) → { lines, skipped,
- * failed }. An empty `recordingId` reads nothing (a new call = a new recording = no lines).
+ * failed, audioUrl }. An empty `recordingId` reads nothing (a new call = a new recording = no lines). `audioUrl(line)`
+ * → the download URL of the line's kept short file (the teacher's existing Storage read of the folder), asked only when
+ * the teacher presses ▶; null when there is nothing to play.
  */
 export function useLiveLines(recordingId, service = lessonRecordingsService) {
   const [got, setGot] = useState({ id: '', docs: [], failed: false });
@@ -27,7 +30,10 @@ export function useLiveLines(recordingId, service = lessonRecordingsService) {
   }, [recordingId, service]);
   const docs = recordingId && got.id === recordingId ? got.docs : null;
   const failed = Boolean(recordingId) && got.id === recordingId && got.failed;
-  return useMemo(() => (docs ? { ...liveLines(docs), failed } : { ...NONE, failed }), [docs, failed]);
+  const audioUrl = useMemo(() => (recordingId && typeof service?.audioUrl === 'function'
+    ? (line) => { const path = liveAudioPath(recordingId, line); return path ? service.audioUrl(path) : Promise.reject(new Error('Heli pole.')); }
+    : NO_AUDIO), [recordingId, service]);
+  return useMemo(() => (docs ? { ...liveLines(docs), failed, audioUrl } : { ...NONE, failed, audioUrl }), [docs, failed, audioUrl]);
 }
 
 // one error of one line: `error.index` is its place in lineTokens(line)

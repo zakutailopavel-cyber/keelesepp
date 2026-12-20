@@ -5,6 +5,7 @@ import { lessonMomentsService } from '../../services/firebase/lessonMoments.js';
 import { homeworkService } from '../../services/firebase/homework.js';
 import { STATUS_LABEL, lessonClock, lineTokens, liveStatus } from './liveSpeech.js';
 import { liveErrorKey, useLiveErrorActions, useLiveLines } from './useLiveSpeech.js';
+import LiveAudioButton from './LiveAudioButton.jsx';
 import './liveSpeech.css';
 
 /**
@@ -13,6 +14,7 @@ import './liveSpeech.css';
  * „Abiline”: „✓ Vigade hulka” saves a „Hetk” mark with the error at that place of the recording (it shows in „Tunni
  * analüüs” → „Hetked” and plays from there), „Lisa kodutöösse” gives the sentence as a homework task. Teacher only —
  * the room never renders it for the learner, and Storage rules let only the recording's teacher and admins read the lines.
+ * ▶ next to a line plays the learner's kept short file (LiveAudioButton, URL asked on the press).
  * `feed` (useLiveLines) and `actions` (useLiveErrorActions): LiveRoom shares them with Kiht 1 „Abiline”; without them
  * the card reads and acts on its own.
  */
@@ -22,7 +24,7 @@ export default function LiveSpeechCard({
 }) {
   const recordingId = recording?.id || '';
   const own = useLiveLines(feed ? '' : recordingId, service);
-  const { lines, skipped, failed } = feed || own;
+  const { lines, skipped, failed, audioUrl } = feed || own;
   const ownActions = useLiveErrorActions({ invitation, user, recording, moments, homework });
   const { done, busy, note, act: run } = actions || ownActions;
   const status = liveStatus({ recording: Boolean(recordingId), consent, transcriber });
@@ -51,7 +53,7 @@ export default function LiveSpeechCard({
     </header>
     {lines.length ? <ol className="lr-live__lines" ref={listRef} onScroll={onScroll} aria-live="polite">
       {lines.map((line) => <li key={line.key} className={line.checking ? 'is-checking' : ''}>
-        <time>{lessonClock(line.startMs)}</time>{' '}
+        <time>{lessonClock(line.startMs)}</time><LiveAudioButton line={line} audioUrl={audioUrl} />{' '}
         {lineTokens(line).map((token, i) => {
           if (!token.error) return <span key={i}>{token.text} </span>;
           const key = keyOf(line, token.error);

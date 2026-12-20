@@ -781,7 +781,7 @@ export default function LiveRoom({
         </FloatingLayer>
 
         {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }}
-          lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText} live={liveFeed.lines} liveActions={liveActions}
+          lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText} live={liveFeed.lines} liveActions={liveActions} liveAudio={liveFeed.audioUrl}
             invitation={invitation} user={user} {...(homeworkService ? { homework: homeworkService } : {})} onMore={showMore} onEnd={openEnd} />}
           top={liveCard ? <LiveSpeechCard invitation={invitation} user={user} recording={momentRecording} consent={consent} transcriber={transcriber} feed={liveFeed} actions={liveActions}
             {...(recordingService ? { service: recordingService } : {})} {...(momentsService ? { moments: momentsService } : {})} {...(homeworkService ? { homework: homeworkService } : {})} /> : null}

@@ -47,7 +47,18 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
 Beside everything below, at any hour: while a web lesson is recorded, the teacher's browser uploads the learner's track in
 short files (`lessonRecordings/{id}/live-*.webm`); `liveTranscript.js` turns each into a line with the learner's errors
 in `lessonRecordings/{id}/live-lines.json` within seconds (whisper with TalTech's model, beam `LIVE_BEAM`=5, + the GEC
-model). At most 3 lessons, files older than 30 s are skipped, the short files are deleted after use. The heartbeat says
+model). At most 3 lessons, files older than 30 s are skipped (marked `skipped`, not transcribed).
+
+**The short files are kept** (owner 2026-12-20): the learner's real audio next to each error is the only way to make the
+system more exact over time — (audio, ASR text, teacher-confirmed error) pairs. Each line names its file (`audio:
+'live-000012-63500.webm'`) and where the speech starts in it (`audioOffsetMs`); the teacher plays it with ▶ in the room.
+Late (skipped) files and files left when the lesson stops recording are kept too. Lifecycle = the lesson's other audio:
+`deleteOldAudio` removes the whole `lessonRecordings/{id}/` folder 60 days after the lesson (`isAudioExpired`), the
+`live-*` files included. Because the files stay in the folder, the worker lists from near the newest handled seq
+(`listFiles(id, { fromSeq })` → GCS `startOffset`, `LIST_BACK` = 10) and, after a Mac restart, skips the seqs already in
+`live-lines.json` (`handledSeqs`). A teacher-confirmed error („✓ Vigade hulka” → `lessonMoments`, `atMs = line.startMs`)
+joins to its line and file by `recordingId` + `atMs` == the line's `startMs` (the moment's fields are fixed by the
+Firestore rules, so no extra fields are written there). The heartbeat says
 `live.on`; the browser cuts files only then. Off: `LIVE_TRANSCRIPT=off`. Details: `docs/LESSON_RECORDING.md` „Otse
 transkriptsioon (live)”.
 

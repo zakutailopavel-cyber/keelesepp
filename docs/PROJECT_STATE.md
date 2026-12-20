@@ -16,16 +16,32 @@
   1024×768: otse-kaardi alumine serv = tunni osa ülemine serv); eelmine pilt oli keritud tunni osaga. Kihis 1 on otse-kaart
   nüüd madalam (`.lr-tpanel__live.is-layered`, max `min(28%, 200px)`, read keritakse kaardi sees) ja varjuga serv, et
   „Praegu” mahub tervikuna ja „Abiline” algab ekraanil; Abiline nupud võivad 900 px kõrgusel jääda kerimise taha.
-- **Failid:** `crm-v2/src/features/live-classroom/{useLiveSpeech.js, liveAbiline.test.jsx}` (uued), `{liveLayers.js,
+- **Lisa (omanik 20.12.2026, sama PR): õpilase lühifailid jäävad alles** — „единственный способ тренировать систему”.
+  `tools/lesson-transcriber/liveTranscript.js` + `index.js`: `live-*` faile enam ei kustutata (ka hilinenud ja tunni
+  lõpus töötlemata); iga rida saab `audio` (faili nimi) ja `audioOffsetMs`; eluiga = tunni muu heli (`deleteOldAudio`
+  kustutab terve kausta 60 päeva pärast, `isAudioExpired`). Kuna failid jäävad kausta: loend algab uusima tehtud seq-i
+  lähedalt (`fromSeq` → GCS `startOffset`, `LIST_BACK` 10), Maci taaskäivitusel loetakse tehtud seq-id `live-lines.json`-ist
+  (vanu ridu ei kirjutata „skipped”-iks üle). CRM: ▶ iga otse-rea ja Abiline otse-vihje juures (`LiveAudioButton.jsx`,
+  URL küsitakse alles vajutusel olemasoleva `lessonRecordings.audioUrl`-iga; `storage.rules` lubab salvestuse õpetajal ja
+  adminil kausta lugeda — reegleid EI muudetud). „✓ Vigade hulka” treeningpaar: `lessonMoments` reegel (`hasOnly`) ei luba
+  uusi välju, seega lisavälju EI kirjutata; paar seotakse `recordingId` + `atMs` == rea `startMs` kaudu (rida →
+  ASR-tekst, parandus, `audio`). **Maci töötaja vajab uuendamist** (vt allpool).
+- **Failid:** `crm-v2/src/features/live-classroom/{useLiveSpeech.js, LiveAudioButton.jsx, liveAbiline.test.jsx}` (uued),
+  `liveSpeech.js`, `tools/lesson-transcriber/{liveTranscript.js, liveTranscript.test.js, index.js, README.md}`,
+  `docs/LESSON_RECORDING.md`, `{liveLayers.js,
   LessonLayer.jsx, LiveSpeechCard.jsx, LiveRoom.jsx, TeacherSidePanel.jsx, liveLayers.css}`, `crm-v2/src/test/sheetLab/liveRoomLab.jsx`,
   `ARCHITECTURE.md` § Live Classroom („Abiline” from live speech). Andmed, `firestore.rules`, `storage.rules`, `functions/`,
   `tools/lesson-transcriber` EI muutunud.
-- **Kontroll:** `npx vitest run src/features/live-classroom` — 58 faili, 394/394 läbi (uus `liveAbiline.test.jsx` 6/6);
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 58 faili, 397/397 läbi (uus `liveAbiline.test.jsx` 9/9);
+  `tools/lesson-transcriber` `npm test` — 180/180 läbi;
   eslint muudetud failid 0 viga / 0 hoiatust; `npm run build` OK. Ekraanipilt laborist
   (`sheet-lab.html?live=1&liveRole=teacher&plan=1&speech=1`, 1440×900 ja 1024×768, kerimata): `printimiseks/live-abiline-makett/built-abiline-otse.png`, `built-abiline-otse-tablet.png`.
 - **Riskid / piirangud:** päris tunnis proovimata; vea tüüp on lõppude järgi arvatud (võib eksida, nt lühike sisseütlev);
   GEC + ASR võivad eksida — seepärast alati „võimalik viga”; grupituba muutmata.
 - **Lõpetamata:** küsimus „Küsi: …” on tüübi üldine käik, mitte lausest tehtud; grupitoa kihid.
+- **Maci töötaja uuendus (pärast PR-i ühendamist, omaniku loal):** kooli Macis `cd <repo> && git pull` (värske `main`),
+  `cd tools/lesson-transcriber && npm test`, siis `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`; logis
+  `live line … ` ilma `live delete`-ita. Enne uuendust kustutab vana töötaja failid edasi (ridadel pole `audio`, ▶ ei ilmu).
 - **Järgmine ohutu samm:** omanik vaatab `built-abiline-otse.png` ja proovib ühes eesti keele tunnis (Mac `live.on`).
 
 ## 2026-12-20 — Veebitund kihtides: Tund / ⋯ Rohkem / Lõpeta tund (agent/live-room-layers, PR #1867)

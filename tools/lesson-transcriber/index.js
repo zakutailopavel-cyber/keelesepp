@@ -23,7 +23,7 @@ const { asrGate } = require('./asrGate');
 const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
-const { createLiveWorker, mergeLines, LINES_FILE } = require('./liveTranscript');
+const { createLiveWorker, mergeLines, LINES_FILE, chunkName } = require('./liveTranscript');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -410,18 +410,24 @@ async function liveKnown() {
   return liveForms ? (w) => Boolean(wordLevel(w, liveForms)) : null;
 }
 const liveLineLists = new Map(); // recordingId → its lines (the live-lines.json content)
-async function deleteLiveFiles(recordingId) {
-  // the short audio files only; live-lines.json stays with the lesson's audio (deleted with it after 60 days)
-  const [all] = await bucket.getFiles({ prefix: `lessonRecordings/${recordingId}/live-` });
-  const files = all.filter((f) => !f.name.endsWith(LINES_FILE));
-  for (const f of files) await f.delete().catch(() => {});
-  if (files.length) log('live files removed', recordingId, files.length);
+// The short files are kept (owner 2026-12-20: audio + ASR text + the teacher's confirmed error = training data); they
+// go with the lesson's audio: deleteOldAudio removes the whole lessonRecordings/{id}/ folder after 60 days.
+async function liveLinesOf(recordingId) {
+  if (!liveLineLists.has(recordingId)) {
+    // the Mac restarted mid-lesson: carry on with the lines already there
+    const [buf] = await bucket.file(`lessonRecordings/${recordingId}/${LINES_FILE}`).download().catch(() => [null]);
+    let old = [];
+    try { old = buf ? JSON.parse(buf.toString('utf8')).lines || [] : []; } catch { old = []; }
+    liveLineLists.set(recordingId, old);
+  }
+  return liveLineLists.get(recordingId);
 }
 const liveWorker = createLiveWorker({
   log,
   listLessons: async () => [...liveLessons.values()],
-  listFiles: async (recordingId) => {
-    const [files] = await bucket.getFiles({ prefix: `lessonRecordings/${recordingId}/live-`, autoPaginate: false, maxResults: 100 });
+  // the kept files stay in the folder: list from near the newest handled one (names sort by their 6-digit seq)
+  listFiles: async (recordingId, { fromSeq = 0 } = {}) => {
+    const [files] = await bucket.getFiles({ prefix: `lessonRecordings/${recordingId}/live-`, startOffset: `lessonRecordings/${recordingId}/${chunkName(fromSeq, 0).replace(/-0\.webm$/, '-')}`, autoPaginate: false, maxResults: 100 });
     return files.map((f) => ({ name: path.basename(f.name), createdMs: Date.parse(f.metadata?.timeCreated || '') || Date.now() }));
   },
   transcribe: async (item) => {
@@ -441,20 +447,13 @@ const liveWorker = createLiveWorker({
     return ollama({ model: GEC_MODEL, prompt: GEC_PROMPT(sentence), raw: true, keep_alive: '15m', options: { temperature: 0, num_predict: 200, stop: ['\n', '###'] } }, 15 * 1000);
   },
   // all lines of a lesson in one Storage file the recording's teacher reads (storage.rules, lessonRecordings/{id}/*)
+  handledSeqs: async (recordingId) => (await liveLinesOf(recordingId)).map((l) => Number(l.seq)).filter(Number.isFinite),
   writeLine: async (recordingId, seq, data) => {
     const file = bucket.file(`lessonRecordings/${recordingId}/${LINES_FILE}`);
-    if (!liveLineLists.has(recordingId)) {
-      // the Mac restarted mid-lesson: carry on with the lines already there
-      const [buf] = await file.download().catch(() => [null]);
-      let old = [];
-      try { old = buf ? JSON.parse(buf.toString('utf8')).lines || [] : []; } catch { old = []; }
-      liveLineLists.set(recordingId, old);
-    }
-    const lines = mergeLines(liveLineLists.get(recordingId), data);
+    const lines = mergeLines(await liveLinesOf(recordingId), data);
     liveLineLists.set(recordingId, lines);
     await file.save(JSON.stringify({ v: 1, updatedAt: new Date().toISOString(), lines }), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store' } });
   },
-  deleteFile: async (recordingId, name) => { await bucket.file(`lessonRecordings/${recordingId}/${name}`).delete({ ignoreNotFound: true }); },
 });
 function watchLiveLessons() {
   db.collection('lessonRecordings').where('status', '==', 'recording').onSnapshot((snap) => {
@@ -464,8 +463,8 @@ function watchLiveLessons() {
       if (r.mode === 'classroom') continue;
       next.set(d.id, { id: d.id, teacherUid: r.teacherUid || '', language: r.language || 'et', startedAt: r.startedAt || '' });
     }
-    // a lesson that stopped recording: its unworked short files are not needed (the 5-minute files are the archive)
-    for (const id of liveLessons.keys()) if (!next.has(id)) { liveLineLists.delete(id); deleteLiveFiles(id).catch((err) => log('live cleanup error', id, err.message)); }
+    // a lesson that stopped recording: its lines are forgotten here; its short files stay with its audio (60 days)
+    for (const id of liveLessons.keys()) if (!next.has(id)) liveLineLists.delete(id);
     liveLessons = next;
   }, (err) => { log('live watch error', err.message); setTimeout(watchLiveLessons, 60 * 1000); });
 }
