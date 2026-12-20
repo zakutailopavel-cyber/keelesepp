@@ -24,6 +24,8 @@
   nimekirja); `node --test functions/firestore-rules-shorthand.test.js` 3/3. Suurus (rules-size-probe-c1939a, CLI):
   kompileerub; +150 täitematchi (~25 KB) release OK, +250 keeldub → kompileeritud ≈ 214–231 KB, vaba ≥ 25 KB.
   `student-presence-emulator` test „staff read many … accounts” kukub ka baasharul ilma minu muudatuseta (403) — vana.
+  Kogu `test:emulator` kohalikult: 139/199 läbi; 60 kukkunut on Functions-põhised (kohalik functions-emulaator ei
+  käivitunud: Secret Manager 403 demo-projektis) — reeglid lisavad ainult uue `match`-ploki, CI näitab täpse tulemuse.
 - **Ekraanipildid:** `printimiseks/vea-ring/built-1-vali.png`, `built-2-utle.png`, `built-3-uus-lause.png` (telefon
   390×844), `built-4-profiil-badge.png` (töötaja „Profiil”) — lab `crm-v2/vea-ring-lab.html`, väljamõeldud laused.
 - **Riskid / piirid:** „Ütle valjusti” salvestust ei kontrolli veel keegi automaatselt (Mac'i ASR-järjekorda pole);
