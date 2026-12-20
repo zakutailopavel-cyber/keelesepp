@@ -1,3 +1,30 @@
+## 2026-12-21 — Avalik sait www.epkoolitus.ee: audit + tehniline SEO (agent/site-seo)
+
+- **Main:** `89a5abd` (21.12.2026). **Haru:** `agent/site-seo`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik):** leida saidi vead ja sisu, et tuleksime otsingus välja. Audit: `docs/review/site-seo-2026-12/AUDIT.md`,
+  ettepanekud tekstimustanditega: `docs/review/site-seo-2026-12/PROPOSALS.md`, ekraanipildid `printimiseks/site-seo/`.
+- **Leitud:** vigu peaaegu pole (0 katkist linki/pilti, 0 konsooli viga, aadress Laki 11b õige), aga Google'is on ~6 URL-i,
+  ühegi 9 põhipäringu (ET+RU) esikümnes me ei ole; 8 lehel vale hreflang (→ avaleht); RU-s ainult avaleht + lasteklubi;
+  crm.epkoolitus.ee on indeksis; väljaspool saiti (Facebook, kataloogid) vana aadress. Lighthouse mobiil avaleht: Perf 77,
+  SEO 100, A11y 95, BP 100, LCP 4,7 s.
+- **Tehtud (ainult tehniline, uusi turunduslehti ega fakte pole):** vale hreflang maha 8 lehel; canonical www (privaatsus,
+  tingimused); robots.txt Sitemap www; JSON-LD `BreadcrumbList` 10 lehel + `Course` 7 lehel + organisatsioonile `@id`,
+  `hasMap`, `areaServed`; õppematerjalidele favicon, OG, `Article`, parandatud lingid (`/#broneeri`, `/tasemetest`);
+  `kutse.html` noindex; /meist Google Mapsi link; `site.css` `.reveal` peidab ainult `@media (scripting: enabled)` korral;
+  `loading="lazy"` allpool olevatele piltidele; uus `404.html` (+ `.vercelignore` `!/404.html`); sitemap lastmod 2026-12-21.
+- **Failid:** `index.html`, `ru/index.html`, `kursused.html`, `kursus-b1.html`, `eksam-9.html`, `matemaatika.html`,
+  `inglise-keel.html`, `lasteklubi.html`, `ru/lasteklubi.html`, `iseope.html`, `meist.html`, `tasemetest.html`, `kutse.html`,
+  `privaatsus.html`, `tingimused.html`, `oppematerjalid/**/index.html`, `site.css`, `404.html` (uus), `robots.txt`,
+  `sitemap.xml`, `.vercelignore`, `docs/review/site-seo-2026-12/*`. CRM, reeglid, functions puutumata.
+- **Kontroll:** kõik JSON-LD plokid `JSON.parse` ✓; Playwright lokaalselt (390 px, JS sees/väljas): 0 konsooli viga,
+  ilma JS-ita 0 peidetud `.reveal` plokki, JS-iga avalehel/meist 0 (kursused: 3 tasemekaarti horisontaalses kerijas
+  ilmuvad kerimisel, nagu live'is); live-sait enne muudatusi: 0 katkist linki 55-st, 0 konsooli viga 16 lehel × 2 laiust.
+  PageSpeed API kvoot oli täis → Lighthouse 12 lokaalselt 1×.
+- **Riskid / käsitsi väravad:** `@media (scripting)` vanemates brauserites (< Safari 17 / Chrome 120) jätab plokid kohe
+  nähtavaks ilma animatsioonita — ohutu. Sait läheb üles ainult Vercel CLI-ga värskest `origin/main`-ist pärast ühendamist.
+  Omanik: Search Console + sitemap, Google Business Profile, registrite aadress, Facebooki vana postitus, lahtiolekuajad.
+- **Lõpetamata:** ettepanekud PROPOSALS 1–10 (RU kursuselehed, tasemeeksam, KKK, tasemelehed…), CRM noindex, piltide 800 px variandid.
+- **Järgmine samm:** omanik vaatab PR-i ja AUDIT § 6, kinnitab Search Console'i; pärast ühendamist avaldada Vercel CLI-ga.
 ## 2026-12-20 — Kursuse koostaja: „Uus kursus” veebis (agent/course-builder)
 
 - **Main:** `d542f05` (20.12.2026). **Haru:** `agent/course-builder`, draft-PR `main` vastu (vt GitHub), ühendamata, deploy'ta.
