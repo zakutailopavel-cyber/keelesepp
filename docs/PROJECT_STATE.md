@@ -1,3 +1,11 @@
+## 2026-12-20 — Rollimäng: teine stsenaarium „Punker” (agent/punker)
+
+- **Main:** `a02fdff` (20.12.2026). **Haru:** `agent/punker`, PR `main` vastu (vt GitHub). `firestore.rules` ja `functions/` ei muutunud — deploy'd reeglitele pole vaja.
+- **Tehtud:** omaniku maketi (`printimiseks/rollimang-makett/punker-makett.html`) järgi Punker Rollimängu teise stsenaariumina: seadistuses valik Maffia / Punker + katastroof (4) ja punker (3) või „Juhuslik”; 6 salajast kaarti igaühele `roles/{uid}`-s (78 kaarti B2 + vene vihje); „Ava kaart” (1. voorus amet) → „Kõne” (1 min, siis Välismaailm 30 s) → „Arutelu” (3 min) → salajane hääletus „keda EI võeta” (+ valikuline lause); Välismaailm (raadiouudis kaudses kõneviisis, raske küsimus, lõpuhääl); 10 sündmust „Saada sündmus”; „Punkri saatus” (kõik kaardid, reeglitest kokku pandud lugu, „Kui me oleksime võtnud …”); HEA/VIGA märkmed; „Reeglid” ET + RU. Leping: `docs/ROLLIMANG.md` § Punker.
+- **Failid:** `crm-v2/src/features/live-classroom/rollimang/` (`punkerData.js`, `punker.js`, `Punker.jsx`, `punker.test.js` uued; `rollimang.js` normaliseerijad + faasid, `scenarios.js`, `useRollimang.js`, `Rollimang.jsx`, `rollimang.css`, `memoryGameService.js`, `Rollimang.test.jsx`), `services/firebase/liveGames.js` (`cards`, `text`), `GroupRoom.jsx` (nupu pealkiri), labor `src/test/rollimangLab/main.jsx`.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 54 faili, 333 testi läbi (Punker: mudel 13 + terve partii UI-s 4 mängijaga + reeglid; Maffia testid muutmata rohelised); eslint muudetud failid 0 viga; emulaator (Java 21) `live-games-emulator.integration.js` läbi + ajutine Punkri kontroll samade reeglitega (kaardid privaatsed, `opened` avalikus dokis lubatud, `revealed` elavaga keelatud, käik `text`-iga, lõpp) läbi (fail repos ei ole, `functions/` ei muudetud). Laboriekraanid vaadatud: `printimiseks/rollimang-makett/build-punker/`.
+- **Piirangud:** päris grupitunnis proovimata; õpetaja klient on mootor (tema ekraan peab olema lahti); 4 õpilasega 2 vooru (`voor r/N`, N = mängijad − kohad).
+- **Järgmine ohutu samm:** omanik vaatab PR-i ja proovib grupitunnis 4 õpilasega.
 ## 2026-12-20 — „Sorteerimata”: materjalid väljaspool kursusi Õppevarasse (agent/sorteerimata)
 
 - **Main:** `a02fdff` (20.12.2026). **Haru:** `agent/sorteerimata`, draft-PR `main` vastu (vt GitHub).

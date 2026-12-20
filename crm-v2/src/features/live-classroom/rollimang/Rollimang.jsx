@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
+import { DEFAULT_SCENARIO, scenarioOf } from './scenarios.js';
+import { PUNKER_ID } from './punkerData.js';
 import { askConfirm } from '../../../components/ui/ConfirmHost.jsx';
 import {
   DEFAULT_RULES, STEPS, allowedTargets, defaultPlan, ghostTask, isVote, planError, speakMs, storiesFor, storyHeadline, storyParts, studentView,
   tallyVotes, voteOpen,
 } from './rollimang.js';
+import { PunkerSetup, PunkerSteps, PunkerStudent, PunkerTeacher } from './Punker.jsx';
+import { isPunker, punkerTitle, punkerView } from './punker.js';
 import './rollimang.css';
 
 // „Rollimäng” over the group room's board (owner mockup v2, 2026-12-20): night = dark with stars, day = light. The
@@ -109,6 +113,8 @@ function EndScreen({ game, names, scenario, players }) {
     {game.review.length ? <div className="rm-review"><strong>Tagasiside</strong>{game.review.map((note) => <p key={note.id}><span className={`rm-k is-${note.kind}`}>{note.kind === 'viga' ? 'VIGA' : 'HEA'}</span>{note.text}</p>)}</div> : null}
   </div>;
 }
+
+const scenarioOfKind = (kind) => scenarioOf(kind === 'punker' ? PUNKER_ID : DEFAULT_SCENARIO);
 
 // ---------------- teacher ----------------
 
@@ -319,6 +325,8 @@ export default function Rollimang({ rm, teacher, user, room, timer, onHide }) {
   const [rulesOpen, setRulesOpen] = useState(false);
   // a student closes the rules the teacher showed: they stay closed in this phase
   const [rulesSeenAt, setRulesSeenAt] = useState('');
+  // the teacher's choice on the setup screen: Maffia or Punker
+  const [setupKind, setSetupKind] = useState('maffia');
   const game = rm.game;
   const phaseKey = game ? `${game.game}:${game.round}:${game.phase}` : '';
   const members = room?.members || [];
@@ -326,13 +334,17 @@ export default function Rollimang({ rm, teacher, user, room, timer, onHide }) {
   const live = game && !['off', 'setup'].includes(game.phase);
   const players = live ? game.playerUids : members.map((member) => member.studentUid);
   if (!teacher && !live) return null;
-  const night = live ? game.phase === 'night' : teacher;
+  const punker = live ? isPunker(game) : setupKind === 'punker';
+  const night = live ? game.phase === 'night' : teacher && !punker;
+  // Punker: the teacher's screen is dark „concrete”, the phone light, the outside world dark, the end light
+  const theme = punker ? (live && game.phase === 'end' ? 'rm--day rm--pkend' : teacher || (live && punkerView(game, user?.uid) === 'world') ? 'rm--bunker' : 'rm--day') : night ? 'rm--night' : 'rm--day';
+  const rulesScenario = punker ? scenarioOfKind('punker') : rm.scenario;
   const close = async () => { if (await askConfirm('Lõpetada mäng ja minna tagasi tahvlile?')) await rm.actions.close(); onHide?.(); };
   const showRules = rulesOpen || (!teacher && game?.showRules && rulesSeenAt !== phaseKey);
-  return <section className={`rm ${night ? 'rm--night' : 'rm--day'} ${teacher ? 'rm--teacher' : 'rm--student'}`} role="region" aria-label="Rollimäng">
+  return <section className={`rm ${theme} ${teacher ? 'rm--teacher' : 'rm--student'}`} role="region" aria-label="Rollimäng">
     <header className="rm-bar">
-      <div className="rm-title">{room?.title || 'Grupitund'} <span>· {live ? `${rm.scenario.title} · voor ${game.round}` : rm.scenario.title}</span></div>
-      {live ? <Steps phase={game.phase} /> : null}
+      <div className="rm-title">{room?.title || 'Grupitund'} <span>· {live ? (punker ? punkerTitle(game) : `${rm.scenario.title} · voor ${game.round}`) : rulesScenario.title}</span></div>
+      {live ? (punker ? <PunkerSteps phase={game.phase} /> : <Steps phase={game.phase} />) : null}
       <div className="rm-bar__btns">
         <button type="button" className="rm-btn is-ghost" onClick={() => setRulesOpen(true)}>📜 Reeglid</button>
         {teacher && live ? <button type="button" className={`rm-btn is-ghost ${game.showRules ? 'is-on' : ''}`} disabled={rm.busy} onClick={() => rm.actions.showRules(!game.showRules)}>{game.showRules ? 'Peida reeglid kõigilt' : 'Näita reegleid kõigile'}</button> : null}
@@ -342,10 +354,15 @@ export default function Rollimang({ rm, teacher, user, room, timer, onHide }) {
     </header>
     {rm.error ? <p className="rm-error" role="alert">{rm.error} <button type="button" className="rm-btn is-ghost" onClick={rm.clearError}>OK</button></p> : null}
     <div className="rm-body">
-      {teacher ? (live ? <TeacherGame rm={rm} players={players} names={names} timer={timer} /> : <div className="rm-main"><div className="rm-stage"><div className="rm-stars" aria-hidden="true" /><Setup key={players.length} rm={rm} players={players} names={names} /></div>
-        <aside className="rm-panel"><div className="rm-glass"><div className="rm-ptitle">Kuidas mängida</div><p className="rm-muted">Öö → Hommik → Päev → Hääletus. Õpilased näevad ainult oma rolli. Väljas olija jääb mängu vaimuna.</p><button type="button" className="rm-btn is-ghost" onClick={() => setRulesOpen(true)}>📜 Loe reegleid</button></div></aside></div>)
-        : <StudentGame rm={rm} user={user} players={players} names={names} timer={timer} />}
+      {teacher ? (live ? (punker ? <PunkerTeacher rm={rm} players={players} names={names} timer={timer} /> : <TeacherGame rm={rm} players={players} names={names} timer={timer} />) : <div className="rm-main"><div className="rm-stage">{punker ? null : <div className="rm-stars" aria-hidden="true" />}
+          <div className="rm-kind" role="group" aria-label="Stsenaarium">
+            <button type="button" className={setupKind === 'maffia' ? 'is-sel' : ''} aria-pressed={setupKind === 'maffia'} onClick={() => setSetupKind('maffia')}>🎭 Maffia</button>
+            <button type="button" className={setupKind === 'punker' ? 'is-sel' : ''} aria-pressed={setupKind === 'punker'} onClick={() => setSetupKind('punker')}>🛖 Punker</button>
+          </div>
+          {punker ? <PunkerSetup key={players.length} rm={rm} players={players} names={names} /> : <Setup key={players.length} rm={rm} players={players} names={names} />}</div>
+        <aside className="rm-panel"><div className="rm-glass"><div className="rm-ptitle">Kuidas mängida</div><p className="rm-muted">{punker ? 'Ava kaart → Kõne → Arutelu → Hääletus. Igaühel 6 salajast kaarti, punkris on kohti pooltele. Väljalangenu on „Välismaailm”.' : 'Öö → Hommik → Päev → Hääletus. Õpilased näevad ainult oma rolli. Väljas olija jääb mängu vaimuna.'}</p><button type="button" className="rm-btn is-ghost" onClick={() => setRulesOpen(true)}>📜 Loe reegleid</button></div></aside></div>)
+        : punker ? <PunkerStudent rm={rm} user={user} players={players} names={names} timer={timer} /> : <StudentGame rm={rm} user={user} players={players} names={names} timer={timer} />}
     </div>
-    {showRules ? <RulesSheet scenario={rm.scenario} onClose={() => { setRulesOpen(false); setRulesSeenAt(phaseKey); }} /> : null}
+     {showRules ? <RulesSheet scenario={rulesScenario} onClose={() => { setRulesOpen(false); setRulesSeenAt(phaseKey); }} /> : null}
   </section>;
 }

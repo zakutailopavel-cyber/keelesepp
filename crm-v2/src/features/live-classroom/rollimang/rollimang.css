@@ -199,3 +199,109 @@
 .rm-flip.is-hidden { padding: 14px 20px; grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: 14px; }
 .rm-flip.is-hidden .rm-flip__ey { grid-column: 1 / -1; }
 .rm-flip.is-hidden .rm-flip__ic { grid-row: span 2; width: 48px; height: 48px; margin: 0; font-size: 24px; }
+
+/* ---------- „Punker” (owner mockup 2026-12-20, punker-makett.html): dark „concrete” teacher, light phone ---------- */
+.rm-kind { position: relative; display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.08); justify-self: start; }
+.rm-kind button { border: 0; border-radius: 9px; padding: 7px 14px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; background: transparent; color: inherit; opacity: .75; }
+.rm-kind button.is-sel { background: #fff; color: #0b1020; opacity: 1; }
+.rm--bunker { color: #eceef3; background: radial-gradient(900px 420px at 15% -10%, #3a3f4f 0%, #1b1e27 50%, #111318 100%); }
+.rm--bunker .rm-bar { border-bottom-color: rgba(255,255,255,.08); }
+.rm--bunker .rm-title span { color: #9aa1b2; }
+.rm--bunker .rm-steps { background: rgba(255,255,255,.08); }
+.rm--bunker .rm-steps li { color: #9aa1b2; }
+.rm--bunker .rm-steps li.is-on { background: #fff; color: #0b1020; }
+.rm--bunker .rm-btn.is-ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.14); }
+.rm--bunker .rm-panel { border-left-color: rgba(255,255,255,.08); background: transparent; }
+.rm--bunker .rm-glass { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
+.rm--bunker .rm-muted { color: #c9cdd8; }
+.rm--bunker .rm-storypick button { background: rgba(255,255,255,.1); }
+.rm--bunker .rm-storypick button.is-sel { background: #fff; color: #0b1020; }
+.rm--day .rm-kind { background: #f1f4fb; }
+.pk-k { margin-bottom: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; color: #9aa1b2; }
+.pk-h2 { margin: 4px 0 6px !important; font-size: 24px !important; letter-spacing: -.5px !important; }
+.pk-h3 { margin: 4px 0 4px; font-size: 19px; font-weight: 800; }
+.pk-p { margin: 0; color: #c9cdd8; line-height: 1.5; }
+.pk-p b { color: #fff; }
+.pk-cat { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+.pk-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.pk-stats div { padding: 8px; border-radius: 10px; background: rgba(255,255,255,.06); font-size: 12.5px; }
+.pk-stats b { display: block; font-size: 18px; }
+.pk-stats .is-warn { color: #ffb74d; }
+.pk-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.pk-pl { padding: 10px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.pk-pl.is-speak { outline: 2px solid #6f8cff; background: rgba(111,140,255,.12); }
+.pk-pl.is-out { opacity: .55; }
+.pk-ph { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 800; }
+.pk-av { width: 30px; height: 30px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 13px; }
+.pk-tag { margin-left: auto; padding: 2px 6px; border-radius: 6px; background: #ffb74d; color: #1b1e27; font-size: 10px; font-weight: 800; }
+.pk-tag.is-g { background: #9fb3ff; }
+.pk-cards { display: flex; flex-direction: column; gap: 4px; }
+.pk-c { display: flex; gap: 6px; padding: 5px 7px; border-radius: 8px; font-size: 11.5px; background: rgba(255,255,255,.08); }
+.pk-c.is-h { color: #7d8497; background: repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 6px, rgba(255,255,255,.02) 6px 12px); }
+.pk-t { min-width: 52px; color: #9aa1b2; }
+.pk-small { margin: 0; font-size: 11.5px; line-height: 1.45; color: #6b7387; }
+.pk-small.is-light, .rm--bunker .pk-small { color: #c9cdd8; }
+.pk-timer { font-size: 40px; font-weight: 800; letter-spacing: -1px; }
+.pk-note { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pk-n { padding: 5px 8px; border-radius: 8px; font-size: 11.5px; }
+.pk-n.is-hea { background: rgba(76,175,80,.18); color: #9be59f; }
+.pk-n.is-viga { background: rgba(244,67,54,.18); color: #ff9c94; }
+.pk-input { flex: 1; min-width: 0; width: 100%; padding: 7px 9px; border: 1px solid rgba(255,255,255,.18); border-radius: 9px; font: inherit; font-size: 12.5px; background: rgba(255,255,255,.08); color: inherit; }
+.pk-input option { color: #0b1020; }
+.pk-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.pk-reasons p { margin: 6px 0 0; font-size: 12px; color: #c9cdd8; }
+.pk-result { padding: 12px 14px; border-radius: 14px; background: #2347e6; color: #fff; font-weight: 800; }
+.pk-event { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 14px; background: #ffb74d; color: #1b1e27; }
+.pk-event > span { font-size: 22px; }
+.pk-event small { display: block; margin-top: 2px; opacity: .7; }
+/* the phone */
+.rm-solo .pk-h3 { color: inherit; }
+.pk-mine { display: grid; gap: 8px; }
+.pk-mc { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 14px; font: inherit; text-align: left; color: #0b1020; background: #fff; box-shadow: 0 0 0 1px #e3e7f1; }
+.pk-mc.is-open { box-shadow: 0 0 0 2px #2347e6; }
+.pk-mc.is-btn { cursor: pointer; }
+.pk-mc.is-pick { box-shadow: 0 0 0 3px #2347e6; background: #eef2ff; }
+.pk-mc.is-off { opacity: .55; }
+.pk-mc__ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #eef2ff; font-size: 17px; }
+.pk-mc__tx { flex: 1; display: grid; }
+.pk-mc__tt { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #6b7387; }
+.pk-mc__v { font-weight: 700; }
+.pk-mc__ru { font-size: 11px; color: #8b93a7; }
+.pk-mc__st { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #2347e6; white-space: nowrap; }
+.pk-mc__st.is-closed { color: #9aa1b2; }
+.pk-task { display: grid; gap: 4px; padding: 12px; border-radius: 16px; background: #0b1020; color: #fff; }
+.pk-task > span, .pk-task small { font-size: 12px; color: #c9cdd8; }
+.pk-task.is-dim { background: #2a2f3c; }
+.pk-task.is-light { background: #eef2ff; color: #0b1020; }
+.pk-task .pk-input { border-color: rgba(255,255,255,.25); }
+.pk-phr { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.pk-phr span { padding: 4px 7px; border-radius: 8px; background: rgba(255,255,255,.12); font-size: 11.5px; }
+.pk-vote { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pk-vb { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; cursor: pointer; color: #0b1020; background: #fff; box-shadow: 0 0 0 1px #e3e7f1; }
+.pk-vb.is-sel { background: #fff5f5; box-shadow: 0 0 0 2px #e53935; }
+.pk-result.is-light { background: #0b1020; }
+.pk-turn { padding: 10px 12px; border-radius: 12px; background: #2347e6; color: #fff; font-weight: 800; }
+.pk-world { color: #eceef3; }
+.pk-others { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px #e3e7f1; }
+.pk-li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #e3e7f1; font-size: 13px; }
+.pk-li > span:not(.pk-av) { flex: 1; }
+.pk-li:last-of-type { border-bottom: 0; }
+/* „Punkri saatus” */
+.pk-end { padding: 22px; }
+.rm-solo.is-wide { width: min(980px, 100%); }
+.pk-fate { border-radius: 20px; overflow: hidden; background: #fff; color: #0b1020; box-shadow: 0 0 0 1px #e6e9f2; }
+.pk-fate__bar { display: flex; gap: 8px; align-items: baseline; padding: 14px 18px; border-bottom: 1px solid #e6e9f2; }
+.pk-fate__bar strong { font-size: 17px; }
+.pk-fate__bar span { color: #6b7387; font-weight: 600; }
+.pk-fin { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px; }
+.pk-box { padding: 14px; border: 1px solid #e3e7f1; border-radius: 16px; }
+.pk-box h3 { margin: 0 0 8px; }
+.pk-ok { color: #2e7d32; white-space: nowrap; }
+.pk-no { color: #c62828; white-space: nowrap; }
+.pk-story { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #3d4559; }
+.pk-fate .rm-btn.is-ghost { background: #eef2ff; color: #0b1020; border: 0; }
+.pk-review { display: grid; gap: 6px; margin: 0 18px 18px; padding: 12px; border-radius: 14px; border: 1px solid #e6eaf4; }
+.pk-review p { display: flex; gap: 8px; margin: 0; font-size: 13px; }
+@media (max-width: 900px) {
+  .pk-cat, .pk-fin { grid-template-columns: 1fr; }
+}

@@ -17,11 +17,11 @@ export function memoryGameService({ now = () => Date.now() } = {}) {
     subscribeMyAction: (roomId, uid, onChange) => watch(() => (docs.has(`${base(roomId)}/actions/${uid}`) ? normalizeAction(uid, docs.get(`${base(roomId)}/actions/${uid}`)) : null), onChange),
     subscribeActions: (roomId, onChange) => watch(() => [...docs.entries()].filter(([path]) => path.startsWith(`${base(roomId)}/actions/`)).map(([path, value]) => normalizeAction(path.split('/').pop(), value)), onChange),
     subscribeKey: (roomId, onChange) => watch(() => normalizeKey(docs.get(`${base(roomId)}/key/state`)), onChange),
-    async start(roomId, { game, roles, user }) {
+    async start(roomId, { game, roles, user, cards = null }) {
       docs.set(base(roomId), { ...game });
-      docs.set(`${base(roomId)}/key/state`, { teacherUid: user.uid, game: game.game, roles, lastHeal: '', notes: [], checks: [] });
+      docs.set(`${base(roomId)}/key/state`, { teacherUid: user.uid, game: game.game, roles, lastHeal: '', notes: [], checks: [], ...(cards ? { cards } : {}) });
       const maffia = Object.keys(roles).filter((uid) => roles[uid] === 'maffia');
-      Object.entries(roles).forEach(([uid, role]) => docs.set(`${base(roomId)}/roles/${uid}`, { uid, game: game.game, role, mates: role === 'maffia' ? maffia.filter((item) => item !== uid) : [], pack: {}, checks: [], lastHeal: '' }));
+      Object.entries(roles).forEach(([uid, role]) => docs.set(`${base(roomId)}/roles/${uid}`, { uid, game: game.game, role, mates: role === 'maffia' ? maffia.filter((item) => item !== uid) : [], pack: {}, checks: [], lastHeal: '', ...(cards ? { cards: cards[uid] || {} } : {}) }));
       emit();
     },
     async update(roomId, patch) { merge(base(roomId), patch); },
