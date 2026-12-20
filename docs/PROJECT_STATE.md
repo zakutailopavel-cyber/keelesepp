@@ -1,3 +1,31 @@
+## 2026-12-21 — Grupitund kihtides: Tund (rühma maatriks + ühine viga) / ⋯ Rohkem / Lõpeta tund (agent/group-room-layers)
+
+- **Main:** `d8c3516` (21.12.2026, pärast #1874). **Haru:** `agent/group-room-layers`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk:** omanik 21.12.2026 „да, слои и для групповых уроков” — #1867 kolm kihti ka grupitunnis (makett C
+  `printimiseks/max-vaade-makett/1-tund.png`).
+- **Tehtud:** grupitunnil on nüüd tööleht: „⋯ Rohkem → Tööleht kõigile” määrab õppekava lehe igale liikmele (sama
+  `library.assign` + `openWorksheetInRoom`, `liveRoomKey` = grupiruumi id) — iga õpilane täidab oma koopiat grupi tahvli
+  lehel. Õpetaja Kiht 1 (lauaarvuti/tahvel): „Praegu”, **rühma maatriks** (õpilased × ülesanded: ● õige, must ○ paranda,
+  sinine ○ vajab abi, … pooleli, · alustamata; nimel klõps = kelle lehte tahvlil näed), **Abiline** üks vihje korraga:
+  ühine viga (sama vale vastus 2+ õpilaselt) → „Selgita kõigile” (märge grupi tahvlile) / „→ Nende Harjutasse”
+  („Sinu lause” kaart neile õpilastele, sama tee mis tunnianalüüsil) — ainult klõpsuga. Kiht 2: kõik tööriistad „Rohkem”
+  menüüs. Kiht 3: üks ekraan — mis tehti + kõigi kohalolu (`AttendanceList`, salvestus sama) + „Lõpeta tund kõigile”
+  (vana `end()`). Telefon ja õpilane: vana grupiruum (õpilane näeb nüüd oma lehte tahvlil).
+- **Failid:** uued `crm-v2/src/features/live-classroom/{GroupLessonLayer.jsx, groupMatrix.js, useGroupSheets.js,
+  groupLayers.css, groupMatrix.test.js, groupLayers.test.jsx}`, `crm-v2/src/test/sheetLab/groupRoomLab.jsx`; muudetud
+  `GroupRoom.jsx`, `EndScreen.jsx` (`summary`), `worksheet-studio/RoomWorksheetPanel.jsx` (`students`), `board/StudentBoard.jsx`
+  (`insertNote` kontrolleris), `test/sheetLab/main.jsx` (`?live=group`), `ARCHITECTURE.md` (Live Classroom → „Layered GROUP
+  lesson”), see kirje. `firestore.rules`, `storage.rules`, `functions/`, skeem — muutmata (õpetaja loeb liikmete
+  `worksheetAssignments`-e ja kirjutab `studentWords`-i olemasolevate reeglite järgi).
+- **Kontroll:** `npx vitest run src/features/live-classroom src/features/board src/features/worksheet-studio
+  src/features/homework` — 209 faili, 1683 testi läbi (uued 10); `npm run build` OK; eslint muudetud failid 0 viga.
+  Labor `sheet-lab.html?live=group` ekraanipildid `printimiseks/live-abiline-makett/built-group-*.png` (1440×900,
+  1024×768, Kiht 1 / „Selgita kõigile” / Kiht 3 / õpilane). Päris grupiruumi ega production'it EI kasutatud.
+- **Riskid / piirangud:** päris tunnis proovimata; „vajab abi” arvatakse vastustest (õpilasel pole „Vajan abi” nuppu);
+  „Selgita kõigile” märge läheb õpetaja avatud lehele; grupiruum pole kalendri grupitunniga seotud (kohalolu jääb
+  tunniplaani, nagu enne); õpetaja peab olema liikmete õpetaja (`teacherUid/teacherUids`), muidu leht ei avane/ei loe.
+- **Lõpetamata:** grupi kodutöö Kiht 3-s, õpilase oma „Vajan abi” signaal, Abiline otse-kõnest grupis.
+- **Järgmine ohutu samm:** omanik vaatab ekraanipilte ja proovib laboris `?live=group`; siis üks päris grupitund.
 ## 2026-12-20 — Tunniruumi tööleht makett'i järgi: üks pidev leht, eesmärgid paneelis, üks plaan (agent/live-sheet-clean)
 
 - **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/live-sheet-clean`, draft-PR #1874 `main` vastu; ühendamata, deploy'ta.

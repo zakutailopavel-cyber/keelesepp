@@ -1,6 +1,14 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { ArrowLeft, Columns2, Drama, LibraryBig, Rows2, MessageSquare, Mic, MicOff, MoreHorizontal, Phone, PhoneOff, Redo2, Send, Sparkles, Timer, Undo2, Users, Video, VideoOff, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronsLeft, ChevronsRight, ClipboardList, Columns2, Drama, LibraryBig, Rows2, MessageSquare, Mic, MicOff, MoreHorizontal, Phone, PhoneOff, Redo2, Send, Sparkles, Timer, Undo2, Users, Video, VideoOff, X } from 'lucide-react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazyComponent } from '../../app/lazyComponent.js';
+import { LoadingState } from '../../components/ui/index.js';
+import RoomPartBoundary from './RoomPartBoundary.jsx';
+import GroupLessonLayer from './GroupLessonLayer.jsx';
+import EndScreen from './EndScreen.jsx';
+import { useGroupSheets } from './useGroupSheets.js';
+import { groupSheets } from './groupMatrix.js';
+import { RoomWorksheetContent } from '../worksheet-studio/RoomWorksheetPanel.jsx';
 import { holdReloads } from '../../app/staleBuild.js';
 import { CountdownBadge, CountdownControls } from './CountdownTimer.jsx';
 import { useCountdown } from './useCountdown.js';
@@ -20,7 +28,7 @@ import { useGroupCall } from './useGroupCall.js';
 import RoomRecorder from '../lesson-recording/RoomRecorder.jsx';
 import RecordingIndicator from '../lesson-recording/RecordingIndicator.jsx';
 import { transcriberLabel, useTranscriberStatus } from '../lesson-recording/transcriberStatus.js';
-import LessonPlanPanel, { LessonPlanPill } from './LessonPlanPanel.jsx';
+import LessonPlanPanel, { AttendanceList, LessonPlanPill } from './LessonPlanPanel.jsx';
 import { useLessonPlan } from './useLessonPlan.js';
 import { defaultPlanSteps } from './lessonPlan.js';
 import { timestampMillis } from './invitationModel.js';
@@ -32,6 +40,12 @@ import GroupLessonHints from './GroupLessonHints.jsx';
 import GroupDeviceCheckNotice from '../device-check/GroupDeviceCheckNotice.jsx';
 import { groupRoomFoldSteps, useTopBarFit } from './topBarFit.js';
 import './liveRoom.css';
+import './teacherSidePanel.css';
+import './liveLayers.css';
+import './groupLayers.css';
+
+// the teacher's sheet picker of a group („Tööleht kõigile”): its own chunk, loaded when the teacher opens it
+const RoomWorksheetPicker = lazyComponent(() => import('../worksheet-studio/RoomWorksheetPanel.jsx').then((mod) => ({ default: mod.RoomWorksheetPicker })));
 
 // the group's video tiles in one movable strip (owner 2026-11-04): a column on the right by default, or a row
 const ORIENTATION_KEY = 'keelesepp.liveGroupStrip';
@@ -93,7 +107,7 @@ function GroupChat({ messages, me, closed, onSend }) {
 export default function GroupRoom({
   roomId, role, user, onLeave, onEnd, turnInvitationId = '', service = liveGroupRoomsService, boardService = groupBoardService,
   library, callOptions = {}, recordings = [], myInvitation = null, recordingService, invitations = [], planService, countdownService, pollService, boardCopies,
-  momentsService, deviceCheck, gameService,
+  momentsService, deviceCheck, gameService, homework, sheetLibrary, wordsService,
 }) {
   const teacher = role === 'teacher';
   // no page reload during the lesson (staleBuild.js): it would drop the call
@@ -172,6 +186,46 @@ export default function GroupRoom({
   const [deviceNoticeHidden, setDeviceNoticeHidden] = useState(false);
   const anyoneConnected = call.tiles.some((tile) => tile.stream);
 
+  // -- the group's sheets (owner 2026-12-21: layers for group lessons too): each member fills his own copy
+  // (worksheetAssignments, liveRoomKey = this room); the teacher reads every member's copy, a student only his own --
+  const myStudentId = members.find((member) => member.studentUid === user.uid)?.studentId || '';
+  const sheetIds = useMemo(() => (teacher ? members.map((member) => member.studentId) : [myStudentId]), [teacher, members, myStudentId]);
+  const groupSheetState = useGroupSheets({ roomId, studentIds: sheetIds, enabled: Boolean(room), ...(homework ? { homework } : {}) });
+  const roomSheets = useMemo(() => groupSheets(groupSheetState.byStudent), [groupSheetState.byStudent]);
+  const [sheetKey, setSheetKey] = useState('');
+  const currentSheet = roomSheets.find((item) => item.key === sheetKey) || roomSheets[0] || null;
+  // whose copy the teacher sees on the board (a name in the matrix); the first member with a copy until one is picked
+  const [watching, setWatching] = useState('');
+  const matrixMembers = useMemo(() => members.map((member) => ({ studentId: member.studentId, name: member.studentName })), [members]);
+  const boardSheets = useMemo(() => roomSheets.map((item) => {
+    const mine = teacher ? item.copies[watching] || matrixMembers.map((member) => item.copies[member.studentId]).find(Boolean) : item.copies[myStudentId];
+    if (!mine) return null;
+    return { id: `grp-${item.key}`, title: item.key, legacyTitle: item.key,
+      content: <RoomWorksheetContent key={mine.id} current={mine} role={role} {...(homework ? { homework } : {})} /> };
+  }).filter(Boolean), [roomSheets, teacher, watching, matrixMembers, myStudentId, role, homework]);
+  // a new sheet becomes the matrix's sheet (the newest is first)
+  const newestKey = roomSheets[0]?.key || '';
+  useEffect(() => { if (newestKey) setSheetKey(newestKey); }, [newestKey]);
+
+  // the layered group lesson (teacher, desktop / tablet): Kiht 1 „Tund” on the right, the room's tools behind „⋯ Rohkem”
+  // (Kiht 2), the lesson's end on one screen (Kiht 3). Phones and students keep the room as it was.
+  const [wide, setWide] = useState(() => Boolean(globalThis.matchMedia?.('(min-width: 761px)').matches));
+  useEffect(() => {
+    const query = globalThis.matchMedia?.('(min-width: 761px)');
+    if (!query) return undefined;
+    const change = () => setWide(query.matches);
+    query.addEventListener?.('change', change);
+    return () => query.removeEventListener?.('change', change);
+  }, []);
+  const layered = teacher && wide && !closed;
+  const [layerOpen, setLayerOpen] = useState(true);
+  const layerShown = layered && layerOpen && !panel;
+  const explainOnBoard = useCallback(async (text) => {
+    const id = await boardRef.current?.insertNote?.(text);
+    if (!id) throw new Error('Tahvlile ei saanud kirjutada.');
+    setNotice('Selgitus on tahvlil.');
+  }, []);
+
   const place = async (file) => {
     const kind = fileKind(file);
     const size = kind === 'image' ? await imageSize(file.url) : { width: 1000, height: 1414 };
@@ -206,7 +260,9 @@ export default function GroupRoom({
   const headerRef = useRef(null);
   const [menu, setMenu] = useState(false);
   const foldSteps = useMemo(() => groupRoomFoldSteps({ teacher, closed }), [teacher, closed]);
-  const fold = useTopBarFit(headerRef, foldSteps, [call.hasLocalMedia, recordingCount > 0, transcriber.known && !transcriber.online].map(Number).join(''));
+  const fitFold = useTopBarFit(headerRef, foldSteps, [call.hasLocalMedia, recordingCount > 0, transcriber.known && !transcriber.online].map(Number).join(''));
+  // the layered room keeps only the lesson's essentials in the bar: everything that can fold lives in „⋯ Rohkem”
+  const fold = useMemo(() => (layered ? new Set(foldSteps) : fitFold), [layered, foldSteps, fitFold]);
   const folded = (name) => fold.has(name);
   const menuItems = [...fold].filter((name) => name !== 'labels');
   const pick = (name) => { setMenu(false); setPanel(panel === name ? '' : name); };
@@ -231,7 +287,8 @@ export default function GroupRoom({
           </> : <button type="button" className="lr-call-start" disabled={call.busy || !room} onClick={call.start}><Phone size={17} /> {teacher ? 'Alusta kõnet' : 'Liitu kõnega'}</button>}
         </div>
         <div className="lr-top__group lr-top__right">
-          {menuItems.length ? <button type="button" className={`lr-icon ${menu ? 'is-active' : ''}`} aria-label="Rohkem" title="Rohkem" aria-expanded={menu} onClick={() => setMenu(!menu)}><MoreHorizontal size={19} /></button> : null}
+          {layered ? <button type="button" aria-label="Rohkem" title="Kõik tööriistad" className={`lr-more-text ${menu ? 'is-active' : ''}`} aria-expanded={menu} onClick={() => setMenu(!menu)}><MoreHorizontal size={18} aria-hidden="true" />Rohkem{unread ? <span className="lr-badge">{unread}</span> : null}</button>
+            : menuItems.length ? <button type="button" className={`lr-icon ${menu ? 'is-active' : ''}`} aria-label="Rohkem" title="Rohkem" aria-expanded={menu} onClick={() => setMenu(!menu)}><MoreHorizontal size={19} /></button> : null}
           {!folded('chat') ? <button type="button" className={`lr-icon ${panel === 'chat' ? 'is-active' : ''}`} aria-label="Vestlus" title="Vestlus" onClick={() => setPanel(panel === 'chat' ? '' : 'chat')}><MessageSquare size={18} />{unread ? <span className="lr-badge">{unread}</span> : null}</button> : null}
           {teacher && !closed && !folded('timer') ? <button type="button" className={`lr-icon ${panel === 'timer' || timer.active ? 'is-active' : ''}`} aria-label="Taimer" title="Taimer" onClick={() => setPanel(panel === 'timer' ? '' : 'timer')}><Timer size={18} /></button> : null}
           {teacher && !closed && !folded('poll') ? <button type="button" className={`lr-icon ${panel === 'poll' || (quick.poll && quick.poll.status !== 'closed') ? 'is-active' : ''}`} aria-label="Kiirküsimus" title="Kiirküsimus" onClick={() => setPanel(panel === 'poll' ? '' : 'poll')}><Sparkles size={18} /></button> : null}
@@ -243,9 +300,10 @@ export default function GroupRoom({
           {teacher && !closed ? <MomentButton targets={momentTargets} groupRoomId={roomId} user={user} {...(momentsService ? { service: momentsService } : {})} /> : null}
           {teacher && !closed ? <GroupTalkMeter local={call.localStream} remotes={call.tiles} members={members.map((member) => ({ id: member.studentUid, name: member.studentName }))} /> : null}
           {teacher && !folded('plan') ? <LessonPlanPill clock={planState.clock} active={panel === 'plan'} onClick={() => setPanel(panel === 'plan' ? '' : 'plan')} /> : null}
-          {teacher && !closed ? <button type="button" className="lr-text-btn is-danger" onClick={end}>Lõpeta tund</button> : null}
+          {teacher && !closed ? <button type="button" className={layered ? 'lr-end lr-end--brand' : 'lr-text-btn is-danger'} onClick={layered ? () => { setMenu(false); setPanel('end'); } : end}>Lõpeta tund</button> : null}
         </div>
-        {menu && menuItems.length ? <div className="lr-menu" role="menu" aria-label="Rohkem">
+        {menu && (menuItems.length || layered) ? <div className="lr-menu" role="menu" aria-label="Rohkem">
+          {layered ? <button type="button" role="menuitem" onClick={() => pick('sheet')}><ClipboardList size={16} aria-hidden="true" /> Tööleht kõigile</button> : null}
           {folded('history') && !closed ? <>
             <button type="button" role="menuitem" disabled={!history.canUndo} onClick={() => { setMenu(false); boardRef.current?.undo(); }}><Undo2 size={16} aria-hidden="true" /> Võta tagasi</button>
             <button type="button" role="menuitem" disabled={!history.canRedo} onClick={() => { setMenu(false); boardRef.current?.redo(); }}><Redo2 size={16} aria-hidden="true" /> Tee uuesti</button>
@@ -268,21 +326,22 @@ export default function GroupRoom({
       {/* the members' last „Seadme kontroll” (fail / warn / none saved): until someone's video is connected */}
       {error || call.error ? <p className="lr-toast lr-toast--error" role="alert">{error || call.error}</p> : null}
       {notice ? <p className="lr-toast" role="status">{notice}</p> : null}
-      <div className="lr-body lr-body--float">
+      <div className={`lr-body lr-body--float${layerShown ? ' has-layer' : ''}`}>
         <main className="lr-stage">
-          <StudentBoard studentId={roomId} user={user} staff={teacher} variant="room" controllerRef={boardRef} onHistoryChange={setHistory} newPageTitle={room?.title || 'Grupitund'} service={boardService} />
+          <StudentBoard studentId={roomId} user={user} staff={teacher} variant="room" controllerRef={boardRef} onHistoryChange={setHistory} newPageTitle={room?.title || 'Grupitund'} service={boardService}
+            {...(boardSheets.length ? { worksheets: boardSheets } : {})} />
           {/* the left column over the board (as in the 1:1 room): countdown, device warning, „Täna harjutada” */}
           <div className="lr-stack">
             {!closed ? <CountdownBadge timer={timer} /> : null}
             {teacher && !closed && !anyoneConnected && !deviceNoticeHidden && members.length ? <GroupDeviceCheckNotice className="dcn-room" viewer={user}
               students={members.map((member) => ({ studentId: member.studentId, studentUid: member.studentUid, name: member.studentName }))}
               onClose={() => setDeviceNoticeHidden(true)} {...(deviceCheck ? { service: deviceCheck } : {})} /> : null}
-            {teacher && !closed ? <GroupLessonHints members={hintMembers} user={user} {...(recordingService ? { service: recordingService } : {})} /> : null}
+            {teacher && !closed && !layerShown ? <GroupLessonHints members={hintMembers} user={user} {...(recordingService ? { service: recordingService } : {})} /> : null}
           </div>
           {!teacher && !closed ? <QuickPollCard quick={quick} timer={timer} /> : null}
           {gameShown ? <Rollimang rm={rm} teacher={teacher} user={user} room={room} timer={timer} onHide={() => (teacher ? setGameOpen(false) : setGameHiddenAt(gamePhaseKey))} /> : null}
         </main>
-        <FloatingLayer inset={{ ...FLOAT_INSET, right: panel && globalThis.innerWidth > 760 ? 362 : 0 }}>
+        <FloatingLayer inset={{ ...FLOAT_INSET, right: (panel && panel !== 'end') || layerShown ? 362 : 0 }}>
           <FloatingWindow key={`${orientation}${grid ? '-grid' : ''}`} id={`group-${orientation}${grid ? '-grid' : ''}`} label="Grupi video" heightFor={heightFor} presets={presets}
             defaultLayout={row ? rowDefault : grid ? gridDefault : columnDefault} minWidth={row ? 200 : grid ? 160 : 90} restoreContent={<span>Video ({tileCount})</span>}
             controls={<button type="button" aria-label={row ? 'Pildid veergu' : 'Pildid ritta'} title={row ? 'Pildid veergu' : 'Pildid ritta'} onClick={flip}>{row ? <Rows2 size={14} aria-hidden="true" /> : <Columns2 size={14} aria-hidden="true" />}</button>}>
@@ -296,7 +355,38 @@ export default function GroupRoom({
             </div>
           </FloatingWindow>
         </FloatingLayer>
-        <aside className={`lr-side lg-side ${panel ? 'has-drawer' : ''}`} aria-label="Paneelid">
+        {layered && !layerOpen && !panel ? <button type="button" className="lr-tpanel-open" aria-label="Ava tunni paneel" title="Ava tunni paneel" onClick={() => setLayerOpen(true)}><ChevronsLeft size={18} aria-hidden="true" /></button> : null}
+        {layerShown ? <aside className="lg-layer-panel" aria-label="Õpetaja paneel">
+          <header className="lg-layer-panel__head"><h2>Tund</h2>
+            <button type="button" className="lr-tpanel__more" onClick={() => setMenu(true)}>⋯ Rohkem</button>
+            <button type="button" className="lr-icon" aria-label="Peida tunni paneel" title="Peida paneel — tahvel saab rohkem ruumi" onClick={() => setLayerOpen(false)}><ChevronsRight size={18} aria-hidden="true" /></button>
+          </header>
+          <div className="lg-layer-panel__body" role="region" aria-label="Tund praegu">
+            <GroupLessonLayer planState={planState} sheets={roomSheets} sheetKey={currentSheet?.key || ''} onSheet={setSheetKey} members={matrixMembers}
+              watching={watching || matrixMembers.find((member) => currentSheet?.copies[member.studentId])?.studentId || ''} onWatch={setWatching} user={user}
+              onExplain={explainOnBoard} onAddSheet={() => setPanel('sheet')} onMore={() => setMenu(true)} onEnd={() => setPanel('end')} {...(wordsService ? { words: wordsService } : {})} />
+            {groupSheetState.error ? <p className="lr-error" role="alert">{groupSheetState.error}</p> : null}
+          </div>
+        </aside> : null}
+        {panel === 'end' && layered ? <EndScreen planState={planState} participants={participants} startMs={roomStart} summary={`${members.length} õpilast · ${roomSheets.length} ${roomSheets.length === 1 ? 'leht' : 'lehte'}`}
+          onBack={() => setPanel('')} onHomework={() => setPanel('sheet')}
+          renderEnd={({ done }) => <div className="lg-end">
+            <section className="lg-end__col" aria-label="Mis tehti"><h3>1 · Mis tehti</h3>{done}
+              <p className="vw-muted">Rühma lehed: {roomSheets.length ? roomSheets.map((item) => item.title).join(', ') : 'tunnis lehte ei olnud'}.</p></section>
+            <section className="lg-end__col" aria-label="Kohalolu"><h3>2 · Kohalolu kõigile</h3><AttendanceList planState={planState} participants={participants} startMs={roomStart} />
+              <p className="vw-muted">Grupiruum ei ole kalendri grupitunniga seotud: märked jäävad tunniplaani. Kalendri kohalolu märgi grupi tunnis kalendris.</p>
+              <button type="button" className="ll-btn is-primary lg-end__close" onClick={end}>Lõpeta tund kõigile</button></section>
+          </div>} /> : null}
+        <aside className={`lr-side lg-side ${panel && panel !== 'end' ? 'has-drawer' : ''}`} aria-label="Paneelid">
+          {panel === 'sheet' && teacher ? <section className="lr-drawer lr-drawer--wide" aria-label="Tööleht kõigile">
+            <header><strong>Tööleht kõigile</strong><button type="button" className="lr-icon" aria-label="Sulge" onClick={() => setPanel('')}><X size={18} /></button></header>
+            <div className="lr-drawer__body"><p className="lr-muted">Iga õpilane saab oma koopia (ka tema ajalukku); „Tund” näitab kõigi vastuseid.</p>
+              <RoomPartBoundary label="Töölehe valikut"><Suspense fallback={<LoadingState label="Laen…" />}>
+                <RoomWorksheetPicker studentId={members[0]?.studentId || ''} studentName={members[0]?.studentName || ''} students={members.map((member) => ({ id: member.studentId, name: member.studentName }))}
+                  roomKey={roomId} note={room?.title ? `Grupitund: ${room.title}` : 'Grupitund'} user={user} {...(homework ? { homework } : {})} {...(sheetLibrary ? { library: sheetLibrary } : {})}
+                  onOpened={() => { setNotice('Tööleht on kõigil.'); setPanel(''); }} />
+              </Suspense></RoomPartBoundary></div>
+          </section> : null}
           {panel === 'chat' ? <section className="lr-drawer" aria-label="Vestlus">
             <header><strong>Vestlus</strong><button type="button" className="lr-icon" aria-label="Sulge vestlus" onClick={() => setPanel('')}><X size={18} /></button></header>
             <div className="lr-drawer__body"><GroupChat messages={messages} me={user.uid} closed={closed} onSend={(text) => service.sendMessage(roomId, { text, user, name: myName })} /></div>
