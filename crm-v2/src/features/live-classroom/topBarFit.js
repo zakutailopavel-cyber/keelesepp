@@ -14,7 +14,7 @@ export function liveRoomFoldSteps({ teacher = false, guest = false } = {}) {
 /** Fold order of the group room. */
 export function groupRoomFoldSteps({ teacher = false, closed = false } = {}) {
   if (closed) return ['history'];
-  return teacher ? ['labels', 'materials', 'poll', 'timer', 'history', 'chat', 'plan'] : ['history', 'chat'];
+  return teacher ? ['labels', 'materials', 'game', 'poll', 'timer', 'history', 'chat', 'plan'] : ['history', 'chat'];
 }
 
 /**

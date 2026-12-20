@@ -1,3 +1,19 @@
+## 2026-12-20 — Rollimäng (Maffia) grupitunnis (#1852)
+
+- Õpetaja nupp 🎭 „Rollimäng” grupitoas; salajased rollid, öö/hommik/päev/hääletus, vaim (väljalangenu räägib edasi), „Reeglid” ET+RU, märkmed HEA/VIGA. Stsenaarium `rollimang/scenarios.js` (Tallinna vanalinna öö, B2). Leping: `docs/ROLLIMANG.md`.
+- Reeglid: `liveGames/*` kompaktsed (kompileeritud piir ≈255.3 KB / 256 KB); käikude sobivust kontrollib õpetaja klient. Deploy 2026-12-20 (DEPLOY_LEDGER).
+- Kontroll: vitest live-classroom 318/318; emulator live-games + live-polls 3/3.
+- Järgmine samm: proovida päris grupitunnis; käsitsi rollijaotuse nupp seadistuses.
+
+## 2026-12-20 — Rollimäng (Maffia) grupiruumis (agent/rollimang)
+
+- **Main:** `da35cea` (20.12.2026). **Haru:** `agent/rollimang`, PR `main` vastu (⚠ vajab firestore.rules deploy'd).
+- **Tehtud:** täielik Maffia grupiruumis makett v2 järgi: seadistus (rollid, arsti reegel, avalik/salajane hääletus, viik), öö (maffia/komissar/arst oma ekraanil, komissari vastus automaatselt), hommik (6 lugu, nimi sees), päev (järjekord + taimer, fraasid, HEA/VIGA märkmed), hääletus, võit, lõpuekraan, „Uus mäng”; väljas olija = vaim (30 s kommentaar, vihje, uudis); „Reeglid” et + ru kõigile. Kirjeldus: `docs/ROLLIMANG.md`.
+- **Failid:** `crm-v2/src/features/live-classroom/rollimang/*`, `services/firebase/liveGames.js`, `GroupRoom.jsx`, `topBarFit.js`, `firestore.rules` (`liveGames`), `functions/live-games-emulator.integration.js`, `functions/package.json`, `crm-v2/rollimang-lab.html`, `crm-v2/src/test/rollimangLab/`.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 53 faili, 318 testi läbi (sh rollimang 25: mudel 22, terve mäng 3); eslint muudetud failid puhtad; emulaator (Java 21) `live-games` + `live-polls` — 3/3 läbi; laboriekraanid vaadatud (`printimiseks/rollimang-makett/build/`).
+- **Risk:** reeglid kasvasid ≈ 3,4 kB lähtekoodi; kompileeritud suurust tühjas projektis ei mõõdetud. Õpetaja klient on mootor (tema ekraan peab olema lahti).
+- **Järgmine ohutu samm:** omanik deploy'b `firestore.rules` (ja mõõdab suuruse), siis release; proovimäng 4 õpilasega.
+
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 9 (agent/ped-m09)
 
 - **Main:** `b897909` (20.12.2026), ühendatud harusse enne PR-i. **Haru:** `agent/ped-m09`, PR `main` vastu (vt GitHub).
