@@ -1,3 +1,10 @@
+## 2026-12-20 — Rollimäng (Maffia) grupitunnis (#1852)
+
+- Õpetaja nupp 🎭 „Rollimäng” grupitoas; salajased rollid, öö/hommik/päev/hääletus, vaim (väljalangenu räägib edasi), „Reeglid” ET+RU, märkmed HEA/VIGA. Stsenaarium `rollimang/scenarios.js` (Tallinna vanalinna öö, B2). Leping: `docs/ROLLIMANG.md`.
+- Reeglid: `liveGames/*` kompaktsed (kompileeritud piir ≈255.3 KB / 256 KB); käikude sobivust kontrollib õpetaja klient. Deploy 2026-12-20 (DEPLOY_LEDGER).
+- Kontroll: vitest live-classroom 318/318; emulator live-games + live-polls 3/3.
+- Järgmine samm: proovida päris grupitunnis; käsitsi rollijaotuse nupp seadistuses.
+
 ## 2026-12-20 — Rollimäng (Maffia) grupiruumis (agent/rollimang)
 
 - **Main:** `da35cea` (20.12.2026). **Haru:** `agent/rollimang`, PR `main` vastu (⚠ vajab firestore.rules deploy'd).
