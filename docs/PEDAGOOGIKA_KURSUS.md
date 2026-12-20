@@ -128,12 +128,20 @@ tegevusi. B.3.2.
 | ped-034 | Kujundav hindamine ja teavitamine (hindamise kolm funktsiooni, viis võtmestrateegiat, klassiruumi keelehindamine Rea-Dickins jt, PGS § 29 ja PRÕK §-d 19–22 sh protsendiskaala, hinded vs kommentaarid Butler 1988, hindamisuuringud Brookhart jt 2016 ja Guskey 2015, enesehindamine ja keelemapp, e-päevik ja andmekaitse, hindamispädevus) |
 | ped-035 | Mooduli 5 eksam (juhtum „9. klassi proovieksam enne e-eksamit”, test 57 punkti, essee oma kursuse hindamissüsteemist) |
 
-### Moodul 6. Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus
+### Moodul 6. Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus (valmis)
 
 **Õpiväljund:** kavandab tunni ja kursuse, juhib rühmatööd ning valib põhjendatud veaparanduse viisi. B.3.2, B.3.3.
-Tunnid: 1) vajaduste analüüs ja kursuse kavandamine; 2) tunniplaan ja tunni etapid; 3) õppematerjali valik ja kohandamine;
-4) klassijuhtimine ja rühma dünaamika; 5) suuline veaparandus (Lyster & Ranta); 6) kirjalik tagasiside ja vigade analüüs.
-Eksam ped-042.
+Kood: `ped/module06.js`, tunnid `ped/m06/ped036.js` … `ped042.js`.
+
+| ID | Teema |
+|---|---|
+| ped-036 | Vajaduste analüüs ja kursuse kavandamine (Nation & Macalister, õppekava/ainekava/kursuseprogramm, Munby, Hutchinson & Waters, Brindley, West, Long 2005 ja triangulatsioon, Serafini jt, keskkonnaanalüüs, neli lõime, täienduskoolituse standard, programmitüübid, Wilkins, Long & Crookes, Breen, Prabhu, spiraal, Richards 2013 edasi/keskelt/tagurpidi, kursuse hindamine) |
+| ped-037 | Tunniplaan ja tunni etapid (põhi- ja kõrvaleesmärk, PPP ja Skehani kriitika, TTT, ESA, Willise raamistik, vastuvõtuoskuse tund, Gagné, Rosenshine, ICQ/CCQ, interaktsiooni mustrid, Foster & Skehan, Bygate, varuplaan, tööjada, individuaal- ja veebitund) |
+| ped-038 | Õppematerjali valik ja kohandamine (Tomlinson, Allwright–O’Neill, kasutuseelne/-aegne/-järgne hindamine, Littlejohni kolm tasandit, autentsus Widdowson/Gilmore, tekstikatvus, lihtsustamine vs laiendamine Yano jt / Oh / Crossley jt, McDonough jt kohandamise võtted, Jolly & Bolitho, AutÕS § 19 p 2, õppija kui materjali allikas) |
+| ped-039 | Klassijuhtimine ja rühma dünaamika (Emmer & Stough, Korpershoek jt, Kounin, kokkulepped ja rutiinid, Tuckman, Dörnyei & Murphey, Dörnyei 2001, Long & Porter, Storch, Johnson & Johnson, IRF, Walsh, Rowe, astmeline sekkumine, veebirühm) |
+| ped-040 | Suuline veaparandus (Hendrickson, viga/eksimus, Lyster & Ranta 1997 kuus liiki ja jaotus, reaktsioon ja parandus, kaks mõõdet, Lyster 1998, Mackey jt 2000, Doughty & Varela, Sheen 2004/2008, Ammar & Spada, Lyster 2004, Ellis jt 2006, Russell & Spada, Li, Lyster & Saito, Brown 2016, ajastus, Burt, õppijate hoiakud, hääldus ja sõnavara) |
+| ped-041 | Kirjalik tagasiside ja vigade analüüs (Hyland & Hyland, fokuseeritud vs kõikehõlmav, otsene vs kaudne, Ferris & Roberts, Chandler, Ellis 2010 kaasatus, Han & Hyland, Storch & Wigglesworth, Carless & Boud, sihthüpotees, Lennon, pinnastrateegia, Vann jt, kohustuslikud kontekstid, rühma veaprofiil, Butler 1988, vigade päevik, AWE) |
+| ped-042 | Mooduli 6 eksam (juhtum: B1-kursus „Eesti keel tööl”; test 57 punkti; essee oma kursuse kavandamisest ja tagasisidesüsteemist) |
 
 ### Moodul 7. Ealine pedagoogika ja kaasav haridus
 
