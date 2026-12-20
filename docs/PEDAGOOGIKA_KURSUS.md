@@ -114,25 +114,52 @@ tegevusi. B.3.2.
 | ped-027 | Grammatika (Norris & Ortega, Spada & Tomita, Ellis 2006, eksplitsiitne/implitsiitne, DeKeyser, Long: vormidele/vormile/tähendusele, ennetav ja reageeriv, PPP ja kriitika, TBLT Ellis / Willis / Long, Swan vs Ellis, sisendi esiletõstmine, töötlemisõpetus, teadvustamine, diktogloss, õpetatavus, Paulston, Swani pedagoogiline reegel, spiraalne programm, emakeele kasutus) |
 | ped-028 | Mooduli 4 eksam (juhtum „Uus kodu”, test 57 punkti, essee kahe osaoskuse või keelevahendiga tunnist) |
 
-### Moodul 5. Hindamine ja testimine
+### Moodul 5. Hindamine ja testimine (valmis)
 
 **Õpiväljund:** koostab ja analüüsib keeletesti, hindab õppijate soorituse CEFR-i ja Harno hindamisjuhendite järgi. B.3.2.
-Tunnid: 1) testimise põhimõisted: valiidsus, reliaablus, praktilisus, mõju; 2) CEFR ja tasemekirjeldused; 3) Harno
-tasemeeksamid A2–C1 ja 9. klassi e-eksam; 4) produktiivsete oskuste hindamine ja hindajatevaheline kokkulepe;
-5) testiülesannete koostamine ja analüüs; 6) kujundav hindamine ja hindamisest teavitamine. Eksam ped-035.
 
-### Moodul 6. Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus
+| ID | Teema |
+|---|---|
+| ped-029 | Testimise põhimõisted (hindamine/testimine/evalveerimine, testiliigid, norm- ja kriteeriumipõhisus, konstrukt, valiidsuse klassikaline tüpoloogia, Messicku ühtne käsitus, Kane'i argumendipõhine valideerimine, Weiri sotsiokognitiivne raamistik, X = T + E, reliaabluse liigid, SEM, Bachmani ja Palmeri kasulikkus, tagasimõju Alderson & Wall, õiglus, ALTE) |
+| ped-030 | CEFR ja tasemekirjeldused (van Ek, tegevuspõhine lähenemine, tasemed ja plusstasemed, üldskaala ja enesehindamise tabel, tegevused ja pädevused, sõsarväljaanne 2020 ja vahendamine, North ja kirjelduste skaleerimine, kriitika Fulcher/Alderson/Hulstijn/Little, testi sidumise käsiraamat, eestikeelsed tõlked 2007 ja 2023, Hausenberg jt 2008, Kerge 2008, keelemapp) |
+| ped-031 | Harno tasemeeksamid A2–C1 (määrus nr 24 / 2011, osad, kestus, toor- ja kaalutud punktid, 60 % ja 0 punkti reegel, 45 % ja kuus kuud, tulemusvahemikud, kaks hindajat, ALTE), põhikooli eesti keel teise keelena e-eksam 2027 (PRÕK § 23 lg 1–1³), gümnaasiumi B2-ga ühitatud riigieksam, tagasimõju ja oma proovieksam |
+| ped-032 | Produktiivsete oskuste hindamine (soorituspõhine hindamine, holistiline/analüütiline/põhitunnuse skaala, skaala koostamine, Harno kriteeriumid, hindajaefektid ja Eckes, koolitus Weigle/Lumley & McNamara, rääkimine ja Brown 2003, täpne ja naaberkokkulangevus, Coheni kappa arvutusnäitega, Landis & Koch kriitikaga, mitmetahuline Raschi mudel, kalibreerimine ja modereerimine koolis) |
+| ped-033 | Testiülesannete koostamine ja analüüs (spetsifikatsioon ja kavand, ülesandetüübid ja meetodiefekt, valikvastuse reeglid Haladyna jt, kolm varianti Rodriguez 2005, lugemis-/kuulamis-/sõnavara-/grammatikaülesanded, eeltestimine, p ja D, distraktorianalüüs, Cronbachi alfa, KR-20, SEM ja lävend arvutusnäitega) |
+| ped-034 | Kujundav hindamine ja teavitamine (hindamise kolm funktsiooni, viis võtmestrateegiat, klassiruumi keelehindamine Rea-Dickins jt, PGS § 29 ja PRÕK §-d 19–22 sh protsendiskaala, hinded vs kommentaarid Butler 1988, hindamisuuringud Brookhart jt 2016 ja Guskey 2015, enesehindamine ja keelemapp, e-päevik ja andmekaitse, hindamispädevus) |
+| ped-035 | Mooduli 5 eksam (juhtum „9. klassi proovieksam enne e-eksamit”, test 57 punkti, essee oma kursuse hindamissüsteemist) |
+
+### Moodul 6. Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus (valmis)
 
 **Õpiväljund:** kavandab tunni ja kursuse, juhib rühmatööd ning valib põhjendatud veaparanduse viisi. B.3.2, B.3.3.
-Tunnid: 1) vajaduste analüüs ja kursuse kavandamine; 2) tunniplaan ja tunni etapid; 3) õppematerjali valik ja kohandamine;
-4) klassijuhtimine ja rühma dünaamika; 5) suuline veaparandus (Lyster & Ranta); 6) kirjalik tagasiside ja vigade analüüs.
-Eksam ped-042.
+Kood: `ped/module06.js`, tunnid `ped/m06/ped036.js` … `ped042.js`.
 
-### Moodul 7. Ealine pedagoogika ja kaasav haridus
+| ID | Teema |
+|---|---|
+| ped-036 | Vajaduste analüüs ja kursuse kavandamine (Nation & Macalister, õppekava/ainekava/kursuseprogramm, Munby, Hutchinson & Waters, Brindley, West, Long 2005 ja triangulatsioon, Serafini jt, keskkonnaanalüüs, neli lõime, täienduskoolituse standard, programmitüübid, Wilkins, Long & Crookes, Breen, Prabhu, spiraal, Richards 2013 edasi/keskelt/tagurpidi, kursuse hindamine) |
+| ped-037 | Tunniplaan ja tunni etapid (põhi- ja kõrvaleesmärk, PPP ja Skehani kriitika, TTT, ESA, Willise raamistik, vastuvõtuoskuse tund, Gagné, Rosenshine, ICQ/CCQ, interaktsiooni mustrid, Foster & Skehan, Bygate, varuplaan, tööjada, individuaal- ja veebitund) |
+| ped-038 | Õppematerjali valik ja kohandamine (Tomlinson, Allwright–O’Neill, kasutuseelne/-aegne/-järgne hindamine, Littlejohni kolm tasandit, autentsus Widdowson/Gilmore, tekstikatvus, lihtsustamine vs laiendamine Yano jt / Oh / Crossley jt, McDonough jt kohandamise võtted, Jolly & Bolitho, AutÕS § 19 p 2, õppija kui materjali allikas) |
+| ped-039 | Klassijuhtimine ja rühma dünaamika (Emmer & Stough, Korpershoek jt, Kounin, kokkulepped ja rutiinid, Tuckman, Dörnyei & Murphey, Dörnyei 2001, Long & Porter, Storch, Johnson & Johnson, IRF, Walsh, Rowe, astmeline sekkumine, veebirühm) |
+| ped-040 | Suuline veaparandus (Hendrickson, viga/eksimus, Lyster & Ranta 1997 kuus liiki ja jaotus, reaktsioon ja parandus, kaks mõõdet, Lyster 1998, Mackey jt 2000, Doughty & Varela, Sheen 2004/2008, Ammar & Spada, Lyster 2004, Ellis jt 2006, Russell & Spada, Li, Lyster & Saito, Brown 2016, ajastus, Burt, õppijate hoiakud, hääldus ja sõnavara) |
+| ped-041 | Kirjalik tagasiside ja vigade analüüs (Hyland & Hyland, fokuseeritud vs kõikehõlmav, otsene vs kaudne, Ferris & Roberts, Chandler, Ellis 2010 kaasatus, Han & Hyland, Storch & Wigglesworth, Carless & Boud, sihthüpotees, Lennon, pinnastrateegia, Vann jt, kohustuslikud kontekstid, rühma veaprofiil, Butler 1988, vigade päevik, AWE) |
+| ped-042 | Mooduli 6 eksam (juhtum: B1-kursus „Eesti keel tööl”; test 57 punkti; essee oma kursuse kavandamisest ja tagasisidesüsteemist) |
 
-**Õpiväljund:** kohandab õpetamist õppija vanuse, vajaduste ja eripära järgi. B.3.2. Tunnid: 1) laste keeleõpe;
-2) noorukid ja koolikontekst; 3) täiskasvanuõpe (andragoogika); 4) kaasav haridus ja hariduslikud erivajadused;
-5) andekus ja diferentseerimine; 6) mitmekultuuriline klass ja uussisserändajad. Eksam ped-049.
+### Moodul 7. Ealine pedagoogika ja kaasav haridus (valmis)
+
+**Õpiväljund:** kohandab õpetamist õppija vanuse, vajaduste ja eripära järgi. B.3.2.
+
+| ID | Teema |
+|---|---|
+| ped-043 | Laste keeleõpe (Cameron, Pinter, Piaget, Woodi, Bruneri ja Rossi toestamise kuus funktsiooni, Bruneri formaadid ja LASS, varajane algus: Nikolov & Mihaljević Djigunović, Muñoz, Larson-Hall 2008, Jaekel jt 2017, ELLiE; valemkeel Wray, TPR Asher, lood Ellis & Brewster, kirjaoskus teises keeles, Geva, kujundav hindamine vaatlusega, alusharidusseadus 2024 ja alushariduse riiklik õppekava 2025, ainekava 3. klass A2) |
+| ped-044 | Noorukid ja koolikontekst (Erikson, Steinberg, Blakemore & Mills, Somerville, Yeager jt, neuromüüdid Howard-Jones, Horwitz jt, Dewaele & MacIntyre, Eccles jt arengu ja keskkonna sobivus, Lamb, Dörnyei & Ushioda, Dörnyei & Murphey, Johnson & Johnson, hindamine noorukitel, kehtivad sihttasemed 6. kl B1 / 9. kl B2 / gümnaasium C1, PRÕK § 23 lg 1¹, PGS §-d 100¹⁵–100¹⁶) |
+| ped-045 | Täiskasvanuõpe (Kapp, Lindeman, Knowlesi kuus eeldust, Merriam ja Brookfieldi kriitika, Kolbi tsükkel, Mezirow, Horn & Cattell, Norton, Bigelow & Tarone, Tarone jt 2009, keeleseadus §-d 23–24, täiskasvanute koolituse seadus, Eesti keele maja, Zimmermani eneseregulatsioon) |
+| ped-046 | Kaasav haridus ja HEV (Salamanca, ÜRO konventsioon art 24, Ainscow jt, kaasamise indeks, ICF, PGS §-d 6, 18, 37, 46–49 kehtiv redaktsioon: üldine / tõhustatud / eritugi, kooliväline nõustamismeeskond, UDL CAST, düsleksia Lyon jt, Sparks & Ganschow, Kormos, Cummins 1984, Geva, RTI Fuchs & Fuchs, meeskonnatöö, Ruijs & Peetsma) |
+| ped-047 | Andekus ja diferentseerimine (Renzulli, Gagné DMGT, Subotnik jt, Gardner ja Waterhouse'i kriitika, Carroll, Skehan, 2e, sotsiaal-emotsionaalsed vajadused, PGS § 37 lg 4, PRÕK §-d 5 ja 16, GRÕK § 13, Tomlinson, Deunk jt 2018, Steenbergen-Hu jt 2016, astmelised ülesanded, Reis & Renzulli tihendamine, Hess) |
+| ped-048 | Mitmekultuuriline klass ja uussisserändajad (Banksi viis mõõdet, Berry, Ladson-Billings, Gay, Moll jt, Hofstede ja McSweeney, Byram, Allport, Pettigrew & Tropp, Collier, Hakuta jt, DeCapua & Marshall, Fazel jt, SIOP, PRÕK §-d 17 ja 23 lg 5, PGS § 21 lg 2) |
+| ped-049 | Mooduli 7 eksam (juhtum: 7. klassi rühm ja õhtune täiskasvanute kursus, test 57 punkti, essee oma õppijarühma mitmekesisusest) |
+
+Märkus: põhikooli- ja gümnaasiumiseaduse HEV-sätted muutusid 01.09.2025 (HEV-õpilane on see, kellele rakendatakse tõhustatud
+tuge või erituge, § 46 lg 6; andekus on § 37 lg 4 all, mitte HEV); ainekava sihttasemed on kehtivas redaktsioonis kõrgemad
+kui 2011. aastal (9. kl eakohane B2, gümnaasium C1). Kontrollitud Riigi Teatajast 20.12.2026.
 
 ### Moodul 8. Digivahendid, LAK-õpe ja keelekümblus
 
