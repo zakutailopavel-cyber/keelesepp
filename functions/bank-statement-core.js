@@ -212,6 +212,36 @@ const isUnlinkedTypedPayment = (p) => isActivePayment(p) && !p.bankTransactionId
 const daysBetween = (a, b) => Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86400000);
 const paymentDate = (p) => String(p.bankDate || p.paidAt || "").slice(0, 10);
 
+// a payment typed by hand belongs to a bank line only when it was typed close to the money (audit 2026-12-20: a payment
+// typed five weeks after the money was offered for the line): at most 7 days before the bank date, at most 10 days after it
+const TYPED_DAYS_BEFORE = 7;
+const TYPED_DAYS_AFTER = 10;
+const typedNearLine = (p, line) => {
+  const days = daysBetween(paymentDate(p), line.date);
+  return Number.isFinite(days) && days >= -TYPED_DAYS_BEFORE && days <= TYPED_DAYS_AFTER;
+};
+
+// the words of a name: „PETROVA KATRIN” → petrova, katrin (lower case, 2+ letters)
+const nameWords = (value) => String(value || "").toLocaleLowerCase("et").normalize("NFC").split(/[^a-z0-9äöõüšžа-яё]+/i).filter((w) => w.length >= 2);
+// the bank's payer name against a name in the CRM: two common words, or the only word of a one-word CRM name („Ele”)
+// is one of the bank name's words (audit 2026-12-20: the CRM often has only the first name of the paying parent)
+function payerNameMatches(bankName, crmName) {
+  const bank = new Set(nameWords(bankName));
+  const crm = [...new Set(nameWords(crmName))];
+  if (!bank.size || !crm.length) return false;
+  const common = crm.filter((w) => bank.has(w)).length;
+  if (crm.length === 1) return common === 1 && crm[0].length >= 3;
+  if (bank.size === 1) return common === 1 && [...bank][0].length >= 3;
+  return common >= 2;
+}
+// a child's full name (2+ words) written in the explanation („Mari Test”) — the parent pays under their own name
+function explanationNames(explanation, studentName) {
+  const words = [...new Set(nameWords(studentName))];
+  if (words.length < 2) return false;
+  const text = new Set(nameWords(explanation));
+  return words.every((w) => text.has(w));
+}
+
 // who paid for whom before: the payer's account and name → the student ids (bankTransactions + their payments)
 function payerMemory({ bankTransactions = [], payments = [], lines = [] } = {}) {
   const memory = new Map();
@@ -244,6 +274,45 @@ const allocationsFor = (invoices, amountCents) => {
 
 const NONE = Object.freeze({ kind: "none", confidence: "none", reason: "" });
 
+// the typed payments of this line's payer close to the bank date (payment's payer, the invoice's payer / parent, the
+// student — or the student's full name in the explanation)
+function payerTypedPayments(line, payments, invoiceById, free) {
+  return payments.filter((p) => {
+    if (!free(p) || !typedNearLine(p, line)) return false;
+    const inv = invoiceById.get(p.invoiceId) || {};
+    return [p.payerName, inv.payerName, inv.parentName, p.studentName, inv.studentName].some((name) => payerNameMatches(line.counterpartyName, name))
+      || [p.studentName, inv.studentName].some((name) => explanationNames(line.explanation, name));
+  });
+}
+
+const MAX_SUM_CANDIDATES = 12;
+const MAX_SUM_PAYMENTS = 5;
+// one payment with exactly the line's amount (the nearest by date), else 2–5 payments of the payer that add up to it
+// (audit 2026-12-20: one transfer for two invoices, 60 + 30). → { payments: [...] } | { ambiguous: true } | null
+function paymentsForAmount(candidates, line) {
+  const near = (a, b) => Math.abs(daysBetween(paymentDate(a), line.date)) - Math.abs(daysBetween(paymentDate(b), line.date)) || paymentDate(a).localeCompare(paymentDate(b)) || String(a.id).localeCompare(String(b.id));
+  const exact = candidates.filter((p) => centsOf(p) === line.amountCents).sort(near);
+  if (exact.length) return { payments: [exact[0]] };
+  const parts = candidates.filter((p) => centsOf(p) > 0 && centsOf(p) < line.amountCents).sort(near).slice(0, MAX_SUM_CANDIDATES);
+  const found = [];
+  const walk = (start, chosen, sum) => {
+    if (found.length > 1) return;
+    if (sum === line.amountCents && chosen.length >= 2) { found.push([...chosen]); return; }
+    if (chosen.length === MAX_SUM_PAYMENTS || sum >= line.amountCents) return;
+    for (let i = start; i < parts.length; i += 1) {
+      chosen.push(parts[i]);
+      walk(i + 1, chosen, sum + centsOf(parts[i]));
+      chosen.pop();
+    }
+  };
+  walk(0, [], 0);
+  if (found.length === 1) return { payments: found[0] };
+  return found.length > 1 ? { ambiguous: true } : null;
+}
+const paymentsReason = (payments) => (payments.length === 1
+  ? `käsitsi sisestatud makse: sama maksja ja summa${payments[0].invoiceNum ? ` (${payments[0].invoiceNum})` : ""}`
+  : `${payments.length} käsitsi sisestatud makset samalt maksjalt kokku täpselt (${payments.map((p) => `${p.invoiceNum || "makse"} ${centsLabel(centsOf(p))}`).join(" + ")})`);
+
 // → { kind: "bankTransaction" | "payments" | "allocate" | "purchasePayment" | "refund" | "none", confidence: "sure" |
 //   "likely" | "none", reason, … }. Only "sure" is executed without a person (docs: the invoice number is in the
 // explanation, the bank's archive code is already in the CRM, or a typed payment of exactly this amount on that
@@ -263,25 +332,29 @@ function matchLine(line, { invoices: allInvoices = [], payments = [], bankTransa
   const legacy = archive ? payments.filter((p) => isActivePayment(p) && String(p.requestId || "").startsWith(`lhv-${archive}`)) : [];
   if (legacy.length) return { kind: "payments", confidence: "sure", reason: "makse on sellest pangareast juba sisestatud", paymentIds: legacy.map((p) => p.id) };
 
-  const free = (p) => isUnlinkedTypedPayment(p) && !takenPaymentIds.has(p.id);
+  // payments of an FIE invoice are never the company's (they live in fiePayments; defensive)
+  const fieInvoiceIds = new Set(allInvoices.filter((inv) => inv.issuer === "fie").map((inv) => inv.id));
+  const free = (p) => isUnlinkedTypedPayment(p) && !takenPaymentIds.has(p.id) && !fieInvoiceIds.has(p.invoiceId);
+  const invoiceById = new Map(invoices.map((inv) => [inv.id, inv]));
+  const byPayer = () => paymentsForAmount(payerTypedPayments(line, payments, invoiceById, free), line);
   const notCancelled = invoices.filter((inv) => inv.status !== "Tühistatud");
   // a fully credited invoice bills nothing: never a candidate for the money (Fable Д6)
   const open = notCancelled.filter((inv) => !isFullyCredited(inv));
   const byNum = new Map(notCancelled.map((inv) => [normalizedInvoiceNum(inv.num), inv]));
+  const cancelledByNum = new Map(invoices.filter((inv) => inv.status === "Tühistatud").map((inv) => [normalizedInvoiceNum(inv.num), inv]));
   const text = `${line.explanation} ${line.referenceNumber}`;
   const namedAll = [...new Set([
     ...invoiceNumbersIn(text).map((num) => byNum.get(num)).filter(Boolean),
     ...(line.referenceNumber ? notCancelled.filter((inv) => inv.paymentReference && String(inv.paymentReference) === line.referenceNumber) : []),
   ])];
   // the payer used the number of a credited invoice: the money goes to the invoice that replaced it (a person confirms),
-  // or — no replacement — the line stays for a person to decide; it never becomes an advance on its own
+  // or — no replacement — the payer's own typed payment is looked for below; it never becomes an advance on its own
   const creditedNamed = namedAll.filter(isFullyCredited);
-  const invoiceByIdAll = new Map(invoices.map((inv) => [inv.id, inv]));
-  const replacements = creditedNamed.map((inv) => replacementInvoice(inv, invoiceByIdAll)).filter(Boolean);
+  const replacements = creditedNamed.map((inv) => replacementInvoice(inv, invoiceById)).filter(Boolean);
   const named = [...new Set([...namedAll.filter((inv) => !isFullyCredited(inv)), ...replacements])];
-  if (creditedNamed.length && !named.length) {
-    return { ...NONE, reason: `selgituses krediteeritud arve ${creditedNamed.map((inv) => inv.num).join(", ")} — vali arve käsitsi` };
-  }
+  // why the explanation's invoice number did not decide (the line then looks for the payer's own payment, steps 3–6)
+  let missReason = "";
+  if (creditedNamed.length && !named.length) missReason = `selgituses krediteeritud arve ${creditedNamed.map((inv) => inv.num).join(", ")} — vali arve käsitsi`;
   const redirectNote = creditedNamed.length
     ? ` (selgituses krediteeritud ${creditedNamed.map((inv) => inv.num).join(", ")}${replacements.length ? " — asendusarve" : ""})`
     : "";
@@ -302,35 +375,42 @@ function matchLine(line, { invoices: allInvoices = [], payments = [], bankTransa
     const balance = named.reduce((n, inv) => n + invoiceBalanceCents(inv), 0);
     const allocations = allocationsFor(named, line.amountCents);
     if (balance >= line.amountCents && allocations.length) return { kind: "allocate", confidence: sureUnlessRedirected, reason: `arve number selgituses: ${nums}`, allocations, creditStudentId: "" };
-    // more money than is open: a payment typed with another amount, an invoice already paid, or a real overpayment
+    // more money than is open: first the payer's own payment typed on another invoice (the payer wrote the number of an
+    // older, already paid invoice — audit 2026-12-20), only then an advance
+    const ownTyped = byPayer();
+    if (ownTyped?.payments) return { kind: "payments", confidence: "likely", reason: `${nums} ${balance ? `avatud ainult ${centsLabel(balance)}` : "on juba makstud"} — ${paymentsReason(ownTyped.payments)}`, paymentIds: ownTyped.payments.map((p) => p.id) };
     const studentId = named[0].studentId || "";
     return { kind: "allocate", confidence: "likely", reason: balance ? `${nums}: laekus ${centsLabel(line.amountCents)}, avatud ${centsLabel(balance)} — ülejääk ettemaksuks` : `${nums} on juba makstud — kontrolli, kas makse on topelt; raha läheks ettemaksuks`, allocations, creditStudentId: studentId };
   }
-  if (invoiceNumbersIn(text).length) return { ...NONE, reason: `selgituses arve ${invoiceNumbersIn(text).join(", ")}, mida CRM-is ei ole` };
+  if (!missReason && invoiceNumbersIn(text).length) {
+    const nums = invoiceNumbersIn(text);
+    const cancelled = nums.filter((num) => cancelledByNum.has(num));
+    // a cancelled invoice's number (the payer kept the old one): the payer's own payment is looked for below
+    missReason = cancelled.length ? `selgituses tühistatud arve ${cancelled.join(", ")}` : `selgituses arve ${nums.join(", ")}, mida CRM-is ei ole`;
+  }
+  const noteMiss = (reason) => (missReason ? `${reason} (${missReason})` : reason);
 
   // 3. LinkPay: the bank pays the card money of a LinkPay payment to the account
   const linkpay = payments.filter((p) => isActivePayment(p) && p.method === "linkpay" && !p.bankStatementLineId && !takenPaymentIds.has(p.id) && centsOf(p) === line.amountCents && daysBetween(line.date, paymentDate(p)) >= 0 && daysBetween(line.date, paymentDate(p)) <= 5);
-  if (linkpay.length === 1) return { kind: "payments", confidence: "likely", reason: "LinkPay makse sama summaga", paymentIds: [linkpay[0].id] };
+  if (linkpay.length === 1) return { kind: "payments", confidence: "likely", reason: noteMiss("LinkPay makse sama summaga"), paymentIds: [linkpay[0].id] };
 
-  // 4. a payment typed by hand: the same payer name and amount within 45 days
-  const payer = nameKey(line.counterpartyName);
-  const invoiceById = new Map(invoices.map((inv) => [inv.id, inv]));
-  const sameName = (value) => payer && nameKey(value) && (nameKey(value) === payer || nameKey(value).split(" ").filter((w) => payer.includes(w)).length >= 2);
-  const typedByName = payments.filter((p) => free(p) && centsOf(p) === line.amountCents && Math.abs(daysBetween(paymentDate(p), line.date)) <= 45
-    && [p.payerName, invoiceById.get(p.invoiceId)?.payerName, invoiceById.get(p.invoiceId)?.parentName, p.studentName].some(sameName));
-  if (typedByName.length === 1) return { kind: "payments", confidence: "likely", reason: "käsitsi sisestatud makse: sama maksja ja summa", paymentIds: [typedByName[0].id] };
+  // 4. payments typed by hand by the same payer close to the bank date: one with this amount, or 2–5 adding up to it
+  const own = byPayer();
+  if (own?.payments) return { kind: "payments", confidence: "likely", reason: noteMiss(paymentsReason(own.payments)), paymentIds: own.payments.map((p) => p.id) };
 
   // 5. the payer paid for this child before (account or name) and one open invoice has exactly this balance
+  const payer = nameKey(line.counterpartyName);
   const unpaid = open.filter((inv) => invoiceBalanceCents(inv) > 0);
   const students = memory.get(line.counterpartyAccount ? `acct:${line.counterpartyAccount}` : "") || memory.get(payer ? `name:${payer}` : "");
   if (students) {
     const exact = unpaid.filter((inv) => students.has(inv.studentId) && invoiceBalanceCents(inv) === line.amountCents);
-    if (exact.length === 1) return { kind: "allocate", confidence: "likely", reason: "sama maksja on maksnud selle õpilase eest; summa = avatud arve", allocations: allocationsFor(exact, line.amountCents), creditStudentId: "" };
+    if (exact.length === 1) return { kind: "allocate", confidence: "likely", reason: noteMiss("sama maksja on maksnud selle õpilase eest; summa = avatud arve"), allocations: allocationsFor(exact, line.amountCents), creditStudentId: "" };
   }
   // 6. the payer's name on exactly one open invoice with exactly this balance
-  const byName = unpaid.filter((inv) => invoiceBalanceCents(inv) === line.amountCents && [inv.payerName, inv.parentName, inv.studentName].some(sameName));
-  if (byName.length === 1) return { kind: "allocate", confidence: "likely", reason: "maksja nimi ja summa = avatud arve", allocations: allocationsFor(byName, line.amountCents), creditStudentId: "" };
-  return NONE;
+  const byName = unpaid.filter((inv) => invoiceBalanceCents(inv) === line.amountCents && [inv.payerName, inv.parentName, inv.studentName].some((name) => payerNameMatches(line.counterpartyName, name)));
+  if (byName.length === 1) return { kind: "allocate", confidence: "likely", reason: noteMiss("maksja nimi ja summa = avatud arve"), allocations: allocationsFor(byName, line.amountCents), creditStudentId: "" };
+  if (own?.ambiguous) return { ...NONE, reason: noteMiss("samal maksjal on mitu sobivat maksete kombinatsiooni — vali „Seo arve/maksega”") };
+  return missReason ? { ...NONE, reason: missReason } : NONE;
 }
 
 // outgoing: a supplier payment typed on Ostuarved (VM entry) or a refund of an advance — so the line is not booked twice
@@ -430,6 +510,8 @@ module.exports = {
   COMPANY_ACCOUNTS,
   LINE_STATES,
   amountCents,
+  centsLabel,
+  centsOf,
   entryKeysOf,
   cleanRule,
   csvRows,
@@ -442,6 +524,9 @@ module.exports = {
   matchLine,
   nameKey,
   normalizedInvoiceNum,
+  payerNameMatches,
+  TYPED_DAYS_AFTER,
+  TYPED_DAYS_BEFORE,
   parseStatement,
   payerMemory,
   ruleFor,

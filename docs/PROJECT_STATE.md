@@ -1,3 +1,29 @@
+## 2026-12-20 — Pank: „Seo arve/maksega” + nutikam sidumine + 1200 hoiatus (agent/bank-manual-link, PR #1872)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/bank-manual-link`, draft-PR #1872 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omaniku „да” 20.12.2026):** 20.12 lugemisaudit leidis 16 makstud ettevõtte arvet (nov–dets), mis jäid
+  „Ootab panka”: paneel ei saatnud `choice.paymentIds`, matcher peatus liiga vara / ei liitnud makseid / liiga lai aken.
+- **Tehtud:** `BankBooksPanel.jsx` dialoog „Seo arve/maksega” (sissetulev rida „Kinnita vasted” / „Ilma dokumendita read”;
+  1200 / 2500 real pärast „Tühista”), maksja ootavad maksed + otsing, mitme valik, summa vs rida; hoiatusplokk „Kirjendatud
+  kontole 1200 / 2500, kuigi maksja makse ootab panka” + hoiatus 1200 / 2500 valimisel. Server `bank-statement.js`
+  `confirmLine`/`execute`: käsitsi valik ainult pangaga sidumata mitte-sularaha, mitte-ettemaksu, mitte-FIE maksed, summa =
+  rida. Matcher `bank-statement-core.js`: tühistatud/tundmatu arve number ei peata; makstud arve → enne ettemaksu maksja
+  enda makse; 2–5 makse summa; aken −7…+10 p; `payerNameMatches` (üks sõna) + lapse nimi selgituses. `accounting-core.js`
+  `waiting.payments` + `studentName`, `names`.
+- **Failid:** `functions/{bank-statement-core.js, bank-statement-core.test.js, bank-statement.js, accounting-core.js,
+  finance-emulator.integration.js}`, `crm-v2/src/features/accounting/{BankBooksPanel.jsx, BankBooksPanel.test.jsx,
+  bankBooks.js, bankBooks.test.js, accounting.css}`, `docs/ACCOUNTING.md` („Pangapõhine raamatupidamine”), see kirje.
+  Avalik leping: `/bank-statement/confirm { choice: { paymentIds } }` nüüd valideeritud (400/409). `firestore.rules` EI muutunud.
+- **Kontroll:** `node --test` bank-statement-core + accounting-bank-books + accounting-core — 59/59 läbi; `npx vitest run
+  src/features/accounting` — 13 faili, 136/136 läbi; crm-v2 eslint muudetud failid 0 viga; `vite build` OK. Emulaatori
+  plokk lisatud, kohalikult EI käivitatud (Java 8) — CI „Financial Core emulator”. Ekraanipilt (väljamõeldud andmed):
+  `raamatupidaja-2026/built-seo-maksega.png` (repo-väline kaust). Päris kontoga EI vaadatud.
+- **Riskid:** üheosaline nimi võib sobida mitmele (kaitse: summa + aken + ainult soovitus); „matched” rida (uus makse +
+  ettemaks) siit ei avane — pangatehing tühistada Finantsides.
+- **Käsitsi väravad:** omanik ühendab → `firebase deploy --only functions:financeApi` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md` → saidi release.
+- **Lõpetamata:** 16 rida parandab raamatupidaja ise (kustutab 1200 käsikanded, „Seo arve/maksega”).
+- **Järgmine ohutu samm:** pärast deploy'd raamatupidajaga üks 1200 rida läbi teha ja kontrollida „Kuu kontroll” → Korras.
 ## 2026-12-20 — „Tunni tagasiside õpetajale”: järgmise hommiku tagasiside tunni õpetajale (agent/teacher-lesson-review)
 
 - **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/teacher-lesson-review`, draft-PR `main` vastu; ühendamata, deploy'ta.
