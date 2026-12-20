@@ -6,6 +6,10 @@
 - **Kontroll:** `npx vitest run src/features/worksheet-generator src/features/worksheet-studio` — 210 faili läbi (1 vahele), 3656 testi läbi, 0 viga; eslint `sorteerimata/` puhas; `review.mjs` (ekraan, telefon, A4) — leide pole, pildid vaadatud, PNG-d `printimiseks/sorteerimata/` (väljaspool repot).
 - **Piirangud:** avaldamata; ül 5 (algustäht) parandatav tekst on juhise real (hall kiri). Production'isse ei kirjutatud.
 - **Järgmine ohutu samm:** omanik ühendab PR-i ja käivitab `sorteerimata-publish.sh` (dry-run), siis `APPLY=1`.
+## 2026-12-20 — Grupitund kuni 8 õpilast
+
+- `MAX_GROUP_STUDENTS` 4 → 8 (`services/firebase/liveGroupRooms.js`) ja `firestore.rules` `validLiveGroupMembers` `memberUids.size() <= 8` (omaniku soov: Rollimängus 6+ mängijat). Reeglite suurus ei muutunud (ainult arv). Video külgveerg kerib (`.lg-side` overflow).
+- Järgmine samm: mitme brauseriga test 7 osalejaga (agent/rollimang-6).
 
 ## 2026-12-20 — Mõttekaardid Sorteerimatas (agent/moistekaardid, #1854 peale)
 

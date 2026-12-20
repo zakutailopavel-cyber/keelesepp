@@ -2339,7 +2339,7 @@ service cloud.firestore {
       function validLiveGroupMembers(data) {
         return data.memberUids is list
           && data.memberUids.size() >= 1
-          && data.memberUids.size() <= 4
+          && data.memberUids.size() <= 8
           && data.members is list
           && data.members.size() == data.memberUids.size();
       }
