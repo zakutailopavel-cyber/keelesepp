@@ -23,9 +23,9 @@
   haruga `StudentBoard.jsx`-is (teine piirkond).
 - **Lõpetamata:** T6 (lukk „Õpetaja kirjutab…”), T7–T10, S1–S12, P2 — järgmised PR-id auditi järgi.
 - **Järgmine ohutu samm:** omanik vaatab labori/preview'i läbi ja ühendab PR #1875; siis A2 eraldi PR-is (T6 lukk kõne kaudu).
-## 2026-12-21 — Salvestamine lepingu järgi + lühikesed kõnelõigud kuni 5 aastat (agent/keep-clips)
+## 2026-12-21 — Salvestamine lepingu järgi + lühikesed kõnelõigud kuni 5 aastat (agent/keep-clips, PR #1878)
 
-- **Main:** `899101e` (21.12.2026; #1869 „live chunks” on juba main'is). **Haru:** `agent/keep-clips`, draft-PR `main` vastu;
+- **Main:** `899101e` (21.12.2026; #1869 „live chunks” on juba main'is). **Haru:** `agent/keep-clips`, draft-PR #1878 `main` vastu;
   ühendamata, deploy'ta.
 - **Eesmärk (omanik 20.12.2026):** „в договоре всё прописано”, „Включай запись и долгое хранение” — salvestamine on
   teenuselepingus: kaart ilma vastuseta salvestatakse; lühikesed nimeta kõnelõigud säilitatakse kuni 5 aastat kõnetuvastuse
