@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Mic } from 'lucide-react';
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
 import { lessonMomentsService } from '../../services/firebase/lessonMoments.js';
 import LessonsCard from './TranscriptView.jsx';
 import { lessonTimeline } from './lessonTimeline.js';
 import LessonTrendCard from './LessonTrendCard.jsx';
-import { recordingState } from './consentModel.js';
 
 // Student card → „Areng”: the recorded lessons with their text. Recording is on by the contract; staff can mark
-// „Ei salvesta” in the student's form („Muuda” → „Tunde salvestatakse (leping)”), consentModel.js.
+// „Ei salvesta” in the student's form („Muuda”), consentModel.js; no notice here.
 export default function StudentRecordingsPanel({ student, user, isAdmin = false, service = lessonRecordingsService, boardService = studentBoardService, momentsService = lessonMomentsService }) {
   const [state, setState] = useState({ loading: true, error: '', items: [] });
   // „Hetk” marks from the room (a failed load only leaves them out)
@@ -34,7 +32,6 @@ export default function StudentRecordingsPanel({ student, user, isAdmin = false,
 
   return (
     <>
-      <p className="form-hint profile-wide"><Mic size={15} aria-hidden="true" /> {recordingState(student) === 'off' ? 'Ei salvesta: selle õpilase tunde ei salvestata. Muuda nupu „Muuda” all.' : 'Salvestatakse (leping). „Ei salvesta” saab märkida nupu „Muuda” all.'}</p>
       <LessonTrendCard lessons={lessons} className="profile-wide" />
       <div className="profile-wide"><LessonsCard rows={rows} studentName={student.name || ''} studentId={student.id} loading={state.loading} error={state.error} onReload={load} transcriberService={service} isAdmin={isAdmin} level={student.level || ''} /></div>
     </>

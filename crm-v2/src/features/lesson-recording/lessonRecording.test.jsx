@@ -28,7 +28,7 @@ afterEach(() => { delete globalThis.MediaRecorder; });
 describe('RoomRecorder', () => {
   it('does not record when the card says „Ei salvesta”', () => {
     render(<RoomRecorder invitation={invitation} user={user} streams={{}} consent={false} />);
-    expect(screen.getByText(/Ei salvesta: selle õpilase kaardil/)).toBeInTheDocument();
+    expect(screen.getByText(/Ei salvesta/)).toBeInTheDocument();
   });
 
   it('records teacher and student tracks and uploads them when stopped', async () => {
@@ -191,7 +191,7 @@ describe('StudentRecordingsPanel', () => {
     };
     const boardService = { subscribePages: vi.fn((_id, onChange) => { onChange([{ id: 'p-29', title: 'Tund 29.09.2026', createdAt: new Date('2026-09-29T10:05:00Z') }]); return vi.fn(); }) };
     render(<MemoryRouter><StudentRecordingsPanel student={{ id: 'st-1', recordingConsent: false }} user={user} service={service} boardService={boardService} /></MemoryRouter>);
-    expect(screen.getByText(/Ei salvesta: selle õpilase tunde ei salvestata/)).toBeInTheDocument();
+    expect(screen.queryByText(/salvesta/i)).toBeNull(); // no notice on the card (owner 2026-12-21)
     expect(screen.queryByRole('button', { name: 'Märgi nõusolek saadud' })).toBeNull();
     expect(await screen.findByRole('link', { name: /Tahvel/ })).toHaveAttribute('href', '/board/st-1?page=p-29');
     // „Areng tundide kaupa” above the lessons, from the same recordings
@@ -204,10 +204,11 @@ describe('StudentRecordingsPanel', () => {
     expect(screen.queryByText('Tere! Mis kell sa ärkad?')).toBeNull();
   });
 
-  it('shows „Salvestatakse (leping)” for a card without an answer', async () => {
+  it('shows no recording notice for a card without an answer', async () => {
     const service = { listForStudent: vi.fn().mockResolvedValue([]), setConsent: vi.fn() };
     render(<MemoryRouter><StudentRecordingsPanel student={{ id: 'st-1' }} user={user} service={service} boardService={{ subscribePages: vi.fn(() => vi.fn()) }} /></MemoryRouter>);
-    expect(screen.getByText(/Salvestatakse \(leping\)/)).toBeInTheDocument();
+    await waitFor(() => expect(service.listForStudent).toHaveBeenCalled());
+    expect(screen.queryByText(/leping|60 päeva|5 aastat|nõusolek/)).toBeNull();
   });
 
   it('says the text is on its way while the school computer has not transcribed it yet', async () => {

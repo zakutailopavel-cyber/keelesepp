@@ -40,22 +40,22 @@ describe('student form business options', () => {
     expect(screen.getByRole('option', { name: 'Jelena' })).toBeInTheDocument();
   });
 
-  it('records by the contract: a card without an answer is ticked, unticking means „Ei salvesta”', async () => {
+  it('records by the contract: „Ei salvesta” is off by default, ticking it stops recording', async () => {
     const onSubmit = vi.fn(async () => {});
     render(<StudentForm {...baseProps} showConsent student={{ id: 's1', name: 'Mari' }} onSubmit={onSubmit} />);
-    const box = screen.getByRole('checkbox', { name: /Tunde salvestatakse \(leping\)/ });
-    expect(box).toBeChecked();
-    expect(screen.getByText(/Lühikesed kõnelõigud ilma nimeta säilitatakse kuni 5 aastat/)).toBeInTheDocument();
+    const box = screen.getByRole('checkbox', { name: 'Ei salvesta' });
+    expect(box).not.toBeChecked();
+    expect(screen.queryByText(/leping|60 päeva|5 aastat/)).toBeNull();
     fireEvent.click(box);
     fireEvent.click(screen.getByRole('button', { name: 'Salvesta' }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ recordingConsent: false })));
   });
 
-  it('a card marked „Ei salvesta” stays unticked until staff tick it', async () => {
+  it('a card marked „Ei salvesta” shows it ticked; unticking records again', async () => {
     const onSubmit = vi.fn(async () => {});
     render(<StudentForm {...baseProps} showConsent student={{ id: 's1', name: 'Mari', recordingConsent: false }} onSubmit={onSubmit} />);
-    const box = screen.getByRole('checkbox', { name: /Tunde salvestatakse/ });
-    expect(box).not.toBeChecked();
+    const box = screen.getByRole('checkbox', { name: 'Ei salvesta' });
+    expect(box).toBeChecked();
     fireEvent.click(box);
     fireEvent.click(screen.getByRole('button', { name: 'Salvesta' }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ recordingConsent: true })));

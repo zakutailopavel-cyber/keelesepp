@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RETENTION_ET, RETENTION_RU, recordingAllowed, recordingState } from './consentModel.js';
+import { recordingAllowed, recordingState } from './consentModel.js';
 
 describe('recording by the service contract', () => {
   it('records a card without an answer; only an explicit false stops it', () => {
@@ -14,12 +14,5 @@ describe('recording by the service contract', () => {
     expect(recordingState({})).toBe('contract');
     expect(recordingState({ recordingConsent: true })).toBe('on');
     expect(recordingState({ recordingConsent: false })).toBe('off');
-  });
-
-  it('says how long audio and the short clips are kept (ET + RU)', () => {
-    expect(RETENTION_ET).toContain('Tunni heli kustutatakse 60 päeva pärast.');
-    expect(RETENTION_ET).toContain('kuni 5 aastat');
-    expect(RETENTION_RU).toContain('Звук урока удаляется через 60 дней.');
-    expect(RETENTION_RU).toContain('до 5 лет');
   });
 });

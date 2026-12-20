@@ -8,11 +8,13 @@ with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the 
 
 - **Since 2026-12-20 (owner: „в договоре всё прописано”, „Включай запись и долгое хранение”) recording is on by the
   service contract.** A card without an answer (`recordingConsent` unset/null) is recorded; only an explicit
-  `recordingConsent === false`, set by staff in the card form („Muuda” → untick „Tunde salvestatakse (leping)”) = „Ei
-  salvesta”, stops it: not recorded, nothing kept. One helper decides it everywhere:
+  `recordingConsent === false`, set by staff in the card form („Muuda” → tick „Ei salvesta”, off by default, no
+  explanatory text), stops it: not recorded, nothing kept. One helper decides it everywhere:
   `crm-v2/src/features/lesson-recording/consentModel.js` (`recordingAllowed`, `recordingState` on/contract/off) — used
-  by LiveRoom, LiveClassroomPage, ClassroomRecordButton, StudentRecordingsPanel („Salvestatakse (leping)” / „Ei
-  salvesta”), StudentForm. The one-time question `RecordingConsentPrompt` (/student, /parent; 2026-10-04) is **removed**.
+  by LiveRoom, LiveClassroomPage, ClassroomRecordButton, StudentForm. The one-time question `RecordingConsentPrompt`
+  (/student, /parent; 2026-10-04) is **removed**. Owner 2026-12-21: „лишних надписей на сайте не надо, всё и так в
+  договоре” — no consent/retention wording anywhere user-facing (card, guide); only the live „Tundi salvestatakse”
+  indicator in the room stays. The retention table below is internal.
   Saving the card form of an undecided card writes the contract's yes (`setConsent(true)`), so the stored value follows.
 - **Rules dependency (open):** `firestore.rules` `lessonRecordings` create still requires
   `studentDoc(studentId).get('recordingConsent', false) == true`. Until the rules treat an unset value as yes
@@ -27,7 +29,7 @@ with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the 
 
 ## Säilitamine (retention, 2026-12-20)
 
-User-facing wording (ET/RU, `consentModel.js` `RETENTION_ET` / `RETENTION_RU`, card form + guide):
+Internal only — not shown on the site (owner 2026-12-21; the service contract covers it). Wording agreed 2026-12-20:
 „Tunni heli kustutatakse 60 päeva pärast. Lühikesed kõnelõigud ilma nimeta säilitatakse kuni 5 aastat ja neid kasutatakse
 eesti keele õppija kõne tuvastamise parandamiseks.” / „Звук урока удаляется через 60 дней. Короткие отрывки речи без
 имени хранятся до 5 лет и используются для улучшения распознавания речи изучающих эстонский.”

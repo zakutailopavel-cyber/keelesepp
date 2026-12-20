@@ -83,7 +83,7 @@ export default function ClassroomRecordButton({ item, student, user, recorder = 
       {meetSupported ? <Button className="crec__start crec__start--meet" loading={busy} disabled={!consent} onClick={startMeet}><span className="crec__dot is-idle" aria-hidden="true" /> Salvesta Meet-tund</Button> : null}
       {state.doneOccurrenceId && state.doneOccurrenceId === item.occurrenceId
         ? <p className="crec__done"><Check size={15} aria-hidden="true" /> Salvestatud. Tekst tuleb õpilase kaardile (Õppetöö → Tunnid), kui kooli Mac on selle teinud.</p>
-        : <p className="crec__hint">{consent ? <><Mic size={14} aria-hidden="true" /> Klassis: selle seadme mikrofon.{meetSupported ? ' Meet: sinu mikrofon + Meeti vahelehe heli — vali Chrome’i aknas Meeti vaheleht ja märgi „Jaga ka vahelehe heli”.' : ''} Õpilane ei pea midagi tegema.</> : 'Selle õpilase tunde ei salvestata (kaardil „Ei salvesta”). Muuda seda õpilase kaardil nupu „Muuda” all.'}</p>}
+        : <p className="crec__hint">{consent ? <><Mic size={14} aria-hidden="true" /> Klassis: selle seadme mikrofon.{meetSupported ? ' Meet: sinu mikrofon + Meeti vahelehe heli — vali Chrome’i aknas Meeti vaheleht ja märgi „Jaga ka vahelehe heli”.' : ''} Õpilane ei pea midagi tegema.</> : 'Ei salvesta.'}</p>}
       {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
     </section>
   );
