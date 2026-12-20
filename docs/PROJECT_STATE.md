@@ -1,3 +1,29 @@
+## 2026-12-21 — Tahvel: mitme objekti valik, joondamine, grupi suurus, kontekstimenüü (agent/board-selection)
+
+- **Main:** `899101e` (21.12.2026, #1875 ühendatud). **Haru:** `agent/board-selection`, draft-PR `main` vastu; ühendamata,
+  deploy'ta. Tahvli auditi (`printimiseks/tahvel-audit/AUDIT.md`) samm A3 + P2. `firestore.rules`, `storage.rules`,
+  `functions/` puutumata, uusi välju pole.
+- **Tehtud:** Cmd/Ctrl+A valib kõik (ainult kui klahv on tahvli oma), Esc tühistab; nooled nihutavad 1 / Shift 10
+  ühikut, seeria salvestub korraga; Alt-lohistamine teeb koopia; 2+ valitud: 8 käepidet raamil (proportsionaalne
+  skaleerimine, Shift hoiab proportsiooni, tekstil kasvab kiri), joondus (6) ja jaotus (3+) valiku tööriistaribal;
+  paremklõps → menüü Kopeeri / Kleebi (kursori kohale) / Dubleeri / Kustuta / Vali kõik. Tühi ristkülik/ellips on
+  valitav seest (ainult „Vali ja täida”, mitte töölehe lehel), peenike joon ~12 px ulatusest; puutel suuremad käepidemed.
+  Liigutamine ei muuda enam kihtide järjekorda (seansis). Lohistamine ei joonista tahvlit ümber (CSS-muutujad).
+  Kõik sammud on üks „Võta tagasi” samm. Valiku riba nupp „Kopeeri” (tegelikult dubleeris) → „Dubleeri”.
+- **Failid:** `crm-v2/src/features/board/{selection.js (uus), selection.test.js (uus), boardSelection.ui.test.jsx (uus),
+  StudentBoard.jsx, board.css}`, `ARCHITECTURE.md` (Live Classroom → „Board selection”), see kirje.
+- **Kontroll:** `npx vitest run src/features/board src/features/live-classroom` — 78 faili, 635/635 läbi; grammar-rules
+  tahvli testid 18/18; `npx eslint src --quiet` 0 viga; `npm run build` OK. Labor (Playwright, `sheet-lab.html?room=1&board=1`):
+  klõps tühja ristküliku sisse valib, ellips valitav 81 % ulatuses (enne 7 %), Cmd+A → 8 käepidet, grupi liigutamine
+  hoiab järjekorra, nooled/joondus/grupi suurus + 3× undo taastab, menüü + Dubleeri, Alt-koopia. Jõudlus
+  (`zz_tahvel7b.mjs`, 150 objekti, CPU×4): grupi lohistamise kaader p95 42 → 10 ms; trükkimine p95 ~10 ms (muutuseta).
+  Pilt: `printimiseks/tahvel-audit/built-selection.png` (+ `built-selection-resized.png`, `built-context-menu.png`).
+- **Piirangud / riskid:** kihtide järjekord püsib ainult avatud seansis (uuesti laadimisel jälle `updatedAt` järgi; kaks
+  eri ajal avanud inimest võivad näha kattuvaid osi eri järjekorras). „Too ette / Saada taha”, pööramine, rühmitamine
+  vajavad välja `z` jm reeglites (reeglid mahupiiril) — eraldi PR + deploy omaniku loaga. Alt-lohistamisel näeb teine pool
+  koopiat alles pärast salvestust. Päris Firestore'i ja iPadiga EI proovitud.
+- **Lõpetamata:** S6 (pööramine), S7 püsiv `z`, S9 süsteemne lõikelaud, S10, S11 (joondusjooned), lukustus menüüs; T6–T10.
+- **Järgmine ohutu samm:** omanik vaatab labori läbi ja ühendab PR-i; siis reeglite PR (ruumi vabastamine + `z`).
 ## 2026-12-20 — Tahvel: tekst avaneb kohe, kiirklahvid ei võta tähti (agent/board-text-instant, PR #1875)
 
 - **Main:** `541aa66` (20.12.2026). **Haru:** `agent/board-text-instant`, draft-PR #1875 `main` vastu; ühendamata, deploy'ta.
