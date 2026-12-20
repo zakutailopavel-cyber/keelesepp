@@ -143,11 +143,23 @@ Kood: `ped/module06.js`, tunnid `ped/m06/ped036.js` … `ped042.js`.
 | ped-041 | Kirjalik tagasiside ja vigade analüüs (Hyland & Hyland, fokuseeritud vs kõikehõlmav, otsene vs kaudne, Ferris & Roberts, Chandler, Ellis 2010 kaasatus, Han & Hyland, Storch & Wigglesworth, Carless & Boud, sihthüpotees, Lennon, pinnastrateegia, Vann jt, kohustuslikud kontekstid, rühma veaprofiil, Butler 1988, vigade päevik, AWE) |
 | ped-042 | Mooduli 6 eksam (juhtum: B1-kursus „Eesti keel tööl”; test 57 punkti; essee oma kursuse kavandamisest ja tagasisidesüsteemist) |
 
-### Moodul 7. Ealine pedagoogika ja kaasav haridus
+### Moodul 7. Ealine pedagoogika ja kaasav haridus (valmis)
 
-**Õpiväljund:** kohandab õpetamist õppija vanuse, vajaduste ja eripära järgi. B.3.2. Tunnid: 1) laste keeleõpe;
-2) noorukid ja koolikontekst; 3) täiskasvanuõpe (andragoogika); 4) kaasav haridus ja hariduslikud erivajadused;
-5) andekus ja diferentseerimine; 6) mitmekultuuriline klass ja uussisserändajad. Eksam ped-049.
+**Õpiväljund:** kohandab õpetamist õppija vanuse, vajaduste ja eripära järgi. B.3.2.
+
+| ID | Teema |
+|---|---|
+| ped-043 | Laste keeleõpe (Cameron, Pinter, Piaget, Woodi, Bruneri ja Rossi toestamise kuus funktsiooni, Bruneri formaadid ja LASS, varajane algus: Nikolov & Mihaljević Djigunović, Muñoz, Larson-Hall 2008, Jaekel jt 2017, ELLiE; valemkeel Wray, TPR Asher, lood Ellis & Brewster, kirjaoskus teises keeles, Geva, kujundav hindamine vaatlusega, alusharidusseadus 2024 ja alushariduse riiklik õppekava 2025, ainekava 3. klass A2) |
+| ped-044 | Noorukid ja koolikontekst (Erikson, Steinberg, Blakemore & Mills, Somerville, Yeager jt, neuromüüdid Howard-Jones, Horwitz jt, Dewaele & MacIntyre, Eccles jt arengu ja keskkonna sobivus, Lamb, Dörnyei & Ushioda, Dörnyei & Murphey, Johnson & Johnson, hindamine noorukitel, kehtivad sihttasemed 6. kl B1 / 9. kl B2 / gümnaasium C1, PRÕK § 23 lg 1¹, PGS §-d 100¹⁵–100¹⁶) |
+| ped-045 | Täiskasvanuõpe (Kapp, Lindeman, Knowlesi kuus eeldust, Merriam ja Brookfieldi kriitika, Kolbi tsükkel, Mezirow, Horn & Cattell, Norton, Bigelow & Tarone, Tarone jt 2009, keeleseadus §-d 23–24, täiskasvanute koolituse seadus, Eesti keele maja, Zimmermani eneseregulatsioon) |
+| ped-046 | Kaasav haridus ja HEV (Salamanca, ÜRO konventsioon art 24, Ainscow jt, kaasamise indeks, ICF, PGS §-d 6, 18, 37, 46–49 kehtiv redaktsioon: üldine / tõhustatud / eritugi, kooliväline nõustamismeeskond, UDL CAST, düsleksia Lyon jt, Sparks & Ganschow, Kormos, Cummins 1984, Geva, RTI Fuchs & Fuchs, meeskonnatöö, Ruijs & Peetsma) |
+| ped-047 | Andekus ja diferentseerimine (Renzulli, Gagné DMGT, Subotnik jt, Gardner ja Waterhouse'i kriitika, Carroll, Skehan, 2e, sotsiaal-emotsionaalsed vajadused, PGS § 37 lg 4, PRÕK §-d 5 ja 16, GRÕK § 13, Tomlinson, Deunk jt 2018, Steenbergen-Hu jt 2016, astmelised ülesanded, Reis & Renzulli tihendamine, Hess) |
+| ped-048 | Mitmekultuuriline klass ja uussisserändajad (Banksi viis mõõdet, Berry, Ladson-Billings, Gay, Moll jt, Hofstede ja McSweeney, Byram, Allport, Pettigrew & Tropp, Collier, Hakuta jt, DeCapua & Marshall, Fazel jt, SIOP, PRÕK §-d 17 ja 23 lg 5, PGS § 21 lg 2) |
+| ped-049 | Mooduli 7 eksam (juhtum: 7. klassi rühm ja õhtune täiskasvanute kursus, test 57 punkti, essee oma õppijarühma mitmekesisusest) |
+
+Märkus: põhikooli- ja gümnaasiumiseaduse HEV-sätted muutusid 01.09.2025 (HEV-õpilane on see, kellele rakendatakse tõhustatud
+tuge või erituge, § 46 lg 6; andekus on § 37 lg 4 all, mitte HEV); ainekava sihttasemed on kehtivas redaktsioonis kõrgemad
+kui 2011. aastal (9. kl eakohane B2, gümnaasium C1). Kontrollitud Riigi Teatajast 20.12.2026.
 
 ### Moodul 8. Digivahendid, LAK-õpe ja keelekümblus
 
