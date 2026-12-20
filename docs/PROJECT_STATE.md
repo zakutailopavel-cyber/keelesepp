@@ -1,3 +1,11 @@
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 9 (agent/ped-m09)
+
+- **Main:** `b897909` (20.12.2026), ühendatud harusse enne PR-i. **Haru:** `agent/ped-m09`, PR `main` vastu (vt GitHub).
+- **Tehtud:** moodul 9 „Eesti haridussüsteem, õigus ja eetika”: `ped/module09.js`, `ped/m09/ped057–ped063.js` (6 tundi: loeng 2500–3000 sõna, 9 hinnatavat ülesannet, 2-nädalane praktika; eksam ped-063: juhtum, test 57 punkti, essee rubriigiga); `courseModules.ped.js` (moodulid 1–7 ja 9 numbri järjekorras); `docs/PEDAGOOGIKA_KURSUS.md` (moodul 9 valmis, tabel). Moodulis 5 `ped/m05/ped031.js` ja moodulis 7 `ped/m07/ped044.js` täpsustus: ainekava siht (9. kl B2) vs lõpetamise nõue (B1) ja HTM 2026. a eelnõu.
+- **Allikad:** õigusaktid kontrollitud Riigi Teatajas 20.12.2026 (kehtiv redaktsioon): PS, HaS (õppimiskohustus § 10¹–10³), PGS (sh § 20¹, § 36, § 55, § 74¹, § 75 lg 2¹–2², § 100¹⁵–100¹⁸), PRÕK ja GRÕK koos lisaga 1 (RT I, 08.03.2023, 1), KeeleS, VV määrus nr 84 (RT I, 20.06.2025, 16), karjääriastmete määrus nr 26 (RT I, 26.05.2026, 14), LasteKS, IKS, TäKS; harno.ee põhikooli lõpueksamid (e-eksam 2027), hm.ee uudis (2026 nov) B1/B2 lävendite eelnõust; Eesti õpetaja eetikakoodeks 2026.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2253 testi läbi, 13 vahele, 0 viga; eslint muudetud failid puhtad; `tools/v7-review/review.mjs ped-062` (Teooria + Harjutused) → `printimiseks/pedagoogika/m09/`, robot leide ei leidnud, pildid vaadatud.
+- **Piirangud:** sisu ei ole keeletoimetaja ega jurist üle vaadanud; HTM-i 2026. a õppekava muudatus (B1 kuni 2032, lävendid 40/70 %) ei ole veel Riigi Teatajas — enne avaldamist kontrolli uuesti. Moodulis 7 (`ped/m07/ped044.js`, ühendatud main-i) asendati kontrollimata väide „varasemates redaktsioonides oodati põhikooli lõpus B1-taset” viitega lisa 1 2023. a redaktsioonile ja lisati märge, et lõpetamiseks piisab B1-st. Avaldamata.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ped-057…ped-063.
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 8 „Digivahendid, LAK-õpe ja keelekümblus” (agent/ped-m08)
 
 - **Main:** `f3feacb` (20.12.2026, sisaldab mooduleid 1–7) liidetud. **Haru:** `agent/ped-m08`, PR baasiga `main` (vt GitHub).
