@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ClipboardPlus, MoreHorizontal } from 'lucide-react';
 import { homeworkService as defaultHomework } from '../../services/firebase/homework.js';
 import { localDate } from '../../utils/localDate.js';
@@ -111,14 +111,16 @@ export function TalkCard({ talk, today }) {
 
 /**
  * Kiht 1 „Tund” in the teacher's side panel (under the live text card that TeacherSidePanel puts on top): „Praegu”,
- * „Abiline” and the talk share. `onMore(tab)` opens a tool of Kiht 2; `onEnd` opens Kiht 3.
+ * „Abiline”, `goals` („Tunni eesmärgid” of the sheet on the board, LessonGoalsCard — no longer under the sheet) and the
+ * talk share. `onMore(tab)` opens a tool of Kiht 2; `onEnd` opens Kiht 3.
  */
-export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, listening, invitation, user, homework, onMore, onEnd }) {
+export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, listening, invitation, user, homework, goals = null, onMore, onEnd }) {
   const same = Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps);
   const now = useMemo(() => nowStep(planState.plan, planState.clock, same ? teacherPlan.details : {}), [planState.plan, planState.clock, same, teacherPlan]);
   return <div className="ll-layer">
     <NowCard planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} onMore={onMore} onEnd={onEnd} />
     <AssistantCard invitation={invitation} user={user} today={today} now={now} errors={same ? teacherPlan.errors : []} talk={talk} listening={listening} onMore={onMore} {...(homework ? { homework } : {})} />
+    {goals ? <Suspense fallback={null}>{goals}</Suspense> : null}
     <TalkCard talk={talk} today={today} />
     <button type="button" className="ll-more" onClick={() => onMore?.('')}><MoreHorizontal size={16} aria-hidden="true" /> Sõnad, vead, plaan, kodutöö, eesmärgid</button>
   </div>;

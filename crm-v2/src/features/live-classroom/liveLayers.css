@@ -90,3 +90,14 @@
   .vw-panel--columns > .vw-col:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) { .vw-panel--columns { grid-template-columns: minmax(0, 1fr); } }
+/* „Tunni eesmärgid” (LessonGoalsCard.jsx, mockup 2026-12-20): the sheet's goals with progress, in the panel instead of
+   under the sheet; brand blue / black / white */
+.ll-goals__sheet { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.ll-goals__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.ll-goals__list li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px dashed var(--border); font-size: .84rem; line-height: 1.3; }
+.ll-goals__list li:first-child { border-top: 0; }
+.ll-goals__list i { width: 8px; height: 8px; border-radius: 50%; background: #d0d5dd; }
+.ll-goals__list li.is-part i { background: linear-gradient(90deg, #3859ff 50%, #d0d5dd 50%); }
+.ll-goals__list li.is-done i { background: #3859ff; }
+.ll-goals__list b { font-variant-numeric: tabular-nums; font-size: .82rem; }
+.ll-goals__list span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }

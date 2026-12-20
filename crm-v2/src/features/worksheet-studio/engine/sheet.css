@@ -1417,3 +1417,17 @@ button.ws-pt { cursor: pointer; }
 .ws-root.is-flow .ws-scheme__pic { grid-area: pic; }
 .ws-root.is-flow .ws-scheme__text { grid-area: text; align-self: start; }
 @media print { .ws-scheme { cursor: default; } .ws-scheme__zoom, .ws-scheme__text em { display: none; } }
+
+/* ── The live lesson sheet (engine/liveSheet.js, owner OK on the mockup 2026-12-20) ──────────────────────────────────
+   Sheet.jsx `live` in the lesson room only: one continuous page (no footer, page head, breaks or empty A4 bottom), no
+   logo; the learner's „Ma saan aru …” stays one short line. Print / PDF / homework never get .is-live. */
+.ws-root.is-live .ws-page.is-continuous { height: auto; min-height: 0; overflow: visible; }
+.ws-root.is-live:not(.theme-selge) .ws-hdr { grid-template-columns: minmax(0, 1fr) auto; }
+.ws-root.is-live-student .ws-cando { min-width: 0; }
+.ws-root.is-live-student .ws-cando span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* a rule with its scheme on a narrow screen (the teacher's phone, LEIUD 2.6): the scheme under the text, never a ~70 px
+   column of text beside it */
+.ws-narrow .ws-notice.has-scheme { grid-template-columns: minmax(0, 1fr); gap: 2mm; }
+.ws-narrow .ws-root:not(.is-flow) .ws-scheme { width: min(100%, 60mm); }
+/* the teacher's copy keeps the row's height (same place as the learner's sheet under the board's drawings) */
+.ws-root.is-live-teacher .ws-cando { visibility: hidden; }

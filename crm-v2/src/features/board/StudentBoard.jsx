@@ -978,8 +978,9 @@ export default function StudentBoard({
     return () => { globalThis.removeEventListener?.('keydown', down); globalThis.removeEventListener?.('keyup', up); };
   }, []);
 
+  // no preventDefault here: React's wheel listener is passive (the console warned on every wheel, 2026-12-20); the native
+  // non-passive listener of the stage below already stops the page from scrolling / zooming
   const wheel = (event) => {
-    event.preventDefault?.();
     moveView((current) => wheelView(current, event, local(event)));
   };
   // A trackpad pinch arrives as a wheel event with ctrlKey. React's wheel listener is passive, so its preventDefault
