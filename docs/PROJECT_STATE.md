@@ -1,3 +1,27 @@
+## 2026-12-20 — firestore.rules kokku: 255 981 B → 218 438 B, käitumine sama (agent/rules-compact, PR #1877)
+
+- **Main:** `89a5abd` (21.12.2026; firestore.rules sama mis `51c7fa0`). **Haru:** `agent/rules-compact`, draft-PR #1877 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omaniku „да” 20.12.2026):** kompileeritud reeglid olid 255 981 B 256 000 B piirist (19 B vaba) — ükski uus
+  väli/kollektsioon (tahvli pööre/z-järjekord/grupp, `lessonMoments` lisaväljad) ei mahtunud.
+- **Tehtud:** üks mehaaniline muudatus: kaks ülataseme abifunktsiooni `nd()` = `request.resource.data` ja `od()` =
+  `resource.data`; kõik 1 258 kasutust (970 + 288) asendatud (kommentaariread puutumata). Mõõdetud: iga `request.resource.data`
+  ~33 B, `resource.data` ~18 B kallim kui abifunktsiooni kutse. Tulemus **218 438 B, vaba 37 562 B**; allikas 214 628 →
+  196 021 B. Surnud reegleid EI kustutatud: `liveLessonInvitations` create/update on klientides kasutusel
+  (`services/firebase/liveLessonInvitations.js` create/respond/cancel/close).
+- **Samaväärsuse tõestus:** tagasiasendus `nd()`→`request.resource.data`, `od()`→`resource.data` + abiploki eemaldus annab
+  vana faili baithaaval (enne polnud failis `nd`/`od` nimesid).
+- **Failid:** `firestore.rules`, uus `functions/firestore-rules-shorthand.test.js` (valvur: uus väljakirjutatud
+  `request.resource.data`/`resource.data` kukutab `npm test --prefix functions`), `docs/DEPLOY_LEDGER.md` („Firestore rules
+  size”: mõõtmine, mis maksab baite), see kirje. Andmeskeem, avalikud lepingud ja ligipääsud EI muutunud.
+- **Kontroll:** kogu CI emulaatorikomplekt (`financial-core-emulator.yml` käsk, Java 21, kohalikult) enne 275/275, pärast
+  275/275, samad testinimed; `node --test functions/firestore-rules-shorthand.test.js` 3/3; `tools/deploy-status` testid
+  10/10; deviceCheck-testi regex leiab nimekirja endiselt. Suurus: rules-size-probe-c1939a Rules API kaudu (vt ledger).
+- **Riskid:** iga kasutus on üks funktsioonikutse rohkem (sügavus +1, avaldiste arv veidi suurem); emulaator piiride
+  vigu ei näidanud. `tools/rules-compile-probe/probe.sh --size` (700/800 täidist) ületab nüüd allika 256 KB piiri.
+- **Käsitsi väravad:** omanik ühendab → `firebase deploy --only firestore:rules` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md` → release.
+- **Lõpetamata:** järgmised võimalikud säästud (mitte vajalik): `hasAll` sama nimekirjaga → `keys().size() == N`.
+- **Järgmine ohutu samm:** pärast deploy'd `node tools/deploy-status/deploy-status.mjs` → Firestore rules „same”.
 ## 2026-12-20 — Kursuse koostaja: „Uus kursus” veebis (agent/course-builder)
 
 - **Main:** `d542f05` (20.12.2026). **Haru:** `agent/course-builder`, draft-PR `main` vastu (vt GitHub), ühendamata, deploy'ta.
