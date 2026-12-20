@@ -1,6 +1,6 @@
 ## 2026-12-20 — Rollimäng 7 brauseris: õpetaja + 6 õpilast (agent/rollimang-6)
 
-- **Main:** `4450c74` (20.12.2026, sisaldab #1857 „kuni 8”). **Haru:** `agent/rollimang-6`, PR `main` vastu. **⚠ Vajab reeglite deploy'd** (`livePolls` `participantUids.size() <= 8`, oli 4).
+- **Main:** `4450c74` (20.12.2026, sisaldab #1857 „kuni 8”). **Haru:** `agent/rollimang-6`, PR #1859 (`main` vastu, ühendamata). **⚠ Vajab reeglite deploy'd** (`livePolls` `participantUids.size() <= 8`, oli 4).
 - **Tehtud:** uus e2e `e2e/tests/rollimang-group.spec.cjs`: üks Chromium, 7 konteksti (õpetaja + 6, kaks telefonis), emulaatorid; 6-liikmeline grupitund, kõne 7-ga, Kiirküsimus 6-le, terve Maffia ja terve Punker, faaside sünkroon kõigil 6-l, taimer, „Näita reegleid kõigile”, märkmed kõigile, saladus REST-iga (teise roll/kaardid/võti/käik 403). 35 pilti `printimiseks/rollimang-test/` (väljaspool repot). Käivitamine: `docs/ROLLIMANG.md` § „Mitme brauseri test”.
 - **Leitud ja parandatud vead:**
   1. Kiirküsimus 5–8 õpilasega: reegel lubas `participantUids` ≤ 4 → küsimust ei saanud saata (`firestore.rules`, ainult number; emulaatoritest `live-polls-emulator.integration.js` 6 liikmega).
