@@ -1,6 +1,6 @@
-import { ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { ArrowLeft, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { Suspense } from 'react';
-import { PANEL_TABS } from './teacherPanelState.js';
+import { LESSON_LAYER, PANEL_TABS } from './teacherPanelState.js';
 import { LoadingState } from '../../components/ui/index.js';
 import RoomPartBoundary from './RoomPartBoundary.jsx';
 import './teacherSidePanel.css';
@@ -13,11 +13,16 @@ import './teacherSidePanel.css';
  * `panel` from useTeacherPanel; `tabs` { words, rules, plan, homework }: the content of each tab (a node; the plan is
  * always mounted — the board's sheet puts its teacher page into it); `badges` { tabId: number } on folded / other tabs.
  * `top`: a card above the tabs that stays visible on every tab („Õpilane räägib · otse”, 2026-12-20); null = none.
+ * `lesson`: Kiht 1 „Tund” of the layered room (LessonLayer.jsx, owner OK on the mockup 2026-12-20). With it the panel
+ * opens on Kiht 1 (the `top` card + `lesson`); the tabs are Kiht 2 („⋯ Rohkem”) behind „← Tund”.
  */
-export default function TeacherSidePanel({ panel, tabs, badges = {}, top = null }) {
+export default function TeacherSidePanel({ panel, tabs, badges = {}, top = null, lesson = null }) {
   // a tab without content (null — „Praegu” in a lesson without a minute plan) is not shown; its saved choice → „Plaan”
   const shown = PANEL_TABS.filter(({ id }) => tabs[id] != null);
-  const current = shown.some(({ id }) => id === panel.tab) ? panel.tab : 'plan';
+  const layered = lesson != null;
+  const inTabs = shown.some(({ id }) => id === panel.tab);
+  const current = inTabs ? panel.tab : layered ? LESSON_LAYER : 'plan';
+  const onLesson = current === LESSON_LAYER;
   const count = Object.values(badges).reduce((sum, value) => sum + (value || 0), 0);
   // folded, the panel stays mounted (hidden): the open sheet keeps its teacher page in „Plaan”, not under the sheet
   return <>
@@ -27,7 +32,12 @@ export default function TeacherSidePanel({ panel, tabs, badges = {}, top = null 
       {count ? <span className="sr-only">{count} uut</span> : null}
     </button> : null}
     <aside className="lr-tpanel" aria-label="Õpetaja paneel" hidden={!panel.open}>
-      <header className="lr-tpanel__head">
+      {layered && onLesson ? <header className="lr-tpanel__head lr-tpanel__head--lesson">
+        <h2 className="lr-tpanel__title">Tund</h2>
+        <button type="button" className="lr-tpanel__more" onClick={() => panel.show(shown[0]?.id || 'plan')}>⋯ Rohkem</button>
+        <button type="button" className="lr-icon lr-tpanel__fold" aria-label="Peida õpetaja paneel" title="Peida paneel — tööleht saab rohkem ruumi" onClick={panel.fold}><ChevronsRight size={18} aria-hidden="true" /></button>
+      </header> : <header className="lr-tpanel__head">
+        {layered ? <button type="button" className="lr-icon lr-tpanel__back" aria-label="Tagasi: Tund" title="Tagasi tunni vaatesse" onClick={() => panel.show(LESSON_LAYER)}><ArrowLeft size={18} aria-hidden="true" /></button> : null}
         <div className="lr-tpanel__tabs" role="tablist" aria-label="Õpetaja paneel">
           {shown.map(({ id, label }) => <button key={id} type="button" role="tab" id={`lr-tpanel-tab-${id}`} aria-selected={current === id} aria-controls={`lr-tpanel-${id}`}
             className={current === id ? 'is-active' : ''} onClick={() => panel.show(id)}>
@@ -35,8 +45,12 @@ export default function TeacherSidePanel({ panel, tabs, badges = {}, top = null 
           </button>)}
         </div>
         <button type="button" className="lr-icon lr-tpanel__fold" aria-label="Peida õpetaja paneel" title="Peida paneel — tööleht saab rohkem ruumi" onClick={panel.fold}><ChevronsRight size={18} aria-hidden="true" /></button>
-      </header>
-      {top ? <div className="lr-tpanel__live"><RoomPartBoundary label="Otse teksti"><Suspense fallback={null}>{top}</Suspense></RoomPartBoundary></div> : null}
+      </header>}
+      {/* the live text stays mounted on every layer (it keeps its lines); in the layered room it is seen only on Kiht 1 */}
+      {top ? <div className="lr-tpanel__live" hidden={layered && !onLesson}><RoomPartBoundary label="Otse teksti"><Suspense fallback={null}>{top}</Suspense></RoomPartBoundary></div> : null}
+      {layered ? <div className="lr-tpanel__body lr-tpanel__lesson" role="region" aria-label="Tund praegu" hidden={!onLesson}>
+        <RoomPartBoundary label="Tunni vaadet"><Suspense fallback={<LoadingState label="Laen…" />}>{lesson}</Suspense></RoomPartBoundary>
+      </div> : null}
       {shown.map(({ id, label }) => {
         const active = current === id;
         // the plan stays mounted (the sheet's teacher page is portalled into it); the others only while shown
