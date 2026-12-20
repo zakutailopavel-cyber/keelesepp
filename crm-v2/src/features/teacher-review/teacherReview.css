@@ -1,0 +1,72 @@
+/* „Tunni tagasiside õpetajale” (owner 2026-12-20, mockup printimiseks/opetaja-kokkuvote-makett) */
+.tlr-dot { display: inline-block; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--gray-300, #cbd5e1); }
+.tlr-dot--green { background: #16a34a; }
+.tlr-dot--yellow { background: #f59e0b; }
+.tlr-dot--red { background: #dc2626; }
+.tlr-lock { margin: 8px 0 0; padding: 6px 10px; border-radius: var(--radius-md); background: var(--green-soft); color: var(--green-text); font-size: .8rem; }
+
+/* the home card: one line per lesson */
+.tlr-home { margin: 0 0 16px; padding: 16px 18px; }
+.tlr-home__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tlr-home__item { display: block; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); color: inherit; text-decoration: none; }
+.tlr-home__item:hover { background: var(--surface-alt); }
+.tlr-home__item b { display: flex; align-items: center; gap: 7px; font-size: .92rem; }
+.tlr-home__item small { display: block; margin-top: 2px; padding-left: 16px; color: var(--muted); font-size: .8rem; }
+.tlr-home__new { margin-left: auto; padding: 1px 7px; border-radius: var(--radius-pill); background: var(--green-soft); color: var(--green-text); font-size: .7rem; font-weight: 700; }
+.tlr-home__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: center; margin-top: 8px; }
+.tlr-home__foot .tlr-lock { margin: 0; }
+.tlr-home__foot a { font-size: .82rem; font-weight: 600; text-decoration: none; }
+
+/* the review page */
+.tlr-page { max-width: 980px; }
+.tlr-review { padding: 20px 22px; }
+.tlr-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.tlr-top h1 { margin: 0; font: 800 1.45rem/1.2 Manrope, sans-serif; letter-spacing: -.02em; }
+.tlr-top p { margin: 3px 0 0; color: var(--muted); font-size: .85rem; }
+.tlr-pill { flex: 0 0 auto; padding: 5px 10px; border-radius: var(--radius-pill); background: var(--green-soft); color: var(--green-text); font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.tlr-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tlr-stat { padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.tlr-stat b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.tlr-stat span { color: var(--muted); font-size: .8rem; }
+.tlr-stat--warn b { color: #dc2626; }
+.tlr-stat--ok b { color: #16a34a; }
+.tlr-legend { color: var(--muted); font-size: .78rem; }
+.tlr-bar { display: flex; height: 10px; margin: 6px 0 4px; overflow: hidden; border-radius: 9px; background: var(--gray-100, #f1f5f9); }
+.tlr-bar i { display: block; height: 10px; }
+.tlr-bar .is-target { background: var(--green); }
+.tlr-bar .is-other { background: #cbd5e1; }
+.tlr-bar .is-quiet { background: transparent; }
+.tlr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.tlr-sec h2 { margin: 0 0 8px; font-size: 1rem; }
+.tlr-sec ul { margin: 0; padding: 0; list-style: none; }
+.tlr-sec li { margin-bottom: 8px; padding: 7px 10px; border-left: 3px solid #16a34a; border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--surface-alt); font-size: .9rem; line-height: 1.45; }
+.tlr-sec--fix li { border-color: #f59e0b; }
+.tlr-time { margin-right: 6px; color: var(--green-text); font-size: .78rem; font-weight: 700; }
+.tlr-play { margin-left: 6px; padding: 1px 8px; border: 1px solid #93c5fd; border-radius: var(--radius-sm); background: transparent; color: var(--green-text); font-size: .78rem; cursor: pointer; }
+.tlr-play[aria-pressed='true'] { background: var(--green-soft); }
+.tlr-next { margin-top: 16px; padding: 12px 14px; border: 2px solid var(--green); border-radius: var(--radius-lg); font-size: .9rem; line-height: 1.5; }
+.tlr-next b { color: var(--green-text); }
+.tlr-next ul { margin: 4px 0 0; padding-left: 18px; }
+.tlr-foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.tlr-answer { margin-top: 12px; }
+.tlr-answer textarea { width: 100%; min-height: 80px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); font: inherit; }
+.tlr-answer__row { display: flex; gap: 8px; margin-top: 8px; }
+.tlr-status { margin: 12px 0 0; color: var(--muted); font-size: .85rem; }
+.tlr-transcript { margin-top: 18px; }
+
+/* the owner's / teacher's list */
+.tlr-list { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.tlr-list th, .tlr-list td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.tlr-list th { color: var(--muted); font-size: .78rem; font-weight: 600; }
+.tlr-list a { color: inherit; font-weight: 700; text-decoration: none; }
+.tlr-list a:hover { text-decoration: underline; }
+.tlr-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--gray-100, #f1f5f9); color: var(--gray-600, #475569); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.tlr-badge--read { background: var(--success-soft); color: var(--success-text); }
+.tlr-badge--disagree { background: var(--warning-soft); color: var(--warning-text); }
+.tlr-why { display: block; margin-top: 3px; color: var(--muted); font-size: .8rem; }
+
+@media (max-width: 720px) {
+  .tlr-cols { grid-template-columns: 1fr; }
+  .tlr-top { flex-direction: column; }
+  .tlr-list th:nth-child(5), .tlr-list td:nth-child(5) { display: none; }
+}

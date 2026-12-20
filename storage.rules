@@ -155,16 +155,51 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/lessonRecordings/$(recordingId)).data;
     }
 
+    // „Tunni tagasiside õpetajale” (owner 2026-12-20, docs/TEACHER_LESSON_REVIEW.md): the review of a lesson and the
+    // teacher's answer to it are read only by the lesson's teacher and the owner — not by other admins or staff
+    function teacherReviewFile(fileName) {
+      return fileName in ['teacher-review.json', 'teacher-review-response.json'];
+    }
+
     match /lessonRecordings/{recordingId}/{fileName} {
-      allow read: if superAdmin() || role() == 'admin'
-        || (staff() && firestore.exists(/databases/(default)/documents/lessonRecordings/$(recordingId)) && recordingDoc(recordingId).teacherUid == request.auth.uid);
-      allow write: if staff()
+      allow read: if !teacherReviewFile(fileName) && (superAdmin() || role() == 'admin'
+        || (staff() && firestore.exists(/databases/(default)/documents/lessonRecordings/$(recordingId)) && recordingDoc(recordingId).teacherUid == request.auth.uid));
+      allow write: if !teacherReviewFile(fileName) && staff()
         && firestore.exists(/databases/(default)/documents/lessonRecordings/$(recordingId))
         && recordingDoc(recordingId).teacherUid == request.auth.uid
         && recordingDoc(recordingId).status == 'recording'
         && request.resource != null
         && request.resource.size < 20 * 1024 * 1024
         && request.resource.contentType.matches('^audio/.*$');
+    }
+
+    // the review: written by the school Mac (Admin SDK) with custom metadata teacherUid = the lesson's teacher
+    match /lessonRecordings/{recordingId}/teacher-review.json {
+      allow read: if superAdmin() || (signedIn() && resource.metadata.teacherUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // the teacher's answer („✓ Loetud” / „Ei ole nõus”): one small JSON by the lesson's own teacher, read by the owner
+    match /lessonRecordings/{recordingId}/teacher-review-response.json {
+      allow read: if superAdmin() || (signedIn() && resource.metadata.teacherUid == request.auth.uid);
+      allow create, update: if staff()
+        && firestore.exists(/databases/(default)/documents/lessonRecordings/$(recordingId))
+        && recordingDoc(recordingId).teacherUid == request.auth.uid
+        && request.resource.metadata.teacherUid == request.auth.uid
+        && request.resource.size < 8 * 1024
+        && request.resource.contentType.matches('^application/json.*$');
+      allow delete: if false;
+    }
+
+    // the lists of reviews (school Mac): a teacher's own list, and the owner's list of every teacher's reviews
+    match /teacherReviews/{teacherUid}/index.json {
+      allow read: if superAdmin() || (signedIn() && teacherUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /teacherReviews/index.json {
+      allow read: if superAdmin();
+      allow write: if false;
     }
 
     match /homework/{studentId}/{fileName} {

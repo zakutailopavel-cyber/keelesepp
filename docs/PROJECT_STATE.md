@@ -1,3 +1,40 @@
+## 2026-12-20 — „Tunni tagasiside õpetajale”: järgmise hommiku tagasiside tunni õpetajale (agent/teacher-lesson-review)
+
+- **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/teacher-lesson-review`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026, makett `printimiseks/opetaja-kokkuvote-makett/makett.png` kinnitatud):** iga salvestatud ja
+  analüüsitud tunni kohta eestikeelne tagasiside ainult tunni õpetajale + omanikule; toetav, konkreetne, ilma hinneteta.
+- **Tehtud:** kooli Mac (`tools/lesson-transcriber/teacherReview.js`, kutsutakse `index.js` `analyzeNext` lõpus, ainult
+  ≤ 3 päeva vanad tunnid, üks kord tunni kohta): numbrid transkriptist (õpilase kõne tunni keeles vs eesmärk 20 min/60 min,
+  kõneaeg õpetaja/õpilane, õpetaja kõne tunni keeles %, pikim õpilase vastus, keeleriba), 3 „Mis oli hea” + 3 „Mida järgmine
+  kord teisiti” aja ja ▶-ga (gemma Ollamas, range JSON + kontroll: eesti keel, hinneteta, tuntud sõnad, ei kordu; muidu
+  reeglid numbritest), „Järgmiseks tunniks”. Failid ainult Storage'is (`lessonRecordings/{id}/teacher-review.json`,
+  `teacherReviews/{uid}/index.json`, `teacherReviews/index.json`); õpetaja vastus `teacher-review-response.json`.
+  Käsitsi ühe tunni jaoks `teacher-review-backfill.js` (kuiv proov; `--write` ainult omaniku loal). CRM: `/tagasiside/:id`
+  (makett 1:1, „✓ Loetud”, „Ei ole nõus — kirjuta miks”, „Ava tunni tekst”), avalehel ÜKS kaart „Minu eilsed tunnid ·
+  tagasiside” (muu avaleht muutmata), `/tagasiside` nimekiri (omanikule kõik õpetajad + loetud / ei ole nõus).
+- **Reeglid:** `storage.rules` — kaks tagasisidefaili jäetud kausta üldreeglist välja (admin EI loe), uued match'id: loeb
+  `resource.metadata.teacherUid == uid` või omanik (`superAdmin()`); vastust kirjutab ainult salvestise õpetaja (JSON < 8 KB,
+  metadata teacherUid); indeksid ainult Mac. `firestore.rules`, `functions/` EI muutunud.
+- **Failid:** `storage.rules`, `functions/storage-rules-emulator.integration.js` (test), `tools/lesson-transcriber/{teacherReview.js,
+  teacherReview.test.js, teacher-review-backfill.js, fixtures/teacher_review_lesson.json (anonüümitud), index.js, package.json,
+  README.md}`, `crm-v2/src/features/teacher-review/*` (uus), `crm-v2/src/services/firebase/teacherReviews.js(+test)`,
+  `crm-v2/src/features/dashboard/DashboardPage.jsx`, `crm-v2/src/app/{routes.jsx, accessPolicy.js}`, lab
+  `crm-v2/opetaja-tagasiside-lab.html` + `src/test/opetajaTagasisideLab/main.jsx`, `docs/TEACHER_LESSON_REVIEW.md` (uus),
+  `docs/LESSON_RECORDING.md`, see kirje.
+- **Kontroll:** `tools/lesson-transcriber` `npm test` — 197/197 läbi (uued 18 teacherReview testi); crm-v2 kogu `npx vitest run`
+  — 842 faili läbi (1 vahele jäetud), 8141 testi läbi, 13 vahele jäetud; eslint puudutatud failid 0 viga; `npm run build` OK;
+  Storage reeglite emulaator (Java 21, `storage-rules-emulator.integration.js`) 5/5 läbi (uus „teacher review: only the
+  lesson's teacher and the owner”). Kuiv proov päris tunnil (ainult lugemine + kohalik Ollama, midagi ei kirjutatud): numbrid
+  õiged, gemma eesti keel kohati kohmakas → lisatud sõnastiku- ja kordusekontroll. Ekraanipildid lab-lehest:
+  `printimiseks/opetaja-kokkuvote-makett/built-review-and-home.png`, `built-owner-list.png`. Päris kontoga brauseris EI vaadatud.
+- **Riskid:** LLM-i eesti keel (vt dok); Storage'i lugemisi omaniku nimekirjas ≤ 80 avamisel; kui Mac uueneb ENNE storage
+  reeglite deploy'd, näeks iga admin tagasisidet (vana kausta reegel) — järjekord allpool on kohustuslik.
+- **Käsitsi väravad (järjekorras):** (1) omanik ühendab PR-i; (2) `firebase deploy --only storage` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md`-sse; (3) kooli Mac: `tools/lesson-transcriber` → `~/KeeleSeppTranscriber/app`, `launchctl kickstart -k
+  gui/$(id -u)/ee.keelesepp.transcriber`, logis `teacher review …`; (4) saidi release.
+- **Lõpetamata:** töölehe link „Järgmiseks tunniks” juures; LLM-i keelekvaliteedi hindamine mitmel tunnil.
+- **Järgmine ohutu samm:** pärast väravaid 1–3 omaniku loal `node teacher-review-backfill.js <invitationId> --write` ühele
+  omaniku enda tunnile ja vaadata `/tagasiside/<id>` päris kontoga.
 ## 2026-12-20 — Veebitund kihtides: Tund / ⋯ Rohkem / Lõpeta tund (agent/live-room-layers, PR #1867)
 
 - **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/live-room-layers`, draft-PR #1867 `main` vastu; ühendamata, deploy'ta.
