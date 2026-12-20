@@ -19,7 +19,7 @@ export const PED_021 = {
     ]),
     lecture('p21_d_case', 'Juhtum: B1-õppija kirjand ja õpetaja tagasiside', [
       'Õppija: täiskasvanu, emakeel vene keel, tase B1, töötab kontoris eesti keelt kasutades. Ülesanne: kirjand „Minu nädal” (120–150 sõna). Õpetaja on lauseid nummerdanud; tärn tähistab kõrvalekallet normist.',
-      '(1) „*Esmaspäeval ma sõitsin tööle bussi peal.” (2) „*Tööl ma aitasin kolleegile.” (3) „*Ta ei osanud aruannet kirjutama.” (4) „*Teisipäeval meie kontoris palju inimesi.” (5) „*Ma rääkisin uue kolleegiga ja tema sõbraga uuega.” (6) „*Kolmapäeval ma ostsin uut arvutit, nüüd see on minu laual.” (7) „*Neljapäeval me nägesime filmi.” (8) „*Reedel ma ei teen midagi.” (9) „*Järgmisel nädalal ma saan olema puhkusel.”',
+      '(1) „∗Esmaspäeval ma sõitsin tööle bussi peal.” (2) „∗Tööl ma aitasin kolleegile.” (3) „∗Ta ei osanud aruannet kirjutama.” (4) „∗Teisipäeval meie kontoris palju inimesi.” (5) „∗Ma rääkisin uue kolleegiga ja tema sõbraga uuega.” (6) „∗Kolmapäeval ma ostsin uut arvutit, nüüd see on minu laual.” (7) „∗Neljapäeval me nägesime filmi.” (8) „∗Reedel ma ei teen midagi.” (9) „∗Järgmisel nädalal ma saan olema puhkusel.”',
       'Suulisel ettelugemisel hääldab sama õppija lauses „Laupäeval sõitsime linna” (liikumine, sisseütlev) sõna *linna* teises vältes ja sõna *sõber* vene „ы”-ga. Õppija kõne on kõigile arusaadav.',
       '**Õpetaja tegevus.** Õpetaja parandab kirjandis kõik kõrvalekalded punasega, kirjutab iga parandatud koha juurde „vale” ja lisab lõppu hinnangu „palju vigu”. Järgmises tunnis selgitab ta kõiki vigu ühe kaupa, võrreldes iga lauset vene keelega („Вы же по-русски говорите «помогать кому», а по-эстонски иначе”). Seejärel annab ta rühmale sama teemaga uue kirjandi. Uues kirjandis korduvad vead (2), (6) ja (8) peaaegu samal kujul; vead (4) ja (9) on kadunud. Õppija ütleb pärast tundi, et ta ei tea, millele ta peaks keskenduma.',
     ]),
@@ -77,9 +77,9 @@ export const PED_021 = {
       ['Wardhaugh', 'kontrastiivse hüpoteesi tugev ja nõrk versioon'],
     ]),
     sort('p21_p_d', 'D. Rühmita (10 punkti).', 'Pane venekeelse õppija vead tõenäolise peamise põhjuse järgi rühma.', [
-      ['Interlingvaalne', ['*Laual raamat.', '*viis raamatuid', '*Ma aitan sulle.', '*Homme ma saan olema kodus.']],
-      ['Intralingvaalne (arenguline)', ['*nägesin', '*käsiga', '*Ma tulin suurega bussiga.', '*Ma pean teha.']],
-      ['Kahetine', ['*ma ei teen', '*Ma armastan sinu.']],
+      ['Interlingvaalne', ['∗Laual raamat.', '∗viis raamatuid', '∗Ma aitan sulle.', '∗Homme ma saan olema kodus.']],
+      ['Intralingvaalne (arenguline)', ['∗nägesin', '∗käsiga', '∗Ma tulin suurega bussiga.', '∗Ma pean teha.']],
+      ['Kahetine', ['∗ma ei teen', '∗Ma armastan sinu.']],
     ], 'g_analyys'),
     gaps('p21_p_e', 'E. Lüngad (6 punkti).', 'Kirjuta lünka sobiv termin sõnapangast.', [
       'Rõhulisest silbist ja järgsilbist koosnevat rütmiüksust nimetatakse [taktiks].',
