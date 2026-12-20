@@ -13,6 +13,14 @@
 - **Piirangud / risk:** 7 võltsvideoga brauserit ühes Macis ujutasid Firestore **emulaatori** kuulamiskanalid üle (pärast seda ei jõudnud ükski uuendus lehtedele; test laeb pärast kõnet lehed uuesti). Päris Firestore'i ja päris seadmetega pole kontrollitud: mesh 7 osalejaga = igaüks saadab 6 videot. Väljahääletatu Punkris näeb kohe „Välismaailma” ekraani (mitte „Sa jääd punkrist välja” teadet) — jäeti nii.
 - **Järgmine ohutu samm:** omanik ühendab PR-i, deploy'b reeglid (`livePolls`), siis proovib päris grupitunnis 6 õpilasega videoga.
 
+## 2026-12-20 — Sorteerimata: 5. klassi emakeel, käänded + silbitamine/algustäht (agent/srt-5kl-emakeel)
+
+- **Main:** `4d009dc` (20.12.2026). **Haru:** `agent/srt-5kl-emakeel`, PR `main` vastu (vt GitHub).
+- **Tehtud:** 2 materjali, 3 lehte: `srt-kaanded-5kl-emakeel` („Käänded · 5. klass emakeel”: 1 Käänded — õpilasele 5 ülesannet; 2 Õpetajale · tunni plaan) ja `srt-silbitamine-algustaht-5kl-emakeel` („Silbitamine ja algustäht · 5. klass emakeel”: 1 leht, 7 ülesannet, 2 A4). Tekstid paberi HTML-ist; vastused vastuseväljades, paberi võtme märkused `data.teacher`-is. Kohandus: paberil allajoonitud sõnad on rasvased.
+- **Failid:** `worksheet-generator/admin/sorteerimata/{kaanded5kl,silbidAlgustaht5kl}.js`, `index.js`, `sorteerimata.test.js`; `docs/SORTEERIMATA.md` (tabeli read).
+- **Kontroll:** `npx vitest run src/features/worksheet-generator src/features/worksheet-studio` — 210 faili läbi (1 vahele), 3656 testi läbi, 0 viga; eslint `sorteerimata/` puhas; `review.mjs` (ekraan, telefon, A4) — leide pole, pildid vaadatud, PNG-d `printimiseks/sorteerimata/` (väljaspool repot).
+- **Piirangud:** avaldamata; ül 5 (algustäht) parandatav tekst on juhise real (hall kiri). Production'isse ei kirjutatud.
+- **Järgmine ohutu samm:** omanik ühendab PR-i ja käivitab `sorteerimata-publish.sh` (dry-run), siis `APPLY=1`.
 ## 2026-12-20 — Grupitund kuni 8 õpilast
 
 - `MAX_GROUP_STUDENTS` 4 → 8 (`services/firebase/liveGroupRooms.js`) ja `firestore.rules` `validLiveGroupMembers` `memberUids.size() <= 8` (omaniku soov: Rollimängus 6+ mängijat). Reeglite suurus ei muutunud (ainult arv). Video külgveerg kerib (`.lg-side` overflow).
