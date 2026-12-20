@@ -21,8 +21,10 @@
 .gr-gov__q { color: #93c5fd; font-weight: 700; }
 .gr-gov__case { margin-left: auto; padding: 0 7px; border-radius: 999px; background: #1f4fd8; font-size: .72rem; font-weight: 700; }
 
-.gr-viewer { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 12px; background: rgba(10, 12, 20, .92); cursor: zoom-out; touch-action: pinch-zoom; }
-.gr-viewer img { max-width: 100%; max-height: 100%; border-radius: 8px; background: #fff; object-fit: contain; }
+/* z-index above the live room (.lr 1300, its sheets/toasts ≤ 1330, board language tools 1460, „Lause” dialog 1500),
+   below context menus (2000) and confirm dialogs (2100). The image fits the screen whole: a long scheme is no longer cut. */
+.gr-viewer { position: fixed; inset: 0; z-index: 1550; display: grid; place-items: center; box-sizing: border-box; padding: 12px; overflow: auto; overscroll-behavior: contain; background: rgba(10, 12, 20, .92); cursor: zoom-out; touch-action: pinch-zoom; }
+.gr-viewer img { display: block; width: auto; height: auto; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); border-radius: 8px; background: #fff; object-fit: contain; }
 .gr-viewer__close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #111827; cursor: pointer; }
 
 .gr-picker { display: grid; gap: 8px; min-width: 0; }
