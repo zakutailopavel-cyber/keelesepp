@@ -1,5 +1,5 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { ArrowLeft, ChevronsLeft, ChevronsRight, ClipboardList, Columns2, Drama, LibraryBig, Rows2, MessageSquare, Mic, MicOff, MoreHorizontal, Phone, PhoneOff, Redo2, Send, Sparkles, Timer, Undo2, Users, Video, VideoOff, X } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Columns2, Drama, LibraryBig, Rows2, MessageSquare, Mic, MicOff, MoreHorizontal, Phone, PhoneOff, Redo2, Send, Sparkles, Timer, Undo2, Users, Video, VideoOff, X } from 'lucide-react';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { LoadingState } from '../../components/ui/index.js';
@@ -218,8 +218,13 @@ export default function GroupRoom({
     return () => query.removeEventListener?.('change', change);
   }, []);
   const layered = teacher && wide && !closed;
-  const [layerOpen, setLayerOpen] = useState(true);
-  const layerShown = layered && layerOpen && !panel;
+  const layerShown = layered && !panel;
+  const [videoOpen, setVideoOpen] = useState(true);
+  // the strip and the floating window hold different <video> elements: the own picture follows the one on screen
+  useEffect(() => {
+    const video = call.localVideoRef.current;
+    if (video && call.localStream && video.srcObject !== call.localStream) video.srcObject = call.localStream;
+  }, [layered, call.localStream, call.localVideoRef]);
   const explainOnBoard = useCallback(async (text) => {
     const id = await boardRef.current?.insertNote?.(text);
     if (!id) throw new Error('Tahvlile ei saanud kirjutada.');
@@ -266,6 +271,16 @@ export default function GroupRoom({
   const folded = (name) => fold.has(name);
   const menuItems = [...fold].filter((name) => name !== 'labels');
   const pick = (name) => { setMenu(false); setPanel(panel === name ? '' : name); };
+
+  // the video tiles: in the floating window (phone, student, old room) or in the layer's strip (layered teacher)
+  const videoTiles = <>
+    <figure className={`lr-tile lr-tile--self lg-tile ${call.hasLocalMedia ? 'is-live' : ''}`}>
+      <video ref={call.localVideoRef} autoPlay playsInline muted />
+      {!call.hasLocalMedia ? <span className="lr-tile__avatar" aria-hidden="true">{String(user.displayName || '?').charAt(0).toUpperCase()}</span> : null}
+      <figcaption><span>Sina</span></figcaption>
+    </figure>
+    {call.tiles.map((tile) => <RemoteTile key={tile.uid} tile={tile} />)}
+  </>;
 
   return (
     <div className="lr lg" role="region" aria-label="Grupitund">
@@ -326,7 +341,7 @@ export default function GroupRoom({
       {/* the members' last „Seadme kontroll” (fail / warn / none saved): until someone's video is connected */}
       {error || call.error ? <p className="lr-toast lr-toast--error" role="alert">{error || call.error}</p> : null}
       {notice ? <p className="lr-toast" role="status">{notice}</p> : null}
-      <div className={`lr-body lr-body--float${layerShown ? ' has-layer' : ''}`}>
+      <div className={`lr-body lr-body--float${layered ? ' has-layer' : ''}`}>
         <main className="lr-stage">
           <StudentBoard studentId={roomId} user={user} staff={teacher} variant="room" controllerRef={boardRef} onHistoryChange={setHistory} newPageTitle={room?.title || 'Grupitund'} service={boardService}
             {...(boardSheets.length ? { worksheets: boardSheets } : {})} />
@@ -341,33 +356,6 @@ export default function GroupRoom({
           {!teacher && !closed ? <QuickPollCard quick={quick} timer={timer} /> : null}
           {gameShown ? <Rollimang rm={rm} teacher={teacher} user={user} room={room} timer={timer} onHide={() => (teacher ? setGameOpen(false) : setGameHiddenAt(gamePhaseKey))} /> : null}
         </main>
-        <FloatingLayer inset={{ ...FLOAT_INSET, right: (panel && panel !== 'end') || layerShown ? 362 : 0 }}>
-          <FloatingWindow key={`${orientation}${grid ? '-grid' : ''}`} id={`group-${orientation}${grid ? '-grid' : ''}`} label="Grupi video" heightFor={heightFor} presets={presets}
-            defaultLayout={row ? rowDefault : grid ? gridDefault : columnDefault} minWidth={row ? 200 : grid ? 160 : 90} restoreContent={<span>Video ({tileCount})</span>}
-            controls={<button type="button" aria-label={row ? 'Pildid veergu' : 'Pildid ritta'} title={row ? 'Pildid veergu' : 'Pildid ritta'} onClick={flip}>{row ? <Rows2 size={14} aria-hidden="true" /> : <Columns2 size={14} aria-hidden="true" />}</button>}>
-            <div className={`lg-strip ${row ? 'is-row' : grid ? 'is-grid' : ''}`}>
-              <figure className={`lr-tile lr-tile--self lg-tile ${call.hasLocalMedia ? 'is-live' : ''}`}>
-                <video ref={call.localVideoRef} autoPlay playsInline muted />
-                {!call.hasLocalMedia ? <span className="lr-tile__avatar" aria-hidden="true">{String(user.displayName || '?').charAt(0).toUpperCase()}</span> : null}
-                <figcaption><span>Sina</span></figcaption>
-              </figure>
-              {call.tiles.map((tile) => <RemoteTile key={tile.uid} tile={tile} />)}
-            </div>
-          </FloatingWindow>
-        </FloatingLayer>
-        {layered && !layerOpen && !panel ? <button type="button" className="lr-tpanel-open" aria-label="Ava tunni paneel" title="Ava tunni paneel" onClick={() => setLayerOpen(true)}><ChevronsLeft size={18} aria-hidden="true" /></button> : null}
-        {layerShown ? <aside className="lg-layer-panel" aria-label="Õpetaja paneel">
-          <header className="lg-layer-panel__head"><h2>Tund</h2>
-            <button type="button" className="lr-tpanel__more" onClick={() => setMenu(true)}>⋯ Rohkem</button>
-            <button type="button" className="lr-icon" aria-label="Peida tunni paneel" title="Peida paneel — tahvel saab rohkem ruumi" onClick={() => setLayerOpen(false)}><ChevronsRight size={18} aria-hidden="true" /></button>
-          </header>
-          <div className="lg-layer-panel__body" role="region" aria-label="Tund praegu">
-            <GroupLessonLayer planState={planState} sheets={roomSheets} sheetKey={currentSheet?.key || ''} onSheet={setSheetKey} members={matrixMembers}
-              watching={watching || matrixMembers.find((member) => currentSheet?.copies[member.studentId])?.studentId || ''} onWatch={setWatching} user={user}
-              onExplain={explainOnBoard} onAddSheet={() => setPanel('sheet')} onMore={() => setMenu(true)} onEnd={() => setPanel('end')} {...(wordsService ? { words: wordsService } : {})} />
-            {groupSheetState.error ? <p className="lr-error" role="alert">{groupSheetState.error}</p> : null}
-          </div>
-        </aside> : null}
         {panel === 'end' && layered ? <EndScreen planState={planState} participants={participants} startMs={roomStart} summary={`${members.length} õpilast · ${roomSheets.length} ${roomSheets.length === 1 ? 'leht' : 'lehte'}`}
           onBack={() => setPanel('')} onHomework={() => setPanel('sheet')}
           renderEnd={({ done }) => <div className="lg-end">
@@ -377,6 +365,65 @@ export default function GroupRoom({
               <p className="vw-muted">Grupiruum ei ole kalendri grupitunniga seotud: märked jäävad tunniplaani. Kalendri kohalolu märgi grupi tunnis kalendris.</p>
               <button type="button" className="ll-btn is-primary lg-end__close" onClick={end}>Lõpeta tund kõigile</button></section>
           </div>} /> : null}
+        {layered ? <div className="lg-right">
+          {/* the group's video in layer 1 (coordinator 2026-12-21): a compact strip above „Praegu”, never over the sheet */}
+          <section className={`lg-vdock${videoOpen ? '' : ' is-closed'}`} aria-label="Grupi video">
+            <button type="button" className="lg-vdock__toggle" aria-expanded={videoOpen} onClick={() => setVideoOpen(!videoOpen)}>{videoOpen ? '▾' : '▸'} Video ({tileCount})</button>
+            <div className="lg-vdock__row" hidden={!videoOpen}>{videoTiles}</div>
+          </section>
+          {!panel ? <section className="lg-layer-panel" aria-label="Õpetaja paneel">
+            <header className="lg-layer-panel__head"><h2>Tund</h2>
+              <button type="button" className="lr-tpanel__more" onClick={() => setMenu(true)}>⋯ Rohkem</button>
+            </header>
+            <div className="lg-layer-panel__body" role="region" aria-label="Tund praegu">
+              <GroupLessonLayer planState={planState} sheets={roomSheets} sheetKey={currentSheet?.key || ''} onSheet={setSheetKey} members={matrixMembers}
+                watching={watching || matrixMembers.find((member) => currentSheet?.copies[member.studentId])?.studentId || ''} onWatch={setWatching} user={user}
+                onExplain={explainOnBoard} onAddSheet={() => setPanel('sheet')} onMore={() => setMenu(true)} onEnd={() => setPanel('end')} {...(wordsService ? { words: wordsService } : {})} />
+              {groupSheetState.error ? <p className="lr-error" role="alert">{groupSheetState.error}</p> : null}
+            </div>
+          </section> : null}
+          <aside className={`lr-side lg-side ${panel && panel !== 'end' ? 'has-drawer' : ''}`} aria-label="Paneelid">
+            {panel === 'sheet' && teacher ? <section className="lr-drawer lr-drawer--wide" aria-label="Tööleht kõigile">
+              <header><strong>Tööleht kõigile</strong><button type="button" className="lr-icon" aria-label="Sulge" onClick={() => setPanel('')}><X size={18} /></button></header>
+              <div className="lr-drawer__body"><p className="lr-muted">Iga õpilane saab oma koopia (ka tema ajalukku); „Tund” näitab kõigi vastuseid.</p>
+                <RoomPartBoundary label="Töölehe valikut"><Suspense fallback={<LoadingState label="Laen…" />}>
+                  <RoomWorksheetPicker studentId={members[0]?.studentId || ''} studentName={members[0]?.studentName || ''} students={members.map((member) => ({ id: member.studentId, name: member.studentName }))}
+                    roomKey={roomId} note={room?.title ? `Grupitund: ${room.title}` : 'Grupitund'} user={user} {...(homework ? { homework } : {})} {...(sheetLibrary ? { library: sheetLibrary } : {})}
+                    onOpened={() => { setNotice('Tööleht on kõigil.'); setPanel(''); }} />
+                </Suspense></RoomPartBoundary></div>
+            </section> : null}
+            {panel === 'chat' ? <section className="lr-drawer" aria-label="Vestlus">
+              <header><strong>Vestlus</strong><button type="button" className="lr-icon" aria-label="Sulge vestlus" onClick={() => setPanel('')}><X size={18} /></button></header>
+              <div className="lr-drawer__body"><GroupChat messages={messages} me={user.uid} closed={closed} onSend={(text) => service.sendMessage(roomId, { text, user, name: myName })} /></div>
+            </section> : null}
+            {panel === 'plan' && teacher ? <section className="lr-drawer" aria-label="Tunniplaan">
+              <header><strong>Tunniplaan</strong><button type="button" className="lr-icon" aria-label="Sulge tunniplaan" onClick={() => setPanel('')}><X size={18} /></button></header>
+              <div className="lr-drawer__body"><LessonPlanPanel planState={planState} participants={participants} startMs={roomStart}
+                attendanceNote="Grupiruum ei ole kalendri grupitunniga seotud: märked jäävad tunniplaani. Kalendri kohalolu (ja tunnid) märgi grupi tunnis kalendris." /></div>
+            </section> : null}
+            {panel === 'timer' && teacher ? <section className="lr-drawer" aria-label="Taimer">
+              <header><strong>Taimer</strong><button type="button" className="lr-icon" aria-label="Sulge taimer" onClick={() => setPanel('')}><X size={18} /></button></header>
+              <div className="lr-drawer__body"><CountdownControls timer={timer} /></div>
+            </section> : null}
+            {panel === 'poll' && teacher ? <section className="lr-drawer" aria-label="Kiirküsimus">
+              <header><strong>Kiirküsimus</strong><button type="button" className="lr-icon" aria-label="Sulge kiirküsimus" onClick={() => setPanel('')}><X size={18} /></button></header>
+              <div className="lr-drawer__body"><QuickPollPanel quick={quick} timer={timer} names={memberNames} pickText={() => boardRef.current?.selectedText?.() || pageSelectionText()} /></div>
+            </section> : null}
+            {panel === 'materials' && teacher ? <section className="lr-drawer" aria-label="Materjalid">
+              <header><strong>Materjalid</strong><button type="button" className="lr-icon" aria-label="Sulge" onClick={() => setPanel('')}><X size={18} /></button></header>
+              <div className="lr-drawer__body"><MaterialsPanel library={library} onPlace={place} /></div>
+            </section> : null}
+          </aside>
+        </div> : <>
+        <FloatingLayer inset={{ ...FLOAT_INSET, right: panel && panel !== 'end' ? 362 : 0 }}>
+          <FloatingWindow key={`${orientation}${grid ? '-grid' : ''}`} id={`group-${orientation}${grid ? '-grid' : ''}`} label="Grupi video" heightFor={heightFor} presets={presets}
+            defaultLayout={row ? rowDefault : grid ? gridDefault : columnDefault} minWidth={row ? 200 : grid ? 160 : 90} restoreContent={<span>Video ({tileCount})</span>}
+            controls={<button type="button" aria-label={row ? 'Pildid veergu' : 'Pildid ritta'} title={row ? 'Pildid veergu' : 'Pildid ritta'} onClick={flip}>{row ? <Rows2 size={14} aria-hidden="true" /> : <Columns2 size={14} aria-hidden="true" />}</button>}>
+            <div className={`lg-strip ${row ? 'is-row' : grid ? 'is-grid' : ''}`}>
+              {videoTiles}
+            </div>
+          </FloatingWindow>
+        </FloatingLayer>
         <aside className={`lr-side lg-side ${panel && panel !== 'end' ? 'has-drawer' : ''}`} aria-label="Paneelid">
           {panel === 'sheet' && teacher ? <section className="lr-drawer lr-drawer--wide" aria-label="Tööleht kõigile">
             <header><strong>Tööleht kõigile</strong><button type="button" className="lr-icon" aria-label="Sulge" onClick={() => setPanel('')}><X size={18} /></button></header>
@@ -409,6 +456,7 @@ export default function GroupRoom({
             <div className="lr-drawer__body"><MaterialsPanel library={library} onPlace={place} /></div>
           </section> : null}
         </aside>
+        </>}
       </div>
     </div>
   );

@@ -80,6 +80,19 @@ describe('group room layers (teacher, desktop / tablet)', () => {
     expect(within(end).getByRole('button', { name: 'Lõpeta tund kõigile' })).toBeInTheDocument();
   });
 
+  it('the video is a small strip above „Praegu” (never over the sheet) and folds to „▸ Video”', async () => {
+    const { container } = (() => { renderRoom(); return { container: document.body }; })();
+    await screen.findByRole('region', { name: 'Tund praegu' });
+    const dock = screen.getByRole('region', { name: 'Grupi video' });
+    expect(dock.closest('.lg-right')).not.toBeNull();
+    expect(container.querySelector('.lr-fw')).toBeNull();
+    expect(dock.querySelectorAll('.lr-tile')).toHaveLength(4); // Sina + 3 members
+    const toggle = within(dock).getByRole('button', { name: /Video \(4\)/ });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(dock.querySelector('.lg-vdock__row')).not.toBeVisible();
+  });
+
   it('a phone keeps the old group room (no layer)', async () => {
     wide(false);
     renderRoom();

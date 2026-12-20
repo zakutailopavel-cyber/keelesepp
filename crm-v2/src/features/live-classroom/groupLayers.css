@@ -1,7 +1,22 @@
 /* Group lesson Kiht 1 (2026-12-21, mockup C „Rühma vastuste maatriks”): brand blue / black / white; an error is a black
    ring or a black underline, never red. */
-.lg-layer-panel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; width: 352px; max-width: 46vw;
+.lg-right { position: absolute; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; width: 352px; max-width: 46vw;
   border-left: 1px solid var(--border); background: var(--surface-soft, #f6f7fb); }
+.lg-layer-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lg-right > .lr-side { position: static; flex: 1; min-height: 0; width: auto; display: flex; flex-direction: column; padding: 0; pointer-events: auto; }
+.lg-right > .lr-side:not(.has-drawer) { display: none; }
+.lg-right > .lr-side > .lr-drawer { flex: 1; min-height: 0; width: auto; }
+/* the video strip of the layered group room: small tiles in one row, folds to its title */
+.lg-vdock { flex: none; display: grid; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border-faint, var(--border)); background: var(--surface); }
+.lg-vdock__toggle { justify-self: start; padding: 2px 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.lg-vdock__toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.lg-vdock__row { display: flex; flex-wrap: wrap; gap: 6px; }
+.lg-vdock__row[hidden] { display: none; }
+.lg-vdock .lg-vdock__row .lr-tile { position: relative; inset: auto; flex: none; width: 96px; height: 64px; min-width: 0; aspect-ratio: auto; border-radius: 10px; box-shadow: none; }
+.lg-vdock .lr-tile video { width: 100%; height: 100%; object-fit: cover; }
+.lg-vdock .lr-tile__avatar { width: 30px; height: 30px; font-size: .9rem; }
+.lg-vdock .lr-tile figcaption { left: 4px; right: 4px; bottom: 3px; padding: 1px 5px; font-size: .66rem; max-width: calc(100% - 8px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lg-vdock .lr-tile figcaption small { display: none; }
 .lg-layer-panel__head { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-faint, var(--border)); background: var(--surface); }
 .lg-layer-panel__head h2 { flex: 1; margin: 0; font-size: 1rem; font-weight: 800; }
 .lg-layer-panel__body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; }

@@ -208,7 +208,9 @@ gap answered), `GroupAssistantCard` (one hint at a time, stays until „Järgmin
 the same gap by 2+ members, then a task where 2+ need help; „Selgita kõigile” = `StudentBoard.insertNote` — a sticky note
 „Ülesanne n: „said” → „right”” on the open group-board page; „→ Nende Harjutasse” = `studentWords.addSheetErrors` with the
 „Sinu lause:” card per affected member, the path the lesson analysis and goals use → Harjuta „Minu vead”; only on click).
-„Täna harjutada” (`GroupLessonHints`) is hidden while the layer is shown. **Kiht 2**: every foldable top-bar button folded
+„Täna harjutada” (`GroupLessonHints`) is hidden while the layer is shown. Video in the layered room: no floating window — a
+compact strip „▾ Video (n)” (tiles 96×64 with names, folds to its title) at the top of the right column (`.lg-right`) above
+„Praegu” and the drawers, so it never covers the sheet; the stage keeps 352 px free on the right. **Kiht 2**: every foldable top-bar button folded
 into „Rohkem” (+ „Tööleht kõigile”); drawers (chat, plan, timer, poll, materials, sheet) replace the layer until closed.
 **Kiht 3**: „Lõpeta tund” opens `EndScreen` (prop `summary`) with 1 Mis tehti (plan steps, sheets) and 2 Kohalolu kõigile
 (`AttendanceList` — same plan `attendance` save); only „Lõpeta tund kõigile” runs the old `end()` (board copies, close).

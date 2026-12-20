@@ -10,7 +10,8 @@
   ühine viga (sama vale vastus 2+ õpilaselt) → „Selgita kõigile” (märge grupi tahvlile) / „→ Nende Harjutasse”
   („Sinu lause” kaart neile õpilastele, sama tee mis tunnianalüüsil) — ainult klõpsuga. Kiht 2: kõik tööriistad „Rohkem”
   menüüs. Kiht 3: üks ekraan — mis tehti + kõigi kohalolu (`AttendanceList`, salvestus sama) + „Lõpeta tund kõigile”
-  (vana `end()`). Telefon ja õpilane: vana grupiruum (õpilane näeb nüüd oma lehte tahvlil).
+  (vana `end()`). Video kihis: ei uju lehe peal — kompaktne riba „▾ Video (n)” (96×64, nimed, kokkuvolditav) parempaneeli
+  ülaosas „Praegu” kohal (koordinaatori märkus 21.12). Telefon ja õpilane: vana grupiruum (õpilane näeb nüüd oma lehte).
 - **Failid:** uued `crm-v2/src/features/live-classroom/{GroupLessonLayer.jsx, groupMatrix.js, useGroupSheets.js,
   groupLayers.css, groupMatrix.test.js, groupLayers.test.jsx}`, `crm-v2/src/test/sheetLab/groupRoomLab.jsx`; muudetud
   `GroupRoom.jsx`, `EndScreen.jsx` (`summary`), `worksheet-studio/RoomWorksheetPanel.jsx` (`students`), `board/StudentBoard.jsx`
@@ -18,7 +19,7 @@
   lesson”), see kirje. `firestore.rules`, `storage.rules`, `functions/`, skeem — muutmata (õpetaja loeb liikmete
   `worksheetAssignments`-e ja kirjutab `studentWords`-i olemasolevate reeglite järgi).
 - **Kontroll:** `npx vitest run src/features/live-classroom src/features/board src/features/worksheet-studio
-  src/features/homework` — 209 faili, 1683 testi läbi (uued 10); `npm run build` OK; eslint muudetud failid 0 viga.
+  src/features/homework` — 212 faili, 1699 testi läbi (uued 11); `npm run build` OK; eslint muudetud failid 0 viga.
   Labor `sheet-lab.html?live=group` ekraanipildid `printimiseks/live-abiline-makett/built-group-*.png` (1440×900,
   1024×768, Kiht 1 / „Selgita kõigile” / Kiht 3 / õpilane). Päris grupiruumi ega production'it EI kasutatud.
 - **Riskid / piirangud:** päris tunnis proovimata; „vajab abi” arvatakse vastustest (õpilasel pole „Vajan abi” nuppu);
