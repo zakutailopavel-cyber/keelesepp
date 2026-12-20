@@ -1,3 +1,12 @@
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 10 (agent/ped-m10)
+
+- **Main:** kontrollitud `origin/main` f3feacb (20.12.2026), ühendatud harusse.
+- **Tehtud:** moodul 10 „Uurimuslik praktika ja portfoolio”: `admin/course/ped/module10.js`, `ped/m10/ped064–ped070.js` (6 tundi: loeng 2630–3230 sõna, 9 hinnatavat ülesannet / 55–61 punkti, 2-nädalane praktika; eksam ped-070 = portfoolio kaitse: juhtum, test 57 p, essee 1200–1500 sõna); `courseModules.ped.js` → `MODULES = [pedM01 … pedM07, pedM10]`. Programm `docs/PEDAGOOGIKA_KURSUS.md` (moodul 10 valmis + tunnitabel + kontrollimata kohad).
+- **Allikad kontrollitud:** kutsestandard „Õpetaja, tase 7” v12 (kutseregister), IKS § 6 kehtiv redaktsioon (Riigi Teataja), ALLEA 2023 eestikeelne sõnastus (akadeemia.ee), BERA 2024 (5. tr), Hirsjärvi jt 2005, Laherand 2008, Kasik 2007, Kasik jt 2011.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2291 testi läbi, 13 vahele, 0 viga; eslint `ped/` + `courseModules.ped.js` puhas; `review.mjs ped-067 ped-070 --phases discover,practice` → `printimiseks/pedagoogika/m10/` (väljaspool repot), leide pole, pildid üle vaadatud; eesti keele eraldi korrektuuriring (≈ 55 parandust).
+- **Risk / piirang:** muudatus ainult sisus; production, andmebaas ja avaldamine puutumata. Moodulid 8 ja 9 puuduvad veel.
+- **Järgmine samm:** omanik vaatab PR-i läbi; pärast ühendamist „Kursuse tootmine” → `ped` → avalda ped-064…070.
+
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 7 (agent/ped-m07)
 
 - **Main:** `c1d061a` (20.12.2026, sisaldab moodulid 1–4). **Haru:** `agent/ped-m07`, PR `main` vastu.
