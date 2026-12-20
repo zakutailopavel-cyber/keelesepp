@@ -831,10 +831,25 @@ Basis: the ASR audit's item 1 (owner wants the system „even more accurate”).
 accuracy cannot be measured (the audit measured only disagreement between readings), and teachers had pressed „Pole
 viga” / „Viga” 0 times in a month. The loop:
 
-1. **Correct a line** (CRM UI — **mockup only**, waits for the owner's OK: ▶ plays one transcript line, ✎ edits it,
-   „Rida oli müra” empties it; mockup in the owner's shared folder `accuracy/`). The document is
-   `transcriptCorrections/{recordingId}_{lineIdx}` (`lineIdx` = index in that part's own `transcript` array), built by
-   `crm-v2/src/features/lesson-recording/transcriptCorrection.js correctionEntry` (for the future function that writes it).
+1. **Correct a line** (CRM UI, built 2026-12-20 from the approved mockup `accuracy/`, PR „transcript-corrections”):
+   „Tunni tekst” (`TranscriptView.jsx Transcript editable`, inside `RecordingText` — student card → Areng → Tunnid →
+   „Tunni analüüs”, and Tunnid → a lesson row) gives every line ▶ (that line: start −1 s … end +1 s, a line without
+   `endMs` until the next line's start; `transcriptCorrection.js lineClip` + `recordingAudio.js useClipPlayer`) and ✎
+   (textarea + „Salvesta” / „Tühista” / „Rida oli müra” = empty correction; hint „Kirjuta nii, nagu õpilane päriselt
+   ütles — ka vigadega.”). A corrected line shows the corrected text, a green „parandatud” and „oli: ~~original~~” — only
+   while the line still has that original (as the Mac). Default filter „Õpilane” (the training data). The live view
+   during the lesson (RoomRecorder) stays read-only. The document is `transcriptCorrections/{recordingId}_{lineIdx}`
+   (`lineIdx` = index in that part's own `transcript` array; a joined lesson keeps each line's `src`, `srcIdx`,
+   `srcStartMs` from `lessonTimeline.js joinRecordingParts`), built by `transcriptCorrection.js correctionEntry`
+   and written by `services/firebase/transcriptCorrections.js save` (setDoc; no delete — saving again overwrites; taking
+   a correction back writes the recogniser's text with `keepSame`). `listForLesson` reads a lesson's corrections in one
+   `recordingId in [...]` query (+ `teacherUid == uid` for a teacher).
+   **Rules** (`firestore.rules` `match /transcriptCorrections/{id}`): read = admin or the doc's `teacherUid`; create/update
+   only by **the recording's own teacher** (`get(lessonRecordings/{recordingId}).teacherUid == uid`, `teacherUid ==
+   byUid == uid`, id = `recordingId + '_' + string(lineIdx)`); no delete. Admins see others' corrections read-only. No
+   key list or size limits in the rule: the compiled rules were ≈ 19 bytes under the 256 000 B limit with it (measured
+   2026-12-20 in `rules-size-probe-c1939a`); the Mac's `accuracy.js usableCorrection` checks types and applies a
+   correction only when `original` equals the stored line. Emulator test `functions/transcript-corrections-emulator.integration.js`.
 2. **The analysis uses it** (`tools/lesson-transcriber/accuracy.js applyCorrections`, `index.js lessonCorrections`):
    when a lesson is analysed, the Mac reads its parts' corrections (one `in` query) and puts the corrected text in place
    of the recogniser's — only while the stored line still has the text that was corrected (a re-transcription changes
