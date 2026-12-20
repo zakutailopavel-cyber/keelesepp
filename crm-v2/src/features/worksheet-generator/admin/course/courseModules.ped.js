@@ -8,5 +8,6 @@ import * as pedM03 from './ped/module03.js';
 import * as pedM04 from './ped/module04.js';
 import * as pedM05 from './ped/module05.js';
 import * as pedM06 from './ped/module06.js';
+import * as pedM09 from './ped/module09.js';
 
-export const MODULES = [pedM01, pedM02, pedM03, pedM04, pedM05, pedM06];
+export const MODULES = [pedM01, pedM02, pedM03, pedM04, pedM05, pedM06, pedM09];

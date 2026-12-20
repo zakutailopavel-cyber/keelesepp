@@ -155,12 +155,21 @@ Kood: `ped/module06.js`, tunnid `ped/m06/ped036.js` … `ped042.js`.
 1) digipädevus ja TPACK; 2) veebi- ja hübriidõpe; 3) tehisintellekt keeleõppes; 4) keele- ja aineõppe lõimimine (LAK-õpe,
 *CLIL*); 5) keelekümblus Eestis; 6) üleminek eestikeelsele õppele: õpetaja roll. Eksam ped-056.
 
-### Moodul 9. Eesti haridussüsteem, õigus ja eetika
+### Moodul 9. Eesti haridussüsteem, õigus ja eetika (valmis)
 
 **Õpiväljund:** tunneb ET2 õpetamist reguleerivaid õigusakte ja kutse-eetikat ning rakendab neid. B.3.1, B.3.3, B.3.4.
-Tunnid: 1) haridussüsteem ja põhikooli- ja gümnaasiumiseadus; 2) riiklikud õppekavad ja ainekavad; 3) keeleseadus ja
-keeleoskusnõuded; 4) kutsestandard, atesteerimine ja täiendusõpe; 5) õpetaja eetika ja suhtlus lapsevanematega;
-6) andmekaitse ja õppija andmed. Eksam ped-063.
+Kood: `ped/module09.js`, tunnid `ped/m09/ped057.js` … `ped063.js`. Õigusaktid on kontrollitud Riigi Teatajas
+20.12.2026 seisuga (kehtivad redaktsioonid); enne kasutamist kontrolli muudatusi uuesti.
+
+| ID | Teema |
+|---|---|
+| ped-057 | Haridussüsteem ja PGS (PS § 6, 26, 37; õigusaktide hierarhia ja kehtiv redaktsioon; HaS § 2, 4–7; õppimiskohustus HaS § 10¹–10³ alates 01.09.2025; seaduslik esindaja; PGS § 35–37, 44, 46 lg 5, 48, 49, 55, 56, 58, 66–73, 78; õppekeel § 21 ja üleminek § 100¹⁵–100¹⁶; keelekool TäKS järgi; Erss 2018) |
+| ped-058 | Riiklikud õppekavad (Tyler, Stenhouse, Goodlad, van den Akker; PGS § 15–18; PRÕK üldosa § 4, 5, 14, 15, 17, 23, 24; ainekava ET2: 3. kl A2, 6. kl B1, 9. kl B2, 12/15/15 tundi, rühm ≤15; GRÕK 9 kursust, siht C1; lõpueksam B1/B2 ja e-eksam 2027; siht vs lõpetamise nõue, HTM 2026 eelnõu B1 kuni 2032; Biggs, Wiggins & McTighe, Graves, Richards, Erss jt 2016, Priestley jt; TäKS § 9, KeeleS § 29) |
+| ped-059 | Keeleseadus ja keeleoskusnõuded (Spolsky, Shohamy; KeeleS § 1–5, 9–12, 23–30, 37, 39; VV määrus nr 84: A2–C1, õpetajad C1/B2/B1, tööandja ≤C1; tasemeeksam, vaie, 60 % reegel § 26; Keeleamet ja ettekirjutus; tegevusluba § 28¹–29; McNamara & Shohamy, Rocca jt, Norton, Cook) |
+| ped-060 | Kvalifikatsioon, kutse ja karjäär (PGS § 74, 74¹, 75 lg 2–2², 77, 99¹, 100³, 100¹⁸; kutsestandardid 2025–2030; karjääriastmed VV määrus nr 26 (2026): 1,0/1,0/1,1/1,3, komisjon ja töö analüüs; Desimone, Kennedy, Timperley jt, Darling-Hammond jt, TALIS 2018; Richards & Farrell, Mann, Johnson, Borg, Lortie, Farrell; Huberman, Day & Gu; TäKS § 11) |
+| ped-061 | Eetika ja koostöö seaduslike esindajatega (Campbell, Sockett, Strike & Soltis, Kidder, Tirri, Shapira-Lishchinsky; Eesti õpetaja eetikakoodeks 2026; LasteKS § 20, 24, 26, 27, 27¹, 31; Epstein, Hoover-Dempsey & Sandler, Hill & Tyson, Wilder, Hornby & Lafaele, Lawrence-Lightfoot; suhtluskeel KeeleS § 9, 10, 12) |
+| ped-062 | Andmekaitse (üldmäärus art 4–9, 13–18, 21, 28, 33–37; EDPB 05/2020; IKS § 8, 11; PGS § 20¹ TI rakendused (08.01.2026), § 44 lg 5, § 46 lg 7, § 49 lg 3, § 55 lg 5; AKI ringkiri 08.05.2020; TI määrus art 5 lg 1 p f ja III lisa; Slade & Prinsloo, Williamson, Selwyn, Nissenbaum, Livingstone jt, UNESCO 2023) |
+| ped-063 | Mooduli 9 eksam (juhtum „Üks õpetaja, kaks töökohta”, test 57 punkti, essee oma töökoha õiguslikust ja eetilisest raamist) |
 
 ### Moodul 10. Uurimuslik praktika ja portfoolio
 
