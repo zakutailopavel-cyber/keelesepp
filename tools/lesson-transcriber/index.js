@@ -1,6 +1,7 @@
 'use strict';
 // KeeleSepp lesson transcriber: runs on the school Mac, free (whisper.cpp), no audio leaves our own Firebase.
-// Loop: hand over forgotten recordings → transcribe "uploaded" ones → delete audio older than 60 days.
+// Loop: hand over forgotten recordings → transcribe "uploaded" ones → delete audio older than 60 days (short learner
+// clips stay up to CLIP_KEEP_DAYS, retention.js).
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -9,7 +10,7 @@ const { promisify } = require('node:util');
 const admin = require('firebase-admin');
 const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
 const { applyCorrections } = require('./accuracy');
-const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes, parseWhisperJson, isEnglishNoise } = require('./lib');
+const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes, parseWhisperJson, isEnglishNoise } = require('./lib');
 const { transcribeChunks } = require('./asrPipeline');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
@@ -25,6 +26,7 @@ const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
 const { createLiveWorker, mergeLines, LINES_FILE, chunkName } = require('./liveTranscript');
 const teacherReview = require('./teacherReview');
+const { clipKeepDays, isKeptClip, retentionStep, CLIP_KEEP_DAYS_DEFAULT } = require('./retention');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -280,21 +282,45 @@ function watchdog() {
   if (Date.now() - lastProgress > STALL_MS) { log('no progress for 30 min, restarting'); process.exit(1); }
 }
 
+// Full lesson audio goes after 60 days; the short name-free learner clips stay up to CLIP_KEEP_DAYS (retention.js,
+// docs/LESSON_RECORDING.md „Säilitamine”). A card with recordingConsent === false keeps nothing.
+const CLIP_KEEP_DAYS = clipKeepDays(env('CLIP_KEEP_DAYS', String(CLIP_KEEP_DAYS_DEFAULT)));
 async function deleteOldAudio() {
+  const consentOf = new Map(); // studentId → the card's recordingConsent (undefined: unset or no card)
+  const consent = async (studentId) => {
+    if (!studentId) return undefined;
+    if (!consentOf.has(studentId)) consentOf.set(studentId, (await db.collection('students').doc(studentId).get()).get('recordingConsent'));
+    return consentOf.get(studentId);
+  };
+  const folder = (id) => `lessonRecordings/${id}/`;
   for (const status of ['done', 'failed']) {
-    const snap = await db.collection('lessonRecordings').where('status', '==', status).select('startedAt', 'endedAt', 'audioDeletedAt').get();
+    const snap = await db.collection('lessonRecordings').where('status', '==', status)
+      .select('startedAt', 'endedAt', 'audioDeletedAt', 'studentId', 'clipsKept', 'clipsDeletedAt').get();
     for (const d of snap.docs) {
-      if (!isAudioExpired(d.data())) continue;
-      await bucket.deleteFiles({ prefix: `lessonRecordings/${d.id}/` });
-      await d.ref.update({ audioDeletedAt: new Date().toISOString() });
-      log('audio deleted', d.id);
+      const r = d.data();
+      // cheap check first: nothing to do for most recordings, no card read
+      if (retentionStep(r, { consent: undefined, clipDays: CLIP_KEEP_DAYS }) === 'none' && retentionStep(r, { consent: false }) === 'none') continue;
+      const step = retentionStep(r, { consent: await consent(r.studentId), clipDays: CLIP_KEEP_DAYS });
+      const at = new Date().toISOString();
+      if (step === 'audio') {
+        const [files] = await bucket.getFiles({ prefix: folder(d.id) });
+        const gone = files.filter((f) => !isKeptClip(f.name));
+        for (const f of gone) await f.delete({ ignoreNotFound: true });
+        const kept = files.length - gone.length;
+        await d.ref.update({ audioDeletedAt: at, clipsKept: kept > 0 });
+        log('audio deleted', d.id, kept ? `(${kept} short clips kept)` : '');
+      } else if (step === 'all' || step === 'clips') {
+        await bucket.deleteFiles({ prefix: folder(d.id) });
+        await d.ref.update(step === 'all' ? { audioDeletedAt: at, clipsKept: false, clipsDeletedAt: at } : { clipsKept: false, clipsDeletedAt: at });
+        log(step === 'all' ? 'audio deleted' : 'clips deleted', d.id);
+      }
     }
   }
 }
 
 // ── „▶ Kuula viimast katset (20 s)” on the handover card (studentClip.js, docs/HANDOVER_CARD.md „Heli asendajale”) ──
 // For each learner's newest transcribed lessons without a clip: the learner's last ~20 s of speech, learner's voice
-// only, cut into `lessonRecordings/{id}/student-clip.m4a` (deleted with the lesson's audio after 60 days). A few
+// only, cut into `lessonRecordings/{id}/student-clip.m4a` (a short clip: kept up to CLIP_KEEP_DAYS, retention.js). A few
 // short fields are read for the scan; the full document only for the lessons cut. At most 3 per run.
 let clipScanDue = true;
 async function clipWork() {
@@ -412,7 +438,7 @@ async function liveKnown() {
 }
 const liveLineLists = new Map(); // recordingId → its lines (the live-lines.json content)
 // The short files are kept (owner 2026-12-20: audio + ASR text + the teacher's confirmed error = training data); they
-// go with the lesson's audio: deleteOldAudio removes the whole lessonRecordings/{id}/ folder after 60 days.
+// outlive the lesson's audio: deleteOldAudio keeps them up to CLIP_KEEP_DAYS (retention.js), the rest goes at 60 days.
 async function liveLinesOf(recordingId) {
   if (!liveLineLists.has(recordingId)) {
     // the Mac restarted mid-lesson: carry on with the lines already there
@@ -464,7 +490,7 @@ function watchLiveLessons() {
       if (r.mode === 'classroom') continue;
       next.set(d.id, { id: d.id, teacherUid: r.teacherUid || '', language: r.language || 'et', startedAt: r.startedAt || '' });
     }
-    // a lesson that stopped recording: its lines are forgotten here; its short files stay with its audio (60 days)
+    // a lesson that stopped recording: its lines are forgotten here; its short files stay (retention.js)
     for (const id of liveLessons.keys()) if (!next.has(id)) liveLineLists.delete(id);
     liveLessons = next;
   }, (err) => { log('live watch error', err.message); setTimeout(watchLiveLessons, 60 * 1000); });

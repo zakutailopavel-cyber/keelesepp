@@ -66,7 +66,7 @@ export default function LiveSpeechCard({
           </button>;
         })}
       </li>)}
-    </ol> : <p className="lr-live__empty">{failed ? 'Otse teksti ei saa lugeda (õigused).' : status === 'listening' ? 'Kui õpilane räägib, ilmub tema tekst siia mõne sekundi pärast.' : status === 'consent' ? 'Otse tekst vajab salvestamise nõusolekut õpilase kaardil.' : status === 'offline' ? 'Kooli Mac pole kättesaadav — tekst tuleb pärast tundi.' : 'Tekst ilmub, kui tund salvestub.'}</p>}
+    </ol> : <p className="lr-live__empty">{failed ? 'Otse teksti ei saa lugeda (õigused).' : status === 'listening' ? 'Kui õpilane räägib, ilmub tema tekst siia mõne sekundi pärast.' : status === 'consent' ? 'Ei salvesta: õpilase kaardil on „Ei salvesta”, otse teksti pole.' : status === 'offline' ? 'Kooli Mac pole kättesaadav — tekst tuleb pärast tundi.' : 'Tekst ilmub, kui tund salvestub.'}</p>}
 
     {picked ? <div className="lr-live__helper" role="group" aria-label="Abiline">
       <div className="lr-live__helper-head">

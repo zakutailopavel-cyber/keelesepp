@@ -109,11 +109,18 @@ describe('ClassroomRecordButton on the lesson card', () => {
     expect(await screen.findByText(/Salvestatud/)).toBeInTheDocument();
   });
 
-  it('needs consent on the card', () => {
+  it('records a card without an answer (the contract)', () => {
+    const { recorder, store } = setup();
+    const { recordingConsent, ...card } = student; // eslint-disable-line no-unused-vars
+    render(<ClassroomRecordButton item={item} student={card} user={user} recorder={recorder} store={store} />);
+    expect(screen.getByRole('button', { name: /Salvesta tund klassis/ })).toBeEnabled();
+  });
+
+  it('does not record a card marked „Ei salvesta”', () => {
     const { recorder, store } = setup();
     render(<ClassroomRecordButton item={item} student={{ ...student, recordingConsent: false }} user={user} recorder={recorder} store={store} />);
     expect(screen.getByRole('button', { name: /Salvesta tund klassis/ })).toBeDisabled();
-    expect(screen.getByText(/vaja õpilase nõusolekut/)).toBeInTheDocument();
+    expect(screen.getByText(/Ei salvesta/)).toBeInTheDocument();
   });
 
   it('another lesson being recorded: says so and offers to stop it', () => {

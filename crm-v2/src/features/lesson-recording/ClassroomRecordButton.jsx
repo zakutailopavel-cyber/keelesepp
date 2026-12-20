@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/index.js';
 import { canRecordMeet, classroomRecorder } from './classroomRecorder.js';
 import { classroomRecordingState, clock, useClassroomRecording, useElapsed } from './classroomRecordingState.js';
 import './classroomRecording.css';
+import { recordingAllowed } from './consentModel.js';
 
 // „Salvesta Meet-tund” (owner 2026-12-15): the second button records a lesson held in Google Meet — own microphone +
 // the Meet tab's sound, shown only where the browser can share a tab's sound (Chrome / Edge on a computer)
@@ -29,7 +30,7 @@ export default function ClassroomRecordButton({ item, student, user, recorder = 
   }, [showing, store]);
 
   if (!student?.id || !item) return null;
-  const consent = student.recordingConsent === true;
+  const consent = recordingAllowed(student);
   const args = () => ({
     student,
     lesson: { scheduleId: item.id, occurrenceDate: item.occurrenceDate, occurrenceId: item.occurrenceId, title: `${item.subject || student.subject || 'Tund'} · ${item.time || ''}`.trim() },
@@ -82,7 +83,7 @@ export default function ClassroomRecordButton({ item, student, user, recorder = 
       {meetSupported ? <Button className="crec__start crec__start--meet" loading={busy} disabled={!consent} onClick={startMeet}><span className="crec__dot is-idle" aria-hidden="true" /> Salvesta Meet-tund</Button> : null}
       {state.doneOccurrenceId && state.doneOccurrenceId === item.occurrenceId
         ? <p className="crec__done"><Check size={15} aria-hidden="true" /> Salvestatud. Tekst tuleb õpilase kaardile (Õppetöö → Tunnid), kui kooli Mac on selle teinud.</p>
-        : <p className="crec__hint">{consent ? <><Mic size={14} aria-hidden="true" /> Klassis: selle seadme mikrofon.{meetSupported ? ' Meet: sinu mikrofon + Meeti vahelehe heli — vali Chrome’i aknas Meeti vaheleht ja märgi „Jaga ka vahelehe heli”.' : ''} Õpilane ei pea midagi tegema.</> : 'Salvestamiseks on vaja õpilase nõusolekut — märgi see õpilase kaardil („Tunni salvestamine”).'}</p>}
+        : <p className="crec__hint">{consent ? <><Mic size={14} aria-hidden="true" /> Klassis: selle seadme mikrofon.{meetSupported ? ' Meet: sinu mikrofon + Meeti vahelehe heli — vali Chrome’i aknas Meeti vaheleht ja märgi „Jaga ka vahelehe heli”.' : ''} Õpilane ei pea midagi tegema.</> : 'Selle õpilase tunde ei salvestata (kaardil „Ei salvesta”). Muuda seda õpilase kaardil nupu „Muuda” all.'}</p>}
       {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
     </section>
   );

@@ -23,6 +23,40 @@
   haruga `StudentBoard.jsx`-is (teine piirkond).
 - **Lõpetamata:** T6 (lukk „Õpetaja kirjutab…”), T7–T10, S1–S12, P2 — järgmised PR-id auditi järgi.
 - **Järgmine ohutu samm:** omanik vaatab labori/preview'i läbi ja ühendab PR #1875; siis A2 eraldi PR-is (T6 lukk kõne kaudu).
+## 2026-12-21 — Salvestamine lepingu järgi + lühikesed kõnelõigud kuni 5 aastat (agent/keep-clips)
+
+- **Main:** `899101e` (21.12.2026; #1869 „live chunks” on juba main'is). **Haru:** `agent/keep-clips`, draft-PR `main` vastu;
+  ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026):** „в договоре всё прописано”, „Включай запись и долгое хранение” — salvestamine on
+  teenuselepingus: kaart ilma vastuseta salvestatakse; lühikesed nimeta kõnelõigud säilitatakse kuni 5 aastat kõnetuvastuse
+  parandamiseks; täielik tunni heli kustub endiselt 60 päevaga.
+- **Mac'i töötaja:** uus `tools/lesson-transcriber/retention.js` (`isKeptClip`, `retentionStep`, `clipKeepDays`);
+  `index.js` `deleteOldAudio`: 60 p pärast kustub kõik peale `live-*.webm`, `live-lines.json`, `student-clip.m4a`
+  (`audioDeletedAt`, `clipsKept`); `CLIP_KEEP_DAYS` (env, vaikimisi 1825, min 60) pärast ka need (`clipsDeletedAt`).
+  `recordingConsent === false` või `studentId` puudub → midagi ei jää (kaardi muutmisel false'iks kustuvad juba hoitud
+  lõigud järgmisel tunnisel ringil). Enne 20.12 tervelt kustutatud kaustu ei puudutata. Failinimedes ainult recording id,
+  üleslaadimisel ainult contentType.
+- **CRM:** `consentModel.js` → `recordingAllowed` (ainult selge `false` keelab), `recordingState`, `RETENTION_ET/RU`.
+  Kasutusel: `LiveRoom.jsx`, `LiveClassroomPage.jsx`, `ClassroomRecordButton.jsx`, `RoomRecorder.jsx` (tekstid; reegli
+  `permission-denied` → selge teade), `StudentRecordingsPanel.jsx` („Salvestatakse (leping)” / „Ei salvesta”),
+  `StudentForm.jsx` („Tunde salvestatakse (leping)”, vaikimisi linnuke, + säilitamise tekst), `StudentProfilePage.jsx`
+  (otsustamata kaardi salvestamine kirjutab `true`), `LiveSpeechCard.jsx`/`liveSpeech.js` („ei salvesta”),
+  `guideContent.js` (ET+RU uus tekst). **Eemaldatud:** ühekordne küsimus `RecordingConsentPrompt.jsx` (+ test) /student ja
+  /parent lehelt.
+- **Reeglite sõltuvus (avatud):** `firestore.rules` `lessonRecordings` create nõuab endiselt
+  `recordingConsent == true` (vaikimisi false) → kaart ilma salvestatud väärtuseta saab salvestuse alguses keeldumise.
+  Reegleid selles PR-is EI muudetud (koordinaator teeb koos reeglite kokkupakkimisega: `!= false`). Ajutine lahendus:
+  kaart → „Muuda” → „Salvesta” kirjutab `true`.
+- **Kontroll:** `tools/lesson-transcriber npm test` — 204/204 läbi (uus `retention.test.js`); `npx vitest run` (kogu
+  crm-v2) — 844 faili, 8168 läbi / 13 vahele jäetud, 0 viga; eslint muudetud failid 0 viga; `npm run build` OK. Brauseris
+  ja päris Mac'is EI kontrollitud.
+- **Dokumendid:** `docs/LESSON_RECORDING.md` („Consent and privacy”, uus „Säilitamine” tabel, live-failide read),
+  `docs/HANDOVER_CARD.md`, `tools/lesson-transcriber/README.md` („Retention”).
+- **Riskid:** 5 aasta lõigud sisaldavad õppija häält (võib öelda nime) — failid on nimeta, CRM neid pärast 60 p ei mängi;
+  `firestore.rules`/`storage.rules`/`functions` muutmata.
+- **Järgmine ohutu samm:** reeglites `recordingConsent != false` (koordinaator), siis PR ühendada, release ja Mac'is
+  `git pull` + `tools/lesson-transcriber/install-mac.sh` (või `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`).
+
 ## 2026-12-20 — Reegli skeem suurelt: avaneb veebitunni PEAL, pikk skeem mahub (agent/rule-viewer-zindex)
 
 - **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/rule-viewer-zindex`, PR `main` vastu; ühendamata, deploy'ta.

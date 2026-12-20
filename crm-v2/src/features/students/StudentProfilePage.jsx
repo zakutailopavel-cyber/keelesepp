@@ -337,7 +337,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
         </> : null}
       </div>
 
-      <StudentForm open={editing} student={student} teachers={teacherChoices(staffTeachers, [student.teacher])} canAssignTeacher={canAssignTeacher} defaultTeacher={teacherScope} showConsent onClose={() => setEditing(false)} onSubmit={async (values) => { const safeValues = canAssignTeacher ? values : { ...values, teacher: student.teacher || teacherScope }; await studentApi.update(student.id, safeValues); if ((values.recordingConsent === true) !== (student.recordingConsent === true)) await recordingApi.setConsent({ studentId: student.id, value: values.recordingConsent === true, user: currentUser }); await load(); setNotice('Õpilase andmed on salvestatud.'); }} />
+      <StudentForm open={editing} student={student} teachers={teacherChoices(staffTeachers, [student.teacher])} canAssignTeacher={canAssignTeacher} defaultTeacher={teacherScope} showConsent onClose={() => setEditing(false)} onSubmit={async (values) => { const safeValues = canAssignTeacher ? values : { ...values, teacher: student.teacher || teacherScope }; await studentApi.update(student.id, safeValues); if (typeof student.recordingConsent !== 'boolean' || (values.recordingConsent !== false) !== (student.recordingConsent !== false)) await recordingApi.setConsent({ studentId: student.id, value: values.recordingConsent !== false, user: currentUser }); await load(); setNotice('Õpilase andmed on salvestatud.'); }} />
     </div>
   );
 }

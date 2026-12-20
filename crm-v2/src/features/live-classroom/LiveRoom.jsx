@@ -55,6 +55,7 @@ import ScreenStage, { StageToggle } from './ScreenStage.jsx';
 import { rightInset } from './floatingLayout.js';
 import { liveRoomFoldSteps, useTopBarFit } from './topBarFit.js';
 import './liveRoom.css';
+import { recordingAllowed } from '../lesson-recording/consentModel.js';
 
 // the side panels and the teacher's recorder download when they are first opened, so the room (call and board) opens
 // sooner; a student never downloads the teacher's tools
@@ -281,7 +282,7 @@ export default function LiveRoom({
   // „Hetk” marks keep their place in the running recording (or only the clock time without one)
   const recordingNow = useMemo(() => (recState.recording && recState.recordingId ? { id: recState.recordingId, t0: recState.t0 } : null), [recState.recording, recState.recordingId, recState.t0]);
   const momentRecording = labRecording || recordingNow;
-  const consent = student ? student.recordingConsent === true : null;
+  const consent = student ? recordingAllowed(student) : null; // by the contract: only an explicit „Ei salvesta” stops it
   // is the transcriber on the school Mac running? (the recording itself never depends on it)
   const transcriber = useTranscriberStatus({ ...(recordingService ? { service: recordingService } : {}), enabled: teacher });
   const startedAt = useMemo(() => timestampMillis(invitation.respondedAt) || timestampMillis(invitation.createdAt) || Date.now(), [invitation.createdAt, invitation.respondedAt]);
