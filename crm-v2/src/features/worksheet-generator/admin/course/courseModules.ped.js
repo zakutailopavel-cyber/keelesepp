@@ -3,6 +3,8 @@
 // automatically: only a card that names it in `extraCourses` sees it in „Minu kursus” (self-study/selfStudyModel.js).
 // Modules are written in parallel: keep MODULES in number order (a missing module simply is not listed yet).
 import * as pedM01 from './ped/module01.js';
+import * as pedM02 from './ped/module02.js';
 import * as pedM03 from './ped/module03.js';
+import * as pedM04 from './ped/module04.js';
 
-export const MODULES = [pedM01, pedM03];
+export const MODULES = [pedM01, pedM02, pedM03, pedM04];

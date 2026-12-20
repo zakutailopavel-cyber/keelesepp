@@ -65,13 +65,21 @@ analüüsib nende abil oma tunde. Kutsestandard: B.3.1, B.3.2.
 | ped-006 | Õpiväljundid, kooskõla ja õppimist toetav tagasiside (Bloomi taksonoomia, konstruktiivne kooskõla, tagurpidi kavandamine, kujundav hindamine, Hattie & Timperley, CEFR-i kirjeldajad, ise- ja kaaslasehindamine, valiidsus) |
 | ped-007 | Mooduli 1 eksam |
 
-### Moodul 2. Teise keele omandamise teooriad (*second language acquisition*, SLA)
+### Moodul 2. Teise keele omandamise teooriad (*second language acquisition*, SLA) (valmis)
 
 **Õpiväljund:** selgitab peamisi SLA teooriaid ja uurimistulemusi ning hindab nende tähendust ET2 tunni jaoks. B.3.2.
-Tunnid: 1) SLA kui uurimisvaldkond, vahekeel (Selinker), arengujärjestused; 2) sisend ja märkamine (Krashen, Schmidt,
-VanPatten); 3) interaktsioon ja väljund (Long, Swain), tähendusläbirääkimine; 4) eksplitsiitne ja implitsiitne teadmine,
-liidese küsimus (DeKeyser, N. Ellis), vormile keskendumine; 5) individuaalsed erinevused: vanus, keeleandekus, strateegiad;
-6) mitmekeelsus, transfeer ja ülekeelsus (*translanguaging*) Eesti koolis. Eksam ped-014.
+
+| ID | Teema |
+|---|---|
+| ped-008 | SLA kui uurimisvaldkond, vahekeel ja arengujärjestused (Corderi veaanalüüs, Selinkeri viis protsessi, kivistumine ja stabiliseerumine, varieeruvus, morfeemiuuringud, Goldschneider & DeKeyser, eituse ja küsimuse etapid, töödeldavuse teooria ja õpetatavuse hüpotees, EVKK, U-kujuline areng, võrdlusviga, sotsiaalne pööre) |
+| ped-009 | Sisend ja märkamine (sisend ja vastuvõtt, Krasheni viis hüpoteesi ja nende kriitika, Schmidti märkamise hüpotees, Tomlin & Villa, N. Ellise õpitud tähelepanu, VanPatteni sisendi töötlemine ja töötlemisõpetus, struktureeritud sisend, sisendi rõhutamine, õpetajakõne ja laiendatud lugemine) |
+| ped-010 | Interaktsioon ja väljund (Longi interaktsiooni hüpotees 1983/1996, tähendusläbirääkimine, Varonis & Gass, Pica jt ülesandetüübid, Foster, ülesande hädavajalikkus, Swaini väljundi hüpotees ja kolm funktsiooni, keelelised episoodid, ühine rekonstrueerimine, ümbersõnastused ja õhutused, individuaal- ja veebitund, CEFR-i interaktsioon) |
+| ped-011 | Eksplitsiitne ja implitsiitne teadmine (R. Ellise mõõtmine, automatiseerunud eksplitsiitne teadmine, liidese kolm seisukohta, FonF/FonFs ja vormile keskendumise liigid, Norris & Ortega, Spada & Tomita, Goo jt, harjutamine ja ülekanduv töötlemine, pedagoogiline reegel) |
+| ped-012 | Individuaalsed erinevused (kriitilise perioodi hüpotees, kiirus ja lõpptase, vanuseuuringud kuni Hartshorne jt 2018, kooliõpe ja Muñoz, hääldus ja Flege, keeleandekus Carroll/Skehan/LLAMA, töömälu, õpistrateegiad Oxford ja O’Malley & Chamot, kriitika ja eneseregulatsioon, õppimisstiilid ja isiksus) |
+| ped-013 | Mitmekeelsus, transfeer ja ülekeelsus Eesti koolis (Grosjean, Cooki mitmikpädevus, CEFR-i mitmekeelne pädevus, keelteülene mõju, psühhotüpoloogia, vene–eesti positiivne ja negatiivne transfeer, Cumminsi vastastikune sõltuvus ja BICS/CALP, ülekeelsus, pedagoogiline ja jätkusuutlik ülekeelsus, eestikeelsele õppele üleminek 2024–2030) |
+| ped-014 | Mooduli 2 eksam (juhtum „Minu kodu”, test 57 punkti, essee õppija keele arengust) |
+
+Märkus järgmistele agentidele: keeleveana märgitud näide kirjutatakse märgiga `∗` (U+2217), mitte `*` — lehe märgistuses muudab kaks `*` samas lõigus teksti kaldkirjaks ja märk kaob (moodulis 1 kasutatakse veel `*`).
 
 ### Moodul 3. Eesti keele struktuur õpetaja vaates (valmis)
 
@@ -91,12 +99,20 @@ venekeelsete õppijate tüüpvigu. B.3.2. Kood: `ped/module03.js`, tunnid `ped/m
 Kontrollimata ja ettevaatlikult sõnastatud: eesti keele töödeldavusteooria ennustused on esitatud hüpoteesina; Lehiste
 kestussuhted (2 : 3, 3 : 2, 2 : 1) on „umbes”; arvud tunni 6 näites on näitlikud (tekstis nii märgitud).
 
-### Moodul 4. Osaoskuste ja keelevahendite didaktika
+### Moodul 4. Osaoskuste ja keelevahendite didaktika (valmis)
 
 **Õpiväljund:** kavandab ja põhjendab lugemise, kuulamise, kirjutamise, rääkimise, sõnavara ja grammatika õpetamise
-tegevusi. B.3.2. Tunnid: 1) lugemine (ülalt-alla ja alt-üles töötlus, strateegiad, laiendatud lugemine);
-2) kuulamine; 3) kirjutamine (protsess- ja žanripõhine lähenemine, kirjalik tagasiside); 4) rääkimine ja suuline
-interaktsioon; 5) sõnavara õpetamine; 6) grammatika õpetamine (PPP, ülesandepõhine õpe, vormile keskendumine). Eksam ped-028.
+tegevusi. B.3.2.
+
+| ID | Teema |
+|---|---|
+| ped-022 | Lugemine (madalama ja kõrgema taseme protsessid, Kintsch, lugemise lihtne vaade, Goodman ja Stanovich, skeemiteooria, tekstikatvus Laufer / Hu & Nation / Nation 2006, keelelävi Clarke / Alderson / Bernhardt & Kamil, lugemisviisid, kolm etappi, vastastikune õpetamine, ekstensiivne lugemine Day & Bamford / Nakanishi / Jeon & Day / Waring & Takaki, eesti vormid lugeja vaates, lugemise hindamine) |
+| ped-023 | Kuulamine (kuulamise eripära, Rost, Goh 2000 ja Andersoni astmed, Fieldi dekodeerimine ja tähenduse loomine, mõistmispõhise tunni kriitika ja diagnostiline lähenemine, metakognitiivne tsükkel ja MALQ, subtiitrid, ekstensiivne kuulamine, välted, palatalisatsioon, esisilbirõhk, kõnekeel) |
+| ped-024 | Kirjutamine (Flower & Hayes, Bereiter & Scardamalia, Silva, Zamel, toote-, protsessi- ja žanripõhine lähenemine, protsessi-žanri, Feezi õpetamis-õppimise tsükkel, Storch, Truscott–Ferris, Kang & Han, Ellise tüpoloogia, veakoodid ja vigade päevik, eesti õigekiri / liitsõnad / V2 / ametlik kiri, hindamine ja digivahendid) |
+| ped-025 | Rääkimine ja suuline interaktsioon (Bygate, Levelt ja Kormos, CAF, Skehan ja Robinson, planeerimine, ülesande kordamine, 4/3/2, de Jong & Perfetti, püsiühendid, Long, Dörnyei & Scott suhtlusstrateegiad, viisakus, ülesandeliigid, Goh & Burnsi tsükkel, ooteaeg, ärevus, Munro & Derwing, edasilükatud tagasiside, individuaaltund) |
+| ped-026 | Sõnavara (Nationi sõna teadmine, laius ja sügavus, sagedus ja eesti sagedus- ning põhisõnavara sõnastik, neli lõime, juhuslik ja tahtlik õppimine, Elgort, kaasatus ja tunnuste analüüs, Webb 2007, semantilised rühmad, kollokatsioonid, põhivormid, rektsioon, sõnamoodustus, strateegiad ja Sõnaveeb, mõõtmine) |
+| ped-027 | Grammatika (Norris & Ortega, Spada & Tomita, Ellis 2006, eksplitsiitne/implitsiitne, DeKeyser, Long: vormidele/vormile/tähendusele, ennetav ja reageeriv, PPP ja kriitika, TBLT Ellis / Willis / Long, Swan vs Ellis, sisendi esiletõstmine, töötlemisõpetus, teadvustamine, diktogloss, õpetatavus, Paulston, Swani pedagoogiline reegel, spiraalne programm, emakeele kasutus) |
+| ped-028 | Mooduli 4 eksam (juhtum „Uus kodu”, test 57 punkti, essee kahe osaoskuse või keelevahendiga tunnist) |
 
 ### Moodul 5. Hindamine ja testimine
 
@@ -147,6 +163,8 @@ kaitse essee ja juhtumi vormis).
   puududa (nt moodul 3 enne moodulit 2): mooduli number ja tunni-ID-d tulevad `MODULE.id`-st (`ped-module-03`), mitte
   kohast loendis (`ped.test.js`, `pedCurriculum.js` `roadmapModuleNumber`). Muud faile muuta pole vaja: register, laadija, Õppevara kirjed ja testid
   võtavad mooduli automaatselt.
+- Moodulid võivad valmida vales järjekorras (moodul 4 enne mooduleid 2 ja 3): `MODULES` hoiab mooduleid numbri
+  järjekorras, testid ja Õppevara kirjed võtavad mooduli numbri tema id-st (`ped-module-04` → tunnid ped-022…ped-028).
 - Plokid: ainult `ped/pedBlocks.js` abifunktsioonid (`lecture`, `outcomes`, `terms`, `scheme`, `readTable`, `keyBox`,
   `literature`, `choice`, `truefalse`, `match`, `sort`, `gaps`, `cloze`, `task`, `protocol`, `reflection`, `criteria`,
   `selfCheck`). Mootorit, CSS-i, marsruute, Firebase'i, reegleid ega funktsioone **ei muudeta**.
