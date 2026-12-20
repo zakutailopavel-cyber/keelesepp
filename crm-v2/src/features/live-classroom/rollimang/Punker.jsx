@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { askConfirm } from '../../../components/ui/ConfirmHost.jsx';
-import { BUNKERS, CARD_KINDS, EVENTS, KIND_INFO, PUNKER_ID, SPEAK_PHRASES, TALK_PHRASES, VOTE_PHRASE, END_PHRASE, WORLDS, cardOf } from './punkerData.js';
 import {
-  PUNKER_STEPS, bonusUsed, bunkerFate, bunkerOf, cardLine, eventOf, hiddenKinds, openableKinds, openedThisRound, punkerError, punkerView,
-  randomEvent, seatsFor, worldOf,
+  BUNKERS, CARD_KINDS, DECKS, EVENTS, KIND_INFO, PUNKER_ID, SABOTAGES, SPEAK_PHRASES, TALK_PHRASES, VOTE_PHRASE, END_PHRASE, WORLDS, WORLD_MOVES,
+  cardOf, sabotageOf, worldMoveOf,
+} from './punkerData.js';
+import {
+  PUNKER_STEPS, bonusUsed, breakableKinds, bunkerFate, bunkerOf, canReply, cardLine, countAnswers, eventOf, hiddenKinds, openableKinds,
+  openedThisRound, punkerError, punkerView, randomEvent, sabotageLeft, seatsFor, setOf, swapLeader, swapTally, wmCanStart, worldOf,
 } from './punker.js';
 import { allowedTargets, isVote, speakMs, voteOpen } from './rollimang.js';
 
@@ -31,32 +34,209 @@ function EventBanner({ game }) {
   return <div className="pk-event" role="status"><span aria-hidden="true">{event.icon}</span><div><b>Sündmus: {event.et}</b><small>{event.ru}</small></div></div>;
 }
 
+// ---------------- „Välismaailma käigud” (owner 2026-12-20) ----------------
+
+const fill = (text, name) => String(text).replace('{nimi}', name || '…');
+const bribeGift = (game, uid) => cardOf(game.opened?.[uid]?.pagas)?.et || '';
+
+/** The running world move on every screen (the teacher's stage and every phone). */
+export function WorldMoveBanner({ game, names }) {
+  const wm = game.wm;
+  const move = wm ? worldMoveOf(wm.kind) : null;
+  if (!wm || !move || wm.round !== game.round) return null;
+  const by = names[wm.by] || '…';
+  const who = names[wm.who] || '…';
+  const count = countAnswers(wm.answers);
+  let head = '';
+  let line = '';
+  let ru = '';
+  let tone = '';
+  if (wm.kind === 'kuulujutt') {
+    head = `Kuulujutt · ${by}`; line = `„${fill(move.hint, who)}”  →  ${who}: kaitse end 30 sekundit — „See ei ole tõsi, sest …”`; ru = `${who}, защищайся 30 секунд: «Это неправда, потому что…»`;
+  } else if (wm.kind === 'koputus') {
+    head = `Koputus uksele · ${by}`;
+    if (wm.step === 'speak') { line = `${by} koputab: „Laske mind sisse! Mul on …” (1 minut)`; ru = 'Стук в дверь: выбывший просится обратно (1 минута).'; }
+    else if (wm.step === 'vote') { line = `Punker hääletab: kas lasete ${by} sisse? · ${Object.keys(wm.answers).length} häält`; ru = 'Бункер голосует: впустить его?'; }
+    else if (wm.step === 'swap') { line = `Punker lasi ${by} sisse (jah ${wm.tally?.jah || 0} · ei ${wm.tally?.ei || 0}). Kes läheb tema asemel välja? · ${Object.keys(wm.answers).length} häält`; ru = 'Его впустили. Кто выйдет вместо него? Мест в бункере столько же.'; }
+    else if (wm.out) { line = `${by} tuli punkrisse tagasi, ${names[wm.out] || '…'} läks välja.`; ru = 'Он вернулся в бункер, другой игрок вышел.'; tone = 'is-done'; }
+    else { line = `Punker ei lasknud ${by} sisse (jah ${wm.tally?.jah || 0} · ei ${wm.tally?.ei || 0}).`; ru = 'Бункер его не впустил.'; tone = 'is-done'; }
+  } else if (wm.kind === 'sabotaaz') {
+    const sabotage = sabotageOf(wm.item);
+    head = `Saboteerimine · ${by}`; tone = 'is-bad';
+    if (wm.step === 'run') { line = `„${sabotage?.et || '…'}!” — Lahendage probleem! (1 minut)`; ru = `${sabotage?.ru || ''}. Решите проблему за минуту!`; }
+    else if (wm.step === 'break') { line = 'Probleem jäi lahendamata — üks kasulik kaart läheb katki.'; ru = 'Проблему не решили — одна полезная карта сломается.'; }
+    else if (wm.hit) { line = `Probleem jäi lahendamata: ${names[wm.hit.uid] || '…'} kaart „${cardOf(game.opened[wm.hit.uid]?.[wm.hit.kind])?.et || '…'}” on katki.`; ru = 'Карта сломана и не засчитывается в финале.'; }
+    else { line = '✅ Punker lahendas probleemi!'; ru = 'Бункер решил проблему!'; tone = 'is-done'; }
+  } else if (wm.kind === 'altkaemaks') {
+    const gift = bribeGift(game, wm.by);
+    const answer = wm.answers[wm.who];
+    head = `Altkäemaks · ${by} → ${who}`; line = `„Kui sa hääletad … vastu, siis ma annan sulle oma …”${gift ? ` (näiteks: ${gift})` : ''}${answer ? `  ·  ${who}: ${answer === 'jah' ? 'Nõus' : 'Ei ole nõus'}` : ''}`; ru = `${who} отвечает: согласен или нет, и почему.`;
+  } else if (wm.kind === 'valeuudis') {
+    head = `Raadiouudis · ${by}`;
+    line = `${worldOf(game.world).fake || '„Raadio teatab, et … olevat …”'} · usume ${count.usume || 0} · ei usu ${count.ei || 0}`;
+    ru = 'Радио сообщает новость. Верите?';
+    if (wm.step === 'reveal') { line = `❗ See oli vale! ${worldOf(game.world).fake || ''} (usus ${count.usume || 0} · ei usu ${count.ei || 0})`; ru = 'Это была ложь!'; tone = 'is-done'; }
+  } else if (wm.kind === 'yhine') {
+    head = `Ühine hääl · välismaailm`; line = 'Selles voorus annab välismaailm hääletusel ühe ühise hääle. Leppige valjusti kokku!'; ru = 'В этом раунде внешний мир даёт на голосовании один общий голос. Договоритесь вслух!';
+  }
+  return <div className={`pk-wm ${tone}`} role="status" aria-label="Välismaailma käik"><span className="pk-wm__ic" aria-hidden="true">{move.icon}</span><div><b>{head}</b><p>{line}</p><small>{ru}</small></div></div>;
+}
+
+/** A student's part in the running move: his task or his answer buttons. */
+function WorldMoveMine({ rm, game, me, names }) {
+  const wm = game.wm;
+  if (!wm || wm.round !== game.round) return null;
+  const move = worldMoveOf(wm.kind);
+  const { busy, actions, myReply } = rm;
+  const answer = (value, label, extra = '') => <button type="button" key={value} className={`rm-btn ${myReply === value ? 'is-primary' : 'is-ghost'} ${extra}`} aria-pressed={myReply === value} disabled={busy} onClick={() => actions.reply(value)}>{label}</button>;
+  if (wm.by === me && wm.step !== 'swap') {
+    const task = {
+      kuulujutt: `Ütle valjusti: „${fill(move.hint, names[wm.who])}” — mõtle midagi naljakat, aga viisakat.`,
+      koputus: wm.step === 'speak' ? 'Räägi 1 minut: „Laske mind sisse! Mul on … Ma oskan …”' : 'Oota punkri otsust.',
+      sabotaaz: 'Vaata, kuidas punker probleemi lahendab. Võid segada küsimustega: „Aga kui …?”',
+      altkaemaks: `Ütle ${names[wm.who] || '…'}-le: „Kui sa hääletad … vastu, siis ma annan sulle oma …”`,
+      valeuudis: `Loe raadiouudist: ${worldOf(game.world).fake || '„Raadio teatab, et … olevat …”'} — räägi kindlalt, et kõik usuksid!`,
+      yhine: 'Hääletuse ajal leppige teistega kokku ja üks teist vajutab.',
+    }[wm.kind];
+    return <div className="pk-task is-me"><b>{move.icon} Sinu käik käib!</b><span>{task}</span><span className="rm-ru">{move.hintRu}</span></div>;
+  }
+  if (wm.kind === 'kuulujutt' && wm.who === me) {
+    return <div className="pk-task is-me"><b>🗣️ Sinu kohta levib kuulujutt!</b><span>Kaitse end 30 sekundit: „See ei ole tõsi, sest …”</span><span className="rm-ru">Защищайся 30 секунд: «Это неправда, потому что…»</span></div>;
+  }
+  if (wm.kind === 'altkaemaks' && wm.who === me && wm.step === 'run') {
+    return <div className="pk-task is-me"><b>💰 {names[wm.by]} pakub sulle altkäemaksu!</b><span>Kas oled nõus? Põhjenda valjusti: „Ma olen nõus / ei ole nõus, sest …”</span>
+      <div className="pk-row">{answer('jah', 'Nõus')}{answer('ei', 'Ei ole nõus')}</div><span className="rm-ru">Согласен? Обоснуй вслух.</span></div>;
+  }
+  if (wm.kind === 'koputus' && wm.step === 'vote' && canReply(game, me, 'jah')) {
+    return <div className="pk-task is-me"><b>🚪 Kas lasete {names[wm.by]} punkrisse tagasi?</b><span>Põhjenda: „Ma arvan, et … sest …”</span>
+      <div className="pk-row">{answer('jah', 'Jah, laseme sisse')}{answer('ei', 'Ei')}</div><span className="rm-ru">Впустить его обратно? Мест не станет больше: кто-то выйдет.</span></div>;
+  }
+  if (wm.kind === 'koputus' && wm.step === 'swap' && game.alive.includes(me)) {
+    const targets = game.alive.filter((uid) => uid !== wm.by && uid !== me);
+    return <div className="pk-task is-me"><b>Kes läheb {names[wm.by]} asemel välja?</b>
+      <div className="pk-row">{targets.map((uid) => answer(uid, names[uid] || '…'))}</div><span className="rm-ru">Кто выйдет из бункера вместо него?</span></div>;
+  }
+  if (wm.kind === 'valeuudis' && wm.step === 'run' && game.alive.includes(me)) {
+    return <div className="pk-task is-me"><b>📻 Kas usute raadiot?</b><span>„Ma usun / ei usu, sest …”</span>
+      <div className="pk-row">{answer('usume', 'Usume')}{answer('ei', 'Ei usu')}</div><span className="rm-ru">Верите радио? Почему?</span></div>;
+  }
+  return null;
+}
+
+/** The phone of a player who is out: his ONE move of this round (and „Ühine hääl” in the vote). */
+function WorldPicker({ rm, game, me, names }) {
+  const { busy, actions, myPick, myJoint } = rm;
+  const [kind, setKind] = useState('');
+  const [who, setWho] = useState('');
+  const [item, setItem] = useState('');
+  const used = game.wmUsed?.[me] === game.round;
+  if (game.joint === game.round && ['vote', 'revote'].includes(game.phase) && !game.result) {
+    const pool = (game.candidates.length ? game.candidates : game.alive);
+    return <div className="pk-task is-pick"><b>🤝 Ühine hääl: keda punkrisse EI võeta?</b><span>Leppige valjusti kokku — üks teist vajutab. Viimane vajutus loeb.</span>
+      <div className="pk-row">{pool.map((uid) => <button type="button" key={uid} className={`rm-btn ${myJoint === uid ? 'is-primary' : 'is-ghost'}`} aria-pressed={myJoint === uid} disabled={busy} onClick={() => actions.joint(uid)}>{names[uid] || '…'}</button>)}</div>
+      <span className="rm-ru">Общий голос: договоритесь вслух, кто-то один нажимает.</span></div>;
+  }
+  if (!wmCanStart(game)) return null;
+  const chosen = myPick ? worldMoveOf(myPick.kind) : null;
+  if (used) return <div className="pk-task is-pick"><b>✓ Sinu käik ({chosen?.et || '…'}) on käivitatud.</b><span>Järgmises voorus saad uue käigu.</span></div>;
+  const move = worldMoveOf(kind);
+  const ready = move && (!move.target || game.alive.includes(who)) && (move.id !== 'sabotaaz' || sabotageOf(item));
+  const send = async () => { if (await actions.worldPick({ kind, who: move.target ? who : '', item: move.id === 'sabotaaz' ? item : '' })) { setKind(''); setWho(''); setItem(''); } };
+  return <div className="pk-task is-pick">
+    <b>🌍 Sinu käik selles voorus (vali üks)</b>
+    {chosen ? <span className="pk-chosen">✓ Valitud: {chosen.icon} {chosen.et}{myPick.who ? ` → ${names[myPick.who] || '…'}` : ''}{myPick.item ? ` · ${sabotageOf(myPick.item)?.et}` : ''}. Õpetaja käivitab selle. Võid veel muuta.</span> : <span>Vali käik — õpetaja käivitab selle kõigi ekraanil.</span>}
+    <div className="pk-moves" role="group" aria-label="Välismaailma käik">{WORLD_MOVES.map((item2) => {
+      const off = item2.once && !sabotageLeft(game, me);
+      return <button type="button" key={item2.id} className={`pk-mv ${kind === item2.id ? 'is-sel' : ''}`} aria-pressed={kind === item2.id} disabled={busy || off} onClick={() => { setKind(item2.id); setWho(''); setItem(''); }}>
+        <span aria-hidden="true">{item2.icon}</span><b>{item2.et}</b><small>{off ? 'juba kasutatud' : item2.ru}</small></button>;
+    })}</div>
+    {move ? <p className="pk-hint">„{fill(move.hint, names[who])}”<span className="rm-ru">{move.hintRu.replace('{nimi}', names[who] || '…')}</span></p> : null}
+    {move?.target ? <div className="pk-row" role="group" aria-label="Kellele?">{game.alive.map((uid) => <button type="button" key={uid} className={`rm-btn ${who === uid ? 'is-primary' : 'is-ghost'}`} aria-pressed={who === uid} onClick={() => setWho(uid)}>{names[uid] || '…'}</button>)}</div> : null}
+    {move?.id === 'sabotaaz' ? <div className="pk-sabs" role="group" aria-label="Mida sa tegid?">{SABOTAGES.map((entry) => <button type="button" key={entry.id} className={`pk-sab ${item === entry.id ? 'is-sel' : ''}`} aria-pressed={item === entry.id} onClick={() => setItem(entry.id)}>{entry.icon} {entry.et}<small>{entry.ru}</small></button>)}</div> : null}
+    {move ? <button type="button" className="rm-btn is-primary" disabled={busy || !ready} onClick={send}>Saada õpetajale: {move.et}</button> : null}
+  </div>;
+}
+
+/** The teacher's panel: every outside player's pick, „▶ Käivita”, and the steps of the running move. */
+function WorldPanel({ rm, game, names }) {
+  const { busy, actions, picks } = rm;
+  const outside = game.playerUids.filter((uid) => !game.alive.includes(uid));
+  const [victim, setVictim] = useState('');
+  const wm = game.wm && game.wm.round === game.round ? game.wm : null;
+  if (!outside.length && !wm) return null;
+  const canStart = wmCanStart(game) && (!wm || ['done', 'reveal'].includes(wm.step) || ['kuulujutt', 'altkaemaks', 'yhine'].includes(wm.kind));
+  let control = null;
+  if (wm) {
+    const count = countAnswers(wm.answers);
+    const close = <button type="button" className="rm-btn is-ghost" disabled={busy} onClick={actions.closeWorldMove}>Sulge</button>;
+    if (wm.kind === 'koputus' && wm.step === 'speak') control = <button type="button" className="rm-btn is-white" disabled={busy} onClick={actions.knockVote}>🗳 Hääletus: kas lasta sisse?</button>;
+    else if (wm.kind === 'koputus' && wm.step === 'vote') control = <><p className="pk-small is-light">jah {count.jah || 0} · ei {count.ei || 0} ({Object.keys(wm.answers).length}/{game.alive.length})</p><button type="button" className="rm-btn is-white" disabled={busy} onClick={actions.closeKnock}>Lõpeta hääletus</button></>;
+    else if (wm.kind === 'koputus' && wm.step === 'swap') {
+      const leader = swapLeader(game);
+      control = <><p className="pk-small is-light">Kes läheb välja? Vajuta nimele (enamus või sinu valik):</p>
+        <div className="pk-row">{swapTally(game).map((row) => <button type="button" key={row.uid} className={`rm-btn ${row.uid === leader ? 'is-white' : 'is-ghost'}`} disabled={busy} onClick={() => actions.swapOut(row.uid)}>{names[row.uid]} · {row.count}</button>)}</div></>;
+    } else if (wm.kind === 'sabotaaz' && wm.step === 'run') control = <div className="pk-row"><button type="button" className="rm-btn is-white" disabled={busy} onClick={() => actions.sabotage(true)}>✅ Lahendatud</button><button type="button" className="rm-btn is-ghost" disabled={busy} onClick={() => actions.sabotage(false)}>❌ Ei lahendatud</button></div>;
+    else if (wm.kind === 'sabotaaz' && wm.step === 'break') {
+      const target = game.alive.includes(victim) ? victim : '';
+      const kinds = target ? breakableKinds(game, target) : [];
+      control = <><p className="pk-small is-light">Vali mängija ja tema avatud kasulik kaart — see läheb katki:</p>
+        <div className="pk-row" role="group" aria-label="Kelle kaart?">{game.alive.map((uid) => <button type="button" key={uid} className={`rm-btn ${target === uid ? 'is-white' : 'is-ghost'}`} aria-pressed={target === uid} disabled={!breakableKinds(game, uid).length} onClick={() => setVictim(uid)}>{names[uid]}</button>)}</div>
+        {target ? <div className="pk-row" role="group" aria-label="Milline kaart?">{kinds.map((kind) => <button type="button" key={kind} className="rm-btn is-ghost" disabled={busy} onClick={async () => { if (await actions.breakCard(target, kind)) setVictim(''); }}>💥 {cardOf(game.opened[target][kind])?.et}</button>)}</div> : null}
+        {game.alive.every((uid) => !breakableKinds(game, uid).length) ? <><p className="pk-small is-light">Kellelgi pole avatud kasulikku kaarti.</p>{close}</> : null}</>;
+    } else if (wm.kind === 'valeuudis' && wm.step === 'run') control = <><p className="pk-small is-light">usume {count.usume || 0} · ei usu {count.ei || 0}</p><button type="button" className="rm-btn is-white" disabled={busy} onClick={actions.revealFake}>❗ See oli vale!</button></>;
+    else if (wm.kind === 'altkaemaks') control = <><p className="pk-small is-light">{names[wm.who]}: {wm.answers[wm.who] ? (wm.answers[wm.who] === 'jah' ? 'Nõus' : 'Ei ole nõus') : 'mõtleb …'}</p>{close}</>;
+    else control = close;
+  }
+  return <div className="rm-glass pk-wpanel">
+    <div className="pk-k">🌍 Välismaailma käigud · voor {game.round}</div>
+    {wm ? <div className="pk-wnow"><b>{worldMoveOf(wm.kind)?.icon} Käib: {worldMoveOf(wm.kind)?.et} ({names[wm.by]})</b>{control}</div> : null}
+    {outside.map((uid) => {
+      const pick = picks[uid];
+      const move = pick ? worldMoveOf(pick.kind) : null;
+      return <div key={uid} className="pk-wrow"><span><b>{names[uid]}</b> · {move ? `${move.icon} ${move.et}${pick.who ? ` → ${names[pick.who] || '…'}` : ''}${pick.item ? ` · ${sabotageOf(pick.item)?.et}` : ''}` : <i>valib …</i>}</span>
+        {pick && !pick.used ? <button type="button" className="rm-btn is-white" disabled={busy || !canStart} onClick={() => actions.worldMove(pick)}>▶ Käivita</button> : pick?.used ? <span className="pk-tag is-g">käivitatud</span> : null}</div>;
+    })}
+    {!wmCanStart(game) && outside.length ? <p className="pk-small is-light">Käike saab käivitada „Ava kaart”, „Kõne” ja „Arutelu” ajal.</p> : null}
+    {game.joint === game.round ? <p className="pk-small is-light">🤝 Ühine hääl: {rm.joint ? names[rm.joint] : 'ootab hääletust'}</p> : null}
+  </div>;
+}
+
 // ---------------- setup ----------------
 
 export function PunkerSetup({ rm, players, names }) {
   const [world, setWorld] = useState('');
   const [bunker, setBunker] = useState('');
+  const [deck, setDeck] = useState('tavaline');
   const count = players.length;
+  const absurd = (item) => (setOf(item) === 'absurdne' ? ' 🤪' : '');
   const problem = punkerError(count);
   return <div className="rm-setup">
     <h2>🛖 Punker</h2>
     <p className="rm-muted">B2 · {count} mängijat: {players.map((uid) => names[uid]).join(', ') || '—'}. Punkris on kohti {seatsFor(count)} / {count}-st. Igaühel 6 salajast kaarti.</p>
     <div className="rm-glass">
+      <div className="rm-ptitle">Kaardipakk</div>
+      <div className="rm-storypick" role="group" aria-label="Kaardipakk">
+        {DECKS.map((item) => <button type="button" key={item.id} className={deck === item.id ? 'is-sel' : ''} aria-pressed={deck === item.id} onClick={() => setDeck(item.id)}>{item.icon} {item.et}</button>)}
+        <button type="button" className={!deck ? 'is-sel' : ''} aria-pressed={!deck} onClick={() => setDeck('')}>🎲 Juhuslik pakk</button>
+      </div>
+      <p className="rm-muted pk-small">{deck === 'absurdne' ? 'Naljakad kaardid: „kana nimega Kalju”, „endine kosmonaut (lendas 4 minutit)” …' : deck ? 'Tavalised kaardid: amet, vanus, tervis, hobi, pagas, fakt.' : 'Pakk valitakse juhuslikult.'} „🎲 Juhuslik” katastroof ja punker tulevad sama paki komplektist.<span className="rm-ru">{deck === 'absurdne' ? 'Абсурдная колода со смешными картами.' : 'Колода: обычная, абсурдная или случайная.'}</span></p>
+    </div>
+    <div className="rm-glass">
       <div className="rm-ptitle">Katastroof</div>
       <div className="rm-storypick">
         <button type="button" className={!world ? 'is-sel' : ''} aria-pressed={!world} onClick={() => setWorld('')}>🎲 Juhuslik</button>
-        {WORLDS.map((item) => <button type="button" key={item.id} className={world === item.id ? 'is-sel' : ''} aria-pressed={world === item.id} onClick={() => setWorld(item.id)}>{item.icon} {item.title}</button>)}
+        {WORLDS.map((item) => <button type="button" key={item.id} className={world === item.id ? 'is-sel' : ''} aria-pressed={world === item.id} onClick={() => setWorld(item.id)}>{item.icon} {item.title}{absurd(item)}</button>)}
       </div>
     </div>
     <div className="rm-glass">
       <div className="rm-ptitle">Punker</div>
       <div className="rm-storypick">
         <button type="button" className={!bunker ? 'is-sel' : ''} aria-pressed={!bunker} onClick={() => setBunker('')}>🎲 Juhuslik</button>
-        {BUNKERS.map((item) => <button type="button" key={item.id} className={bunker === item.id ? 'is-sel' : ''} aria-pressed={bunker === item.id} onClick={() => setBunker(item.id)}>{item.title}</button>)}
+        {BUNKERS.map((item) => <button type="button" key={item.id} className={bunker === item.id ? 'is-sel' : ''} aria-pressed={bunker === item.id} onClick={() => setBunker(item.id)}>{item.title}{absurd(item)}</button>)}
       </div>
     </div>
     {problem ? <p className="rm-error" role="alert">{problem}</p> : null}
-    <div className="rm-cta"><button type="button" className="rm-btn is-primary" disabled={Boolean(problem) || rm.busy} onClick={() => rm.actions.start({ scenarioId: PUNKER_ID, world, bunker })}>🃏 Jaga kaardid ja alusta</button></div>
+    <div className="rm-cta"><button type="button" className="rm-btn is-primary" disabled={Boolean(problem) || rm.busy} onClick={() => rm.actions.start({ scenarioId: PUNKER_ID, world, bunker, deck })}>🃏 Jaga kaardid ja alusta</button></div>
   </div>;
 }
 
@@ -82,7 +262,7 @@ function PlayerCards({ game, players, names }) {
       <div className="pk-ph"><Avatar uid={uid} players={players} names={names} out={out} />{names[uid]}
         {speaking === uid ? <span className="pk-tag is-g">räägib</span> : out ? <span className="pk-tag">välismaailm</span> : game.phase === 'open' && openedThisRound(game, uid) ? <span className="pk-tag is-g">✓</span> : null}</div>
       <div className="pk-cards">
-        {open.map((kind) => <div key={kind} className="pk-c"><span className="pk-t">{KIND_INFO[kind].et}</span>{cardOf(game.opened[uid][kind])?.et}</div>)}
+        {open.map((kind) => <div key={kind} className={`pk-c ${game.broken[uid]?.[kind] ? 'is-broken' : ''}`}><span className="pk-t">{KIND_INFO[kind].et}</span><span className="pk-cv">{cardOf(game.opened[uid][kind])?.et}</span>{game.broken[uid]?.[kind] ? <b className="pk-katki">katki</b> : null}</div>)}
         {hidden.map((kind) => <div key={kind} className="pk-c is-h">🔒 {KIND_INFO[kind].et.toLowerCase()}</div>)}
         {out ? <div className="pk-small">kõik kaardid avatud</div> : null}
       </div>
@@ -129,7 +309,7 @@ function Fate({ game, names, players, teacher = false, rm = null }) {
         <p className="pk-small">Välismaailma hääl „Kas valik oli õige?”: jah {game.fate.jah} · ei {game.fate.ei}</p>
         {teacher ? <div className="pk-row">
           {rm.notes.length ? <button type="button" className="rm-btn is-primary" disabled={rm.busy} onClick={rm.actions.shareReview}>Näita märkmeid kõigile</button> : null}
-          <button type="button" className="rm-btn is-ghost" disabled={rm.busy} onClick={() => rm.actions.start({ scenarioId: PUNKER_ID })}>Uus mäng</button></div> : null}
+          <button type="button" className="rm-btn is-ghost" disabled={rm.busy} onClick={() => rm.actions.start({ scenarioId: PUNKER_ID, deck: game.deck })}>Uus mäng</button></div> : null}
       </div>
     </div>
     {teacher && rm.notes.length ? <div className="pk-review"><strong>Märkmed tagasisideks ({rm.notes.length})</strong>{rm.notes.map((note) => <p key={note.id}><span className={`rm-k is-${note.kind}`}>{note.kind === 'viga' ? 'VIGA' : 'HEA'}</span>{note.text}</p>)}</div> : null}
@@ -186,8 +366,8 @@ export function PunkerTeacher({ rm, players, names, timer }) {
         <button type="button" className="rm-btn is-ghost" disabled={busy} onClick={async () => { if (await askConfirm('Lõpetada mäng ja näidata punkri saatust?')) await actions.endPunker(); }}>Punkri saatus</button></div></>;
   }
   return <div className="rm-main">
-    <div className="rm-stage"><EventBanner game={game} /><WorldCards game={game} /><PlayerCards game={game} players={players} names={names} /></div>
-    <aside className="rm-panel">{panel}</aside>
+    <div className="rm-stage"><EventBanner game={game} /><WorldMoveBanner game={game} names={names} /><WorldCards game={game} /><PlayerCards game={game} players={players} names={names} /></div>
+    <aside className="rm-panel"><WorldPanel rm={rm} game={game} names={names} />{panel}</aside>
   </div>;
 }
 
@@ -199,9 +379,9 @@ function MyCards({ rm, game, me, pick = '', onPick = null, choosable = [] }) {
     const open = Boolean(game.opened[me]?.[kind]);
     const can = choosable.includes(kind);
     const body = <><span className="pk-mc__ic" aria-hidden="true">{KIND_INFO[kind].icon}</span><span className="pk-mc__tx"><span className="pk-mc__tt">{KIND_INFO[kind].et}</span><span className="pk-mc__v">{card?.et || '…'}</span><span className="pk-mc__ru">{card?.ru}</span></span>
-      <span className={`pk-mc__st ${open ? '' : 'is-closed'}`}>{open ? 'avatud' : pick === kind ? 'valitud' : '🔒 peidus'}</span></>;
+      <span className={`pk-mc__st ${open ? '' : 'is-closed'}`}>{game.broken[me]?.[kind] ? 'katki' : open ? 'avatud' : pick === kind ? 'valitud' : '🔒 peidus'}</span></>;
     return onPick && can ? <button type="button" key={kind} className={`pk-mc is-btn ${pick === kind ? 'is-pick' : ''}`} aria-pressed={pick === kind} onClick={() => onPick(kind)}>{body}</button>
-      : <div key={kind} className={`pk-mc ${open ? 'is-open' : ''} ${onPick && !open ? 'is-off' : ''}`}>{body}</div>;
+      : <div key={kind} className={`pk-mc ${open ? 'is-open' : ''} ${game.broken[me]?.[kind] ? 'is-broken' : ''} ${onPick && !open ? 'is-off' : ''}`}>{body}</div>;
   })}</div>;
 }
 
@@ -234,6 +414,9 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
       <h3 className="pk-h3">🌍 Välismaailm</h3>
       <p className="pk-small is-light">Sa ei pääsenud punkrisse, aga mäng jätkub! Igas voorus:<span className="rm-ru">Ты не попал в бункер, но игра продолжается! Каждый раунд:</span></p>
       <EventBanner game={game} />
+      <WorldMoveBanner game={game} names={names} />
+      <WorldMoveMine rm={rm} game={game} me={me} names={names} />
+      <WorldPicker rm={rm} game={game} me={me} names={names} />
       {speaking ? <div className="pk-turn">🎙 Sinu kord · {mmss(timer?.countdown?.label === 'Rollimäng' ? timer.remainingMs : 30_000)}</div> : null}
       <div className="pk-task is-dim"><b>📻 Raadiouudis (30 s)</b><span>Räägi, mis väljas toimub. Kasuta kaudset kõneviisi: {world.radio}</span><span className="rm-ru">Расскажи, что происходит снаружи, в косвенном наклонении: «…olevat…».</span></div>
       <div className="pk-task is-dim"><b>❓ Raske küsimus punkrile</b><span>„Mida te teeksite, kui …?” — punker peab vastama. Näiteks: {world.question}</span><span className="rm-ru">Задай бункеру трудный вопрос — бункер должен ответить.</span></div>
@@ -248,6 +431,8 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
   if (view === 'vote') {
     const out = game.result?.outUid;
     return <div className="rm-solo">{status}
+      <WorldMoveBanner game={game} names={names} />
+      <WorldMoveMine rm={rm} game={game} me={me} names={names} />
       <h3 className="pk-h3">Keda punkrisse EI võeta?</h3>
       {voteOpen(game) ? <div className="pk-vote">{targets.map((uid) => <button type="button" key={uid} className={`pk-vb ${myMove === uid ? 'is-sel' : ''}`} aria-pressed={myMove === uid} disabled={busy} onClick={() => actions.act(uid, why)}>
         <Avatar uid={uid} players={players} names={names} />{names[uid]}</button>)}</div> : null}
@@ -261,6 +446,8 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
   }
   return <div className="rm-solo">{status}
     <EventBanner game={game} />
+    <WorldMoveBanner game={game} names={names} />
+    <WorldMoveMine rm={rm} game={game} me={me} names={names} />
     <h3 className="pk-h3">Minu kaardid</h3>
     {game.phase === 'open' ? <p className="pk-small">{done ? '✓ Kaart on avatud. Oota kõnet.' : game.round === 1 ? 'Esimeses voorus avad oma ameti. Puuduta kaarti ja vajuta „Ava kaart”.' : 'Vali üks kaart, mille avad kõigile.'}<span className="rm-ru">{done ? 'Карта открыта. Жди речи.' : 'Выбери одну карту, которую откроешь всем.'}</span></p> : null}
     <MyCards rm={rm} game={game} me={me} pick={pick} onPick={choosable.length ? setPick : null} choosable={choosable} />

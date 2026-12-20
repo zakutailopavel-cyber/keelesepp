@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BUNKERS, CARD_KINDS, DECK, EVENTS, KIND_INFO, WORLDS } from './punkerData.js';
+import { ABSURD_DECK, BUNKERS, CARD_KINDS, DECK, EVENTS, KIND_INFO, SABOTAGES, WORLDS, WORLD_MOVES, cardOf } from './punkerData.js';
 import {
-  applyOpens, autoOpen, bunkerFate, closePunkerVote, dealCards, fateCount, nextPunkerRound, openableKinds, pickSetting, punkerError, punkerView,
-  roundsFor, seatsFor, startPunker, toPunkerVote, toSpeak,
+  applyOpens, autoOpen, breakCard, breakableKinds, bunkerFate, canReply, cardLine, closeKnock, closePunkerVote, closeWorldMove, dealCards,
+  fateCount, jointVote, nextPunkerRound, openableKinds, pickSetting, punkerError, punkerView, roundsFor, sabotageLeft, sabotageResult, seatsFor,
+  setOf, startPunker, startWorldMove, swapLeader, swapOut, toPunkerVote, toSpeak, wmAnswers, wmCanStart, wmReplyId, wmStep, worldPicks,
 } from './punker.js';
 import { normalizeGame } from './rollimang.js';
 import { SCENARIOS } from './scenarios.js';
@@ -39,9 +40,12 @@ function playWhole(n) {
 }
 
 describe('Punker — the content', () => {
-  it('4 disasters × 3 bunkers, 60+ cards (12+ of every kind, a Russian hint each), 10 events', () => {
-    expect(WORLDS).toHaveLength(4);
-    expect(BUNKERS).toHaveLength(3);
+  it('4 + 4 disasters × 3 + 3 bunkers, 60+ cards (12+ of every kind, a Russian hint each), 10 events', () => {
+    expect(WORLDS.filter((item) => setOf(item) === 'tavaline')).toHaveLength(4);
+    expect(WORLDS.filter((item) => setOf(item) === 'absurdne')).toHaveLength(4);
+    expect(BUNKERS.filter((item) => setOf(item) === 'tavaline')).toHaveLength(3);
+    expect(BUNKERS.filter((item) => setOf(item) === 'absurdne')).toHaveLength(3);
+    WORLDS.forEach((item) => { expect(item.fake).toMatch(/olevat/); expect(item.radio).toMatch(/olevat/); expect(item.ru).toBeTruthy(); });
     expect(DECK.length).toBeGreaterThanOrEqual(60);
     CARD_KINDS.forEach((kind) => expect(DECK.filter((item) => item.kind === kind).length).toBeGreaterThanOrEqual(12));
     DECK.forEach((item) => { expect(item.et).toBeTruthy(); expect(item.ru).toBeTruthy(); expect(KIND_INFO[item.kind]).toBeTruthy(); });
@@ -61,10 +65,11 @@ describe('Punker — the model', () => {
     expect(punkerError(13)).toMatch(/12/);
     expect(punkerError(6)).toBe('');
   });
-  it('„Juhuslik” picks a disaster and a bunker; a chosen one stays', () => {
-    expect(pickSetting({ world: 'viirus', bunker: 'kelder' })).toEqual({ world: 'viirus', bunker: 'kelder' });
-    const random = pickSetting({}, () => 0.99);
-    expect(random).toEqual({ world: WORLDS.at(-1).id, bunker: BUNKERS.at(-1).id });
+  it('„Juhuslik” picks a deck, then a disaster and a bunker of its set; a chosen one stays', () => {
+    expect(pickSetting({ world: 'viirus', bunker: 'kelder', deck: 'absurdne' })).toEqual({ world: 'viirus', bunker: 'kelder', deck: 'absurdne' });
+    expect(pickSetting({}, () => 0.99)).toEqual({ world: 'saasked', bunker: 'kaubamaja', deck: 'absurdne' });
+    expect(pickSetting({ deck: 'tavaline' }, () => 0.99)).toEqual({ world: 'torm', bunker: 'kelder', deck: 'tavaline' });
+    expect(pickSetting({ deck: 'absurdne' }, () => 0)).toEqual({ world: 'zombid', bunker: 'ikea', deck: 'absurdne' });
   });
   it('deals 6 cards each, no card twice (12 players)', () => {
     const cards = dealCards(players(12));
@@ -151,6 +156,186 @@ describe('Punker — the model', () => {
     const game = start(players(4), { phase: 'end', alive: ['p3', 'p4'] });
     const actions = [move(game, 'p1', 'fate', 'jah'), move(game, 'p2', 'fate', 'ei'), move(game, 'p3', 'fate', 'jah'), move(game, 'p1', 'fate', 'jah', { game: 9 })];
     expect(fateCount(game, actions)).toEqual({ jah: 1, ei: 1 });
+  });
+});
+
+describe('Punker — the absurd deck (owner 2026-12-20)', () => {
+  const TAGS = ['med', 'food', 'power', 'fix', 'water', 'mind', 'build', 'strong', 'sick', 'old', 'young', 'risk'];
+  it('~40+ funny cards, 8 of every kind, a Russian hint each, known tags, ids apart from the ordinary deck', () => {
+    expect(ABSURD_DECK.length).toBeGreaterThanOrEqual(40);
+    CARD_KINDS.forEach((kind) => expect(ABSURD_DECK.filter((item) => item.kind === kind).length).toBeGreaterThanOrEqual(8));
+    ABSURD_DECK.forEach((item) => { expect(item.et).toBeTruthy(); expect(item.ru).toBeTruthy(); item.tags.forEach((tag) => expect(TAGS).toContain(tag)); expect(cardOf(item.id)).toBe(item); });
+    expect(new Set([...DECK, ...ABSURD_DECK].map((item) => item.id)).size).toBe(DECK.length + ABSURD_DECK.length);
+    expect(ABSURD_DECK.map((item) => item.et)).toEqual(expect.arrayContaining(['professionaalne kaisukaru-testija', 'endine kosmonaut (lendas 4 minutit)', 'vanaema-pankur, laenab moosi', 'aevastab iga kord, kui keegi valetab']));
+    // every need of every disaster can be met from the absurd deck
+    WORLDS.flatMap((item) => item.needs).forEach((need) => expect(ABSURD_DECK.some((item) => item.tags.includes(need))).toBe(true));
+  });
+  it('8 players get only absurd cards; 12 players: the ordinary deck fills up, still no card twice', () => {
+    const eight = Object.values(dealCards(players(8), Math.random, 'absurdne')).flatMap((hand) => Object.values(hand));
+    expect(eight.every((id) => id.includes('-x-'))).toBe(true);
+    expect(new Set(eight).size).toBe(48);
+    const twelve = Object.values(dealCards(players(12), Math.random, 'absurdne')).flatMap((hand) => Object.values(hand));
+    expect(new Set(twelve).size).toBe(72);
+    expect(twelve.filter((id) => id.includes('-x-'))).toHaveLength(48);
+    expect(Object.values(dealCards(players(4))).flatMap((hand) => Object.values(hand)).some((id) => id.includes('-x-'))).toBe(false);
+  });
+  it('„Punkri saatus” works with absurd cards and the new disasters (zombies need defence)', () => {
+    const opened = {
+      a: { amet: 'amet-x-hamster', vanus: 'vanus-x-58', tervis: 'tervis-x-hobune', hobi: 'hobi-x-karaoke', pagas: 'pagas-x-kana', fakt: 'fakt-x-raadio' },
+      b: { amet: 'amet-x-tempel', vanus: 'vanus-x-23', tervis: 'tervis-x-unes', hobi: 'hobi-x-ilm', pagas: 'pagas-x-kass', fakt: 'fakt-x-presidendid' },
+    };
+    const game = normalizeGame({ ...startPunker({ roomId: 'r', teacherUid: 't', playerUids: ['a', 'b'], world: 'zombid', bunker: 'ikea', deck: 'absurdne' }), alive: ['a'], phase: 'end', opened });
+    const fate = bunkerFate(game, { a: 'Anna', b: 'Boris' });
+    expect(game.deck).toBe('absurdne');
+    expect(fate.missing).toEqual([]);
+    expect(fate.lines.join(' ')).toMatch(/Anna kaitses punkri ust|Anna ravis haigeid/);
+    expect(fate.lines.at(-1)).toMatch(/Kõik jäid ellu/);
+    expect(fate.inside).toEqual([{ uid: 'a', tag: '+ kaitse' }]);
+    // nobody strong inside → the door does not hold
+    const weak = bunkerFate(normalizeGame({ ...game, alive: ['b'] }), { a: 'Anna', b: 'Boris' });
+    expect(weak.missing[0]).toBe('strong');
+    expect(weak.lines.join(' ')).toMatch(/uks ei pidanud/);
+    expect(weak.outside).toEqual([{ uid: 'a', wrong: true }]);
+  });
+});
+
+describe('Punker — „Välismaailma käigud”', () => {
+  const uids = ['p1', 'p2', 'p3', 'p4'];
+  const cards = {
+    p1: { amet: 'amet-kokk', vanus: 'vanus-24', tervis: 'tervis-terve', hobi: 'hobi-male', pagas: 'pagas-kitarr', fakt: 'fakt-rotid' },
+    p2: { amet: 'amet-arst', vanus: 'vanus-33', tervis: 'tervis-astma', hobi: 'hobi-kala', pagas: 'pagas-paneel', fakt: 'fakt-liha' },
+    p3: { amet: 'amet-jurist', vanus: 'vanus-45', tervis: 'tervis-selg', hobi: 'hobi-mangud', pagas: 'pagas-arvuti', fakt: 'fakt-ujumine' },
+    p4: { amet: 'amet-elektrik', vanus: 'vanus-52', tervis: 'tervis-vorm', hobi: 'hobi-aed', pagas: 'pagas-toorist', fakt: 'fakt-keeled' },
+  };
+  // p1 is out (all his cards open), the others are candidates with their profession open
+  const out = (extra = {}) => start(uids, { round: 2, phase: 'talk', alive: ['p2', 'p3', 'p4'], opened: { p1: cards.p1, p2: { amet: cards.p2.amet }, p3: { amet: cards.p3.amet }, p4: { amet: cards.p4.amet } }, ...extra });
+  const pick = (game, kind, extra = {}) => move(game, 'p1', 'world', kind, extra);
+  const reply = (game, uid, answer) => ({ ...move(game, uid, 'vote', 'p2'), reply: { id: wmReplyId(game.wm), answer } });
+  const launch = (game, kind, extra = {}) => apply(game, startWorldMove(game, worldPicks(game, [pick(game, kind, extra)]).p1));
+
+  it('6 moves, 8 sabotages, all with a Russian hint', () => {
+    expect(WORLD_MOVES.map((item) => item.id)).toEqual(['kuulujutt', 'koputus', 'sabotaaz', 'altkaemaks', 'valeuudis', 'yhine']);
+    WORLD_MOVES.forEach((item) => { expect(item.hintRu).toBeTruthy(); expect(item.taskRu).toBeTruthy(); });
+    expect(SABOTAGES.length).toBeGreaterThanOrEqual(4);
+    expect(SABOTAGES.map((item) => item.et)).toEqual(expect.arrayContaining(['Lõikasin generaatori juhtme läbi', 'Panin kaevu soola', 'Lasin rotid sisse', 'Peitsin toidu ära']));
+  });
+  it('a pick counts only from a player who is out, in this round, with a living target and a real sabotage', () => {
+    const game = out();
+    expect(worldPicks(game, [pick(game, 'kuulujutt', { who: 'p3' })])).toEqual({ p1: { uid: 'p1', kind: 'kuulujutt', who: 'p3', item: '', used: false } });
+    expect(worldPicks(game, [move(game, 'p2', 'world', 'koputus')])).toEqual({});
+    expect(worldPicks(game, [pick(game, 'kuulujutt', { who: 'p1' })])).toEqual({});
+    expect(worldPicks(game, [pick(game, 'kuulujutt')])).toEqual({});
+    expect(worldPicks(game, [pick(game, 'koputus', { round: 1 })])).toEqual({});
+    expect(worldPicks(game, [pick(game, 'sabotaaz', { item: 'nope' })])).toEqual({});
+    expect(worldPicks(game, [pick(game, 'lennuk')])).toEqual({});
+    // the pick is in his private actions doc: nothing in the public doc until the teacher starts it
+    expect(game.wm).toBeNull();
+    expect(wmCanStart(game)).toBe(true);
+    expect(wmCanStart(apply(game, { phase: 'vote' }))).toBe(false);
+  });
+  it('„Kuulujutt”: the teacher starts it → everyone sees who and about whom; used once a round', () => {
+    let game = launch(out(), 'kuulujutt', { who: 'p3' });
+    expect(game.wm).toMatchObject({ kind: 'kuulujutt', by: 'p1', who: 'p3', step: 'run', round: 2 });
+    expect(game.wmUsed).toEqual({ p1: 2 });
+    expect(worldPicks(game, [pick(game, 'kuulujutt', { who: 'p3' })]).p1.used).toBe(true);
+    game = apply(game, closeWorldMove());
+    expect(game.wm).toBeNull();
+    expect(apply(game, nextPunkerRound(game)).wm).toBeNull();
+  });
+  it('„Koputus”: more jah → he is back in and the bunker votes who goes out instead; the seats stay', () => {
+    let game = launch(out(), 'koputus');
+    expect(game.wm.step).toBe('speak');
+    game = apply(game, wmStep(game, 'vote'));
+    // only the candidates answer jah/ei; the old vote stays in the same doc
+    const answers = wmAnswers(game, [reply(game, 'p2', 'jah'), reply(game, 'p3', 'jah'), reply(game, 'p4', 'ei'), { ...move(game, 'p1', 'world', 'koputus'), reply: { id: wmReplyId(game.wm), answer: 'jah' } }, reply(game, 'p2', 'kaalun')]);
+    expect(answers).toEqual({ p2: 'jah', p3: 'jah', p4: 'ei' });
+    game = apply(game, { wm: { ...game.wm, answers } });
+    expect(wmAnswers(game, [reply(game, 'p2', 'jah'), reply(game, 'p3', 'jah'), reply(game, 'p4', 'ei')])).toBeNull();
+    game = apply(game, closeKnock(game));
+    expect(game.alive).toEqual(['p2', 'p3', 'p4', 'p1']);
+    expect(game.wm).toMatchObject({ step: 'swap', result: 'jah', tally: { jah: 2, ei: 1 } });
+    // the swap vote: not himself, not the one who came back
+    expect(canReply(game, 'p2', 'p2')).toBe(false);
+    expect(canReply(game, 'p2', 'p1')).toBe(false);
+    const swap = wmAnswers(game, [reply(game, 'p2', 'p4'), reply(game, 'p3', 'p4'), reply(game, 'p1', 'p4'), reply(game, 'p4', 'p2')]);
+    game = apply(game, { wm: { ...game.wm, answers: swap } });
+    expect(swapLeader(game)).toBe('p4');
+    game = apply(game, swapOut(game, cards, 'p4'));
+    expect(game.alive).toEqual(['p2', 'p3', 'p1']);
+    expect(game.alive).toHaveLength(3);
+    expect(game.opened.p4).toEqual(cards.p4);
+    expect(game.wm).toMatchObject({ step: 'done', out: 'p4' });
+    // a draw → no leader: the teacher picks
+    expect(swapLeader(apply(game, { wm: { ...game.wm, step: 'swap', answers: { p2: 'p3', p3: 'p2' } } }))).toBe('');
+  });
+  it('„Koputus”: more ei (or a draw) → he stays outside', () => {
+    let game = launch(out(), 'koputus');
+    game = apply(game, wmStep(game, 'vote'));
+    game = apply(game, { wm: { ...game.wm, answers: { p2: 'jah', p3: 'ei' } } });
+    game = apply(game, closeKnock(game));
+    expect(game.alive).toEqual(['p2', 'p3', 'p4']);
+    expect(game.wm).toMatchObject({ step: 'done', result: 'ei', tally: { jah: 1, ei: 1 } });
+  });
+  it('„Saboteerimine”: once a game; not solved → one open useful card of a candidate is broken and does not count at the end', () => {
+    let game = launch(out({ opened: { p1: cards.p1, p2: { amet: cards.p2.amet, pagas: cards.p2.pagas }, p3: { amet: cards.p3.amet }, p4: { amet: cards.p4.amet } } }), 'sabotaaz', { item: 'sool' });
+    expect(game.sabotaged).toEqual(['p1']);
+    expect(sabotageLeft(game, 'p1')).toBe(false);
+    // still listed as started in this round, but not again in the next one
+    expect(worldPicks(game, [pick(game, 'sabotaaz', { item: 'sool' })]).p1).toMatchObject({ used: true });
+    expect(worldPicks(apply(game, nextPunkerRound(game)), [pick(apply(game, nextPunkerRound(game)), 'sabotaaz', { item: 'juhe' })])).toEqual({});
+    expect(sabotageResult(game, true).wm).toMatchObject({ step: 'done', result: 'ok' });
+    game = apply(game, sabotageResult(game, false));
+    expect(game.wm.step).toBe('break');
+    // the jurist has no useful card; the doctor's profession and solar panel are useful
+    expect(breakableKinds(game, 'p3')).toEqual([]);
+    expect(breakableKinds(game, 'p2')).toEqual(['amet', 'pagas']);
+    game = apply(game, breakCard(game, 'p2', 'amet'));
+    expect(game.broken).toEqual({ p2: { amet: true } });
+    expect(game.wm).toMatchObject({ step: 'done', hit: { uid: 'p2', kind: 'amet' } });
+    expect(breakableKinds(game, 'p2')).toEqual(['pagas']);
+    expect(cardLine(game, 'p2')).toBe('perearst (katki), päikesepaneel');
+    // the end: the doctor inside no longer heals (the bunker in Nõmme has no medicine)
+    const end = apply(game, { phase: 'end', alive: ['p2', 'p3'], opened: { ...cards } });
+    const fate = bunkerFate(end, { p1: 'A', p2: 'B', p3: 'C', p4: 'D' });
+    expect(fate.missing).toContain('med');
+    expect(fate.lines.join(' ')).not.toMatch(/B ravis/);
+  });
+  it('„Altkäemaks”: only the bribed player answers (Nõus / Ei ole nõus)', () => {
+    const game = launch(out(), 'altkaemaks', { who: 'p2' });
+    expect(game.wm).toMatchObject({ kind: 'altkaemaks', who: 'p2' });
+    expect(canReply(game, 'p2', 'jah')).toBe(true);
+    expect(canReply(game, 'p3', 'jah')).toBe(false);
+    expect(wmAnswers(game, [reply(game, 'p2', 'jah'), reply(game, 'p3', 'ei')])).toEqual({ p2: 'jah' });
+  });
+  it('„Vale uudis”: the candidates believe or not, then the teacher reveals it', () => {
+    let game = launch(out(), 'valeuudis');
+    expect(wmAnswers(game, [reply(game, 'p2', 'usume'), reply(game, 'p3', 'ei'), reply(game, 'p4', 'jah')])).toEqual({ p2: 'usume', p3: 'ei' });
+    game = apply(game, { wm: { ...game.wm, answers: { p2: 'usume', p3: 'ei' } } });
+    game = apply(game, wmStep(game, 'reveal'));
+    expect(game.wm.step).toBe('reveal');
+    expect(game.wm.answers).toEqual({});
+  });
+  it('„Ühine hääl”: the players who are out give ONE vote together (the latest press counts)', () => {
+    const five = ['p1', 'p2', 'p3', 'p4', 'p5'];
+    let game = start(five, { round: 2, phase: 'talk', alive: ['p3', 'p4', 'p5'] });
+    game = apply(game, startWorldMove(game, worldPicks(game, [move(game, 'p1', 'world', 'yhine')]).p1));
+    expect(game.joint).toBe(2);
+    game = apply(game, toPunkerVote());
+    const joint = [move(game, 'p1', 'joint', 'p4', { item: 'vote', at: 1 }), move(game, 'p2', 'joint', 'p5', { item: 'vote', at: 2 }), move(game, 'p3', 'joint', 'p4', { item: 'vote', at: 3 })];
+    expect(jointVote(game, joint)).toBe('p5');
+    expect(jointVote(apply(game, { joint: 1 }), joint)).toBe('');
+    // each candidate has one vote → the joint vote decides
+    const votes = { p3: move(game, 'p3', 'vote', 'p4'), p4: move(game, 'p4', 'vote', 'p5'), p5: move(game, 'p5', 'vote', 'p3') };
+    expect(closePunkerVote(game, {}, votes, '')).toMatchObject({ phase: 'revote' });
+    const closed = closePunkerVote(game, {}, votes, 'p5');
+    expect(closed).toMatchObject({ result: { outUid: 'p5' }, voted: 4, tally: { p5: 2, p3: 1, p4: 1 } });
+  });
+  it('the public doc keeps the running move (normalized), and it is gone in the next round', () => {
+    const game = launch(out(), 'altkaemaks', { who: 'p2' });
+    const again = normalizeGame(JSON.parse(JSON.stringify(game)));
+    expect(again.wm).toEqual(game.wm);
+    expect(again.wmUsed).toEqual({ p1: 2 });
+    expect(normalizeGame({ ...game, wm: { kind: 'x' } }).wm).toBeNull();
   });
 });
 

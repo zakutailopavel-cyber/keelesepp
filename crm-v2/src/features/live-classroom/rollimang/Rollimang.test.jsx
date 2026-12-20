@@ -208,3 +208,160 @@ describe('Punker — a whole game on one shared (fake) Firestore', () => {
     expect(seat('u1').getByText(/Внешний мир/)).toBeTruthy();
   });
 });
+
+describe('Punker — „Välismaailma käigud” and the absurd deck on one shared (fake) Firestore', () => {
+  let service;
+  beforeEach(() => { service = memoryGameService(); vi.spyOn(Math, 'random').mockReturnValue(0.999); timer.actions.start.mockClear(); });
+  afterEach(() => { vi.restoreAllMocks(); });
+  const doc = () => service.docs.get('liveGames/room1');
+  const cards = () => service.docs.get('liveGames/room1/key/state').cards;
+  const update = async (patch) => { await act(async () => { await service.update('room1', patch); }); };
+
+  // a game in the „Arutelu” of round 2: Anna (u1) is out, Boris, Kati and Dima are candidates
+  async function annaOutside(extra = {}) {
+    render(<><Seat uid="t" teacher service={service} />{MEMBERS.map((member) => <Seat key={member.studentUid} uid={member.studentUid} service={service} />)}</>);
+    await click(seat('t').getByRole('button', { name: /Punker/ }));
+    await click(seat('t').getByRole('button', { name: /Läänemeri tõusis/ }));
+    await click(seat('t').getByRole('button', { name: /Jaga kaardid ja alusta/ }));
+    await update({ round: 2, phase: 'talk', alive: ['u2', 'u3', 'u4'], opened: { u1: cards().u1 }, ...extra });
+  }
+  // Anna picks her move on the phone
+  async function annaPicks(move, { who = '', item = '' } = {}) {
+    await click(seat('u1').getByRole('button', { name: new RegExp(move) }));
+    if (who) await click(within(seat('u1').getByRole('group', { name: 'Kellele?' })).getByRole('button', { name: who }));
+    if (item) await click(within(seat('u1').getByRole('group', { name: 'Mida sa tegid?' })).getByRole('button', { name: new RegExp(item) }));
+    await click(seat('u1').getByRole('button', { name: new RegExp(`Saada õpetajale: ${move}`) }));
+  }
+
+  it('the setup: „Absurdne” deck deals funny cards; „Juhuslik” disaster comes from the same set', async () => {
+    render(<><Seat uid="t" teacher service={service} /><Seat uid="u1" service={service} /></>);
+    await click(seat('t').getByRole('button', { name: /Punker/ }));
+    expect(seat('t').getByRole('group', { name: 'Kaardipakk' })).toBeTruthy();
+    expect(seat('t').getByRole('button', { name: /Zombid Tartus/ })).toBeTruthy();
+    expect(seat('t').getByRole('button', { name: /IKEA ladu/ })).toBeTruthy();
+    await click(seat('t').getByRole('button', { name: /Absurdne/ }));
+    await click(seat('t').getByRole('button', { name: /Jaga kaardid ja alusta/ }));
+    expect(doc()).toMatchObject({ deck: 'absurdne', world: 'saasked', bunker: 'kaubamaja' });
+    expect(Object.values(cards().u1).every((id) => id.includes('-x-'))).toBe(true);
+    expect(seat('t').getAllByText(/Hiiglaslikud sääsed/).length).toBeGreaterThan(0);
+    // Anna's phone shows her funny profession with the Russian hint
+    expect(seat('u1').getByText('Minu kaardid')).toBeTruthy();
+    expect(seat('u1').getAllByText(/[а-я]/).length).toBeGreaterThan(0);
+  });
+
+  it('„Kuulujutt”: Anna picks Kati → the teacher sees it and starts it → banner for all, Kati must defend herself', async () => {
+    await annaOutside();
+    expect(seat('u1').getByRole('group', { name: 'Välismaailma käik' })).toBeTruthy();
+    expect(seat('t').getByText(/valib …/)).toBeTruthy();
+    await annaPicks('Kuulujutt', { who: 'Kati' });
+    expect(seat('u1').getByText(/Valitud: 🗣️ Kuulujutt → Kati/)).toBeTruthy();
+    // still secret: not in the public doc
+    expect(JSON.stringify(doc())).not.toContain('kuulujutt');
+    expect(seat('t').getByText(/Kuulujutt → Kati/)).toBeTruthy();
+    await click(seat('t').getByRole('button', { name: '▶ Käivita' }));
+    expect(doc().wm).toMatchObject({ kind: 'kuulujutt', by: 'u1', who: 'u3' });
+    expect(timer.actions.start).toHaveBeenCalledWith(30_000, 'Rollimäng');
+    ['t', 'u2', 'u4'].forEach((uid) => expect(seat(uid).getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/Ma kuulsin, et Kati olevat/));
+    expect(seat('u3').getByText('🗣️ Sinu kohta levib kuulujutt!')).toBeTruthy();
+    expect(seat('u3').getAllByText(/See ei ole tõsi, sest/).length).toBeGreaterThan(0);
+    expect(seat('u1').getByText(/Sinu käik käib!/)).toBeTruthy();
+    expect(seat('u1').getByText(/on käivitatud/)).toBeTruthy();
+    await click(seat('t').getByRole('button', { name: 'Sulge' }));
+    expect(doc().wm).toBeNull();
+    expect(seat('u3').queryByText('🗣️ Sinu kohta levib kuulujutt!')).toBeNull();
+  });
+
+  it('„Koputus”: Anna knocks, the bunker votes her back in, then votes Dima out instead — the seats stay', async () => {
+    await annaOutside();
+    await annaPicks('Koputus');
+    await click(seat('t').getByRole('button', { name: '▶ Käivita' }));
+    expect(seat('u2').getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/Anna koputab: „Laske mind sisse! Mul on …”/);
+    expect(seat('u1').getByText(/Laske mind sisse! Mul on … Ma oskan/)).toBeTruthy();
+    await click(seat('t').getByRole('button', { name: /Hääletus: kas lasta sisse/ }));
+    await click(seat('u2').getByRole('button', { name: 'Jah, laseme sisse' }));
+    await click(seat('u3').getByRole('button', { name: 'Jah, laseme sisse' }));
+    await click(seat('u4').getByRole('button', { name: 'Ei' }));
+    expect(doc().wm.answers).toEqual({ u2: 'jah', u3: 'jah', u4: 'ei' });
+    expect(seat('t').getByText(/jah 2 · ei 1/)).toBeTruthy();
+    await click(seat('t').getByRole('button', { name: 'Lõpeta hääletus' }));
+    expect(doc().alive).toEqual(['u2', 'u3', 'u4', 'u1']);
+    // the swap vote: Anna votes too (not for herself), Dima not for himself
+    expect(seat('u4').queryByRole('button', { name: 'Dima' })).toBeNull();
+    for (const voter of ['u1', 'u2', 'u3']) await click(seat(voter).getByRole('button', { name: 'Dima' }));
+    await click(seat('u4').getByRole('button', { name: 'Kati' }));
+    await click(seat('t').getByRole('button', { name: 'Dima · 3' }));
+    expect(doc().alive).toEqual(['u2', 'u3', 'u1']);
+    expect(doc().seats).toBe(2);
+    expect(doc().opened.u4).toEqual(cards().u4);
+    expect(seat('t').getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/Anna tuli punkrisse tagasi, Dima läks välja/);
+    expect(seat('u4').getByText('🌍 Välismaailm')).toBeTruthy();
+    expect(seat('u1').getByText('Minu kaardid')).toBeTruthy();
+  });
+
+  it('„Saboteerimine”: Anna puts salt into the well; not solved → the teacher breaks Boris\'s open useful card', async () => {
+    await annaOutside();
+    await update({ opened: { u1: cards().u1, u2: { amet: 'amet-arst' } } });
+    await annaPicks('Saboteerimine', { item: 'Panin kaevu soola' });
+    await click(seat('t').getByRole('button', { name: '▶ Käivita' }));
+    expect(timer.actions.start).toHaveBeenCalledWith(60_000, 'Rollimäng');
+    expect(seat('u3').getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/Panin kaevu soola!” — Lahendage probleem!/);
+    expect(doc().sabotaged).toEqual(['u1']);
+    await click(seat('t').getByRole('button', { name: '❌ Ei lahendatud' }));
+    expect(seat('t').getByRole('button', { name: 'Kati' }).disabled).toBe(true);
+    await click(within(seat('t').getByRole('group', { name: 'Kelle kaart?' })).getByRole('button', { name: 'Boris' }));
+    await click(seat('t').getByRole('button', { name: /💥 perearst/ }));
+    expect(doc().broken).toEqual({ u2: { amet: true } });
+    expect(seat('t').getByText('katki')).toBeTruthy();
+    expect(seat('u4').getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/Boris kaart „perearst” on katki/);
+  });
+
+  it('„Saboteerimine” solved: nothing breaks', async () => {
+    await annaOutside();
+    await annaPicks('Saboteerimine', { item: 'Lasin rotid sisse' });
+    await click(seat('t').getByRole('button', { name: '▶ Käivita' }));
+    await click(seat('t').getByRole('button', { name: '✅ Lahendatud' }));
+    expect(doc().broken).toEqual({});
+    expect(seat('u2').getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/Punker lahendas probleemi/);
+  });
+
+  it('„Altkäemaks”: only Boris gets Nõus / Ei ole nõus; the teacher sees his answer', async () => {
+    await annaOutside();
+    await annaPicks('Altkäemaks', { who: 'Boris' });
+    await click(seat('t').getByRole('button', { name: '▶ Käivita' }));
+    expect(seat('u2').getByText(/Anna pakub sulle altkäemaksu/)).toBeTruthy();
+    expect(seat('u3').queryByRole('button', { name: 'Nõus' })).toBeNull();
+    expect(seat('u3').getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/Kui sa hääletad … vastu, siis ma annan sulle oma …/);
+    await click(seat('u2').getByRole('button', { name: 'Nõus' }));
+    expect(doc().wm.answers).toEqual({ u2: 'jah' });
+    expect(seat('t').getByText('Boris: Nõus')).toBeTruthy();
+  });
+
+  it('„Vale uudis”: the bunker believes or not, the teacher reveals „See oli vale!”', async () => {
+    await annaOutside();
+    await annaPicks('Vale uudis');
+    await click(seat('t').getByRole('button', { name: '▶ Käivita' }));
+    expect(seat('u2').getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/vesi olevat juba taandunud/);
+    await click(seat('u2').getByRole('button', { name: 'Usume' }));
+    await click(seat('u3').getByRole('button', { name: 'Ei usu' }));
+    expect(seat('t').getByText('usume 1 · ei usu 1')).toBeTruthy();
+    await click(seat('t').getByRole('button', { name: /See oli vale/ }));
+    expect(seat('u4').getByRole('status', { name: 'Välismaailma käik' }).textContent).toMatch(/See oli vale!/);
+  });
+
+  it('„Ühine hääl”: in the vote Anna gives the outside world\'s one vote — it decides', async () => {
+    await annaOutside();
+    await annaPicks('Ühine hääl');
+    await click(seat('t').getByRole('button', { name: '▶ Käivita' }));
+    expect(doc().joint).toBe(2);
+    await click(seat('t').getByRole('button', { name: /Hääletus/ }));
+    await click(seat('u2').getByRole('button', { name: /Dima/ }));
+    await click(seat('u3').getByRole('button', { name: /Boris/ }));
+    await click(seat('u4').getByRole('button', { name: /Kati/ }));
+    expect(seat('u1').getByText(/Ühine hääl: keda punkrisse EI võeta/)).toBeTruthy();
+    await click(seat('u1').getByRole('button', { name: 'Kati' }));
+    expect(seat('t').getByText('🤝 Ühine hääl: Kati')).toBeTruthy();
+    await click(seat('t').getByRole('button', { name: 'Lõpeta hääletus' }));
+    expect(doc()).toMatchObject({ phase: 'end', alive: ['u2', 'u4'], tally: { u3: 2 } });
+  });
+});
+
