@@ -30,12 +30,13 @@
 - **Eesmärk (omanik 20.12.2026):** „в договоре всё прописано”, „Включай запись и долгое хранение” — salvestamine on
   teenuselepingus: kaart ilma vastuseta salvestatakse; lühikesed nimeta kõnelõigud säilitatakse kuni 5 aastat kõnetuvastuse
   parandamiseks; täielik tunni heli kustub endiselt 60 päevaga.
-- **Mac'i töötaja:** uus `tools/lesson-transcriber/retention.js` (`isKeptClip`, `retentionStep`, `clipKeepDays`);
-  `index.js` `deleteOldAudio`: 60 p pärast kustub kõik peale `live-*.webm`, `live-lines.json`, `student-clip.m4a`
-  (`audioDeletedAt`, `clipsKept`); `CLIP_KEEP_DAYS` (env, vaikimisi 1825, min 60) pärast ka need (`clipsDeletedAt`).
-  `recordingConsent === false` või `studentId` puudub → midagi ei jää (kaardi muutmisel false'iks kustuvad juba hoitud
-  lõigud järgmisel tunnisel ringil). Enne 20.12 tervelt kustutatud kaustu ei puudutata. Failinimedes ainult recording id,
-  üleslaadimisel ainult contentType.
+- **Mac'i töötaja:** uus `tools/lesson-transcriber/retention.js` (`retentionStep`, `keptFiles`, `strippedLines`,
+  `analysisMarks`, `clipKeepDays`); `index.js` `deleteOldAudio`: 60 p pärast jäävad alles AINULT need `live-*` failid /
+  `student-clip.m4a`, milles on märgitud viga (live-rea `errors`, analüüsi viga) või õpetaja tegevus (`lessonMoments`,
+  `transcriptCorrections`); `live-lines.json` kirjutatakse üle ainult nende ridadega (andmete minimeerimine, review
+  21.12). `CLIP_KEEP_DAYS` (env, vaikimisi 1825, min 60) pärast kustuvad ka need (`clipsDeletedAt`).
+  `recordingConsent === false` → lühifailid kustuvad järgmisel tunnisel ringil (`clipsNow`), klippi uuesti ei lõigata;
+  orb (pole `studentId` / kaarti) → üle 60 p midagi ei jää. Enne 20.12 tervelt kustutatud kaustu ei puudutata.
 - **CRM:** `consentModel.js` → `recordingAllowed` (ainult selge `false` keelab), `recordingState`, `RETENTION_ET/RU`.
   Kasutusel: `LiveRoom.jsx`, `LiveClassroomPage.jsx`, `ClassroomRecordButton.jsx`, `RoomRecorder.jsx` (tekstid; reegli
   `permission-denied` → selge teade), `StudentRecordingsPanel.jsx` (teadet pole),

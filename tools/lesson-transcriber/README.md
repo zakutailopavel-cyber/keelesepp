@@ -3,7 +3,7 @@
 Live Classroom records a web lesson as two audio tracks (teacher, student; a classroom lesson as one track `room`, see „Kontaktitund” below) in 5-minute files in Firebase Storage
 `lessonRecordings/{recordingId}/`. This worker turns them into a dialogue with timestamps, for free, with
 whisper.cpp on the Mac. No audio goes to any other service. The full lesson audio is deleted after 60 days; short name-free learner clips
-(`live-*` files, `live-lines.json`, `student-clip.m4a`) are kept up to `CLIP_KEEP_DAYS` (default 1825 = 5 years, see
+with a flagged error or a teacher action are kept up to `CLIP_KEEP_DAYS` (default 1825 = 5 years, see
 „Retention” below); the text stays on
 `lessonRecordings/{recordingId}.transcript = [{ speaker: teacher|student, startMs, endMs, text }]`.
 
@@ -12,12 +12,14 @@ whisper.cpp on the Mac. No audio goes to any other service. The full lesson audi
 | Files in `lessonRecordings/{id}/` | Kept |
 | --- | --- |
 | 5-minute parts and every other file | 60 days after the lesson (`audioDeletedAt`) |
-| `live-{seq}-{startMs}.webm`, `live-lines.json`, `student-clip.m4a` (short, name-free; only the recording id in the path) | up to `CLIP_KEEP_DAYS` days (env, default 1825 = 5 years, never below 60) → `clipsDeletedAt` |
+| `live-{seq}-{startMs}.webm` / `student-clip.m4a` holding a flagged error or a teacher action (live line `errors`, analysis error, `lessonMoments.atMs`, `transcriptCorrections.startMs`) | up to `CLIP_KEEP_DAYS` days (env, default 1825 = 5 years, never below 60) → `clipsDeletedAt` |
+| other `live-*` files | 60 days |
+| `live-lines.json` | at 60 days only the kept files' lines remain |
 
-Recording is on by the service contract; a learner card with `recordingConsent === false` (or a recording without a
-learner) keeps nothing: at 60 days the whole folder goes, and clips already kept are deleted on the next hourly run.
-Folders already deleted whole before 2026-12-20 are left alone. Code: `retention.js` (`isKeptClip`, `retentionStep`,
-`clipKeepDays`), tests `retention.test.js`; `isAudioExpired` in `lib.js` is no longer used by the worker.
+Recording is on by the service contract. A card with `recordingConsent === false` loses its short files at the next
+hourly run (full audio at 60 days); an orphan (no `studentId`, card gone) keeps nothing past 60 days. Folders already
+deleted whole before 2026-12-20 are left alone. Code: `retention.js` (`retentionStep`, `keptFiles`, `strippedLines`,
+`analysisMarks`), tests `retention.test.js`; `isAudioExpired` in `lib.js` is no longer used by the worker.
 
 ## Quick setup (recommended)
 

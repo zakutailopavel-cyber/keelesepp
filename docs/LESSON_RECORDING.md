@@ -37,16 +37,21 @@ eesti keele õppija kõne tuvastamise parandamiseks.” / „Звук урока
 | What (`lessonRecordings/{id}/…`) | Kept | Deleted by |
 | --- | --- | --- |
 | 5-minute parts `teacher_NNN.webm`, `student_NNN.webm`, `room_NNN…`, all other files | 60 days after the lesson | `deleteOldAudio` → `audioDeletedAt` |
-| Live text files `live-{seq}-{startMs}.webm` | up to `CLIP_KEEP_DAYS` (default 1825 = 5 years) | `deleteOldAudio` → `clipsDeletedAt` |
-| Their text `live-lines.json` (audio + ASR text + error pairs) | same as the live files | same |
-| Handover clip `student-clip.m4a` (≤ 20 s) | same | same |
+| Live text files `live-{seq}-{startMs}.webm` **with a flagged error or a teacher action** (its live line has `errors`, or an analysis error / „Hetk”·„✓ Vigade hulka” moment `atMs` / `transcriptCorrections.startMs` falls inside the file ± 0.5 s) | up to `CLIP_KEEP_DAYS` (default 1825 = 5 years) | `deleteOldAudio` → `clipsDeletedAt` |
+| All other live files | 60 days | with the audio |
+| `live-lines.json` | at 60 days rewritten with only the kept files' lines (the lesson cannot be read back) | with the kept files |
+| Handover clip `student-clip.m4a` (≤ 20 s) | past 60 days only when an error / mark falls in `studentClip.fromMs…toMs` | same |
 | Firestore text (`transcript`, analysis, moments) | stays (learning history) | — |
-| Card with `recordingConsent === false` or a recording without `studentId` | nothing past 60 days; clips already kept are deleted on the next hourly run | `deleteOldAudio` |
+| Card with `recordingConsent === false` | short files deleted at the next hourly run (`clipsNow` → `clipsDeletedAt`, no clip re-cut); full audio at 60 days | `deleteOldAudio` |
+| Orphan: no `studentId` or the card is gone | nothing past 60 days | `deleteOldAudio` |
 
 The kept files' names carry no person (only the folder's recording id); they are uploaded with a content type only (no
 custom metadata). The CRM still plays nothing after `audioDeletedAt` (recordingAudio.js), and the handover clip function
 still refuses audio older than 60 days — the kept clips are for improving recognition, not for playback.
-Planning: `tools/lesson-transcriber/retention.js` (`isKeptClip`, `retentionStep`, `clipKeepDays`), tests
+Data minimisation (review 2026-12-21): only training data stays long. Analysis errors count only for a single-part
+recording (`analysis.parts` ≤ 1), because a multi-part lesson's error times are on the joined timeline.
+Planning: `tools/lesson-transcriber/retention.js` (`isKeptClip`, `retentionStep`, `keptFiles`, `strippedLines`,
+`analysisMarks`, `clipKeepDays`), tests
 `retention.test.js`. Recording fields: `clipsKept` (true when clips stayed after the audio went), `clipsDeletedAt`.
 - No audio or text is sent to any service outside our Firebase project and the school Mac.
 

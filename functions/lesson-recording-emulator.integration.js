@@ -45,11 +45,15 @@ test('lesson recordings follow consent and roles', async () => {
   const stranger = await account('student');
   await db.doc('students/st-rec').set({ name: 'Mari', linkedUserId: learner.uid, teacherUid: teacher.uid, recordingConsent: true });
   await db.doc('students/st-norec').set({ name: 'Jaan', linkedUserId: stranger.uid, teacherUid: teacher.uid });
+  await db.doc('students/st-off').set({ name: 'Ott', linkedUserId: stranger.uid, teacherUid: teacher.uid, recordingConsent: false });
+  await db.doc('liveLessonInvitations/inv-off').set({ teacherUid: teacher.uid, studentId: 'st-off', studentUid: stranger.uid, status: 'accepted' });
   await db.doc('liveLessonInvitations/inv-ok').set({ teacherUid: teacher.uid, studentId: 'st-rec', studentUid: learner.uid, status: 'accepted' });
   await db.doc('liveLessonInvitations/inv-no').set({ teacherUid: teacher.uid, studentId: 'st-norec', studentUid: stranger.uid, status: 'accepted' });
   const rec = (inv, sid, suid, extra = {}) => ({ invitationId: inv, teacherUid: teacher.uid, teacherName: 'Kati', studentId: sid, studentUid: suid, studentName: 'Mari', title: 'Eesti keel', language: 'et', status: 'recording', segments: [], startedAt: '2026-09-29T10:00:00Z', updatedAt: '2026-09-29T10:00:00Z', ...extra });
 
-  assert.equal(await create(teacher, 'inv-no_1', rec('inv-no', 'st-norec', stranger.uid)), 403, 'no consent');
+  // recording is in the service contract (owner 2026-12-20): only an explicit „Ei salvesta” (false) refuses
+  assert.equal(await create(teacher, 'inv-off_1', rec('inv-off', 'st-off', stranger.uid)), 403, 'card says „Ei salvesta”');
+  assert.equal(await create(teacher, 'inv-no_1', rec('inv-no', 'st-norec', stranger.uid)), 200, 'no answer on the card = the contract\'s yes');
   assert.equal(await create(other, 'inv-ok_1', { ...rec('inv-ok', 'st-rec', learner.uid), teacherUid: other.uid }), 403, 'not the room teacher');
   assert.equal(await create(teacher, 'something_1', rec('inv-ok', 'st-rec', learner.uid)), 403, 'id must belong to the invitation');
   assert.equal(await create(teacher, 'inv-ok_1', rec('inv-ok', 'st-rec', learner.uid, { status: 'done' })), 403, 'starts as recording');
@@ -83,7 +87,7 @@ test('lesson recordings follow consent and roles', async () => {
 });
 
 // „Salvesta tund klassis” (owner 2026-12-11): a classroom lesson recorded on the teacher's device — no invitation,
-// one track `room`, only the card's teacher or an admin, only with consent; the student never reads it.
+// one track `room`, only the card's teacher or an admin, not when the card says „Ei salvesta” (recordingConsent false); the student never reads it.
 test('classroom recordings: the card teacher, one room track, consent, never the student', async () => {
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
   const db = admin.firestore();
@@ -92,10 +96,12 @@ test('classroom recordings: the card teacher, one room track, consent, never the
   const boss = await account('admin');
   const learner = await account('student');
   await db.doc('students/st-class').set({ name: 'Mari', linkedUserId: learner.uid, teacherUid: teacher.uid, recordingConsent: true });
-  await db.doc('students/st-class-no').set({ name: 'Jaan', teacherUid: teacher.uid });
+  await db.doc('students/st-class-no').set({ name: 'Jaan', teacherUid: teacher.uid, recordingConsent: false });
+  await db.doc('students/st-class-unset').set({ name: 'Ann', teacherUid: teacher.uid });
   const rec = (sid, extra = {}) => ({ mode: 'classroom', tracks: ['room'], teacherUid: teacher.uid, teacherName: 'Kati', studentId: sid, studentUid: '', studentName: 'Mari', title: 'Eesti keel · 10:00', language: 'et', status: 'recording', segments: [], startedAt: '2026-12-11T10:00:00Z', updatedAt: '2026-12-11T10:00:00Z', scheduleId: 'sch-1', occurrenceDate: '2026-12-11', ...extra });
 
-  assert.equal(await create(teacher, 'class_st-class-no_1', rec('st-class-no')), 403, 'no consent');
+  assert.equal(await create(teacher, 'class_st-class-no_1', rec('st-class-no')), 403, 'card says „Ei salvesta”');
+  assert.equal(await create(teacher, 'class_st-class-unset_1', rec('st-class-unset')), 200, 'no answer = the contract\'s yes');
   assert.equal(await create(other, 'class_st-class_1', { ...rec('st-class'), teacherUid: other.uid }), 403, 'not the card\'s teacher');
   assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { tracks: ['teacher', 'student'] })), 403, 'one room track only');
   assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { studentUid: learner.uid })), 403, 'the student does not read it');

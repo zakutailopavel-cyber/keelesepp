@@ -26,7 +26,7 @@ const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
 const { createLiveWorker, mergeLines, LINES_FILE, chunkName } = require('./liveTranscript');
 const teacherReview = require('./teacherReview');
-const { clipKeepDays, isKeptClip, retentionStep, CLIP_KEEP_DAYS_DEFAULT } = require('./retention');
+const { clipKeepDays, isKeptClip, retentionStep, keptFiles, strippedLines, analysisMarks, CLIP_KEEP_DAYS_DEFAULT } = require('./retention');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -282,37 +282,62 @@ function watchdog() {
   if (Date.now() - lastProgress > STALL_MS) { log('no progress for 30 min, restarting'); process.exit(1); }
 }
 
-// Full lesson audio goes after 60 days; the short name-free learner clips stay up to CLIP_KEEP_DAYS (retention.js,
-// docs/LESSON_RECORDING.md „Säilitamine”). A card with recordingConsent === false keeps nothing.
+// Full lesson audio goes after 60 days; only the short name-free learner files that are training data (a flagged error
+// or a teacher's action inside them) stay up to CLIP_KEEP_DAYS (retention.js, docs/LESSON_RECORDING.md „Säilitamine”).
+// A card with recordingConsent === false loses its short files at the next run; an orphan recording keeps nothing long.
 const CLIP_KEEP_DAYS = clipKeepDays(env('CLIP_KEEP_DAYS', String(CLIP_KEEP_DAYS_DEFAULT)));
 async function deleteOldAudio() {
-  const consentOf = new Map(); // studentId → the card's recordingConsent (undefined: unset or no card)
+  const consentOf = new Map(); // studentId → recordingConsent (undefined: unset; null: no card)
   const consent = async (studentId) => {
-    if (!studentId) return undefined;
-    if (!consentOf.has(studentId)) consentOf.set(studentId, (await db.collection('students').doc(studentId).get()).get('recordingConsent'));
+    if (!studentId) return null;
+    if (!consentOf.has(studentId)) {
+      const card = await db.collection('students').doc(studentId).get();
+      consentOf.set(studentId, card.exists ? card.get('recordingConsent') : null);
+    }
     return consentOf.get(studentId);
   };
   const folder = (id) => `lessonRecordings/${id}/`;
+  const shortFiles = async (id) => (await bucket.getFiles({ prefix: folder(id) }))[0].filter((f) => isKeptClip(f.name));
   for (const status of ['done', 'failed']) {
     const snap = await db.collection('lessonRecordings').where('status', '==', status)
       .select('startedAt', 'endedAt', 'audioDeletedAt', 'studentId', 'clipsKept', 'clipsDeletedAt').get();
     for (const d of snap.docs) {
       const r = d.data();
-      // cheap check first: nothing to do for most recordings, no card read
-      if (retentionStep(r, { consent: undefined, clipDays: CLIP_KEEP_DAYS }) === 'none' && retentionStep(r, { consent: false }) === 'none') continue;
       const step = retentionStep(r, { consent: await consent(r.studentId), clipDays: CLIP_KEEP_DAYS });
+      if (step === 'none') continue;
       const at = new Date().toISOString();
       if (step === 'audio') {
         const [files] = await bucket.getFiles({ prefix: folder(d.id) });
-        const gone = files.filter((f) => !isKeptClip(f.name));
-        for (const f of gone) await f.delete({ ignoreNotFound: true });
-        const kept = files.length - gone.length;
-        await d.ref.update({ audioDeletedAt: at, clipsKept: kept > 0 });
-        log('audio deleted', d.id, kept ? `(${kept} short clips kept)` : '');
-      } else if (step === 'all' || step === 'clips') {
+        const full = (await d.ref.get()).data() || {};
+        const [buf] = await bucket.file(`${folder(d.id)}${LINES_FILE}`).download().catch(() => [null]);
+        let lines = [];
+        try { lines = buf ? JSON.parse(buf.toString('utf8')).lines || [] : []; } catch { lines = []; }
+        const marksMs = [...analysisMarks(full)];
+        const moments = await db.collection('lessonMoments').where('recordingId', '==', d.id).get();
+        for (const m of moments.docs) marksMs.push(m.get('atMs'));
+        const fixes = await db.collection('transcriptCorrections').where('recordingId', '==', d.id).get();
+        for (const c of fixes.docs) marksMs.push(c.get('startMs'));
+        const keep = keptFiles({ files: files.map((f) => f.name), lines, marksMs, clip: full.studentClip });
+        for (const f of files) {
+          const name = path.basename(f.name);
+          if (name !== LINES_FILE && keep.has(name)) continue;
+          await f.delete({ ignoreNotFound: true });
+        }
+        const kept = strippedLines(lines, keep);
+        if (kept.length) {
+          await bucket.file(`${folder(d.id)}${LINES_FILE}`).save(JSON.stringify({ v: 1, updatedAt: at, lines: kept }), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store' } });
+        }
+        await d.ref.update({ audioDeletedAt: at, clipsKept: keep.size > 0 });
+        log('audio deleted', d.id, keep.size ? `(${keep.size} short files with errors kept)` : '');
+      } else if (step === 'clipsNow') {
+        for (const f of await shortFiles(d.id)) await f.delete({ ignoreNotFound: true });
+        await d.ref.update({ clipsKept: false, clipsDeletedAt: at });
+        log('short files deleted („Ei salvesta”)', d.id);
+      } else {
+        // 'all' / 'clips'
         await bucket.deleteFiles({ prefix: folder(d.id) });
-        await d.ref.update(step === 'all' ? { audioDeletedAt: at, clipsKept: false, clipsDeletedAt: at } : { clipsKept: false, clipsDeletedAt: at });
-        log(step === 'all' ? 'audio deleted' : 'clips deleted', d.id);
+        await d.ref.update(step === 'all' ? { audioDeletedAt: at, clipsKept: false, ...(r.clipsDeletedAt ? {} : { clipsDeletedAt: at }) } : { clipsKept: false, clipsDeletedAt: at });
+        log(step === 'all' ? 'audio deleted' : 'short files deleted', d.id);
       }
     }
   }
@@ -320,12 +345,12 @@ async function deleteOldAudio() {
 
 // ── „▶ Kuula viimast katset (20 s)” on the handover card (studentClip.js, docs/HANDOVER_CARD.md „Heli asendajale”) ──
 // For each learner's newest transcribed lessons without a clip: the learner's last ~20 s of speech, learner's voice
-// only, cut into `lessonRecordings/{id}/student-clip.m4a` (a short clip: kept up to CLIP_KEEP_DAYS, retention.js). A few
+// only, cut into `lessonRecordings/{id}/student-clip.m4a` (kept past 60 days only with an error inside, retention.js). A few
 // short fields are read for the scan; the full document only for the lessons cut. At most 3 per run.
 let clipScanDue = true;
 async function clipWork() {
   const snap = await db.collection('lessonRecordings').where('status', '==', 'done')
-    .select('status', 'studentId', 'startedAt', 'endedAt', 'audioDeletedAt', 'studentClip').get();
+    .select('status', 'studentId', 'startedAt', 'endedAt', 'audioDeletedAt', 'clipsDeletedAt', 'studentClip').get();
   const byStudent = new Map();
   for (const d of snap.docs) {
     const r = { id: d.id, ref: d.ref, ...d.data() };
@@ -438,7 +463,8 @@ async function liveKnown() {
 }
 const liveLineLists = new Map(); // recordingId → its lines (the live-lines.json content)
 // The short files are kept (owner 2026-12-20: audio + ASR text + the teacher's confirmed error = training data); they
-// outlive the lesson's audio: deleteOldAudio keeps them up to CLIP_KEEP_DAYS (retention.js), the rest goes at 60 days.
+// outlive the lesson's audio only when they hold an error or a teacher's mark (retention.js keptFiles), up to
+// CLIP_KEEP_DAYS; the rest goes at 60 days.
 async function liveLinesOf(recordingId) {
   if (!liveLineLists.has(recordingId)) {
     // the Mac restarted mid-lesson: carry on with the lines already there
