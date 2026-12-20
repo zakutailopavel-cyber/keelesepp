@@ -952,6 +952,14 @@ in the card ≈ 0.6 s pause + upload ≈ 0.5 s + Mac poll ≤ 1 s + 2–4 s work
 `~/KeeleSeppTranscriber/app` + `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`). Order does not matter: the
 browser cuts files only after the updated Mac announces `live.on`.
 
+## Tunni tagasiside õpetajale (2026-12-20, PR „teacher-lesson-review”)
+
+After each fresh lesson's analysis the Mac also writes an Estonian review for the lesson's teacher (numbers from the
+transcript, 3 good + 3 to change with ▶, next lesson) into `lessonRecordings/{firstPartId}/teacher-review.json` +
+`teacherReviews/…/index.json`; the teacher's answer goes to `teacher-review-response.json`. These two files are left out
+of the folder's general read rule: only the lesson's teacher and the owner read them. Full description:
+`docs/TEACHER_LESSON_REVIEW.md`.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

@@ -62,6 +62,20 @@ Firestore rules, so no extra fields are written there). The heartbeat says
 `live.on`; the browser cuts files only then. Off: `LIVE_TRANSCRIPT=off`. Details: `docs/LESSON_RECORDING.md` „Otse
 transkriptsioon (live)”.
 
+## Teacher's lesson review („Tunni tagasiside õpetajale”, 2026-12-20)
+
+Right after a lesson's analysis (fresh lessons only, `REVIEW_MAX_AGE_DAYS`=3, once per lesson) `teacherReview.js` writes a
+short Estonian review for the lesson's TEACHER: numbers from the transcript (learner's speech in the lesson language vs the
+goal ≥ 20 min per hour, talk time, teacher's share in the lesson language, longest learner turn, a language bar), 3 „Mis oli
+hea” + 3 „Mida järgmine kord teisiti” with times (the local gemma via Ollama answers strict JSON; checked: Estonian only, no
+grades, known words; else rule items from the numbers) and „Järgmiseks tunniks”. Storage only:
+`lessonRecordings/{firstPartId}/teacher-review.json` (custom metadata `teacherUid`), `teacherReviews/{teacherUid}/index.json`,
+`teacherReviews/index.json` (owner). storage.rules let only the lesson's teacher and the owner read them — **deploy the
+storage rules before this worker version runs** (the old folder rule lets every admin read files there). Off:
+`TEACHER_REVIEW=off`; model: `TEACHER_REVIEW_MODEL`. One lesson by hand (dry run, then `--write` on the owner's yes):
+`GOOGLE_APPLICATION_CREDENTIALS=… node teacher-review-backfill.js <invitationId|recordingId> [--write] [--force] [--no-llm]`.
+Details: `docs/TEACHER_LESSON_REVIEW.md`.
+
 ## What it does every minute
 
 - A recording left in `recording` for more than 3 hours (teacher closed the tab) is handed over as `uploaded`.

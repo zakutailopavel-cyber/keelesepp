@@ -24,6 +24,7 @@ const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
 const { createLiveWorker, mergeLines, LINES_FILE, chunkName } = require('./liveTranscript');
+const teacherReview = require('./teacherReview');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -700,6 +701,8 @@ async function analyzeNext() {
     } });
     for (const part of rest) await part.ref.update({ analysis: { version: ANALYSIS_VERSION, partOf: first.id, analyzedAt } });
     await writePetStats(parts, transcript, errors, rec.language || 'et');
+    // „Tunni tagasiside õpetajale” (owner 2026-12-20): the teacher's review of a fresh lesson; never fails the analysis
+    await teacherReviewWork(parts, transcript, { errors, focus: errorTopics(errors), summary }, { models });
     log('analyzed', first.id, `${parts.length} part(s)`, `${errors.length} errors`, summary ? 'summary' : 'no summary');
   } catch (err) {
     // saved so a broken recording is not tried again every minute; a new ANALYSIS_VERSION retries all
@@ -710,6 +713,44 @@ async function analyzeNext() {
   } finally {
     current = { state: 'idle', recordingId: '' };
     analysisScanAt = 0; // another lesson may be waiting: look again on the next tick
+  }
+}
+
+// „Tunni tagasiside õpetajale” (owner 2026-12-20, teacherReview.js, docs/TEACHER_LESSON_REVIEW.md): right after a
+// lesson's analysis, one Estonian review for the lesson's teacher → Storage JSON (teacher + owner only, storage.rules).
+// Only lessons from the last REVIEW_MAX_AGE_DAYS (an ANALYSIS_VERSION bump re-analyses old lessons), once per lesson
+// (an existing file is kept; teacher-review-backfill.js --force makes it again). Off: TEACHER_REVIEW=off.
+const TEACHER_REVIEW = env('TEACHER_REVIEW', 'on') !== 'off';
+const REVIEW_MAX_AGE_DAYS = Number(env('REVIEW_MAX_AGE_DAYS', '3'));
+const TEACHER_REVIEW_MODEL = env('TEACHER_REVIEW_MODEL', SUMMARY_MODEL);
+const reviewIo = {
+  readJson: async (p) => {
+    try { const [buf] = await bucket.file(p).download(); return JSON.parse(buf.toString('utf8')); } catch (err) { if (err?.code === 404) return null; throw err; }
+  },
+  // custom metadata teacherUid: storage.rules let only that teacher (and the owner) read the file
+  saveJson: (p, data, { teacherUid } = {}) => bucket.file(p).save(JSON.stringify(data), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store', ...(teacherUid ? { metadata: { teacherUid } } : {}) } }),
+};
+async function teacherReviewWork(parts, transcript, analysis, { models = null, force = false } = {}) {
+  const first = parts[0];
+  if (!TEACHER_REVIEW || !first?.teacherUid) return null;
+  if (!force && !teacherReview.isFresh(first.startedAt, Date.now(), REVIEW_MAX_AGE_DAYS)) return null;
+  try {
+    if (!force && (await bucket.file(teacherReview.reviewPath(first.id)).exists())[0]) return null;
+    const list = models || await ollamaModels();
+    const ask = list.includes(TEACHER_REVIEW_MODEL)
+      ? (prompt, attempt) => ollama(jsonRequest(TEACHER_REVIEW_MODEL, { prompt, options: { temperature: attempt ? 0.4 : 0.2, num_ctx: 32768 } }), 6 * 60 * 1000)
+      : null;
+    current = { ...current, detail: 'õpetaja tagasiside' };
+    await beat();
+    const forms = (await loadDidactics().catch(() => null))?.forms || null;
+    const known = teacherReview.knownFrom(forms);
+    const review = await teacherReview.makeReview({ parts, transcript, analysis, ask, known, model: TEACHER_REVIEW_MODEL, log });
+    await teacherReview.writeTeacherReview(reviewIo, review);
+    log('teacher review', first.id, review.source, review.light);
+    return review;
+  } catch (err) {
+    log('teacher review failed', first.id, String(err?.message || err).slice(0, 200));
+    return null;
   }
 }
 
