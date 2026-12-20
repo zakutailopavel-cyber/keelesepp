@@ -20,12 +20,12 @@ const { readMatcher } = require('./readAloud');
 const { gecGuard } = require('./gecGuard');
 const { gecNoise } = require('./gecNoise');
 const { asrGate } = require('./asrGate');
+const audioCheck = require('./audioCheck');
 const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
 const { createLiveWorker, mergeLines, LINES_FILE } = require('./liveTranscript');
 const teacherReview = require('./teacherReview');
-const audioCheck = require('./audioCheck');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
