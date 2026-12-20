@@ -1,0 +1,18 @@
+// The „Sorteerimata” register (docs/SORTEERIMATA.md): every material made outside the courses, in the order it was
+// added. A new material = one file in this folder + one line here; the publish script
+// (~/.keelesepp-helpers/sorteerimata-publish.sh) reads SORTEERIMATA_RECORDS and SORTEERIMATA_SHEETS.
+// Never remove or rename an entry that is published: the owner moves the records in Õppevara himself.
+import { sorteerimataRecords, sorteerimataSheets } from './build.js';
+import { KONTROLLTOO_KOHAKAANDED } from './kontrolltooKohakaanded.js';
+import { RASKEMAD_KOHAKAANDED } from './raskemadKohakaanded.js';
+import { MAFFIA_B2 } from './maffiaB2.js';
+
+export const SORTEERIMATA = [
+  KONTROLLTOO_KOHAKAANDED,
+  RASKEMAD_KOHAKAANDED,
+  MAFFIA_B2,
+];
+
+export const SORTEERIMATA_RECORDS = sorteerimataRecords(SORTEERIMATA);
+export const SORTEERIMATA_SHEETS = sorteerimataSheets(SORTEERIMATA);
+export const sorteerimataLesson = (id) => SORTEERIMATA.find((lesson) => lesson.id === id) || null;
