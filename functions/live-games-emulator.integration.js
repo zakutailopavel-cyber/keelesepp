@@ -120,6 +120,24 @@ test("Rollimäng: the teacher hosts, roles and moves stay private, moves follow 
   const vote = (who, target) => move(who, target, { phase: "vote" });
   assert.equal(await commit(kati, [vote(kati, anna.uid)]), 200);
 
+  // Punker „Välismaailma käigud” (2026-12-20) pass the SAME rules: the player who is out writes his world move into his
+  // own move doc (+ `who`, `item`) and his joint vote; a bunker player MERGES a `reply` into his own doc (his vote
+  // stays); nobody writes a reply into another's doc; the teacher writes the running move and the broken cards.
+  assert.equal(await commit(dima, [move(dima, "kuulujutt", { phase: "world", round: 2, who: boris.uid })]), 200);
+  assert.equal(await commit(dima, [move(dima, "sabotaaz", { phase: "world", round: 2, item: "sool" })]), 200);
+  assert.equal(await commit(dima, [move(dima, anna.uid, { phase: "joint", round: 2, item: "vote" })]), 200);
+  const reply = (who, owner, answer) => put(`liveGames/${room}/actions/${owner.uid}`, { uid: owner.uid, reply: { id: "1-2-x-koputus:vote", answer } }, { mask: ["uid", "reply"] });
+  assert.equal(await commit(kati, [reply(kati, kati, "jah")]), 200);
+  const katiMove = (await db.doc(`liveGames/${room}/actions/${kati.uid}`).get()).data();
+  assert.equal(katiMove.phase, "vote");
+  assert.equal(katiMove.target, anna.uid);
+  assert.deepEqual(katiMove.reply, { id: "1-2-x-koputus:vote", answer: "jah" });
+  assert.equal(await commit(kati, [reply(kati, boris, "ei")]), 403);
+  const wm = { id: "1-2-x-sabotaaz", kind: "sabotaaz", by: dima.uid, who: "", item: "sool", round: 2, step: "done", answers: { [kati.uid]: "jah" }, result: "ei", out: "", hit: { uid: kati.uid, kind: "amet" }, tally: null };
+  const worldPatch = { wm, wmUsed: { [dima.uid]: 2 }, sabotaged: [dima.uid], broken: { [kati.uid]: { amet: true } }, joint: 2, deck: "absurdne" };
+  assert.equal(await commit(teacher, [put(`liveGames/${room}`, worldPatch, { stamps: ["updatedAt"], mask: [...Object.keys(worldPatch), "updatedAt"] })]), 200);
+  assert.equal(await commit(dima, [put(`liveGames/${room}`, { wm: null }, { stamps: ["updatedAt"], mask: ["wm", "updatedAt"] })]), 403);
+
   // the end: every role public; then the room closes and nothing more is written
   assert.equal(await commit(teacher, [put(`liveGames/${room}`, { phase: "end", winner: "linn", revealed: roles }, { stamps: ["updatedAt"], mask: ["phase", "winner", "revealed", "updatedAt"] })]), 200);
   await db.doc(`liveGroupRooms/${room}`).update({ status: "closed" });

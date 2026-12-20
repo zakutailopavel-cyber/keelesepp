@@ -350,6 +350,26 @@ test('Rollimäng: teacher + 6 students play a full Maffia and a full Punker game
   await rm.getByRole('button', { name: 'Saada sündmus' }).click();
   await Promise.all(pages.map((page) => expect(page.locator('.pk-event')).toContainText('Sündmus')));
   await shot(by[p1].page, '26-punker-sundmus-opilane');
+  // „Välismaailma käigud” (2026-12-20): p4 picks „Kuulujutt” about p1 on his phone; the teacher starts it
+  const worldPick = async (uid, move, { who = '', item = '' } = {}) => {
+    const page = by[uid].page;
+    await page.getByRole('group', { name: 'Välismaailma käik' }).getByRole('button', { name: new RegExp(move) }).click();
+    if (who) await page.getByRole('group', { name: 'Kellele?' }).getByRole('button', { name: nameOf(who) }).click();
+    if (item) await page.getByRole('group', { name: 'Mida sa tegid?' }).getByRole('button', { name: new RegExp(item) }).click();
+    await page.getByRole('button', { name: new RegExp(`Saada õpetajale: ${move}`) }).click();
+    await expect(page.locator('.pk-chosen')).toContainText(move);
+  };
+  await worldPick(p4, 'Kuulujutt', { who: p1 });
+  expect(JSON.stringify(await publicDoc())).not.toContain('kuulujutt');
+  await expect(rm.locator('.pk-wpanel')).toContainText(`Kuulujutt → ${nameOf(p1)}`);
+  await shot(by[p4].page, '26b-valismaailm-kaik-telefon');
+  await rm.locator('.pk-wpanel').getByRole('button', { name: '▶ Käivita' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText(`Ma kuulsin, et ${nameOf(p1)} olevat`)));
+  await expect(by[p1].page.getByText('Sinu kohta levib kuulujutt!')).toBeVisible();
+  await shot(teacher, '26c-kuulujutt-opetaja');
+  await shot(by[p1].page, '26c-kuulujutt-suudistatu');
+  await rm.locator('.pk-wpanel').getByRole('button', { name: 'Sulge' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toHaveCount(0)));
   await rm.getByRole('button', { name: /Kõne/ }).click();
   await allOn('Kõne');
   for (let i = 0; i < 5; i += 1) await rm.getByRole('button', { name: 'Järgmine kõneleja' }).click();
@@ -370,6 +390,27 @@ test('Rollimäng: teacher + 6 students play a full Maffia and a full Punker game
   // round 3: the last one out → 3 seats, 3 inside: the fate
   for (const uid of [p1, p2, p3, p6]) await openCard(uid);
   await secretsHidden();
+  // p5 bribes p2 (only p2 answers), p4 sabotages: not solved → the teacher breaks one open useful card
+  await worldPick(p5, 'Altkäemaks', { who: p2 });
+  await worldPick(p4, 'Saboteerimine', { item: 'Panin kaevu soola' });
+  await expect(rm.locator('.pk-wpanel .pk-wrow')).toHaveCount(2);
+  await rm.locator('.pk-wrow').filter({ hasText: 'Altkäemaks' }).getByRole('button', { name: '▶ Käivita' }).click();
+  await expect(by[p3].page.locator('.pk-wm')).toContainText('Kui sa hääletad');
+  await expect(by[p3].page.getByRole('button', { name: 'Nõus', exact: true })).toHaveCount(0);
+  await by[p2].page.getByRole('button', { name: 'Nõus', exact: true }).click();
+  await expect(rm.locator('.pk-wnow')).toContainText(`${nameOf(p2)}: Nõus`);
+  await rm.locator('.pk-wpanel').getByRole('button', { name: 'Sulge' }).click();
+  await rm.locator('.pk-wrow').filter({ hasText: 'Saboteerimine' }).getByRole('button', { name: '▶ Käivita' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('Lahendage probleem')));
+  await shot(teacher, '29-saboteerimine-opetaja');
+  await rm.getByRole('button', { name: '❌ Ei lahendatud' }).click();
+  const victim = rm.getByRole('group', { name: 'Kelle kaart?' }).getByRole('button', { disabled: false }).first();
+  await victim.click();
+  await rm.getByRole('group', { name: 'Milline kaart?' }).getByRole('button').first().click();
+  await expect.poll(async () => Object.keys((await publicDoc()).broken || {}).length).toBe(1);
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('on katki')));
+  await expect(rm.locator('.pk-katki')).toHaveCount(1);
+  await shot(teacher, '29b-kaart-katki-opetaja');
   await rm.getByRole('button', { name: /Kõne/ }).click();
   for (let i = 0; i < 6; i += 1) await rm.getByRole('button', { name: 'Järgmine kõneleja' }).click();
   await rm.getByRole('button', { name: /Arutelu/ }).click();

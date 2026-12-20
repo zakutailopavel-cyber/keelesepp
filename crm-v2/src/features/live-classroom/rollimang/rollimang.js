@@ -85,6 +85,25 @@ export function normalizeGame(raw) {
     bonus: Object.fromEntries(Object.entries(map(raw.bonus)).map(([uid, round]) => [uid, int(round, 0)])),
     event: raw.event && typeof raw.event === 'object' && raw.event.id ? { id: String(raw.event.id), round: int(raw.event.round, 0) } : null,
     fate: { jah: int(map(raw.fate).jah, 0), ei: int(map(raw.fate).ei, 0) },
+    // Punker's deck and „Välismaailma käigud” (punker.js): the running move, who used his move in which round, who
+    // has used his one sabotage, the broken cards ({ uid: { kind: true } }), the round of the outside world's joint vote
+    deck: raw.deck === 'absurdne' ? 'absurdne' : 'tavaline',
+    wm: normalizeWm(raw.wm),
+    wmUsed: Object.fromEntries(Object.entries(map(raw.wmUsed)).map(([uid, round]) => [uid, int(round, 0)])),
+    sabotaged: list(raw.sabotaged),
+    broken: Object.fromEntries(Object.entries(map(raw.broken)).map(([uid, kinds]) => [uid, Object.fromEntries(Object.keys(map(kinds)).filter((kind) => map(kinds)[kind] === true).map((kind) => [kind, true]))])),
+    joint: int(raw.joint, 0),
+  };
+}
+function normalizeWm(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.id || !raw.kind) return null;
+  const tally = raw.tally && typeof raw.tally === 'object' ? { jah: int(raw.tally.jah, 0), ei: int(raw.tally.ei, 0) } : null;
+  const hit = raw.hit && typeof raw.hit === 'object' && raw.hit.uid ? { uid: String(raw.hit.uid), kind: String(raw.hit.kind || '') } : null;
+  return {
+    id: String(raw.id), kind: String(raw.kind), by: String(raw.by || ''), who: String(raw.who || ''), item: String(raw.item || ''),
+    round: int(raw.round, 0), step: String(raw.step || 'run'), result: String(raw.result || ''), out: String(raw.out || ''),
+    answers: Object.fromEntries(Object.entries(map(raw.answers)).map(([uid, answer]) => [uid, String(answer || '')]).filter(([, answer]) => answer)),
+    tally, hit,
   };
 }
 
@@ -112,6 +131,10 @@ export function normalizeAction(id, raw = {}) {
     phase: String(raw.phase || ''),
     target: String(raw.target || ''),
     text: String(raw.text || '').slice(0, 200),
+    // Punker's world move (`who` = a bunker player, `item` = the sabotage / the vote phase) and a reply to the running one
+    who: String(raw.who || ''),
+    item: String(raw.item || ''),
+    reply: raw.reply && typeof raw.reply === 'object' && raw.reply.id ? { id: String(raw.reply.id), answer: String(raw.reply.answer || '') } : null,
     at: raw.at?.toMillis?.() || (Number.isFinite(raw.at) ? raw.at : 0),
   };
 }

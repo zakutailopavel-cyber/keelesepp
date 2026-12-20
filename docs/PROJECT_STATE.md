@@ -1,3 +1,25 @@
+## 2026-12-20 — Punker: välismaailma käigud + absurdne pakk (agent/punker-valismaailm)
+
+- **Main:** `68790c8` (20.12.2026). **Haru:** `agent/punker-valismaailm`, PR `main` vastu (vt GitHub), ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026):** „lisa need käigud mängu ja anna uus stsenaarium”.
+- **Tehtud:** väljas olijad valivad igas voorus telefonis ühe käigu — Kuulujutt, Koputus (tagasi punkrisse jah/ei +
+  kes läheb asemel välja), Saboteerimine (1× mängus, lahendamata → õpetaja märgib avatud kasuliku kaardi „katki”, finaalis ei
+  loe), Altkäemaks (Nõus / Ei ole nõus), Vale uudis (Usume / Ei usu → „See oli vale!”), Ühine hääl (üks hääl hääletusel).
+  Õpetaja näeb valikuid paneelis, „▶ Käivita” → bänner kõigil, taimer. Absurdne pakk (48 kaarti, et + ru), 4 uut katastroofi,
+  3 uut punkrit, seadistuses „Kaardipakk: Tavaline / Absurdne / Juhuslik”; „Punkri saatus” töötab sildiga `strong` (kaitse).
+- **Failid:** `rollimang/{punkerData,punker,rollimang,useRollimang,memoryGameService}.js`, `Punker.jsx`, `rollimang.css`,
+  testid `punker.test.js`, `Rollimang.test.jsx`; `services/firebase/liveGames.js` (`act` + `who`/`item`, uus `reply` merge'iga);
+  labor `src/test/rollimangLab/main.jsx`; `e2e/tests/rollimang-group.spec.cjs`; `functions/live-games-emulator.integration.js`;
+  `docs/ROLLIMANG.md` § Välismaailma käigud. **Andmed:** avalik dokk + `deck`, `wm`, `wmUsed`, `sabotaged`, `broken`, `joint`;
+  `actions/{uid}` + `who`, `item`, `reply`. `firestore.rules` ja `functions/` kood EI muutunud.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 54 faili, 354 testi läbi; eslint muudetud failid 0 viga (laboris
+  vana hoiatus); emulaator (Java 21) `live-games-emulator.integration.js` 1/1 läbi; `rollimang-group` e2e (õpetaja + 6 õpilast,
+  `ROLLIMANG_CALL=0`, ilma videota) läbi; laboripildid vaadatud.
+- **Piirangud:** käik, ühine hääl ja `reply` jagavad ühte `actions/{uid}` dokki — õpetaja ekraan peab olema avatud, muidu võib
+  hilisem käik vastuse üle kirjutada. Päris seadmetel pole proovitud. e2e jooksis 6 õpilasega (spec on 6 jaoks), mitte 4-ga.
+- **Järgmine ohutu samm:** omanik vaatab pildid `printimiseks/rollimang-makett/build-punker2/` ja ühendab PR-i; siis proovida
+  päris grupitunnis.
+
 ## 2026-12-20 — Rollimäng 7 brauseris: õpetaja + 6 õpilast (agent/rollimang-6)
 
 - **Main:** `4450c74` (20.12.2026, sisaldab #1857 „kuni 8”). **Haru:** `agent/rollimang-6`, PR #1859 (`main` vastu, ühendamata). **⚠ Vajab reeglite deploy'd** (`livePolls` `participantUids.size() <= 8`, oli 4).

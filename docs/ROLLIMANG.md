@@ -92,12 +92,55 @@ pagas, fakt; B2 eesti keeles + vene vihje). Ekraanid: õpetajal tume „betoon�
   võtnud …, siis …”, välismaailma hääl, „Näita märkmeid kõigile”, „Uus mäng” (uus juhuslik katastroof ja punker).
 - **Märkmed:** HEA / VIGA nagu Maffias (`key/state.notes`).
 
+## Välismaailma käigud ja absurdne pakk (Punker, 20.12.2026)
+
+Omaniku soov 20.12.2026: väljas olijad (Välismaailm) mängivad aktiivselt ja uus naljakas stsenaarium.
+
+- **Käik:** igas voorus valib iga väljas olija telefonis ÜHE käigu (`actions/{uid}`: `phase: 'world'`, `target` = käik,
+  `who` = punkri mängija, `item` = sabotaaž). Õpetaja klient loeb valikud (`worldPicks`, kontroll: väljas olija,
+  praegune voor, elav sihtmärk, sabotaaž ainult 1× mängus) ja näitab paneelis „🌍 Välismaailma käigud”; õpetaja vajutab
+  „▶ Käivita” → avalikku dokki `wm` (`id`, `kind`, `by`, `who`, `item`, `round`, `step`, `answers`, `result`, `out`,
+  `hit`, `tally`) ja `wmUsed: { uid: voor }`; kõigil ekraanidel bänner. Käivitada saab „Ava kaart” / „Kõne” /
+  „Arutelu” ajal (`wmCanStart`), mitte hääletusel. Valik on enne käivitamist ainult õpetajal (actions on salajane).
+- **Vastus:** punkri mängija vastab käigule `reply: { id: '<wm.id>:<wm.step>', answer }`, mis **liidetakse** (merge) tema
+  oma `actions/{uid}` dokki — tema hääl või kaardikäik jääb alles. Õpetaja klient kontrollib (`wmAnswers`) ja kirjutab
+  `wm.answers`-i.
+- **Käigud:**
+  - 🗣️ **Kuulujutt** — väljas olija valib punkri mängija; bänner „Ma kuulsin, et [nimi] olevat …”, süüdistatul
+    „Kaitse end 30 sekundit: See ei ole tõsi, sest …” (taimer 30 s); „Sulge”.
+  - 🚪 **Koputus** — `speak` (1 min „Laske mind sisse! Mul on …”) → õpetaja „Hääletus: kas lasta sisse?” (`vote`,
+    elavad jah/ei) → „Lõpeta hääletus”: rohkem jah kui ei → ta on tagasi `alive`-s ja `swap`: punker hääletab, kes läheb
+    tema asemel välja (mitte iseenda ega tagasitulija poolt); õpetaja vajutab nimele (enamus on esile tõstetud, viigi
+    korral valib õpetaja) → väljaminija kõik kaardid avatakse. Kohti on sama palju. Ei / viik → jääb välja.
+  - 💣 **Saboteerimine** (1× mängus, `sabotaged`) — valik loendist `SABOTAGES` (8 tk); bänner + taimer 1 min
+    „Lahendage probleem!”; „✅ Lahendatud” või „❌ Ei lahendatud” → õpetaja valib elava mängija ja tema AVATUD kasuliku
+    kaardi (`USEFUL_TAGS`) → `broken: { uid: { kind: true } }`: kaart on läbi kriipsutatud, silt „katki”, „Punkri
+    saatuses” ei loe (`bunkerFate` jätab katkised välja; `cardLine` lisab „(katki)”).
+  - 💰 **Altkäemaks** — sihtmärk saab „Nõus” / „Ei ole nõus” + „põhjenda”; vastab ainult tema; õpetaja näeb vastust.
+  - 📻 **Vale uudis** — bänner katastroofi `fake` tekstiga; elavad „Usume” / „Ei usu”; õpetaja „❗ See oli vale!”.
+  - 🤝 **Ühine hääl** — `joint: voor`; selle vooru hääletusel näevad väljas olijad nuppe ja saadavad `phase: 'joint'`,
+    `item` = `vote` | `revote`; viimane vajutus = ÜKS hääl lisaks (`jointVote`, `closePunkerVote(…, joint)`).
+- **Absurdne pakk:** `ABSURD_DECK` (48 kaarti, 8 igat liiki, B2 + vene vihje, samad `tags`), id `<liik>-x-<nimi>`.
+  Seadistuses „Kaardipakk”: Tavaline / Absurdne / 🎲 Juhuslik pakk; avalikus dokis `deck`. Üle 8 mängija korral täidab
+  tavaline pakk (`dealCards(uids, random, 'absurdne')`), kaart ei kordu. Uued katastroofid (`set: 'absurdne'`): Zombid
+  Tartus, Tulnukad maandusid Lasnamäel, Kõik internetid kadusid igaveseks, Hiiglaslikud sääsed; punkrid: IKEA ladu
+  Ülemistel, Vana Nõukogude kosmoselaev, Kaubamaja kelder. „🎲 Juhuslik” katastroof/punker tuleb sama paki komplektist
+  (`pickSetting`). Uus vajadus `strong` (kaitse) zombide/sääskede jaoks; `water` ja `strong` said ka halva lause.
+- **Reeglid:** `firestore.rules` EI muutunud. `functions/live-games-emulator.integration.js` kontrollib: väljas olija
+  kirjutab oma käigu (`who`, `item`) ja ühise hääle, punkri mängija liidab `reply` oma dokki (hääl jääb), teise dokki
+  mitte; õpetaja kirjutab `wm`, `broken` jne, õpilane avalikku dokki mitte.
+- **Labor:** `rollimang-lab.html?view=pwpick|pwsab|pwknock` (õpetaja), `pwphone|pwacc|pwbribe` (telefon), 6 mängijat;
+  pildid `printimiseks/rollimang-makett/build-punker2/` (väljaspool repot).
+
 ## Piirangud
 
 - Õpetaja klient on mootor: komissari vastus, maffia ühised valikud ja avalikud hääled tekivad, kui õpetaja ekraan on
   avatud (nagu Kiirküsimusel).
 - Käsitsi rollide jagamine on mudelis (`dealRoles(..., { manual })`), aga mitte veel seadistusekraanil.
 - Märkmed ei lähe tunni raporti; need jäävad mängu `key/state` dokki.
+- Välismaailma käigud: valik, ühine hääl ja `reply` on samas `actions/{uid}` dokis. Kui õpetaja ekraan pole lahti, võib
+  hilisem käik (nt hääl ilma merge'ita) varasema vastuse üle kirjutada enne, kui õpetaja klient selle avalikku dokki
+  kopeeris. Õpetaja ekraan peab olema avatud (nagu kogu mootoril).
 - Punker: avamise käik ja boonus kasutavad sama `actions/{uid}` dokki — kui õpetaja ekraan pole lahti, võib boonus
   avamise üle kirjutada (siis avab „Kõne” kaardi ise). Grupiruumis on kuni 8 õpilast (Punker 3–12 mudelis).
 
@@ -118,6 +161,7 @@ kõigi 6-ni ja õpetaja näeb „Vastanud 6/6”; **terve Maffia** (öö → hom
 komissari vastus, vaimud, avalik hääletus, taimer jookseb õpilase ekraanil, „Näita reegleid kõigile”, märge →
 „Näita märkmeid kõigile”, „Lõpeta mäng” sulgeb mängu kõigil); **terve Punker** (Ava kaart, puuduja kaardi avab „Kõne”,
 boonuskaart, kõne, arutelu, salajane hääletus põhjendusega, viik → uus hääletus, Välismaailm räägib, sündmus,
+välismaailma käigud: kuulujutt, altkäemaks (vastab ainult sihtmärk), saboteerimine → katkine kaart,
 3 vooru → Punkri saatus, välismaailma hääl jah/ei, märkmed kõigile). Iga faasi järel vaadatakse kõigi 6 õpilase
 faasiriba. Saladus: iga õpilane loeb oma ID-tokeniga REST-i kaudu — oma `roles/{uid}` 200, teise `roles`, `key/state`
 ja teise `actions` 403; avalikus dokis pole ühtki avamata kaarti; õpilase ekraanil pole rollisilte.

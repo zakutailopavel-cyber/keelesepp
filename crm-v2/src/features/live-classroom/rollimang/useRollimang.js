@@ -5,10 +5,11 @@ import {
   nextSpeaker, pickStory, planError, speakMs, startGame, toDay, toMorning, toNight, toVote, voteMirror, voteOpen,
 } from './rollimang.js';
 import { DEFAULT_SCENARIO, scenarioOf } from './scenarios.js';
-import { PUNKER_ID } from './punkerData.js';
+import { PUNKER_ID, worldMoveOf } from './punkerData.js';
 import {
-  TALK_MS, applyOpens, closePunkerVote, dealCards, endPunker, fateCount, isPunker, nextPunkerRound, pickSetting, punkerError, sendEvent,
-  startPunker, toPunkerVote, toSpeak, toTalk,
+  TALK_MS, applyOpens, breakCard, closeKnock, closePunkerVote, closeWorldMove, dealCards, endPunker, fateCount, isPunker, jointVote,
+  nextPunkerRound, pickSetting, punkerError, sabotageResult, sendEvent, startPunker, startWorldMove, swapOut, toPunkerVote, toSpeak, toTalk,
+  wmAnswers, wmReplyId, wmStep, worldPicks,
 } from './punker.js';
 
 const quietly = (start) => { try { return start(); } catch { return () => {}; } };
@@ -91,6 +92,18 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
     written.current.open = mark;
     service.update(roomId, patch).catch(() => { written.current.open = ''; });
   }, [teacher, punker, game, cards, actions, roomId, service]);
+  // „Välismaailma käigud”: the bunker's answers to the running move into the public doc
+  useEffect(() => {
+    if (!teacher || !punker || !game?.wm) return;
+    const answers = wmAnswers(game, actions);
+    if (!answers) return;
+    const mark = `${wmReplyId(game.wm)}:${JSON.stringify(answers)}`;
+    if (written.current.wm === mark) return;
+    written.current.wm = mark;
+    service.update(roomId, { wm: { ...game.wm, answers } }).catch(() => { written.current.wm = ''; });
+  }, [teacher, punker, game, actions, roomId, service]);
+  const picks = useMemo(() => (teacher && punker ? worldPicks(game, actions) : {}), [teacher, punker, game, actions]);
+  const joint = useMemo(() => (teacher && punker ? jointVote(game, actions) : ''), [teacher, punker, game, actions]);
   useEffect(() => {
     if (!teacher || !punker || game?.phase !== 'end') return;
     const fate = fateCount(game, actions);
@@ -104,13 +117,13 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
   const uids = playerUids.join('|');
   const actionsApi = {
     // deal the roles and begin with the first night
-    start: ({ plan, rules = DEFAULT_RULES, manual = {}, scenarioId = DEFAULT_SCENARIO, world = '', bunker = '' } = {}) => {
+    start: ({ plan, rules = DEFAULT_RULES, manual = {}, scenarioId = DEFAULT_SCENARIO, world = '', bunker = '', deck: cardDeck = 'tavaline' } = {}) => {
       const players = uids.split('|').filter(Boolean);
       if (scenarioId === PUNKER_ID) {
         const problem = punkerError(players.length);
         if (problem) { setError(problem); return Promise.resolve(false); }
-        const dealt = dealCards(players);
-        const setting = pickSetting({ world, bunker });
+        const setting = pickSetting({ world, bunker, deck: cardDeck });
+        const dealt = dealCards(players, Math.random, setting.deck);
         const next = startPunker({ roomId, teacherUid: uid, playerUids: players, ...setting, gameNo: (game?.game || 0) + 1 });
         written.current = {};
         stopTimer();
@@ -147,7 +160,7 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
       if (who) startTimer(speakMs(game, who)); else stopTimer();
     }, 'Järgmist kõnelejat ei saanud valida.'),
     vote: () => run(async () => { await service.update(roomId, toVote()); stopTimer(); }, 'Hääletust ei saanud alustada.'),
-    closeVote: () => run(() => service.update(roomId, punker ? closePunkerVote(game, cards, votes) : closeVote(game, roles, votes)), 'Hääletust ei saanud lõpetada.'),
+    closeVote: () => run(() => service.update(roomId, punker ? closePunkerVote(game, cards, votes, joint) : closeVote(game, roles, votes)), 'Hääletust ei saanud lõpetada.'),
     // Punker
     speak: () => run(async () => {
       const patch = toSpeak(game, cards);
@@ -160,6 +173,19 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
     endPunker: () => run(async () => { await service.update(roomId, endPunker(game, cards)); stopTimer(); }, 'Mängu ei saanud lõpetada.'),
     event: (id) => run(() => service.update(roomId, sendEvent(game, id)), 'Sündmust ei saanud saata.'),
     news: () => startTimer(JOURNALIST_MS),
+    // „Välismaailma käigud” (teacher): start a pick on everyone's screen, its steps, close it
+    worldMove: (pick) => run(async () => {
+      await service.update(roomId, startWorldMove(game, pick));
+      const ms = worldMoveOf(pick.kind)?.ms;
+      if (ms) startTimer(ms);
+    }, 'Käiku ei saanud käivitada.'),
+    knockVote: () => run(async () => { await service.update(roomId, wmStep(game, 'vote')); stopTimer(); }, 'Hääletust ei saanud alustada.'),
+    closeKnock: () => run(() => service.update(roomId, closeKnock(game)), 'Hääletust ei saanud lõpetada.'),
+    swapOut: (outUid) => run(() => service.update(roomId, swapOut(game, cards, outUid)), 'Vahetust ei saanud teha.'),
+    sabotage: (solved) => run(async () => { await service.update(roomId, sabotageResult(game, solved)); stopTimer(); }, 'Tulemust ei saanud salvestada.'),
+    breakCard: (uid, kind) => run(() => service.update(roomId, breakCard(game, uid, kind)), 'Kaarti ei saanud märkida.'),
+    revealFake: () => run(() => service.update(roomId, wmStep(game, 'reveal')), 'Ei saanud avada.'),
+    closeWorldMove: () => run(async () => { await service.update(roomId, closeWorldMove()); stopTimer(); }, 'Käiku ei saanud lõpetada.'),
     night: () => run(async () => { await service.update(roomId, toNight(game)); stopTimer(); }, 'Ööd ei saanud alustada.'),
     showRules: (show) => run(() => service.update(roomId, { showRules: Boolean(show) }), 'Reegleid ei saanud näidata.'),
     note: (kind, text) => run(() => service.updateKey(roomId, { notes: addNote(key?.notes || [], { kind, text, round: game?.round || 0 }) }), 'Märget ei saanud salvestada.'),
@@ -170,6 +196,11 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
     act: (target, text = '') => run(() => service.act(roomId, { uid, game: game.game, round: game.round, phase: game.phase, target, ...(text ? { text } : {}) }), 'Valikut ei saanud saata.'),
     // Punker: open a card (in „Ava kaart”, or the bonus while speaking/talking) and the outside world's final vote
     open: (kind) => run(() => service.act(roomId, { uid, game: game.game, round: game.round, phase: game.phase === 'open' ? 'open' : 'bonus', target: kind }), 'Kaarti ei saanud avada.'),
+    // Punker, a player who is out: his world move of this round; „Ühine hääl” in the vote
+    worldPick: ({ kind, who = '', item = '' }) => run(() => service.act(roomId, { uid, game: game.game, round: game.round, phase: 'world', target: kind, who, item }), 'Käiku ei saanud saata.'),
+    joint: (target) => run(() => service.act(roomId, { uid, game: game.game, round: game.round, phase: 'joint', target, item: game.phase }), 'Häält ei saanud saata.'),
+    // a bunker player's answer to the running world move
+    reply: (answer) => run(() => service.reply(roomId, { uid, id: wmReplyId(game.wm), answer }), 'Vastust ei saanud saata.'),
     fate: (answer) => run(() => service.act(roomId, { uid, game: game.game, round: game.round, phase: 'fate', target: answer }), 'Häält ei saanud saata.'),
   };
 
@@ -177,8 +208,12 @@ export function useRollimang({ roomId = '', user, teacher = false, enabled = tru
   const myMove = myAction && game && myAction.game === game.game && myAction.round === game.round && myAction.phase === game.phase ? myAction.target : '';
   const myText = myMove ? myAction.text : '';
   const myFate = myAction && game && myAction.game === game.game && myAction.phase === 'fate' ? myAction.target : '';
+  const thisRound = myAction && game && myAction.game === game.game && myAction.round === game.round;
+  const myPick = thisRound && myAction.phase === 'world' ? { kind: myAction.target, who: myAction.who, item: myAction.item } : null;
+  const myJoint = thisRound && myAction.phase === 'joint' && myAction.item === game.phase ? myAction.target : '';
+  const myReply = myAction?.reply && game?.wm && myAction.reply.id === wmReplyId(game.wm) ? myAction.reply.answer : '';
   return {
-    game, scenario, roles, cards, myCards: mine?.cards || {}, myText, myFate, night, votes, notes: key?.notes || [], checks: key?.checks || [], myRole: mine, myMove, override,
+    game, scenario, roles, cards, myCards: mine?.cards || {}, myText, myFate, myPick, myJoint, myReply, picks, joint, night, votes, notes: key?.notes || [], checks: key?.checks || [], myRole: mine, myMove, override,
     error, busy, actions: actionsApi, clearError: () => setError(''),
   };
 }

@@ -34,6 +34,7 @@ export function memoryGameService({ now = () => Date.now() } = {}) {
     async updateKey(roomId, patch) { merge(`${base(roomId)}/key/state`, patch); },
     async updateRole(roomId, uid, patch) { merge(`${base(roomId)}/roles/${uid}`, patch); },
     async act(roomId, move) { set(`${base(roomId)}/actions/${move.uid}`, { ...move, at: now() }); },
+    async reply(roomId, { uid, id, answer }) { const path = `${base(roomId)}/actions/${uid}`; set(path, { ...(docs.get(path) || {}), uid, reply: { id, answer } }); },
     async close(roomId) { publicPatch(roomId, closeGame()); },
   };
 }

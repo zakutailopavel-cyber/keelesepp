@@ -62,9 +62,17 @@ export const liveGamesService = {
     await updateDoc(doc(gameRef(db, roomId), 'roles', uid), patch);
   },
   // a player's move: Maffia's night move or vote; Punker's open card, vote (+ an optional sentence) or final vote
-  async act(roomId, { uid, game, round, phase, target, text = '' }) {
+  // (+ Punker's world move: `who` = a bunker player, `item` = the sabotage / the joint vote's phase)
+  async act(roomId, { uid, game, round, phase, target, text = '', who = '', item = '' }) {
     const { db } = requireFirebaseClient();
-    await setDoc(doc(gameRef(db, roomId), 'actions', uid), { uid, game, round, phase, target, ...(text ? { text: String(text).slice(0, 200) } : {}), at: serverTimestamp() });
+    await setDoc(doc(gameRef(db, roomId), 'actions', uid), {
+      uid, game, round, phase, target, ...(text ? { text: String(text).slice(0, 200) } : {}), ...(who ? { who } : {}), ...(item ? { item } : {}), at: serverTimestamp(),
+    });
+  },
+  // Punker: a bunker player's answer to the running world move, MERGED into his own move doc (his vote stays)
+  async reply(roomId, { uid, id, answer }) {
+    const { db } = requireFirebaseClient();
+    await setDoc(doc(gameRef(db, roomId), 'actions', uid), { uid, reply: { id, answer } }, { merge: true });
   },
   async close(roomId) {
     const { db } = requireFirebaseClient();
