@@ -161,11 +161,27 @@ Märkus: põhikooli- ja gümnaasiumiseaduse HEV-sätted muutusid 01.09.2025 (HEV
 tuge või erituge, § 46 lg 6; andekus on § 37 lg 4 all, mitte HEV); ainekava sihttasemed on kehtivas redaktsioonis kõrgemad
 kui 2011. aastal (9. kl eakohane B2, gümnaasium C1). Kontrollitud Riigi Teatajast 20.12.2026.
 
-### Moodul 8. Digivahendid, LAK-õpe ja keelekümblus
+### Moodul 8. Digivahendid, LAK-õpe ja keelekümblus (valmis)
 
-**Õpiväljund:** valib ja põhjendab digivahendeid ning keele- ja aineõppe lõimimise viise. B.3.2, B.3.4. Tunnid:
-1) digipädevus ja TPACK; 2) veebi- ja hübriidõpe; 3) tehisintellekt keeleõppes; 4) keele- ja aineõppe lõimimine (LAK-õpe,
-*CLIL*); 5) keelekümblus Eestis; 6) üleminek eestikeelsele õppele: õpetaja roll. Eksam ped-056.
+**Õpiväljund:** valib ja põhjendab digivahendeid ning keele- ja aineõppe lõimimise viise. B.3.2, B.3.4.
+Kood: `ped/module08.js`, tunnid `ped/m08/ped050.js` … `ped056.js`.
+
+| ID | Teema |
+|---|---|
+| ped-050 | Digipädevus ja TPACK (Warschaueri CALL-i etapid, Baxi normaliseerumine, DigComp 2.2, DigCompEdu 6 valdkonda / 22 pädevust / 6 taset, Eesti õpetaja digipädevusmudel, kutsestandard v12 B.2 ja A.6, Shulman → Mishra & Koehler, kontekstiteadmine Mishra 2019, Graham, Angeli & Valanides, Archambault & Barnett, Willermark, SAMR ja Hamilton jt, Clark–Kozma, Grgurović jt, Plonsky & Ziegler, Chapelle'i 6 kriteeriumi, Mayeri printsiibid ja liiasus keeleõppes, diginatiivide müüt Kirschner & De Bruyckere, Sõnaveeb, Keeleklikk/Keeletee/Keelelend, TartuNLP) |
+| ped-051 | Veebi- ja hübriidõpe (kaug-, veebi-, hübriid-, HyFlex- ja pööratud õpe, Hodges jt hädaolukorra kaugõpe, Moore'i interaktsioonid ja transaktsiooniline kaugus, Hillman jt liides, uurimiskogukond ja Rourke & Kanuka, Bernard jt, Means jt, Ziegler 2016, Vitta & Al-Hoorie, Kern 1995, sünkroonne vs asünkroonne, Hampel & Stickler, Bailenson, hübriidkursus ja Beatty, individuaalne veebitund) |
+| ped-052 | Tehisintellekt keeleõppes (suured keelemudelid, hallutsinatsioon, kallutatus, väike keel, Kasneci jt, masintõlge Lee 2020 ja Klimova jt, AWE Stevenson & Phakiti, vestlusrobotid Huang jt ja Kohnke jt, väljund ja soovitavad raskused, kognitiivne mahalaadimine Risko & Gilbert, tuvastajad Liang jt, EL-i määrus 2024/1689 art 4, art 5 ja III lisa p 3, digiomnibus, UNESCO 2023 ja 2024, TI-Hüpe, materjali kontroll, kasutuskokkulepe, hindamise ümberkujundamine) |
+| ped-053 | LAK-õpe (CLIL ja CBI, Met'i jätkum, LAK-õpe Eesti mõistena, submersioon, 4C ja keele kolmik, Cumminsi teljed, Gibbonsi moodusjätkum, Dalton-Puffer 2013 kognitiivsed diskursusefunktsioonid eesti keele vahenditega, toestus ja Mohan, Dalton-Puffer 2007/2011, Bruton, Paran, Cenoz jt, Lyster 2007, Short 1993, Mehisto & Asser, LAK-õpe Eestis alates 2000 / LAK-kuu / alates 1.09.2024 üleminekuklassides) |
+| ped-054 | Keelekümblus Eestis (St. Lambert ja Lambert & Tucker, aditiivne ja subtraktiivne kakskeelsus, Johnson & Swaini põhitunnused, mudelid, Lindholm-Leary, HTM määrus nr 11 § 7, Kanada tulemused Genesee / Swain & Lapkin / Harley & Swain / Swain 1985 ja 1988, Eesti programmi ajalugu 1998–2015, Selliov 2016, Sau-Ek jt 2011, Asser 2003, valikukallutatus, kümblusõpetaja töövõtted, Tedick & Lyster, õppetunnid üleminekule) |
+| ped-055 | Üleminek eestikeelsele õppele ja õpetaja roll (RT I, 28.12.2022, 8; PGS § 21 lg 1, 2, 6, § 74¹, § 99¹, § 100¹⁵, § 100¹⁶; VV määrus nr 84 § 9 p 7¹, Keeleamet; PRÕK § 15 lg 3¹, § 17 lg 1, § 23 lg 1–1², ainekava sihttasemed A2/B1/B2, GRÕK C1; tegevuskava, Keelesamm; Spolsky, Ricento & Hornberger, Menken & García, Ruiz, Fullan, Hall & Hord CBAM, Horwitz 1996, Medgyes, Friend jt, Honigsfeld & Dove, Corson, B.3.3–B.3.4) |
+| ped-056 | Mooduli 8 eksam (juhtum: 5. klass pärast üleminekut — loodusõpetus, eesti keel, veebikodutööd, tehisintellekt, lapsevanem; test 57 punkti; essee oma töö digivahenditest või aine- ja keeleõppe lõimimisest) |
+
+Kontrollitud 20.12.2026 (Riigi Teataja, hm.ee, harno.ee, eki.ee, kutseregister.ee, europarl.europa.eu): ülemineku ajakava ja
+keelenõuded kehtivast PGS-ist ja VV määrusest nr 84; keelekümblusmudelid HTM määrusest nr 11 (kehtiv redaktsioon, § 7);
+PRÕK § 23 lg 1¹ (B1/B2 eksam) ja § 17 lg 1. Ettevaatlikult sõnastatud: EL-i tehisintellekti määruse suure riskiga nõuete
+edasilükkamine 2.12.2027-ni (Euroopa Parlamendi andmetel, õpetajal soovitatakse kontrollida EUR-Lexist); TI-Hüppe arvud
+on programmi algse teate järgi; Eesti keelekümbluse tulemused on esitatud koos valikukallutatuse hoiatusega; vene keele
+(emakeele) arengu kohta Eesti uuringuid ei leitud ja seda on tekstis nii öeldud.
 
 ### Moodul 9. Eesti haridussüsteem, õigus ja eetika (valmis)
 
@@ -183,12 +199,26 @@ Kood: `ped/module09.js`, tunnid `ped/m09/ped057.js` … `ped063.js`. Õigusaktid
 | ped-062 | Andmekaitse (üldmäärus art 4–9, 13–18, 21, 28, 33–37; EDPB 05/2020; IKS § 8, 11; PGS § 20¹ TI rakendused (08.01.2026), § 44 lg 5, § 46 lg 7, § 49 lg 3, § 55 lg 5; AKI ringkiri 08.05.2020; TI määrus art 5 lg 1 p f ja III lisa; Slade & Prinsloo, Williamson, Selwyn, Nissenbaum, Livingstone jt, UNESCO 2023) |
 | ped-063 | Mooduli 9 eksam (juhtum „Üks õpetaja, kaks töökohta”, test 57 punkti, essee oma töökoha õiguslikust ja eetilisest raamist) |
 
-### Moodul 10. Uurimuslik praktika ja portfoolio
+### Moodul 10. Uurimuslik praktika ja portfoolio (valmis)
 
 **Õpiväljund:** kavandab ja viib läbi väikese tegevusuuringu oma tundides ning esitab portfoolio. B.3.1, B.3.4.
-Tunnid: 1) uurimismeetodite alused haridusteadustes; 2) tegevusuuring; 3) andmete kogumine tunnis; 4) andmete analüüs;
-5) akadeemiline kirjutamine ja viitamine; 6) portfoolio ja eneseanalüüs kutsestandardi järgi. Eksam ped-070 (portfoolio
-kaitse essee ja juhtumi vormis).
+Kood: `ped/module10.js`, tunnid `ped/m10/ped064.js` … `ped070.js`. Mooduli praktikad moodustavad ühe tegevusuuringu
+(kava → uuriv faas ja 1. ring → andmekogumise vahendid → analüüs → aruanne → portfoolio).
+
+| ID | Teema |
+|---|---|
+| ped-064 | Uurimismeetodite alused (kutsestandard v12 B.3.1 tegevusnäitaja 5, Popper, Kuhn, Guba & Lincoln paradigmad, kvantitatiivne / kvalitatiivne / segameetodid Creswell & Plano Clark, uurimisküsimus, disainid, Yin, Duff, valim ja küllastumine, Shadish jt valiidsus ja ohud, Lincoln & Guba usaldusväärsus, eetika ALLEA 2023 / BERA 2024, IKS § 6 ja IKÜM art 9, Slavin vs Biesta, efektisuurus, replikatsioon Marsden jt) |
+| ped-065 | Tegevusuuring (Lewin, Stenhouse, Elliott, Carr & Kemmis kolm liiki, Kemmis & McTaggart spiraal, Burns, algseis, uuriv praktika Allwright / Allwright & Hanks, uuriv tegevusuuring Smith & Rebolledo, ET2 näide paaristööst, Herr & Anderson viis valiidsust, Hammersley, Borg 2010, Cochran-Smith & Lytle, topeltroll ja aruanne) |
+| ped-066 | Andmete kogumine (vaatlus- / enesearuande / keelekasutuse andmed, Flanders, COLT, SETT, aja- ja sündmusproov, välimärkmed, Labovi paradoks, transkriptsioon ja automaattuvastuse riskid, päevik Bailey, küsimustik Dörnyei & Taguchi, FLCAS, MALQ, intervjuu Kvale & Brinkmann / Mann, fookusgrupp, stimuleeritud meenutamine, valjusti mõtlemine, eel- / järel- / hilinenud test, Denzini triangulatsioon, andmehaldus IKÜM art 5) |
+| ped-067 | Andmete analüüs (kirjeldav statistika, mediaan väikeses rühmas, Likerti andmed, Cohen ja Plonsky & Oswald piirid koos arvutusnäitega, p-väärtus ASA 2016, Cumming, tabelid ja joonised, CAF, AS-üksus, TLU Pica arvutusnäitega, eesti keele sõnapõhiste mõõdikute piirang, kodeerijate kokkulepe, Braun & Clarke, Saldaña, Hsieh & Shannon, ühine tabel, negatiivne juhtum) |
+| ped-068 | Akadeemiline kirjutamine (Swales žanr ja CARS, IMRaD, kirjanduse süntees ja Eesti andmebaasid, meetod / tulemused / arutelu, APA 7 ja kursuse viitamiskuju, refereerimine ja tsiteerimine, plagiaat Howard / Pecorari, tehisintellekt, eesti teadusstiil Kasik / Erelt jt / ÕS, vormistusnormid, Hyland kindluse aste ja metadiskursus, pealkiri ja lühikokkuvõte) |
+| ped-069 | Portfoolio (Wolf & Dietz, Shulman, Zeichner & Wray, kutsestandard v12 üldoskused ja B.3.1–B.3.4, väide–tõend–analüüs, Delandshere & Arens, tõendi kvaliteet, Dunning jt, Korthageni sibulamudel ja tuumrefleksioon, Hatton & Smith refleksiooni tasandid, moodulite tõendite kaart, EPOSTL, Beijaard jt, Kelchtermans, Timperley jt, Darling-Hammond jt, kaitsmine) |
+| ped-070 | Mooduli 10 eksam = portfoolio kaitse (juhtum: vigane tegevusuuring ja portfoolio; test 57 punkti, lävend 70 %; essee 1200–1500 sõna rubriigiga) |
+
+Kontrollimata ja ettevaatlikult sõnastatud: tunni 4 arvud on näitlikud (tekstis nii märgitud); kutse andmise kord
+(portfoolio + vestlus) on kirjeldatud üldiselt ja suunab lugema kutse andja korda; Eesti „teadusuuringute
+eetikakoodeksit” ei nimetata (ei leidnud kinnitust) — kasutatud on ALLEA 2023 eestikeelset sõnastust (Teaduste Akadeemia).
+Moodulite 8 ja 9 sisule viidatakse programmi järgi (tunniteemad), sest need moodulid ei olnud valminud.
 
 ## 4. Juhend järgmistele agentidele
 
