@@ -32,7 +32,7 @@ function lessonPlan(mod, lesson, number) {
 
 // modules: courseModules.ped.js MODULES
 export function pedCurriculumRecords(modules) {
-  return modules.flatMap((mod, m) => Object.entries(mod.LESSONS).map(([id, lesson]) => {
+  return modules.flatMap((mod) => Object.entries(mod.LESSONS).map(([id, lesson]) => {
     const number = numberOf(id);
     const exam = number % 7 === 0;
     return {
@@ -51,7 +51,8 @@ export function pedCurriculumRecords(modules) {
       roadmapLessonId: id,
       roadmapLessonNumber: number,
       roadmapModuleId: mod.MODULE.id,
-      roadmapModuleNumber: m + 1,
+      // the number in the module id (ped-module-06 → 6): modules are written in parallel and may land out of turn
+      roadmapModuleNumber: Number(mod.MODULE.id.split('-').pop()),
       roadmapModuleTitle: mod.MODULE.title,
       roadmapModuleGoal: mod.MODULE.goal || '',
       roadmapKind: exam ? 'check' : 'theme',

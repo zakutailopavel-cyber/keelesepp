@@ -3,5 +3,6 @@
 // automatically: only a card that names it in `extraCourses` sees it in „Minu kursus” (self-study/selfStudyModel.js).
 import * as pedM01 from './ped/module01.js';
 import * as pedM02 from './ped/module02.js';
+import * as pedM06 from './ped/module06.js';
 
-export const MODULES = [pedM01, pedM02];
+export const MODULES = [pedM01, pedM02, pedM06];
