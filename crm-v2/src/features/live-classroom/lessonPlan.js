@@ -131,3 +131,33 @@ export function clockLabel(value) {
   const s = String(total % 60).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
+
+// A plan the room made by itself (defaultPlanSteps: its step ids and names, minutes may be scaled) — not one the teacher
+// wrote or edited in „Tunniplaan”.
+const DEFAULT_LABELS = Object.fromEntries(DEFAULT_STEPS.map((step) => [step.id, step.label]));
+export const isDefaultPlan = (steps = []) => Array.isArray(steps) && steps.length > 0
+  && steps.every((step) => DEFAULT_LABELS[step?.id] && DEFAULT_LABELS[step.id] === step.label);
+
+/**
+ * One plan per lesson (owner OK on the mockup 2026-12-20: the room had 5 steps, the sheet's minute plan 6): `steps`
+ * (the lesson's own minute plan) replace the room's plan. A plan that has not started just takes them. A running one
+ * keeps its clock: the time spent so far goes to the new steps in their order (a finished step counts its planned
+ * minutes) and the step the time falls into runs on from `now`. A finished plan stays as it is (null).
+ */
+export function adoptSteps(plan, steps, now = Date.now()) {
+  const fresh = (steps || []).map((step) => ({ ...step, spentMs: 0 }));
+  if (!fresh.length) return null;
+  const started = ms(plan?.startedAt);
+  if (!started) return { ...plan, steps: fresh, current: 0, startedAt: '', stepStartedAt: '' };
+  const clock = planClock(plan, now);
+  if (clock.done) return null;
+  let left = Math.max(0, now - started);
+  let current = fresh.length - 1;
+  for (let i = 0; i < fresh.length; i += 1) {
+    const planned = fresh[i].minutes * 60_000;
+    if (left < planned || i === fresh.length - 1) { current = i; fresh[i].spentMs = left; break; }
+    fresh[i].spentMs = planned;
+    left -= planned;
+  }
+  return { ...plan, steps: fresh, current, stepStartedAt: new Date(now).toISOString() };
+}

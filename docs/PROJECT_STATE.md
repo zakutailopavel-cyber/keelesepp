@@ -1,3 +1,31 @@
+## 2026-12-20 — Tunniruumi tööleht makett'i järgi: üks pidev leht, eesmärgid paneelis, üks plaan (agent/live-sheet-clean)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/live-sheet-clean`, draft-PR #1874 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026 „Делай по макету”, `printimiseks/tund-labikaik/makett.png`, leiud `LEIUD.md`):** tunniruumi
+  leht ilma A4 jäänusteta ja ilma õpetaja asjadeta lehel; skeemi z-index on eraldi PR #1873 (siin ei korrata).
+- **Tehtud:** `Sheet.jsx` prop `live` (`engine/liveSheet.js`): pidev leht, ilma jaluse / 2. lehe päise / logota, „Jaam N ·” ja
+  „(N min)” pealkirjadest ära, „Teeme tunnis koos õpetajaga” ja paarisülesande salvesti ära; õpetajal „Ma saan aru …” peidus
+  (koht jääb), õpilasel üks rida. Tahvlil üks paber 100 % laiuses + „Lisatud tunnis · <pealkiri>”; õpilase „Salvesta” riba
+  tööriistariba kohal; õpetaja telefonis sama veerg mis õpilasel, reegli skeem teksti all. Lehe alt kadusid „Tunni
+  eesmärgid praegu”, „Õpetaja leht”, „Otse tunnis”, ülesannete nimekiri (ka telefonis); paneeli Kiht 1 uus kaart „Tunni
+  eesmärgid” (3/8). Üks plaan: toa vaikeplaan → tunni minutiplaan automaatselt (kell säilib). „⋯ Rohkem” mahub 900 px ja
+  sulgub Esc-ga, paneeli vahekaardid ei lõigu, `StudentBoard` passiivse wheel-kuulaja hoiatus kadus.
+- **Failid:** `worksheet-studio/engine/{Sheet.jsx, liveSheet.js(+test), sheet.css, blocks/productive.jsx, advanced.jsx,
+  harno.jsx}`, `worksheet-studio/{LiveWorksheetView.jsx, DocWorksheetPlayer.jsx, BoardSheetLabel.jsx, useFitScale.js,
+  TeacherPagePanel.test.jsx}`, `live-classroom/{LiveRoom.jsx, LessonLayer.jsx, LessonGoalsCard.jsx, lessonGoals.js(+test),
+  lessonPlan.js, lessonPlanAdopt.test.js, useLessonPlan.js, liveLayers.css, liveRoom.css, teacherSidePanel.css}`,
+  `board/{StudentBoard.jsx, board.css}`, `docs/LIVE_CLASSROOM_SHEET.md` (uus), see kirje. Reeglid, functions, andmeskeem EI
+  muutunud (plaan kirjutatakse olemasolevasse `liveLessonPlans` dokumenti).
+- **Kontroll:** `npx vitest run src/features/live-classroom src/features/grammar-rules src/features/board` — 83 faili, 682 testi
+  läbi; `npx vitest run src/features/worksheet-studio src/features/homework` — 132 faili, 1067 testi läbi (uus `liveSheet.test.jsx`
+  tõestab: kodutöös ja trükis jalus, logo, „Jaam”, „(5 min)”, „Teeme tunnis” ja salvesti alles; trükk tunniruumist annab A4
+  lehed); eslint puudutatud failid 0 viga; `npm run build` OK. Lab `sheet-lab.html?set=course:a2b1-062:practice&live=1&plan=1&speech=1`
+  (õpetaja 1440×900, õpetaja telefon 390×844, õpilane 1024×768): `printimiseks/tund-labikaik/built-*.png`. Päris tuba EI vaadatud.
+- **Riskid:** varasemate tundide tahvlijoonistused vana A4 lehe peal võivad pideval lehel nihkuda (tekstimärked ei nihku);
+  automaatne plaanivahetus kirjutab toa plaani (ainult kui see on veel vaikeplaan).
+- **Lõpetamata:** tahvli kerimine lõpeb pärast lehte tühjas alas (LEIUD 2.4); „Edasi” ei keri tahvlit sammu ülesandeni;
+  V7 „Kontrolli end” õpetajal kokku tõmbamata (LEIUD 1.8); minutiplaani sammude nimed tulevad sisust („пункт 1”).
+- **Järgmine ohutu samm:** omanik vaatab draft-PR #1874 ekraanipildid ja proovib ühte tundi; seejärel ühendamine ja release.
 ## 2026-12-20 — Kursuse koostaja: „Uus kursus” veebis (agent/course-builder)
 
 - **Main:** `d542f05` (20.12.2026). **Haru:** `agent/course-builder`, draft-PR `main` vastu (vt GitHub), ühendamata, deploy'ta.
