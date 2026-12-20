@@ -1,6 +1,6 @@
-## 2026-12-20 — firestore.rules kokku: 255 981 B → 218 438 B, käitumine sama (agent/rules-compact)
+## 2026-12-20 — firestore.rules kokku: 255 981 B → 218 438 B, käitumine sama (agent/rules-compact, PR #1877)
 
-- **Main:** `51c7fa0` (20.12.2026). **Haru:** `agent/rules-compact`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Main:** `51c7fa0` (20.12.2026). **Haru:** `agent/rules-compact`, draft-PR #1877 `main` vastu; ühendamata, deploy'ta.
 - **Eesmärk (omaniku „да” 20.12.2026):** kompileeritud reeglid olid 255 981 B 256 000 B piirist (19 B vaba) — ükski uus
   väli/kollektsioon (tahvli pööre/z-järjekord/grupp, `lessonMoments` lisaväljad) ei mahtunud.
 - **Tehtud:** üks mehaaniline muudatus: kaks ülataseme abifunktsiooni `nd()` = `request.resource.data` ja `od()` =

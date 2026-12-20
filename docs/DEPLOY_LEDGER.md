@@ -62,7 +62,7 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 ### Firestore rules size (limit 256 000 B compiled)
 
-- 2026-12-20, `agent/rules-compact` (draft PR, **not deployed yet**): main `51c7fa0` compiled **255 981 B** (19 B free) →
+- 2026-12-20, `agent/rules-compact` (draft PR #1877, **not deployed yet**): main `51c7fa0` compiled **255 981 B** (19 B free) →
   **218 438 B** (**37 562 B free**). One mechanical change: every `request.resource.data` → `nd()` and `resource.data`
   → `od()` (two top-level helpers returning exactly those values). Proof of equivalence: substituting back and removing
   the helper block gives the old file byte for byte; full emulator suite 275/275 before and after, same test names.
