@@ -1,3 +1,34 @@
+## 2026-12-20 — Täpsus: õpetaja parandab tunni teksti ridu (agent/transcript-corrections)
+
+- **Main:** `d542f05` (20.12.2026). **Haru:** `agent/transcript-corrections`, draft-PR `main` vastu, ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026, „займись исправлениями”):** õpetajad parandavad tunni teksti ridu → `transcriptCorrections`
+  (seni 0 dokki) = kõnetuvastuse täpsuse mõõtmise ja hilisema peenhäälestuse tõde. UI = kinnitatud makett (`accuracy/`).
+- **Tehtud:** „Tunni tekst” (Õpilase kaart → **Areng** → Tunnid → „Tunni analüüs” → „Tunni tekst”; ka **Tunnid** → tunni
+  rida → avatud tund): igal real ▶ (see rida salvestisest, algus −1 s … lõpp +1 s; ilma `endMs`-ita järgmise rea alguseni)
+  ja ✎ (tekstikast + „Salvesta” / „Tühista” / „Rida oli müra”, vihje „Kirjuta nii, nagu õpilane päriselt ütles — ka
+  vigadega.”). Parandatud rida: uus tekst, roheline „parandatud”, „oli: ~~algne~~”. Vaikimisi filter „Õpilane”. Mitmeosalise
+  tunni rida salvestub oma osa id + oma indeksiga (`joinRecordingParts` jätab `src/srcIdx/srcStartMs`). Parandust võtab
+  tagasi uus salvestus (sama tekst = `keepSame`); kustutamist pole. Tunni ajal (RoomRecorder) jääb tekst ainult lugemiseks.
+- **Failid:** `crm-v2/src/features/lesson-recording/{TranscriptView.jsx, transcriptCorrection.js(+test), lessonTimeline.js,
+  StudentRecordingsPanel.jsx, lessonRecording.css, TranscriptCorrections.test.jsx}`, `students/LessonDetailModal.jsx`
+  (`level`), uus `services/firebase/transcriptCorrections.js` (+test), `firestore.rules`, uus
+  `functions/transcript-corrections-emulator.integration.js`, `.github/workflows/financial-core-emulator.yml`,
+  `docs/LESSON_RECORDING.md` § Täpsus.
+- **Reegel (`transcriptCorrections/{id}`):** loeb admin või dokumendi `teacherUid`; kirjutab **ainult salvestise enda
+  õpetaja** (`get(lessonRecordings).teacherUid == uid`, `teacherUid == byUid == uid`, id = `recordingId_lineIdx`); delete
+  puudub. Admin näeb teiste parandusi ainult lugemiseks. Väljade loetelu ja ≤ 2000 märgi piiri reeglis EI OLE — kompileeritud
+  reeglite piir (vt riskid); tüübid kontrollib Mac (`accuracy.js usableCorrection`), rakendab ainult kui `original` klapib.
+- **Kontroll:** `npx vitest run src/features/lesson-recording src/services/firebase src/features/students` — 140 faili,
+  1011 testi läbi; eslint muudetud failidel 0 viga (2 vana hoiatust); emulaator (Java 21) `transcript-corrections` +
+  `lesson-recording` — 11/11 läbi. Reeglite suurus proovi-projektis `rules-size-probe-c1939a`: main ≈ 255 280 B, haru
+  ≈ 255 981 B (pad 0 = OK, pad 1 = 256 150 B) → **varu ≈ 19 baiti** 256 000-st.
+- **Riskid:** `firestore.rules` on täis — järgmine reeglimuudatus ükskõik kus ei mahu enne puhastust (nt
+  `liveLessonInvitations` create/update eemaldus, ≈ 7 KB). Brauseris päris kontoga visuaalselt kontrollimata (ainult jsdom).
+- **Käsitsi väravad:** omanik deploy'b reeglid (`firebase deploy --only firestore:rules`) → kirje `DEPLOY_LEDGER.md`-sse
+  („transcriptCorrections: uus match, õpetaja kirjutab, admin loeb”) → alles siis release (muidu Salvesta = permission denied).
+- **Järgmine samm:** omanik ühendab PR-i, deploy'b reeglid, kirje ledgerisse, release; siis paluda õpetajatel parandada
+  10–20 õpilase rida tunnis.
+
 ## 2026-12-20 — Sorteerimata: B1 grammatika kordamine ühel lehel (agent/srt-grammatika-b1)
 
 - **Main:** `6c595ca` (20.12.2026). **Haru:** `agent/srt-grammatika-b1`, PR `main` vastu.
