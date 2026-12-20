@@ -47,7 +47,7 @@ export default function TeacherSidePanel({ panel, tabs, badges = {}, top = null,
         <button type="button" className="lr-icon lr-tpanel__fold" aria-label="Peida õpetaja paneel" title="Peida paneel — tööleht saab rohkem ruumi" onClick={panel.fold}><ChevronsRight size={18} aria-hidden="true" /></button>
       </header>}
       {/* the live text stays mounted on every layer (it keeps its lines); in the layered room it is seen only on Kiht 1 */}
-      {top ? <div className="lr-tpanel__live" hidden={layered && !onLesson}><RoomPartBoundary label="Otse teksti"><Suspense fallback={null}>{top}</Suspense></RoomPartBoundary></div> : null}
+      {top ? <div className={`lr-tpanel__live${layered ? ' is-layered' : ''}`} hidden={layered && !onLesson}><RoomPartBoundary label="Otse teksti"><Suspense fallback={null}>{top}</Suspense></RoomPartBoundary></div> : null}
       {layered ? <div className="lr-tpanel__body lr-tpanel__lesson" role="region" aria-label="Tund praegu" hidden={!onLesson}>
         <RoomPartBoundary label="Tunni vaadet"><Suspense fallback={<LoadingState label="Laen…" />}>{lesson}</Suspense></RoomPartBoundary>
       </div> : null}
