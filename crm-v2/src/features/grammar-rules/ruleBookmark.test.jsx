@@ -1,4 +1,6 @@
-/* global setTimeout */
+/* global setTimeout, process */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import BookmarkDialog from '../board/BookmarkDialog.jsx';
@@ -113,6 +115,17 @@ describe('RuleCard', () => {
     expect(within(viewer).getByRole('img')).toHaveAttribute('src', '/grammar-schemes/kohakaanded.png');
     fireEvent.click(viewer);
     expect(screen.queryByRole('dialog', { name: /Skeem:/ })).toBeNull();
+  });
+
+  it('the big scheme closes with Escape and lies above the live room (2026-12-20: it opened under it)', () => {
+    render(<RuleCard rule={{ id: 'kohakaanded', title: 'x' }} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ava skeem suurelt' }));
+    expect(screen.getByRole('dialog', { name: /Skeem:/ })).toBeInTheDocument();
+    fireEvent.keyDown(globalThis, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: /Skeem:/ })).toBeNull();
+    const zIndex = (file, selector) => Number(readFileSync(resolve(process.cwd(), file), 'utf8')
+      .match(new RegExp(`\\${selector} \\{[^}]*z-index: (\\d+)`))[1]);
+    expect(zIndex('src/features/grammar-rules/grammarRules.css', '.gr-viewer')).toBeGreaterThan(zIndex('src/features/live-classroom/liveRoom.css', '.lr'));
   });
 
   it('student order: „Mis mõjutab?” before the scheme, level chips only for the teacher (onEdit)', () => {

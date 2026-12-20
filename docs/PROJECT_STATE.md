@@ -1,3 +1,15 @@
+## 2026-12-20 — Reegli skeem suurelt: avaneb veebitunni PEAL, pikk skeem mahub (agent/rule-viewer-zindex)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/rule-viewer-zindex`, PR `main` vastu; ühendamata, deploy'ta.
+- **Viga:** veebitunnis avas sinine suurendusnupp (töölehe reeglikaart ja tahvli „Grammatikareegel”) skeemi tunniruumi ALLA
+  (`.gr-viewer` z-index 1000 < `.lr` 1300) — midagi polnud näha; pikk skeem lõigati alt ära ka väljaspool tundi.
+- **Tehtud:** `crm-v2/src/features/grammar-rules/grammarRules.css` — `.gr-viewer` z-index 1550 (üle ruumi kihtide ≤ 1500,
+  alla kontekstimenüü 2000 ja kinnitusdialoogi 2100), `overflow: auto`; pilt `max-width: calc(100vw - 24px)`,
+  `max-height: calc(100dvh - 24px)`, `object-fit: contain`. Portaal `document.body`-sse, Esc ja taustaklõps olid juba olemas.
+  Test `ruleBookmark.test.jsx`: Esc sulgeb + `.gr-viewer` z-index > `.lr` z-index (loeb CSS-faile).
+- **Kontroll:** `npx vitest run src/features/grammar-rules src/features/live-classroom` — 64 faili, 470/470 läbi; `npm run build` OK.
+  Päris tunnis brauseris EI vaadatud.
+- **Järgmine ohutu samm:** omanik ühendab PR-i; pärast release'i avada veebitunnis reegli skeem suurelt ja vaadata telefonis.
 ## 2026-12-20 — „Tunni tagasiside õpetajale”: järgmise hommiku tagasiside tunni õpetajale (agent/teacher-lesson-review)
 
 - **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/teacher-lesson-review`, draft-PR `main` vastu; ühendamata, deploy'ta.
