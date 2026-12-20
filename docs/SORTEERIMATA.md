@@ -64,6 +64,7 @@ dry-runi enne ühendamist; `APPLY=1` ainult `origin/main`-ist.
 | 2026-12-20 | `srt-kontrolltoo-kohakaanded-ma-da` | Kontrolltöö · A2–B1 · kus/kuhu/kust ja ma/da | 1 Kontrolltöö (50 p) · 2 Õpetajale · teooria |
 | 2026-12-20 | `srt-raskemad-kohakaanded-ma-da` | Raskemad ülesanded · B1 · kus/kuhu/kust ja ma/da | 1 Raskemad ülesanded (60 p võtmes) |
 | 2026-12-20 | `srt-maffia-rollimang-b2` | Maffia · B2 · rollimäng (paberil) | 1 Mängijale · 2 Õpetajale (plaan, reeglid, rollikaardid, öö lood) |
+| 2026-12-20 | `srt-mottekaart-<tase>-<teema>` × 30 | Mõttekaart · A1…B2 · <teema> (`mottekaardid.js`, `docs/MOTTEKAARDID.md`) | 1 Kaart · 2 Täida ise |
 
 Paberi lähtefailid on omaniku masinas (`printimiseks/…`, väljaspool repot). Kohandused paberist: rühma nimi ja kuupäev
 jäeti Maffiast välja; viited „leht 2 / leht 4” → „Mängijale” / „allpool”; vigade paranduse ülesandes juhis „Kui lause on

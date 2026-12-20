@@ -6,11 +6,14 @@ import { sorteerimataRecords, sorteerimataSheets } from './build.js';
 import { KONTROLLTOO_KOHAKAANDED } from './kontrolltooKohakaanded.js';
 import { RASKEMAD_KOHAKAANDED } from './raskemadKohakaanded.js';
 import { MAFFIA_B2 } from './maffiaB2.js';
+import { MOTTEKAARDID } from './mottekaardid.js';
 
 export const SORTEERIMATA = [
   KONTROLLTOO_KOHAKAANDED,
   RASKEMAD_KOHAKAANDED,
   MAFFIA_B2,
+  // 30 mind maps × 2 sheets (owner 2026-12-20, docs/MOTTEKAARDID.md)
+  ...MOTTEKAARDID,
 ];
 
 export const SORTEERIMATA_RECORDS = sorteerimataRecords(SORTEERIMATA);
