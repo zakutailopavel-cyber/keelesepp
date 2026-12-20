@@ -1644,6 +1644,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // teacher line corrections (LESSON_RECORDING.md § Täpsus): written only by the recording's teacher, no delete.
+    // Kept minimal for the 256 KB compiled limit; the Mac checks types and applies only when `original` matches.
+    match /transcriptCorrections/{id} {
+      allow read: if isAdmin() || resource.data.teacherUid == uid();
+      allow create, update: if tcOk(request.resource.data, id);
+      function tcOk(d, id) {
+        return id == d.recordingId + '_' + string(d.lineIdx) && d.byUid == uid() && d.teacherUid == uid()
+          && get(/databases/$(database)/documents/lessonRecordings/$(d.recordingId)).data.teacherUid == uid();
+      }
+    }
+
     match /analyzerFeedback/{feedbackId} {
       // „Pole viga” copies for the school Mac (tools/lesson-transcriber skips a correction dismissed in 2+ lessons).
       // Written by the recording's teacher or an admin with their own uid; read by admins (and the Mac's Admin SDK).

@@ -47,6 +47,9 @@ export const ROUTE_ACCESS = Object.freeze({
   '/kassa': ACCESS.FINANCE,
   // „Minu kassa” (owner 2026-11-11): every teacher's own cash (server and rules return only their own)
   '/kassa/minu': ACCESS.STAFF,
+  // „Tunni tagasiside õpetajale” (owner 2026-12-20): storage.rules let only the lesson's teacher and the owner read
+  '/tagasiside': ACCESS.STAFF,
+  '/tagasiside/:recordingId': ACCESS.STAFF,
   '/live-classroom': ACCESS.LIVE_CLASSROOM,
   '/live-classroom/vaatle/:invitationId': ACCESS.ADMIN,
   '/teachers': ACCESS.ADMIN,

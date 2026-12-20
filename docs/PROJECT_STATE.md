@@ -31,6 +31,247 @@
   nime muutmine, mooduli kustutamine, tundide järjestus moodulis.
 - **Järgmine samm:** omanik vaatab PR-i eelvaates läbi (Õppevara → Loo uus → Kursus, üks moodul, üks tund, üks leht);
   pärast ühendamist kirjutada koordinaatori skript `docs/COURSE_BUILDER.md` § „Jätka minu näidise järgi” lepingu järgi.
+## 2026-12-20 — Tahvel: tekst avaneb kohe, kiirklahvid ei võta tähti (agent/board-text-instant, PR #1875)
+
+- **Main:** `541aa66` (20.12.2026). **Haru:** `agent/board-text-instant`, draft-PR #1875 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk:** tahvli auditi (`printimiseks/tahvel-audit/AUDIT.md`) samm A1 tekstiosa — omanik: „teksti sisestamine
+  veebitunnis on halb”. Ainult tekst; reeglid, `storage.rules`, `functions/` puutumata, uusi Firestore'i välju pole.
+- **Tehtud:** uus tekst/märkmepaber/viide on tahvlil ja redaktor fookuses enne serveri vastust (`addNow`; Firestore'i id
+  seadmes `newElementId` + `add(…, { id })` = `setDoc`; muu teenus: ajutine `local-…` id vahetatakse); salvestus ootab
+  id-d; keelatud loomine eemaldab elemendi + viga. Kiirklahvid ignoreerivad välja/IME klahve (`textInput.js isTypingKey`).
+  Topeltklõps → kursor klõpsatud tähe juures. `RichTextEditor` oma undo/redo (tähed järjest = 1 samm, Enter/kleepimine/
+  vorming eraldi; brauseri menüü ka), Enter IME ajal ei murra rida. Märkmepaber kirjutatakse oma paberil, kasvab,
+  mõõdetud `h` salvestatakse. `BoardTextEditor.jsx` (memo) — trükkimine ei joonista tahvlit; elementide joonised
+  vahemälus (`renderCached`, `sameElement`); trükkimise sõnum kõnes ≤ 150 ms, viimane kohe blur'il. Labor `&lat=`.
+- **Failid:** `crm-v2/src/features/board/{StudentBoard.jsx, BoardTextEditor.jsx (uus), RichTextEditor.jsx, textInput.js
+  (uus), boardModel.js (noteBox), board.css (.sb-editor--note), boardTextInstant.test.jsx (uus)}`,
+  `crm-v2/src/services/firebase/studentBoard.js` (`newElementId`, `add` 5. argument), `crm-v2/src/test/sheetLab/main.jsx`
+  (`&lat=`), `ARCHITECTURE.md` (Live Classroom → „Board text input”), see kirje.
+- **Kontroll:** vitest board + live-classroom + lesson-recording + services/firebase + worksheet-studio — 273 faili,
+  2080 testi läbi; `npm run build` OK; eslint 0 viga. Labor (Playwright, auditi skriptid): latentsus 250/600 ms — tekst
+  `Tere õäöü šž Привет` täielik, Kustutaja ei lülitu (enne kadus `Tere `); töölehe lehel sama. Klahv → kaader 150 objekti
+  CPU×4 p50 81,7 → 6,5 ms (p95 85,9 → 11,3); grupi lohistamine p95 68 → 42 ms. Paar: õpilane näeb trükkimist.
+- **Riskid / piirangud:** kaks inimest ühes tekstis — viimane salvestaja võidab (T6); vanad lõigatud märkmed parandavad
+  kõrguse alles muutmisel; päris Firestore'iga ja päris tunnis EI proovitud. Konflikt võimalik `agent/live-sheet-clean`
+  haruga `StudentBoard.jsx`-is (teine piirkond).
+- **Lõpetamata:** T6 (lukk „Õpetaja kirjutab…”), T7–T10, S1–S12, P2 — järgmised PR-id auditi järgi.
+- **Järgmine ohutu samm:** omanik vaatab labori/preview'i läbi ja ühendab PR #1875; siis A2 eraldi PR-is (T6 lukk kõne kaudu).
+## 2026-12-20 — Reegli skeem suurelt: avaneb veebitunni PEAL, pikk skeem mahub (agent/rule-viewer-zindex)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/rule-viewer-zindex`, PR `main` vastu; ühendamata, deploy'ta.
+- **Viga:** veebitunnis avas sinine suurendusnupp (töölehe reeglikaart ja tahvli „Grammatikareegel”) skeemi tunniruumi ALLA
+  (`.gr-viewer` z-index 1000 < `.lr` 1300) — midagi polnud näha; pikk skeem lõigati alt ära ka väljaspool tundi.
+- **Tehtud:** `crm-v2/src/features/grammar-rules/grammarRules.css` — `.gr-viewer` z-index 1550 (üle ruumi kihtide ≤ 1500,
+  alla kontekstimenüü 2000 ja kinnitusdialoogi 2100), `overflow: auto`; pilt `max-width: calc(100vw - 24px)`,
+  `max-height: calc(100dvh - 24px)`, `object-fit: contain`. Portaal `document.body`-sse, Esc ja taustaklõps olid juba olemas.
+  Test `ruleBookmark.test.jsx`: Esc sulgeb + `.gr-viewer` z-index > `.lr` z-index (loeb CSS-faile).
+- **Kontroll:** `npx vitest run src/features/grammar-rules src/features/live-classroom` — 64 faili, 470/470 läbi; `npm run build` OK.
+  Päris tunnis brauseris EI vaadatud.
+- **Järgmine ohutu samm:** omanik ühendab PR-i; pärast release'i avada veebitunnis reegli skeem suurelt ja vaadata telefonis.
+## 2026-12-20 — Pank: „Seo arve/maksega” + nutikam sidumine + 1200 hoiatus (agent/bank-manual-link, PR #1872)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/bank-manual-link`, draft-PR #1872 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omaniku „да” 20.12.2026):** 20.12 lugemisaudit leidis 16 makstud ettevõtte arvet (nov–dets), mis jäid
+  „Ootab panka”: paneel ei saatnud `choice.paymentIds`, matcher peatus liiga vara / ei liitnud makseid / liiga lai aken.
+- **Tehtud:** `BankBooksPanel.jsx` dialoog „Seo arve/maksega” (sissetulev rida „Kinnita vasted” / „Ilma dokumendita read”;
+  1200 / 2500 real pärast „Tühista”), maksja ootavad maksed + otsing, mitme valik, summa vs rida; hoiatusplokk „Kirjendatud
+  kontole 1200 / 2500, kuigi maksja makse ootab panka” + hoiatus 1200 / 2500 valimisel. Server `bank-statement.js`
+  `confirmLine`/`execute`: käsitsi valik ainult pangaga sidumata mitte-sularaha, mitte-ettemaksu, mitte-FIE maksed, summa =
+  rida. Matcher `bank-statement-core.js`: tühistatud/tundmatu arve number ei peata; makstud arve → enne ettemaksu maksja
+  enda makse; 2–5 makse summa; aken −7…+10 p; `payerNameMatches` (üks sõna) + lapse nimi selgituses. `accounting-core.js`
+  `waiting.payments` + `studentName`, `names`.
+- **Failid:** `functions/{bank-statement-core.js, bank-statement-core.test.js, bank-statement.js, accounting-core.js,
+  finance-emulator.integration.js}`, `crm-v2/src/features/accounting/{BankBooksPanel.jsx, BankBooksPanel.test.jsx,
+  bankBooks.js, bankBooks.test.js, accounting.css}`, `docs/ACCOUNTING.md` („Pangapõhine raamatupidamine”), see kirje.
+  Avalik leping: `/bank-statement/confirm { choice: { paymentIds } }` nüüd valideeritud (400/409). `firestore.rules` EI muutunud.
+- **Kontroll:** `node --test` bank-statement-core + accounting-bank-books + accounting-core — 59/59 läbi; `npx vitest run
+  src/features/accounting` — 13 faili, 136/136 läbi; crm-v2 eslint muudetud failid 0 viga; `vite build` OK. Emulaatori
+  plokk lisatud, kohalikult EI käivitatud (Java 8) — CI „Financial Core emulator”. Ekraanipilt (väljamõeldud andmed):
+  `raamatupidaja-2026/built-seo-maksega.png` (repo-väline kaust). Päris kontoga EI vaadatud.
+- **Riskid:** üheosaline nimi võib sobida mitmele (kaitse: summa + aken + ainult soovitus); „matched” rida (uus makse +
+  ettemaks) siit ei avane — pangatehing tühistada Finantsides.
+- **Käsitsi väravad:** omanik ühendab → `firebase deploy --only functions:financeApi` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md` → saidi release.
+- **Lõpetamata:** 16 rida parandab raamatupidaja ise (kustutab 1200 käsikanded, „Seo arve/maksega”).
+- **Järgmine ohutu samm:** pärast deploy'd raamatupidajaga üks 1200 rida läbi teha ja kontrollida „Kuu kontroll” → Korras.
+## 2026-12-20 — „Abiline” võtab vihjeid õpilase otse kõnest (agent/abiline-live-speech, PR #1869)
+
+- **Main:** `3218953` (20.12.2026). **Haru:** `agent/abiline-live-speech`, draft-PR #1869 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026: „да, Abiline пусть берёт ошибки из живой речи”):** Kiht 1 „Abiline” näitab ka otse-teksti
+  (#1864) võimalikke vigu, mitte ainult lehe märkeid.
+- **Tehtud (ainult UI + loogika):** otse-tekst loetakse LiveRoomis üks kord (`useLiveLines`) ja „✓ Vigade hulka” / „Lisa
+  kodutöösse” on üks ühine tegevuste komplekt (`useLiveErrorActions`, sama `lessonMoments.add` / `homework.createFromLesson`
+  mis otse-kaardil) — mõlemad kaardid kasutavad sama; andmekirjutusi ei dubleerita. Vead rühmitatakse tüübi järgi (sõnajärg,
+  kääne, verbi vorm, sõna vorm, sõna puudu, liigne sõna, sõnavalik); korduv tüüp (2×+) tuleb kohe pärast lehe märkeid,
+  üksik viga pärast ülesandeid. Vihje: kiip „otse kõne” + „võimalik viga”, nt „2× kääne · poes → poodi”, õpetaja käik
+  („Ära katkesta. Pärast küsi küsimus, mis vajab sama vormi…”), „Selgita” (õiged laused), „✓ Vigade hulka”, „Lisa
+  kodutöösse”, „Järgmine”. Kodutöösse ega vigade hulka ei lähe midagi ilma klõpsuta. Spämmi vastu: ekraanil olev vihje
+  jääb paigale kuni „Järgmine”; edasi lükatud tüüp tuleb tagasi alles siis, kui see kordub ja on möödas ≥ 3 min. Lehe
+  vihjed nagu enne. Labor: `&speech=1` (LiveRoomi labori-prop `labRecording`).
+- **Paneeli kõrgus (koordinaatori kontroll):** otse-kaart ja „Praegu” ei kattu (staatiline paigutus, mõõdetud 1440×900 ja
+  1024×768: otse-kaardi alumine serv = tunni osa ülemine serv); eelmine pilt oli keritud tunni osaga. Kihis 1 on otse-kaart
+  nüüd madalam (`.lr-tpanel__live.is-layered`, max `min(28%, 200px)`, read keritakse kaardi sees) ja varjuga serv, et
+  „Praegu” mahub tervikuna ja „Abiline” algab ekraanil; Abiline nupud võivad 900 px kõrgusel jääda kerimise taha.
+- **Lisa (omanik 20.12.2026, sama PR): õpilase lühifailid jäävad alles** — „единственный способ тренировать систему”.
+  `tools/lesson-transcriber/liveTranscript.js` + `index.js`: `live-*` faile enam ei kustutata (ka hilinenud ja tunni
+  lõpus töötlemata); iga rida saab `audio` (faili nimi) ja `audioOffsetMs`; eluiga = tunni muu heli (`deleteOldAudio`
+  kustutab terve kausta 60 päeva pärast, `isAudioExpired`). Kuna failid jäävad kausta: loend algab uusima tehtud seq-i
+  lähedalt (`fromSeq` → GCS `startOffset`, `LIST_BACK` 10), Maci taaskäivitusel loetakse tehtud seq-id `live-lines.json`-ist
+  (vanu ridu ei kirjutata „skipped”-iks üle). CRM: ▶ iga otse-rea ja Abiline otse-vihje juures (`LiveAudioButton.jsx`,
+  URL küsitakse alles vajutusel olemasoleva `lessonRecordings.audioUrl`-iga; `storage.rules` lubab salvestuse õpetajal ja
+  adminil kausta lugeda — reegleid EI muudetud). „✓ Vigade hulka” treeningpaar: `lessonMoments` reegel (`hasOnly`) ei luba
+  uusi välju, seega lisavälju EI kirjutata; paar seotakse `recordingId` + `atMs` == rea `startMs` kaudu (rida →
+  ASR-tekst, parandus, `audio`). **Maci töötaja vajab uuendamist** (vt allpool).
+- **Failid:** `crm-v2/src/features/live-classroom/{useLiveSpeech.js, LiveAudioButton.jsx, liveAbiline.test.jsx}` (uued),
+  `liveSpeech.js`, `tools/lesson-transcriber/{liveTranscript.js, liveTranscript.test.js, index.js, README.md}`,
+  `docs/LESSON_RECORDING.md`, `{liveLayers.js,
+  LessonLayer.jsx, LiveSpeechCard.jsx, LiveRoom.jsx, TeacherSidePanel.jsx, liveLayers.css}`, `crm-v2/src/test/sheetLab/liveRoomLab.jsx`,
+  `ARCHITECTURE.md` § Live Classroom („Abiline” from live speech). Andmed, `firestore.rules`, `storage.rules`, `functions/`,
+  `tools/lesson-transcriber` EI muutunud.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 58 faili, 397/397 läbi (uus `liveAbiline.test.jsx` 9/9);
+  `tools/lesson-transcriber` `npm test` — 180/180 läbi;
+  eslint muudetud failid 0 viga / 0 hoiatust; `npm run build` OK. Ekraanipilt laborist
+  (`sheet-lab.html?live=1&liveRole=teacher&plan=1&speech=1`, 1440×900 ja 1024×768, kerimata): `printimiseks/live-abiline-makett/built-abiline-otse.png`, `built-abiline-otse-tablet.png`.
+- **Riskid / piirangud:** päris tunnis proovimata; vea tüüp on lõppude järgi arvatud (võib eksida, nt lühike sisseütlev);
+  GEC + ASR võivad eksida — seepärast alati „võimalik viga”; grupituba muutmata.
+- **Lõpetamata:** küsimus „Küsi: …” on tüübi üldine käik, mitte lausest tehtud; grupitoa kihid.
+- **Maci töötaja uuendus (pärast PR-i ühendamist, omaniku loal):** kooli Macis `cd <repo> && git pull` (värske `main`),
+  `cd tools/lesson-transcriber && npm test`, siis `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`; logis
+  `live line … ` ilma `live delete`-ita. Enne uuendust kustutab vana töötaja failid edasi (ridadel pole `audio`, ▶ ei ilmu).
+- **Järgmine ohutu samm:** omanik vaatab `built-abiline-otse.png` ja proovib ühes eesti keele tunnis (Mac `live.on`).
+
+## 2026-12-20 — „Tunni tagasiside õpetajale”: järgmise hommiku tagasiside tunni õpetajale (agent/teacher-lesson-review)
+
+- **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/teacher-lesson-review`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026, makett `printimiseks/opetaja-kokkuvote-makett/makett.png` kinnitatud):** iga salvestatud ja
+  analüüsitud tunni kohta eestikeelne tagasiside ainult tunni õpetajale + omanikule; toetav, konkreetne, ilma hinneteta.
+- **Tehtud:** kooli Mac (`tools/lesson-transcriber/teacherReview.js`, kutsutakse `index.js` `analyzeNext` lõpus, ainult
+  ≤ 3 päeva vanad tunnid, üks kord tunni kohta): numbrid transkriptist (õpilase kõne tunni keeles vs eesmärk 20 min/60 min,
+  kõneaeg õpetaja/õpilane, õpetaja kõne tunni keeles %, pikim õpilase vastus, keeleriba), 3 „Mis oli hea” + 3 „Mida järgmine
+  kord teisiti” aja ja ▶-ga (gemma Ollamas, range JSON + kontroll: eesti keel, hinneteta, tuntud sõnad, ei kordu; muidu
+  reeglid numbritest), „Järgmiseks tunniks”. Failid ainult Storage'is (`lessonRecordings/{id}/teacher-review.json`,
+  `teacherReviews/{uid}/index.json`, `teacherReviews/index.json`); õpetaja vastus `teacher-review-response.json`.
+  Käsitsi ühe tunni jaoks `teacher-review-backfill.js` (kuiv proov; `--write` ainult omaniku loal). CRM: `/tagasiside/:id`
+  (makett 1:1, „✓ Loetud”, „Ei ole nõus — kirjuta miks”, „Ava tunni tekst”), avalehel ÜKS kaart „Minu eilsed tunnid ·
+  tagasiside” (muu avaleht muutmata), `/tagasiside` nimekiri (omanikule kõik õpetajad + loetud / ei ole nõus).
+- **Reeglid:** `storage.rules` — kaks tagasisidefaili jäetud kausta üldreeglist välja (admin EI loe), uued match'id: loeb
+  `resource.metadata.teacherUid == uid` või omanik (`superAdmin()`); vastust kirjutab ainult salvestise õpetaja (JSON < 8 KB,
+  metadata teacherUid); indeksid ainult Mac. `firestore.rules`, `functions/` EI muutunud.
+- **Failid:** `storage.rules`, `functions/storage-rules-emulator.integration.js` (test), `tools/lesson-transcriber/{teacherReview.js,
+  teacherReview.test.js, teacher-review-backfill.js, fixtures/teacher_review_lesson.json (anonüümitud), index.js, package.json,
+  README.md}`, `crm-v2/src/features/teacher-review/*` (uus), `crm-v2/src/services/firebase/teacherReviews.js(+test)`,
+  `crm-v2/src/features/dashboard/DashboardPage.jsx`, `crm-v2/src/app/{routes.jsx, accessPolicy.js}`, lab
+  `crm-v2/opetaja-tagasiside-lab.html` + `src/test/opetajaTagasisideLab/main.jsx`, `docs/TEACHER_LESSON_REVIEW.md` (uus),
+  `docs/LESSON_RECORDING.md`, see kirje.
+- **Kontroll:** `tools/lesson-transcriber` `npm test` — 197/197 läbi (uued 18 teacherReview testi); crm-v2 kogu `npx vitest run`
+  — 842 faili läbi (1 vahele jäetud), 8141 testi läbi, 13 vahele jäetud; eslint puudutatud failid 0 viga; `npm run build` OK;
+  Storage reeglite emulaator (Java 21, `storage-rules-emulator.integration.js`) 5/5 läbi (uus „teacher review: only the
+  lesson's teacher and the owner”). Kuiv proov päris tunnil (ainult lugemine + kohalik Ollama, midagi ei kirjutatud): numbrid
+  õiged, gemma eesti keel kohati kohmakas → lisatud sõnastiku- ja kordusekontroll. Ekraanipildid lab-lehest:
+  `printimiseks/opetaja-kokkuvote-makett/built-review-and-home.png`, `built-owner-list.png`. Päris kontoga brauseris EI vaadatud.
+- **Riskid:** LLM-i eesti keel (vt dok); Storage'i lugemisi omaniku nimekirjas ≤ 80 avamisel; kui Mac uueneb ENNE storage
+  reeglite deploy'd, näeks iga admin tagasisidet (vana kausta reegel) — järjekord allpool on kohustuslik.
+- **Käsitsi väravad (järjekorras):** (1) omanik ühendab PR-i; (2) `firebase deploy --only storage` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md`-sse; (3) kooli Mac: `tools/lesson-transcriber` → `~/KeeleSeppTranscriber/app`, `launchctl kickstart -k
+  gui/$(id -u)/ee.keelesepp.transcriber`, logis `teacher review …`; (4) saidi release.
+- **Lõpetamata:** töölehe link „Järgmiseks tunniks” juures; LLM-i keelekvaliteedi hindamine mitmel tunnil.
+- **Järgmine ohutu samm:** pärast väravaid 1–3 omaniku loal `node teacher-review-backfill.js <invitationId> --write` ühele
+  omaniku enda tunnile ja vaadata `/tagasiside/<id>` päris kontoga.
+## 2026-12-20 — Veebitund kihtides: Tund / ⋯ Rohkem / Lõpeta tund (agent/live-room-layers, PR #1867)
+
+- **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/live-room-layers`, draft-PR #1867 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026, makett `printimiseks/live-abiline-makett/makett.png` kinnitatud):** live-abiline oli nõrk ja
+  kõik segamini; tavalisele õpetajale on vaja kihte — esmalt tund, materjal ja aktiivne abiline.
+- **Tehtud (ainult UI + CSS, õpetaja 1:1 tuba ≥ 761 px):** Kiht 1 „Tund” (vaikimisi) parempaneelis: „Õpilane räägib · otse”
+  (#1864, alles), „Praegu” (samm n/m, aeg, „Ütle”, „Järgmine”, ◀ / „Edasi ▶”; ilma tunni minutiplaanita vaikimisi samm-
+  sammult voog `DEFAULT_FLOW`), „Abiline” (üks vihje korraga: lehe „Viga” märge + parandus, valed vastused, vähe kõnet,
+  sammu tüüpviga; „Selgita” / „Lisa kodutöösse” / „Järgmine”), „Õpilane räägib %”. Kiht 2 „⋯ Rohkem”: kõik volditavad
+  ülariba nupud alati menüüs + Juhi vaadet, Sõnad, Vead ja reeglid, Eesmärgid, Tunni sammud; paneeli vahelehed „⋯ Rohkem” /
+  „← Tund” taga. Kiht 3 „Lõpeta tund”: üks ekraan, kolm veergu (Mis tehti / Kodutöö / Märkimine) olemasolevast
+  `LessonEndPanel`-ist (`columns`) + tunniplaani kohalolu nupud (`AttendanceList`, sama salvestus). Telefon / kitsas aken:
+  vana vaade.
+- **Failid:** `crm-v2/src/features/live-classroom/{LessonLayer.jsx, EndScreen.jsx, liveLayers.js, liveLayers.css,
+  liveLayers.test.jsx}` (uued), `{LiveRoom.jsx, TeacherSidePanel.jsx, teacherPanelState.js, LessonEndPanel.jsx,
+  LessonPlanPanel.jsx, LiveRoom.tabs.test.jsx}`, labor `crm-v2/src/test/sheetLab/liveRoomLab.jsx` (`&plan=1&marks=1`),
+  `ARCHITECTURE.md` § Live Classroom („Layered live lesson”). Andmed, reeglid, funktsioonid EI muutunud.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 57 faili, 388/388 läbi; koos `src/features/lesson-recording`
+  — 92 faili, 634/634 läbi (koormuse all aeglane `LiveRoom.tabs` otse-kaardi test sai `findByRole` timeout 5000);
+  `npm run build` OK; eslint muudetud failid 0 viga. Ekraanipildid laborist (`sheet-lab.html?set=course:a2-002:practice&live=1&liveRole=teacher&plan=1&marks=1`,
+  1440×900 ja 1024×768): `printimiseks/live-abiline-makett/built-kiht1|kiht2-menu|kiht2-panel|kiht3-desktop|tablet.png`.
+- **Riskid / piirangud:** päris tunnis proovimata; Abiline ei loe veel otse-teksti vigu (tehtud: `agent/abiline-live-speech`);
+  samm ei liigu ajaga ise (käsitsi või esiletõstetud ülesande järgi, nagu enne); grupituba muutmata.
+- **Lõpetamata:** Abiline + otse-teksti vead ühte voogu; grupitoa kihid.
+- **Järgmine ohutu samm:** omanik vaatab ekraanipilte ja annab ühe proovitunni tagasiside PR #1867 alla.
+
+## 2026-12-20 — „Õpilane räägib · otse”: õpilase kõne otse tekstiks koos vigadega (agent/live-transcript)
+
+- **Main:** `d542f05` (20.12.2026). **Haru:** `agent/live-transcript`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026):** veebitunnis näeb õpetaja 5–10 s jooksul, mida ÕPILANE ütles (ainult õpilase heliraja
+  järgi), võimalikud vead punaselt alla joonitud + parandus roheliselt, ühe puudutusega „✓ Vigade hulka” / „Lisa kodutöösse”.
+  Makett kinnitatud (`printimiseks/live-abiline-makett/makett.png`).
+- **Tehtud (arhitektuur v1, ilma uute tasuliste teenusteta, ilma reeglimuudatuseta):** brauser (`liveChunker.js`,
+  `RoomRecorder.jsx`) lõikab salvestamise ajal õpilase raja pausi kohalt 2,5–8 s failideks ja laeb need salvestuse enda
+  Storage kausta `lessonRecordings/{id}/live-{seq}-{startMs}.webm` (olemasolev storage-reegel); kooli Mac (`liveTranscript.js`,
+  `index.js` `liveLoop`, töötab igal kellaajal) teeb igast failist rea (whisper TalTech, beam 5, VAD) + GEC-i vead
+  (`judgeCorrection` + `gecNoise`) ja kirjutab `lessonRecordings/{id}/live-lines.json` (viimased 200 rida); õpetaja kaart
+  `LiveSpeechCard.jsx` paneeli peal loeb seda faili (metaandmed 1,5 s järel). Max 3 tundi korraga, üle 30 s hilinenud
+  fail jäetakse vahele, lühifailid kustutatakse. „Vigade hulka” = „Hetk” vea sildiga õiges kohas salvestuses; „Lisa
+  kodutöösse” = selle tunni kodutöö „Paranda oma lause tunnist: „…””. Heartbeat `transcriberStatus.live = { on, lessons,
+  lagMs }`; brauser lõikab faile ainult siis, kui Mac ütleb `live.on`.
+- **Miks mitte Firestore:** kompileeritud `firestore.rules` ≈ 255 981 / 256 000 B (mõõdetud ka ise: põhi ≈ 254 976 B enne
+  #1863, uus loe-reegel +285 B) ja õpilane loeb salvestuse dokumenti salvestamise ajal — seega read Storage'is.
+  `firestore.rules`, `storage.rules`, `functions/` EI muutunud.
+- **Failid:** `crm-v2/src/features/lesson-recording/{liveChunker.js, liveChunker.test.js, RoomRecorder.jsx,
+  transcriberStatus.js}`, `crm-v2/src/features/live-classroom/{LiveSpeechCard.jsx, liveSpeech.js, liveSpeech.css,
+  liveSpeech.test.jsx, LiveRoom.jsx, LiveRoom.tabs.test.jsx, TeacherSidePanel.jsx, roomPanels.js}`,
+  `crm-v2/src/services/firebase/{lessonRecordings.js, lessonRecordings.live.test.js}`, `tools/lesson-transcriber/{liveTranscript.js,
+  liveTranscript.test.js, index.js, lib.js, lib.test.js, package.json, README.md}`, `functions/storage-rules-emulator.integration.js` (test), `docs/LESSON_RECORDING.md` („Otse
+  transkriptsioon (live)”), see kirje.
+- **Kontroll:** `tools/lesson-transcriber` `npm test` — 179/179 läbi; `npx vitest run src/services/firebase
+  src/features/lesson-recording src/features/live-classroom` — 143 faili, 932 testist 931 läbi, 1 kukkus koormuse all
+  (`LiveRoom.typing.test.jsx`, eraldi käivitades 8/8 läbi; muudatusega seoseta); eslint puudutatud failid 0 viga; Storage reeglite emulaator (`functions/storage-rules-emulator.integration.js`, uus test „live text”) 4/4 läbi.
+  Kohalik suitsutest kooli Macis (sünteetiline hääl, 5 s fail, tootmistöötaja samal ajal töös, koormus 16–20): ffmpeg
+  25–45 ms, whisper 1,0–1,9 s, GEC 0,9–2,4 s → 2,0–4,1 s faili kohta; hinnanguline viivitus lause lõpust kaardini 5–8 s.
+  Päris tunnis (brauser + Storage + Mac) EI ole veel proovitud; renderdatud kaarti brauseris ei vaadatud.
+- **Riskid / piirangud:** GEC on mudeli oletus (kaart: „võimalik viga”, õpetaja kinnitab); ainult eesti keele tunnid;
+  Storage'i päringud ≈ 1 list/s tunni kohta + kaardi metaandmed 1,5 s järel (sendid tunnitunni kohta); kui GEC-mudel
+  vahetub Ollamas gemma'ga (AI-tekstid), võib üks rida hilineda.
+- **Deploy (DEPLOY_LEDGER.md jaoks, rida lisab koordinaator):** reegleid/funktsioone pole; vaja (1) saidi release'i ja (2)
+  kooli Maci töötaja uuendust (`tools/lesson-transcriber` → `~/KeeleSeppTranscriber/app`, `launchctl kickstart -k
+  gui/$(id -u)/ee.keelesepp.transcriber`; vaikimisi `LIVE_TRANSCRIPT=on`). Järjekord vaba.
+- **Lõpetamata:** päris tunni kontroll; „Vigade hulka” ei lähe veel „Reeglid → Õpilase vead täna” nimekirja (läheb „Hetked”-esse).
+- **Järgmine ohutu samm:** pärast Maci uuendust üks proovitund (omanik + test-õpilase kaart nõusolekuga), logist `live line …
+  lag … ms` read ja kaardi ekraanipilt.
+## 2026-12-20 — Täpsus: õpetaja parandab tunni teksti ridu (agent/transcript-corrections)
+
+- **Main:** `d542f05` (20.12.2026). **Haru:** `agent/transcript-corrections`, draft-PR `main` vastu, ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026, „займись исправлениями”):** õpetajad parandavad tunni teksti ridu → `transcriptCorrections`
+  (seni 0 dokki) = kõnetuvastuse täpsuse mõõtmise ja hilisema peenhäälestuse tõde. UI = kinnitatud makett (`accuracy/`).
+- **Tehtud:** „Tunni tekst” (Õpilase kaart → **Areng** → Tunnid → „Tunni analüüs” → „Tunni tekst”; ka **Tunnid** → tunni
+  rida → avatud tund): igal real ▶ (see rida salvestisest, algus −1 s … lõpp +1 s; ilma `endMs`-ita järgmise rea alguseni)
+  ja ✎ (tekstikast + „Salvesta” / „Tühista” / „Rida oli müra”, vihje „Kirjuta nii, nagu õpilane päriselt ütles — ka
+  vigadega.”). Parandatud rida: uus tekst, roheline „parandatud”, „oli: ~~algne~~”. Vaikimisi filter „Õpilane”. Mitmeosalise
+  tunni rida salvestub oma osa id + oma indeksiga (`joinRecordingParts` jätab `src/srcIdx/srcStartMs`). Parandust võtab
+  tagasi uus salvestus (sama tekst = `keepSame`); kustutamist pole. Tunni ajal (RoomRecorder) jääb tekst ainult lugemiseks.
+- **Failid:** `crm-v2/src/features/lesson-recording/{TranscriptView.jsx, transcriptCorrection.js(+test), lessonTimeline.js,
+  StudentRecordingsPanel.jsx, lessonRecording.css, TranscriptCorrections.test.jsx}`, `students/LessonDetailModal.jsx`
+  (`level`), uus `services/firebase/transcriptCorrections.js` (+test), `firestore.rules`, uus
+  `functions/transcript-corrections-emulator.integration.js`, `.github/workflows/financial-core-emulator.yml`,
+  `docs/LESSON_RECORDING.md` § Täpsus.
+- **Reegel (`transcriptCorrections/{id}`):** loeb admin või dokumendi `teacherUid`; kirjutab **ainult salvestise enda
+  õpetaja** (`get(lessonRecordings).teacherUid == uid`, `teacherUid == byUid == uid`, id = `recordingId_lineIdx`); delete
+  puudub. Admin näeb teiste parandusi ainult lugemiseks. Väljade loetelu ja ≤ 2000 märgi piiri reeglis EI OLE — kompileeritud
+  reeglite piir (vt riskid); tüübid kontrollib Mac (`accuracy.js usableCorrection`), rakendab ainult kui `original` klapib.
+- **Kontroll:** `npx vitest run src/features/lesson-recording src/services/firebase src/features/students` — 140 faili,
+  1011 testi läbi; eslint muudetud failidel 0 viga (2 vana hoiatust); emulaator (Java 21) `transcript-corrections` +
+  `lesson-recording` — 11/11 läbi. Reeglite suurus proovi-projektis `rules-size-probe-c1939a`: main ≈ 255 280 B, haru
+  ≈ 255 981 B (pad 0 = OK, pad 1 = 256 150 B) → **varu ≈ 19 baiti** 256 000-st.
+- **Riskid:** `firestore.rules` on täis — järgmine reeglimuudatus ükskõik kus ei mahu enne puhastust (nt
+  `liveLessonInvitations` create/update eemaldus, ≈ 7 KB). Brauseris päris kontoga visuaalselt kontrollimata (ainult jsdom).
+- **Käsitsi väravad:** omanik deploy'b reeglid (`firebase deploy --only firestore:rules`) → kirje `DEPLOY_LEDGER.md`-sse
+  („transcriptCorrections: uus match, õpetaja kirjutab, admin loeb”) → alles siis release (muidu Salvesta = permission denied).
+- **Järgmine samm:** omanik ühendab PR-i, deploy'b reeglid, kirje ledgerisse, release; siis paluda õpetajatel parandada
+  10–20 õpilase rida tunnis.
 
 ## 2026-12-20 — Sorteerimata: B1 grammatika kordamine ühel lehel (agent/srt-grammatika-b1)
 

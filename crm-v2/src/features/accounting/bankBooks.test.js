@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entryCode } from './accountingReports.js';
-import { bankMovement, defaultBasis, linesByState, monthCheck, ruleBasis } from './bankBooks.js';
+import { bankMovement, defaultBasis, linesByState, linkCandidates, monthCheck, payerNameMatches, receivableLinesWithWaiting, ruleBasis } from './bankBooks.js';
 
 const entry = (id, date, sourceKey, bank, extra = {}) => ({
   id, date, sourceKey, origin: 'auto', number: id,
@@ -70,5 +70,37 @@ describe('bankBooks helpers', () => {
     expect(ruleBasis(line, 'name')).toEqual({ counterpartyName: 'EESTI TÖÖTUKASSA' });
     expect(ruleBasis({}, 'account')).toBeNull();
     expect(bankMovement({ lines: [{ account: '1010', debitCents: 5, creditCents: 0 }, { account: '1010', debitCents: 0, creditCents: 2 }] })).toBe(3);
+  });
+});
+
+// „Seo arve/maksega” (2026-12-20), invented names
+describe('bankBooks: payments waiting for a bank line', () => {
+  const line = { id: 'l1', state: 'unmatched', direction: 'C', date: '2099-03-11', amountCents: 12300, counterpartyName: 'JAAN NÄIDE', explanation: 'Mari Test' };
+  const waiting = [
+    { id: 'a', invoiceNum: 'KS-2099-001', paidAt: '2099-03-12', amountCents: 8200, payerName: 'Jaan', names: ['Jaan', 'Mari Test'], studentName: 'Mari Test' },
+    { id: 'b', invoiceNum: 'KS-2099-002', paidAt: '2099-03-17', amountCents: 4100, payerName: '', names: ['Mari Test'], studentName: 'Mari Test' },
+    { id: 'c', invoiceNum: 'KS-2099-003', paidAt: '2099-03-11', amountCents: 8200, payerName: 'Kati Teine', names: ['Kati Teine'], studentName: 'Teine Laps' },
+  ];
+
+  it('the payer by one CRM word or by the child named in the explanation; others by name, amount or invoice number', () => {
+    expect(payerNameMatches('ELE NÄIDE', 'Ele')).toBe(true);
+    expect(payerNameMatches('JULIA NÄIDIS', 'Julia Teine')).toBe(false);
+    const { payer, others } = linkCandidates(line, waiting);
+    expect(payer.map((p) => p.id)).toEqual(['a', 'b']);
+    expect(others).toEqual([]);
+    expect(linkCandidates(line, waiting, '82').others.map((p) => p.id)).toEqual(['c']);
+    expect(linkCandidates(line, waiting, 'ks-2099-003').others.map((p) => p.id)).toEqual(['c']);
+    expect(linkCandidates(line, waiting, 'kati').others.map((p) => p.id)).toEqual(['c']);
+  });
+
+  it('warns about lines booked to 1200 / 2500 while the payer has payments waiting', () => {
+    const lines = [
+      { ...line, state: 'categorized', category: { account: '1200' } },
+      { ...line, id: 'l2', state: 'categorized', category: { account: '3530' } },
+      { ...line, id: 'l3', state: 'categorized', direction: 'D', category: { account: '1200' } },
+    ];
+    const rows = receivableLinesWithWaiting(lines, waiting);
+    expect(rows.map((r) => [r.line.id, r.payments.length, r.sumCents])).toEqual([['l1', 2, 12300]]);
+    expect(receivableLinesWithWaiting(lines, [])).toEqual([]);
   });
 });

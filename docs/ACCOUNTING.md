@@ -629,14 +629,41 @@ account LHV EE917700771011885682** is the source of the books' money.
        payment is **linked** (`bankStatementLineId`, `bankDate` = the bank date) — not paid twice (**sure**);
      - else the open balance ≥ the amount → a new payment on the invoice(s) with **the bank date** through the existing
        `/bank-transactions/allocate` (`bankTransactions/stmt_<lineId>`, payments `…_a1`) (**sure**);
-     - more money than open (already paid, overpaid) → suggestion: pay what is open, the rest as an advance (**likely**);
+     - more money than open (already paid, overpaid) → first the payer's own typed payment(s) on another invoice (the payer
+       wrote the number of an older, paid invoice — audit 2026-12-20), else suggestion: pay what is open, the rest as an
+       advance (**likely**);
+   - the number of a **cancelled** invoice, of a credited invoice without a replacement, or of an invoice the CRM does not
+     have does **not** stop the matcher any more (audit 2026-12-20: a payer kept the old number of a cancelled invoice):
+     the steps below run, the reason („selgituses tühistatud arve …”) is kept with the suggestion or on the open line;
    - a LinkPay payment of the same amount 0–5 days before → link (**likely**);
-   - a typed payment with the same payer name and amount within 45 days → link (**likely**);
+   - typed payments of the **same payer** close to the bank date — typed at most **7 days before** and at most **10 days
+     after** the money (was ±45 days: a December payment was offered for a November line) — one with exactly this amount
+     (the nearest by date), else **2–5 payments adding up to the line** (one transfer for two invoices, e.g. 60 + 30;
+     two different combinations → nothing, the accountant chooses) → link (**likely**). The payer is recognised by the
+     payment's / invoice's payer, parent or student name: two common words, or the **only word of a one-word CRM name**
+     („Ele”) is one of the bank name's words; or the student's full name is written in the explanation (the parent
+     pays under their own name). `bank-statement-core.js` `payerNameMatches`, `paymentsForAmount`;
    - the payer (account or name) paid for a child before and one open invoice has exactly this balance, or the payer's
      name is on exactly one open invoice with exactly this balance → new payment (**likely**).
    Only **sure** matches are executed at import. **Likely** ones go to „Kinnita vasted”: „Kinnita” (one click) or „Pole
    see” (the line goes to „Ilma dokumendita read”). „Otsi vasteid uuesti” runs the matcher on every open line (after
    new invoices or payments).
+   **„Seo arve/maksega”** (owner 2026-12-20): on an incoming line in „Kinnita vasted” or „Ilma dokumendita read” the
+   accountant opens a dialog with the payer's typed payments waiting for the bank („Ootab panka”, nearest date first, a
+   date more than 10 days away in red) and a search over all waiting payments (name, amount „82” / „82,00”, invoice
+   number); multi-select, the sum against the line („Puudu … / Üle … / Summa klapib”). „Seo N makset” sends
+   `/bank-statement/confirm { lineId, choice: { paymentIds } }`. The server accepts it only when every payment is active,
+   not cash, not from an advance, not already bank-linked (`bankTransactionId`, `requestId lhv-…`) or linked to another
+   line, not of an FIE invoice, and the **sum equals the line exactly** (else 400/409; 1010 must equal the bank). The
+   payments get `bankStatementLineId` + `bankDate`; the sync then books them and their invoices on the bank date.
+   A line already **categorised to 1200 or 2500**: „Seo arve/maksega…” first reopens it (the existing „Tühista” with a
+   reason; refused while its päevaraamat entry is live — delete that entry first), then opens the dialog. A line matched
+   to a new payment + advance (state matched) is not reopened here: void that bank transaction in Finantsid first.
+   **Warning:** the „Pank” tab lists incoming lines categorised to 1200 / 2500 while the same payer has payments in
+   „Ootab panka” (section „Kirjendatud kontole 1200 / 2500, kuigi maksja makse ootab panka”), and choosing 1200 / 2500
+   for an open line shows the payer's waiting payments before „Kirjenda” (`bankBooks.js` `receivableLinesWithWaiting`).
+   The data is the sync's `waiting.payments` (now with `studentName` and `names`: payment payer, invoice payer / parent,
+   student) — no new client read, `firestore.rules` unchanged.
 3. **Matching outgoing lines:** a supplier payment typed on Ostuarved (bank / card, the same amount ± 7 days; sure when
    the supplier's name or the invoice number is in the line) or a refund of an advance (likely) is linked; nothing new is
    booked (the VM / refund entry already books 1010).
@@ -740,7 +767,9 @@ creates after `since` is set, for documents dated on or after `since`.
 2. „Kinnita vasted”: „Kinnita” or „Pole see” per suggestion.
 3. „Ilma dokumendita read”: a category per line, „Reegel” for recurring ones (Töötukassa, Apple / Google / Anthropic,
    rent, salary, EMTA, owner transfers). After a few months almost everything comes categorised.
-4. „Ootab panka”: typed payments without bank money — ask the administrator (FIE account, cash, a typo).
+4. „Ootab panka”: typed payments without bank money. If the money is on the statement: the line's „Seo arve/maksega”
+   (also the red-framed list of lines on 1200 / 2500 with the payer's waiting payments). Otherwise ask the administrator
+   (FIE account, cash, a typo).
 5. „Kuu kontroll”: type the bank's closing balance, clear the red rows, then „Sulge periood kuni <month end>”.
 
 ## Sularaha tunni eest — „Toimus · makstud sularahas” (owner 2026-11-10, one flow since 2026-11-11)

@@ -1,9 +1,9 @@
-import { CheckCircle2, FileUp, Landmark, RefreshCw } from 'lucide-react';
+import { CheckCircle2, FileUp, Landmark, Link2, RefreshCw } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingState, Select } from '../../components/ui/index.js';
+import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingState, Modal, Select } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { dmy, euro } from './accountingReports.js';
-import { CATEGORY_PRESETS, CHECK_LABELS, defaultBasis, linesByState, monthCheck, ruleBasis } from './bankBooks.js';
+import { CATEGORY_PRESETS, CHECK_LABELS, RECEIVABLE_ACCOUNTS, daysFromLine, defaultBasis, isPayersPayment, linesByState, linkCandidates, monthCheck, receivableLinesWithWaiting, ruleBasis } from './bankBooks.js';
 
 // Raamatupidamine → „Pank” (owner 2026-11-03, docs/ACCOUNTING.md „Pangapõhine raamatupidamine”): the company account's
 // LHV statement is the source of the books' money. Import, confirm the suggestions, categorise lines without a document
@@ -14,7 +14,7 @@ const signedEuro = (line) => `${line.direction === 'D' ? '−' : '+'}${euro(line
 const CONFIDENCE = { sure: ['Kindel', 'success'], likely: ['Soovitus', 'warning'], manual: ['Käsitsi', 'neutral'] };
 const BASIS_LABELS = { account: 'sama konto (IBAN)', name: 'sama nimi', explanation: 'selgituse tekst' };
 
-function CategoryRow({ line, accounts, readOnly, busy, onSave }) {
+function CategoryRow({ line, accounts, readOnly, busy, onSave, waitingPayments = [], onLink }) {
   const presets = CATEGORY_PRESETS[line.direction === 'D' ? 'D' : 'C'];
   const [account, setAccount] = useState('');
   const [withRule, setWithRule] = useState(false);
@@ -22,6 +22,8 @@ function CategoryRow({ line, accounts, readOnly, busy, onSave }) {
   const preset = presets.find((p) => p.account === account);
   const known = accounts.find((a) => String(a.code) === account && a.active !== false);
   const save = () => onSave(line, { account, label: preset?.label || known?.name || '', rule: withRule ? ruleBasis(line, basis) : null });
+  // 1200 / 2500 while the payer's typed payments wait for the bank: the money belongs to those payments (audit 2026-12-20)
+  const payersWaiting = line.direction !== 'D' && RECEIVABLE_ACCOUNTS.includes(account) ? waitingPayments.filter((p) => isPayersPayment(line, p)) : [];
   return <tr>
     <td>{dmy(line.date)}</td>
     <td><strong>{line.counterpartyName || '—'}</strong>{line.counterpartyAccount ? <><br /><small>{line.counterpartyAccount}</small></> : null}</td>
@@ -38,8 +40,59 @@ function CategoryRow({ line, accounts, readOnly, busy, onSave }) {
         {Object.entries(BASIS_LABELS).filter(([key]) => ruleBasis(line, key)).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </Select> : null}
       <Button variant="secondary" disabled={!known || account === '1010' || busy} onClick={save}>Kirjenda</Button>
+      {line.direction !== 'D' && onLink ? <Button variant="secondary" onClick={() => onLink(line)}><Link2 size={16} /> Seo arve/maksega</Button> : null}
+      {payersWaiting.length ? <p className="bank-books__warn" role="alert">Sellel maksjal on {payersWaiting.length} makset „Ootab panka” ({euro(payersWaiting.reduce((n, p) => n + Number(p.amountCents || 0), 0))} €). Kontole {account} kirjendamise asemel seo rida nende maksetega.</p> : null}
     </div>}</td>
   </tr>;
+}
+
+// „Seo arve/maksega” (owner 2026-12-20): the accountant picks the typed payments („Ootab panka”) that this bank line paid;
+// the server links them (bankStatementLineId, bank date) when they add up to exactly the line — then the sync books them
+function LinkDialog({ line, waitingPayments, busy, onClose, onLink }) {
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState(() => {
+    const exact = linkCandidates(line, waitingPayments).payer.filter((p) => Number(p.amountCents) === line.amountCents);
+    return exact.length === 1 ? [exact[0].id] : [];
+  });
+  const { payer, others } = useMemo(() => linkCandidates(line, waitingPayments, query), [line, waitingPayments, query]);
+  const byId = useMemo(() => new Map(waitingPayments.map((p) => [p.id, p])), [waitingPayments]);
+  const shown = new Set([...payer, ...others].map((p) => p.id));
+  const kept = selected.filter((id) => !shown.has(id)).map((id) => byId.get(id)).filter(Boolean);
+  const sum = selected.reduce((n, id) => n + Number(byId.get(id)?.amountCents || 0), 0);
+  const diff = line.amountCents - sum;
+  const toggle = (id) => setSelected((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
+  const row = (p) => {
+    const days = daysFromLine(line, p);
+    return <tr key={p.id} className={selected.includes(p.id) ? 'is-selected' : ''}>
+      <td><input type="checkbox" aria-label={`Vali makse ${p.invoiceNum || p.id} ${euro(p.amountCents)} €`} checked={selected.includes(p.id)} onChange={() => toggle(p.id)} /></td>
+      <td>{dmy(p.paidAt)}{days ? <small className={Math.abs(days) > 10 ? 'bank-link__far' : 'field__hint'}> ({days > 0 ? '+' : ''}{days} p)</small> : null}</td>
+      <td>{p.invoiceNum || '—'}</td>
+      <td>{(p.names?.length ? p.names : [p.payerName]).filter(Boolean).join(' · ') || '—'}</td>
+      <td className="num">{euro(p.amountCents)} €</td>
+    </tr>;
+  };
+  const table = (list, label) => <div className="students-table-wrap"><table className="students-table accounting-table bank-link__table" aria-label={label}>
+    <thead><tr><th /><th>Sisestatud</th><th>Arve</th><th>Maksja / õpilane</th><th className="num">Summa</th></tr></thead>
+    <tbody>{list.map(row)}</tbody>
+  </table></div>;
+  const status = !selected.length ? 'Vali makse(d)' : diff === 0 ? 'Summa klapib' : diff > 0 ? `Puudu ${euro(diff)} €` : `Üle ${euro(-diff)} €`;
+  return <Modal open title="Seo pangarida arve maksetega" className="bank-link" onClose={onClose} footer={<>
+    <p className={`bank-link__sum ${selected.length && diff === 0 ? 'is-ok' : 'is-off'}`} role="status">Valitud {selected.length} · {euro(sum)} € / pangarida {euro(line.amountCents)} € — <strong>{status}</strong></p>
+    <Button variant="secondary" disabled={busy} onClick={onClose}>Loobu</Button>
+    <Button loading={busy} disabled={!selected.length || diff !== 0} onClick={() => onLink(line, selected)}><Link2 size={16} /> Seo {selected.length} makse{selected.length === 1 ? '' : 't'}</Button>
+  </>}>
+    <dl className="bank-link__line">
+      <dt>Kuupäev</dt><dd>{dmy(line.date)}</dd>
+      <dt>Maksja</dt><dd><strong>{line.counterpartyName || '—'}</strong></dd>
+      <dt>Summa</dt><dd><strong>{euro(line.amountCents)} €</strong></dd>
+      <dt>Selgitus</dt><dd>{line.explanation || '—'}</dd>
+    </dl>
+    <p className="field__hint">Vali käsitsi sisestatud maksed („Ootab panka”), mille raha see pangarida tõi. Maksed saavad panga kuupäeva ja lähevad koos arvega raamatupidamisse. Summa peab klappima täpselt.</p>
+    <h3>Selle maksja maksed ({payer.length})</h3>
+    {payer.length ? table(payer, 'Selle maksja maksed') : <p className="field__hint">Sama nimega ootavaid makseid ei leitud — otsi allpool.</p>}
+    <Input id="bank-link-search" label="Otsi teisi makseid: nimi, summa või arve number" value={query} onChange={(event) => setQuery(event.target.value)} />
+    {kept.length || others.length ? table([...kept, ...others], 'Teised ootavad maksed') : query.trim() ? <p className="field__hint">Ei leitud.</p> : null}
+  </Modal>;
 }
 
 export default function BankBooksPanel({ repository, entries = [], accounts = [], readOnly = false, waiting = null, onBooksChanged }) {
@@ -53,6 +106,7 @@ export default function BankBooksPanel({ repository, entries = [], accounts = []
   const [undo, setUndo] = useState(null);
   const [closing, setClosing] = useState('');
   const [review, setReview] = useState(null);
+  const [linkLine, setLinkLine] = useState(null);
 
   const data = state.data || { lines: [], rules: [], balances: {}, bankBooksSince: '', imports: [] };
   const groups = useMemo(() => linesByState(data.lines), [data.lines]);
@@ -83,7 +137,18 @@ export default function BankBooksPanel({ repository, entries = [], accounts = []
   const confirm = (line) => run(`confirm-${line.id}`, () => repository.confirmBankLine(line.id), 'Vaste kinnitatud: makse on CRM-is panga kuupäevaga.');
   const dismiss = (line) => run(`dismiss-${line.id}`, () => repository.dismissBankLine(line.id), 'Soovitus tagasi lükatud; vali rea kategooria.');
   const categorize = (line, values) => run(`cat-${line.id}`, () => repository.categorizeBankLine(line.id, values), (r) => `Kirjendatud kontole ${values.account}${r.rule ? `; reegel salvestatud${r.appliedToOthers ? `, rakendati veel ${r.appliedToOthers} reale` : ''}` : ''}.`);
-  const uncategorize = () => run(`undo-${undo.lineId}`, () => repository.uncategorizeBankLine(undo.lineId, undo.reason), 'Kategooria tühistatud.').then(() => setUndo(null));
+  const uncategorize = async () => {
+    const target = undo;
+    const result = await run(`undo-${target.lineId}`, () => repository.uncategorizeBankLine(target.lineId, target.reason), target.line ? 'Kategooria tühistatud — vali nüüd maksed.' : 'Kategooria tühistatud.');
+    setUndo(null);
+    // „Seo arve/maksega” on a line booked to 1200 / 2500: first the category off, then the payments
+    if (result && target.line) setLinkLine({ ...target.line, state: 'unmatched', category: null });
+  };
+  const link = async (line, paymentIds) => {
+    const result = await run(`link-${line.id}`, () => repository.confirmBankLine(line.id, { paymentIds }), `Seotud ${paymentIds.length} makse${paymentIds.length === 1 ? '' : 't'}: raha läheb raamatupidamisse panga kuupäevaga.`);
+    if (result) setLinkLine(null);
+  };
+  const waitingPayments = waiting?.payments || [];
   const saveSince = (event) => { event.preventDefault(); run('since', () => repository.setBankBooks(sinceForm.since, sinceForm.reason), (r) => (r.bankBooks.since ? `Pangareegel kehtib alates ${dmy(r.bankBooks.since)}.` : 'Pangareegel on välja lülitatud.')).then((r) => r && setSinceForm(null)); };
   const saveClosing = () => {
     const cents = Math.round(Number(String(closing).replace(/\s/g, '').replace(',', '.')) * 100);
@@ -103,6 +168,7 @@ export default function BankBooksPanel({ repository, entries = [], accounts = []
   const unmatched = groups.unmatched;
   const categorized = groups.categorized.filter(inMonth);
   const lastImport = data.imports[0];
+  const receivables = receivableLinesWithWaiting(data.lines, waitingPayments);
 
   return <Card className="accounting-card bank-books" aria-label="Pangapõhine raamatupidamine">
     <datalist id="bank-books-accounts">{accounts.filter((a) => a.active !== false && String(a.code) !== '1010').map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
@@ -149,18 +215,37 @@ export default function BankBooksPanel({ repository, entries = [], accounts = []
             <td>{readOnly ? null : <span className="bank-books__buttons">
               <Button loading={busy === `confirm-${line.id}`} onClick={() => confirm(line)}><CheckCircle2 size={16} /> Kinnita</Button>
               <Button variant="secondary" loading={busy === `dismiss-${line.id}`} onClick={() => dismiss(line)}>Pole see</Button>
+              {line.direction !== 'D' ? <Button variant="secondary" onClick={() => setLinkLine(line)}><Link2 size={16} /> Seo arve/maksega</Button> : null}
             </span>}</td>
           </tr>;
         })}</tbody>
       </table></div> : <p className="field__hint">Kinnitamist ootavaid vasteid ei ole.</p>}
     </section>
 
+    {receivables.length ? <section aria-label="1200 ja ootavad maksed" className="bank-books__alert">
+      <h3>Kirjendatud kontole 1200 / 2500, kuigi maksja makse ootab panka ({receivables.length})</h3>
+      <p className="field__hint">Nende ridade raha kuulub käsitsi sisestatud maksetele („Ootab panka”): arve ja makse ei jõua raamatupidamisse, 1200 jääb valesti. „Seo arve/maksega…” tühistab kategooria (kui real on päevaraamatus kanne, kustuta see enne päevaraamatus) ja avab maksete valiku.</p>
+      <div className="students-table-wrap"><table className="students-table accounting-table">
+        <thead><tr><th>Kuupäev</th><th>Maksja</th><th className="num">Summa</th><th>Konto</th><th>Ootab panka</th><th /></tr></thead>
+        <tbody>{receivables.map(({ line, payments, sumCents }) => <tr key={line.id}>
+          <td>{dmy(line.date)}</td>
+          <td><strong>{line.counterpartyName || '—'}</strong><br /><small>{line.explanation}</small></td>
+          <td className="num">{signedEuro(line)}</td>
+          <td>{line.category?.account} {line.category?.label}</td>
+          <td><Badge tone={sumCents === line.amountCents ? 'warning' : 'neutral'}>{payments.length} makse{payments.length === 1 ? '' : 't'} · {euro(sumCents)} €</Badge><br /><small>{payments.map((p) => p.invoiceNum || '—').join(', ')}</small></td>
+          <td>{readOnly ? null : undo?.lineId === line.id
+            ? <span className="bank-books__buttons"><input aria-label="Tühistamise põhjus" placeholder="põhjus" value={undo.reason} onChange={(event) => setUndo({ ...undo, reason: event.target.value })} /><Button disabled={!undo.reason.trim()} loading={busy === `undo-${line.id}`} onClick={uncategorize}>Tühista ja seo</Button><Button variant="secondary" onClick={() => setUndo(null)}>Loobu</Button></span>
+            : <Button variant="secondary" onClick={() => setUndo({ lineId: line.id, reason: 'Seotakse arve maksega', line })}><Link2 size={16} /> Seo arve/maksega…</Button>}</td>
+        </tr>)}</tbody>
+      </table></div>
+    </section> : null}
+
     <section aria-label="Ilma dokumendita read">
       <h3>Ilma dokumendita read ({unmatched.length})</h3>
       <p className="field__hint">Raha, millel CRM-is arvet ega ostuarvet ei ole (Töötukassa, tunnitasu ilma arveta, omaniku ülekanne, palk, maksud, tellimused…). Vali kategooria üks kord; „Reegel” kirjendab järgmistel kuudel samad read ise.</p>
       {unmatched.length ? <div className="students-table-wrap"><table className="students-table accounting-table">
         <thead><tr><th>Kuupäev</th><th>Saaja / maksja</th><th className="num">Summa</th><th>Selgitus</th><th>Kategooria</th></tr></thead>
-        <tbody>{unmatched.map((line) => <CategoryRow key={line.id} line={line} accounts={accounts} readOnly={readOnly} busy={busy === `cat-${line.id}`} onSave={categorize} />)}</tbody>
+        <tbody>{unmatched.map((line) => <CategoryRow key={line.id} line={line} accounts={accounts} readOnly={readOnly} busy={busy === `cat-${line.id}`} onSave={categorize} waitingPayments={waitingPayments} onLink={setLinkLine} />)}</tbody>
       </table></div> : <p className="field__hint">Kõik read on seotud või kirjendatud.</p>}
     </section>
 
@@ -219,7 +304,10 @@ export default function BankBooksPanel({ repository, entries = [], accounts = []
           <td>{line.category?.account} {line.category?.label}{line.category?.ruleId ? <> · <small>reegel</small></> : null}</td>
           <td>{readOnly ? null : undo?.lineId === line.id
             ? <span className="bank-books__buttons"><input aria-label="Tühistamise põhjus" placeholder="põhjus" value={undo.reason} onChange={(event) => setUndo({ ...undo, reason: event.target.value })} /><Button variant="secondary" disabled={!undo.reason.trim()} loading={busy === `undo-${line.id}`} onClick={uncategorize}>Tühista</Button></span>
-            : <Button variant="secondary" onClick={() => setUndo({ lineId: line.id, reason: '' })}>Tühista…</Button>}</td>
+            : <span className="bank-books__buttons">
+              <Button variant="secondary" onClick={() => setUndo({ lineId: line.id, reason: '' })}>Tühista…</Button>
+              {line.direction !== 'D' && RECEIVABLE_ACCOUNTS.includes(String(line.category?.account || '')) ? <Button variant="secondary" onClick={() => setUndo({ lineId: line.id, reason: 'Seotakse arve maksega', line })}><Link2 size={16} /> Seo arve/maksega…</Button> : null}
+            </span>}</td>
         </tr>)}</tbody>
       </table></div> : <p className="field__hint">Selles kuus kirjendatud ridu ei ole.</p>}
     </details>
@@ -248,5 +336,6 @@ export default function BankBooksPanel({ repository, entries = [], accounts = []
         <li><strong>Müügiarved ilma laekumiseta ({review.salesWithoutMoney.length})</strong>{review.salesWithoutMoney.slice(0, 50).map((i) => <div key={i.entryId}><small>{i.number} · {dmy(i.date)} · {i.invoiceNum} · {euro(i.totalCents)} €</small></div>)}</li>
       </ul> : null}
     </details>
+    {linkLine ? <LinkDialog line={linkLine} waitingPayments={waitingPayments} busy={busy === `link-${linkLine.id}`} onClose={() => setLinkLine(null)} onLink={link} /> : null}
   </Card>;
 }

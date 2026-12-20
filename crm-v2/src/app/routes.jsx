@@ -35,6 +35,8 @@ const MonthReconciliationPage = lazyComponent(() => import('../features/finance/
 const PilotPage = lazyComponent(() => import('../features/pilot/PilotPage.jsx'));
 const BlindRatingPage = lazyComponent(() => import('../features/pilot/BlindRatingPage.jsx'));
 const FirmMonthPage = lazyComponent(() => import('../features/finance/FirmMonthPage.jsx'));
+const TeacherReviewPage = lazyComponent(() => import('../features/teacher-review/TeacherReviewPage.jsx'));
+const TeacherReviewsListPage = lazyComponent(() => import('../features/teacher-review/TeacherReviewsListPage.jsx'));
 const FinanceSettingsPage = lazyComponent(() => import('../features/finance/FinanceSettingsPage.jsx'));
 const AccountingPage = lazyComponent(() => import('../features/accounting/AccountingPage.jsx'));
 const PurchasesPage = lazyComponent(() => import('../features/purchases/PurchasesPage.jsx'));
@@ -144,6 +146,9 @@ export default function AppRoutes() {
             <Route path="calendar/markimata" element={staffPage(<UnmarkedLessonsPage />)} />
             {/* „Minu kassa” (owner 2026-11-11): a staff member's own cash only; the full Kassa stays admin + accountant */}
             <Route path="kassa/minu" element={staffPage(<MyCashPage />)} />
+            {/* „Tunni tagasiside õpetajale” (owner 2026-12-20): storage.rules let only the lesson's teacher and the owner read */}
+            <Route path="tagasiside" element={staffPage(<TeacherReviewsListPage />)} />
+            <Route path="tagasiside/:recordingId" element={staffPage(<TeacherReviewPage />)} />
             <Route path="tasks" element={staffPage(<TasksPage />)} />
             <Route path="groups" element={staffPage(<GroupsPage />)} />
             <Route path="library" element={staffPage(<LibraryPage />)} />

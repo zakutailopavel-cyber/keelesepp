@@ -100,6 +100,22 @@ function createBankStatementService({ db, httpError, actorSnapshot, cleanRequest
           if (p.status === "voided" || p.status === "void") throw httpError(409, `Makse ${snap.id} on tühistatud.`);
           if (p.bankStatementLineId && p.bankStatementLineId !== line.id) throw httpError(409, `Makse ${snap.id} on juba seotud teise pangareaga.`);
         });
+        // „Seo arve/maksega” (the accountant's own choice): only typed payments without bank money behind them, of company
+        // invoices, adding up to exactly the line — otherwise 1010 would not equal the bank
+        if (match.confidence === "manual") {
+          const invoiceIds = [...new Set(snaps.map((snap) => String(snap.data().invoiceId || "")).filter(Boolean))];
+          const invoiceSnaps = await Promise.all(invoiceIds.map((id) => transaction.get(db.collection("invoices").doc(id))));
+          const fie = new Set(invoiceSnaps.filter((snap) => snap.exists && snap.data().issuer === "fie").map((snap) => snap.id));
+          snaps.forEach((snap) => {
+            const p = { id: snap.id, ...snap.data() };
+            if (fie.has(String(p.invoiceId || ""))) throw httpError(404, `Makset ${snap.id} ei leitud.`);
+            if (p.method === "cash") throw httpError(400, `Makse ${snap.id} on sularahas — see ei ole pangaraha.`);
+            if (p.method === "credit" || p.sourceCreditId) throw httpError(400, `Makse ${snap.id} on tehtud ettemaksust — see ei ole pangaraha.`);
+            if (!p.bankStatementLineId && !core.isUnlinkedTypedPayment(p)) throw httpError(409, `Makse ${snap.id} on juba pangaga seotud.`);
+          });
+          const total = snaps.reduce((n, snap) => n + core.centsOf(snap.data()), 0);
+          if (total !== line.amountCents) throw httpError(400, `Valitud maksete summa ${core.centsLabel(total)} ei võrdu pangareaga ${core.centsLabel(line.amountCents)}.`);
+        }
         snaps.forEach((snap) => transaction.set(snap.ref, { bankStatementLineId: line.id, bankDate: line.date, bankLinkedAt: nowIso, bankLinkedBy: actorData }, { merge: true }));
         const paymentIds = snaps.map((s) => s.id);
         patch = { state: "matched", match, paymentIds, creditIds: [], entryKeys: core.entryKeysOf({ paymentIds }), ...linkFields(actorData, nowIso) };
@@ -269,7 +285,9 @@ function createBankStatementService({ db, httpError, actorSnapshot, cleanRequest
     if (choice && typeof choice === "object") {
       if (line.direction !== "C") throw httpError(400, "Väljamakse seotakse ostuarvega Ostuarvetes või kirjendatakse kategooriaga.");
       if (Array.isArray(choice.paymentIds) && choice.paymentIds.length) {
-        match = { kind: "payments", confidence: "manual", reason: "valitud käsitsi", paymentIds: choice.paymentIds.map(String).slice(0, 20) };
+        const paymentIds = [...new Set(choice.paymentIds.map(String).filter((id) => /^[A-Za-z0-9_-]{1,160}$/.test(id)))];
+        if (!paymentIds.length || paymentIds.length > 20) throw httpError(400, "Vali 1–20 makset.");
+        match = { kind: "payments", confidence: "manual", reason: "valitud käsitsi (Seo arve/maksega)", paymentIds };
       } else {
         const allocations = (Array.isArray(choice.allocations) ? choice.allocations : []).map((a) => ({ invoiceId: String(a?.invoiceId || ""), amountCents: Math.round(Number(a?.amountCents) || 0) })).filter((a) => a.invoiceId && a.amountCents > 0).slice(0, 20);
         const total = allocations.reduce((n, a) => n + a.amountCents, 0);
