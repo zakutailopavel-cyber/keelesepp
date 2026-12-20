@@ -6,6 +6,14 @@
 - **Kontroll:** `npx vitest run src/features/live-classroom` — 54 faili, 333 testi läbi (Punker: mudel 13 + terve partii UI-s 4 mängijaga + reeglid; Maffia testid muutmata rohelised); eslint muudetud failid 0 viga; emulaator (Java 21) `live-games-emulator.integration.js` läbi + ajutine Punkri kontroll samade reeglitega (kaardid privaatsed, `opened` avalikus dokis lubatud, `revealed` elavaga keelatud, käik `text`-iga, lõpp) läbi (fail repos ei ole, `functions/` ei muudetud). Laboriekraanid vaadatud: `printimiseks/rollimang-makett/build-punker/`.
 - **Piirangud:** päris grupitunnis proovimata; õpetaja klient on mootor (tema ekraan peab olema lahti); 4 õpilasega 2 vooru (`voor r/N`, N = mängijad − kohad).
 - **Järgmine ohutu samm:** omanik vaatab PR-i ja proovib grupitunnis 4 õpilasega.
+## 2026-12-20 — „Sorteerimata”: materjalid väljaspool kursusi Õppevarasse (agent/sorteerimata)
+
+- **Main:** `a02fdff` (20.12.2026). **Haru:** `agent/sorteerimata`, draft-PR `main` vastu (vt GitHub).
+- **Tehtud:** korduv tee omaniku kursuseväliste materjalide jaoks: Õppevara → Eesti keel → tase „Sorteerimata”. Kood `worksheet-generator/admin/sorteerimata/` (`build.js` ehitaja + abid, `index.js` register, üks fail materjali kohta, test); sheet-lab avab need (`?set=course:<id>:<faas>`). Esimene partii (3): `srt-kontrolltoo-kohakaanded-ma-da` (Kontrolltöö A2–B1, 50 p + leht „Õpetajale · teooria”), `srt-raskemad-kohakaanded-ma-da` (B1, 60 p võtmes), `srt-maffia-rollimang-b2` (Mängijale + Õpetajale: plaan, reeglid, rollikaardid, öö lood). Tekstid paberi HTML-ist tavalistesse plokkidesse; vastused vastuseväljades, märkused `data.teacher` / `meta.teacherPage`. Leping ja „uus materjal 5 minutiga”: `docs/SORTEERIMATA.md`.
+- **Avaldamine (omanik):** `~/.keelesepp-helpers/sorteerimata-publish.sh` (dry-run), `APPLY=1 …` (create-only kirjed + lehed `publish-b1.cjs` kaudu). Production'isse ei kirjutatud.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator src/features/worksheet-studio src/features/library` — 212 faili läbi (1 vahele), 3704 testi läbi, 0 viga; eslint muudetud failid 0 viga; `review.mjs` kõik 5 lehte (ekraan, telefon, A4) — leide pole peale ühe valehäire (punktide silt × pealkiri ekraanil), pildid vaadatud; 4 PNG `printimiseks/sorteerimata/` (väljaspool repot).
+- **Piirangud:** mootoris pole „ainult õpetajale” plokki — õpetaja teooria on eraldi leht sildiga „Õpetajale”; kursiiv `phrasebank`-is ei renderdu (seal lihttekst). Paralleelne `agent/moistekaardid` peab kasutama sama kausta ja registrit.
+- **Järgmine ohutu samm:** omanik vaatab PR-i, ühendab, käivitab `sorteerimata-publish.sh` (dry-run) ja siis `APPLY=1`.
 
 ## 2026-12-20 — Rollimäng (Maffia) grupitunnis (#1852)
 

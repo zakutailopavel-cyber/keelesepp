@@ -44,7 +44,13 @@ async function loadDoc(set) {
   const { KIDS_MODULES } = await import('../../features/worksheet-generator/admin/course/kids/sheets.js');
   const { MATH_MODULES } = await import('../../features/worksheet-generator/admin/course/math/sheets.js');
   const mod = [...COURSE_MODULES, ...KIDS_MODULES, ...MATH_MODULES].find((item) => item.LESSONS?.[lessonId]);
-  if (!mod) throw new Error(`${lessonId}: no such lesson`);
+  if (!mod) {
+    // „Sorteerimata” (admin/sorteerimata, docs/SORTEERIMATA.md): materials outside the courses, built without a module
+    const { SORTEERIMATA_SHEETS } = await import('../../features/worksheet-generator/admin/sorteerimata/index.js');
+    const loose = SORTEERIMATA_SHEETS.find((s) => s.lessonId === lessonId && s.phase === phase);
+    if (loose) return loose.doc;
+    throw new Error(`${lessonId}: no such lesson`);
+  }
   return buildCourseSheet(mod, lessonId, phase);
 }
 
