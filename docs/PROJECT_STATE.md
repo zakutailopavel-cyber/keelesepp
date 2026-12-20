@@ -1,3 +1,19 @@
+## 2026-12-20 — Mõttekaardid Sorteerimatas (agent/moistekaardid, #1854 peale)
+
+- **Main:** `a02fdff` (20.12.2026). **Haru:** `agent/moistekaardid` haru `agent/sorteerimata` (#1854) peal. Draft-PR on baasiga `agent/sorteerimata`; pärast #1854 ühendamist tuleb see suunata `main`-i.
+- **Tehtud:** 30 valmis mõttekaarti ja 60 lehte:
+  - lapsed A1–A2: 10 teemat;
+  - täiskasvanud A2–B1 (Harno suulised teemad): 12 teemat;
+  - B2: 8 teemat.
+- **Lehed:** „1 Kaart”: teema keskel, 10 haru, lauseraam ja rääkimisülesanne. „2 Täida ise”: lüngad, iga kolmas haru punktiiriga, 2–3 küsimust. Kasutatud on olemasolevat „Skeem” `mind` plokki, uut liidest ei ole. Omaniku näidis „KOOLIVAHEAEG” on sees. Leping: `docs/MOTTEKAARDID.md`. Rida on lisatud `docs/SORTEERIMATA.md`-i.
+- **Failid:** `worksheet-generator/admin/sorteerimata/{mottekaardid,mottekaardidTopics}.js`, `mottekaardid.test.js`, `index.js` (rida `...MOTTEKAARDID`).
+- **Kontroll:**
+  - `npx vitest run src/features/worksheet-generator src/features/worksheet-studio src/features/curriculum` — 227 faili läbi, 1 vahele; 3741 testi läbi, 13 vahele, 0 viga; eslint `sorteerimata/` puhas;
+  - sorteerimata testid: 13/13;
+  - `review.mjs` 3 teemat × 2 lehte (ekraan, telefon, A4): leide pole, iga leht mahub ühele A4-le. Pildid on `printimiseks/moistekaardid/` (väljaspool repot).
+- **Piirangud:** keeletoimetaja ei ole teksti üle vaadanud. Punktiiriga haru ei saa ekraanil täita. Avaldamata.
+- **Järgmine ohutu samm:** pärast #1854 ja selle PR-i ühendamist käivitab omanik `~/.keelesepp-helpers/sorteerimata-publish.sh`, seejärel `APPLY=1`.
+
 ## 2026-12-20 — Rollimäng: teine stsenaarium „Punker” (agent/punker)
 
 - **Main:** `a02fdff` (20.12.2026). **Haru:** `agent/punker`, PR `main` vastu (vt GitHub). `firestore.rules` ja `functions/` ei muutunud — deploy'd reeglitele pole vaja.
