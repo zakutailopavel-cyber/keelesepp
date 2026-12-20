@@ -129,3 +129,59 @@ export const CHECK_LABELS = {
   date: 'Teine kuu',
   voided: 'Makse tühistatud',
 };
+
+// ---- „Seo arve/maksega” (2026-12-20): a bank line ↔ typed payments waiting for the bank ----
+// The same name rule as functions/bank-statement-core.js payerNameMatches (keep the two in step): two common words, or the
+// only word of a one-word CRM name („Ele”) is one of the bank name's words.
+const nameWords = (value) => String(value || '').toLocaleLowerCase('et').normalize('NFC').split(/[^a-z0-9äöõüšžа-яё]+/i).filter((w) => w.length >= 2);
+export function payerNameMatches(bankName, crmName) {
+  const bank = new Set(nameWords(bankName));
+  const crm = [...new Set(nameWords(crmName))];
+  if (!bank.size || !crm.length) return false;
+  const common = crm.filter((w) => bank.has(w)).length;
+  if (crm.length === 1) return common === 1 && crm[0].length >= 3;
+  if (bank.size === 1) return common === 1 && [...bank][0].length >= 3;
+  return common >= 2;
+}
+const paymentNames = (payment) => (payment.names?.length ? payment.names : [payment.payerName, payment.studentName]).filter(Boolean);
+// the bank payer's own waiting payment: a name matches, or the child's full name is written in the explanation
+export function isPayersPayment(line, payment) {
+  if (paymentNames(payment).some((name) => payerNameMatches(line.counterpartyName, name))) return true;
+  const text = new Set(nameWords(line.explanation));
+  const child = [...new Set(nameWords(payment.studentName))];
+  return child.length >= 2 && child.every((w) => text.has(w));
+}
+export const daysFromLine = (line, payment) => Math.round((Date.parse(`${String(payment.paidAt).slice(0, 10)}T12:00:00Z`) - Date.parse(`${line.date}T12:00:00Z`)) / 86400000);
+
+// the dialog's lists: the payer's waiting payments (nearest date first) and the others, filtered by the search text (a
+// name, an amount „82” / „82,00” or an invoice number)
+export function linkCandidates(line, waitingPayments = [], query = '') {
+  const near = (a, b) => Math.abs(daysFromLine(line, a)) - Math.abs(daysFromLine(line, b)) || String(a.paidAt).localeCompare(String(b.paidAt));
+  const payer = waitingPayments.filter((p) => isPayersPayment(line, p)).sort(near);
+  const payerIds = new Set(payer.map((p) => p.id));
+  const q = String(query || '').trim().toLocaleLowerCase('et');
+  const amountQuery = /^\d+([.,]\d{1,2})?$/.test(q) ? Math.round(Number(q.replace(',', '.')) * 100) : null;
+  const matchesQuery = (p) => {
+    if (!q) return false;
+    if (amountQuery !== null && Number(p.amountCents) === amountQuery) return true;
+    if (String(p.invoiceNum || '').toLocaleLowerCase('et').includes(q)) return true;
+    return paymentNames(p).some((name) => String(name).toLocaleLowerCase('et').includes(q));
+  };
+  const others = waitingPayments.filter((p) => !payerIds.has(p.id) && matchesQuery(p)).sort(near).slice(0, 40);
+  return { payer, others };
+}
+
+// the payer's waiting payments behind a line booked to 1200 or 2500 (audit 2026-12-20: paid invoices stuck in „Ootab
+// panka” while their money sat on 1200) → [{ line, payments, sumCents }]
+export const RECEIVABLE_ACCOUNTS = ['1200', '2500'];
+export function receivableLinesWithWaiting(lines = [], waitingPayments = []) {
+  if (!waitingPayments.length) return [];
+  return lines
+    .filter((l) => l.state === 'categorized' && l.direction !== 'D' && RECEIVABLE_ACCOUNTS.includes(String(l.category?.account || '')))
+    .map((line) => {
+      const payments = waitingPayments.filter((p) => isPayersPayment(line, p));
+      return { line, payments, sumCents: payments.reduce((n, p) => n + Number(p.amountCents || 0), 0) };
+    })
+    .filter((row) => row.payments.length)
+    .sort((a, b) => byDate(a.line, b.line));
+}
