@@ -34,16 +34,16 @@ export const liveGamesService = {
   },
 
   // a new game: the public doc, the teacher's key and every player's role in one batch
-  async start(roomId, { game, roles, user }) {
+  async start(roomId, { game, roles, user, cards = null }) {
     const { db } = requireFirebaseClient();
     const reference = gameRef(db, roomId);
     const batch = writeBatch(db);
     batch.set(reference, { ...game, updatedAt: serverTimestamp() });
-    batch.set(doc(reference, 'key', 'state'), { teacherUid: user.uid, game: game.game, roles, lastHeal: '', notes: [] });
+    batch.set(doc(reference, 'key', 'state'), { teacherUid: user.uid, game: game.game, roles, lastHeal: '', notes: [], ...(cards ? { cards } : {}) });
     const maffia = Object.keys(roles).filter((uid) => roles[uid] === 'maffia');
     Object.entries(roles).forEach(([uid, role]) => {
       batch.set(doc(reference, 'roles', uid), {
-        teacherUid: user.uid, uid, game: game.game, role, mates: role === 'maffia' ? maffia.filter((item) => item !== uid) : [], pack: {}, checks: [], lastHeal: '',
+        teacherUid: user.uid, uid, game: game.game, role, mates: role === 'maffia' ? maffia.filter((item) => item !== uid) : [], pack: {}, checks: [], lastHeal: '', ...(cards ? { cards: cards[uid] || {} } : {}),
       });
     });
     await batch.commit();
@@ -61,10 +61,10 @@ export const liveGamesService = {
     const { db } = requireFirebaseClient();
     await updateDoc(doc(gameRef(db, roomId), 'roles', uid), patch);
   },
-  // a player's night move or vote
-  async act(roomId, { uid, game, round, phase, target }) {
+  // a player's move: Maffia's night move or vote; Punker's open card, vote (+ an optional sentence) or final vote
+  async act(roomId, { uid, game, round, phase, target, text = '' }) {
     const { db } = requireFirebaseClient();
-    await setDoc(doc(gameRef(db, roomId), 'actions', uid), { uid, game, round, phase, target, at: serverTimestamp() });
+    await setDoc(doc(gameRef(db, roomId), 'actions', uid), { uid, game, round, phase, target, ...(text ? { text: String(text).slice(0, 200) } : {}), at: serverTimestamp() });
   },
   async close(roomId) {
     const { db } = requireFirebaseClient();

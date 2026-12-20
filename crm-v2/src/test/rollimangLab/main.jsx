@@ -4,11 +4,13 @@ import Rollimang from '../../features/live-classroom/rollimang/Rollimang.jsx';
 import { useRollimang } from '../../features/live-classroom/rollimang/useRollimang.js';
 import { memoryGameService } from '../../features/live-classroom/rollimang/memoryGameService.js';
 import { startGame } from '../../features/live-classroom/rollimang/rollimang.js';
+import { startPunker } from '../../features/live-classroom/rollimang/punker.js';
 import '../../styles/index.css';
 
 // „Rollimäng” outside the app (vite dev only): a FAKE in-memory game, no sign-in, no Firebase. For screenshots:
 //   /rollimang-lab.html?view=setup | night | morning | day | vote | end      the teacher's screen
 //   /rollimang-lab.html?view=card | snight | sday | svote | ghost | send      a student's screen (open on a phone)
+//   Punker: ?view=psetup | popen | pspeak | pvote | pend (teacher) · pcards | psvote | pworld | psend (student)
 const view = new URLSearchParams(globalThis.location.search).get('view') || 'night';
 const MEMBERS = [['u1', 'Anna'], ['u2', 'Boris'], ['u3', 'Kati'], ['u4', 'Dima']].map(([studentUid, studentName]) => ({ studentUid, studentName, studentId: studentUid }));
 const room = { title: 'TNMT', members: MEMBERS, memberUids: MEMBERS.map((member) => member.studentUid) };
@@ -23,8 +25,32 @@ const notes = [
 ];
 const timer = { actions: { start() {}, stop() {} }, active: true, remainingMs: 42_000, countdown: { label: 'Rollimäng' } };
 
+// the mockup's cards: Anna nurse 52, Boris IT astma …, Kati fishing seeds, Dima actor
+const PK_CARDS = {
+  u1: { amet: 'amet-ode', vanus: 'vanus-52', tervis: 'tervis-terve', hobi: 'hobi-male', pagas: 'pagas-kass', fakt: 'fakt-rotid' },
+  u2: { amet: 'amet-it', vanus: 'vanus-29', tervis: 'tervis-astma', hobi: 'hobi-kitarr', pagas: 'pagas-paneel', fakt: 'fakt-pimedus' },
+  u3: { amet: 'amet-jurist', vanus: 'vanus-33', tervis: 'tervis-unetus', hobi: 'hobi-kala', pagas: 'pagas-seemned', fakt: 'fakt-liha' },
+  u4: { amet: 'amet-naitleja', vanus: 'vanus-24', tervis: 'tervis-selg', hobi: 'hobi-mangud', pagas: 'pagas-arvuti', fakt: 'fakt-ujumine' },
+};
+function seedPunker() {
+  const game = startPunker({ roomId: R, teacherUid: 't', playerUids: P, world: 'meri', bunker: 'nomme' });
+  service.start(R, { game, roles: Object.fromEntries(P.map((uid) => [uid, 'punker'])), cards: PK_CARDS, user: { uid: 't' } });
+  const opened = { u1: { amet: 'amet-ode', vanus: 'vanus-52' }, u2: { amet: 'amet-it', tervis: 'tervis-astma' }, u3: { hobi: 'hobi-kala', pagas: 'pagas-seemned' }, u4: PK_CARDS.u4 };
+  const mid = { round: 2, alive: ['u1', 'u2', 'u3'], opened, turn: { u1: 2, u2: 2, u3: 2 }, queue: ['u2', 'u3', 'u1', 'u4'], speaker: 0 };
+  if (view === 'popen') service.update(R, { ...mid, phase: 'open', turn: { u1: 2 }, opened: { ...opened, u2: { amet: 'amet-it' }, u3: { hobi: 'hobi-kala' } } });
+  if (['pspeak', 'pcards', 'pworld'].includes(view)) service.update(R, { ...mid, phase: 'speak', event: { id: 'generaator', round: 2 } });
+  if (['pvote', 'psvote'].includes(view)) {
+    service.update(R, { ...mid, phase: 'vote', voted: 2 });
+    service.act(R, { uid: 'u2', game: 1, round: 2, phase: 'vote', target: 'u3', text: 'Ma hääletan Kati vastu, sest ta ei oska ravida.' });
+    service.act(R, { uid: 'u1', game: 1, round: 2, phase: 'vote', target: 'u3' });
+  }
+  if (['pend', 'psend'].includes(view)) service.update(R, { ...mid, alive: ['u1', 'u2'], phase: 'end', opened: PK_CARDS, fate: { jah: 1, ei: 1 } });
+  service.updateKey(R, { notes: [{ id: 'p1', kind: 'hea', text: '„Kuna ma oskan …, siis …”', round: 2 }, { id: 'p2', kind: 'viga', text: '∗ma olen kasulik punkris → punkrile', round: 2 }] });
+}
+
 function seed() {
-  if (view === 'setup') return;
+  if (view === 'setup' || view === 'psetup') return;
+  if (view.startsWith('p')) { seedPunker(); return; }
   const game = startGame({ roomId: R, teacherUid: 't', playerUids: P, roles: ROLES, rules: {} });
   service.start(R, { game, roles: ROLES, user: { uid: 't' } });
   const out = { round: 2, alive: ['u1', 'u2', 'u3'], revealed: { u4: 'linlane' } };
@@ -51,7 +77,7 @@ function seed() {
 }
 seed();
 
-const studentUid = { card: 'u1', snight: 'u1', sday: 'u2', svote: 'u2', ghost: 'u4', send: 'u3' }[view];
+const studentUid = { card: 'u1', snight: 'u1', sday: 'u2', svote: 'u2', ghost: 'u4', send: 'u3', pcards: 'u2', psvote: 'u2', pworld: 'u4', psend: 'u3' }[view];
 function Lab() {
   const uid = studentUid || 't';
   const user = { uid, displayName: uid };

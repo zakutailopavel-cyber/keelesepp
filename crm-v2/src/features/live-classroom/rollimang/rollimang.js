@@ -10,7 +10,8 @@
 //         liveGames/{roomId}/key/state      every role, the last heal, the teacher's notes — the teacher only.
 import { scenarioOf } from './scenarios.js';
 
-export const PHASES = Object.freeze(['setup', 'night', 'morning', 'day', 'vote', 'revote', 'end', 'off']);
+// 'open' / 'speak' / 'talk' are Punker's (punker.js); 'vote', 'revote', 'end' are shared
+export const PHASES = Object.freeze(['setup', 'night', 'morning', 'day', 'vote', 'revote', 'end', 'off', 'open', 'speak', 'talk']);
 export const STEPS = Object.freeze([
   { id: 'night', icon: '🌙', label: 'Öö' },
   { id: 'morning', icon: '☀️', label: 'Hommik' },
@@ -74,8 +75,20 @@ export function normalizeGame(raw) {
     showRules: raw.showRules === true,
     tally: Object.fromEntries(Object.entries(map(raw.tally)).map(([uid, count]) => [uid, int(count, 0)])),
     review: Array.isArray(raw.review) ? raw.review.map(normalizeNote).filter((note) => note.text) : [],
+    // Punker (punker.js): the disaster, the bunker, the seats, the open cards (card ids, never a hidden one), who has
+    // opened his card in which round, the teacher's event and the outside world's final vote
+    world: String(raw.world || ''),
+    bunker: String(raw.bunker || ''),
+    seats: int(raw.seats, 0),
+    opened: Object.fromEntries(Object.entries(map(raw.opened)).map(([uid, cards]) => [uid, Object.fromEntries(Object.entries(map(cards)).map(([kind, id]) => [kind, String(id || '')]).filter(([, id]) => id))])),
+    turn: Object.fromEntries(Object.entries(map(raw.turn)).map(([uid, round]) => [uid, int(round, 0)])),
+    bonus: Object.fromEntries(Object.entries(map(raw.bonus)).map(([uid, round]) => [uid, int(round, 0)])),
+    event: raw.event && typeof raw.event === 'object' && raw.event.id ? { id: String(raw.event.id), round: int(raw.event.round, 0) } : null,
+    fate: { jah: int(map(raw.fate).jah, 0), ei: int(map(raw.fate).ei, 0) },
   };
 }
+
+const cardMap = (value) => Object.fromEntries(Object.entries(map(value)).map(([kind, id]) => [kind, String(id || '')]).filter(([, id]) => id));
 
 export function normalizeRole(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -87,6 +100,7 @@ export function normalizeRole(raw) {
     pack: Object.fromEntries(Object.entries(map(raw.pack)).map(([uid, target]) => [uid, String(target || '')])),
     checks: Array.isArray(raw.checks) ? raw.checks.map((item) => ({ uid: String(item?.uid || ''), maffia: item?.maffia === true, round: int(item?.round, 0) })).filter((item) => item.uid) : [],
     lastHeal: String(raw.lastHeal || ''),
+    cards: cardMap(raw.cards),
   };
 }
 
@@ -97,6 +111,7 @@ export function normalizeAction(id, raw = {}) {
     round: int(raw.round, 0),
     phase: String(raw.phase || ''),
     target: String(raw.target || ''),
+    text: String(raw.text || '').slice(0, 200),
     at: raw.at?.toMillis?.() || (Number.isFinite(raw.at) ? raw.at : 0),
   };
 }
@@ -113,6 +128,7 @@ export function normalizeKey(raw) {
     lastHeal: String(raw.lastHeal || ''),
     checks: Array.isArray(raw.checks) ? raw.checks.map((item) => ({ uid: String(item?.uid || ''), maffia: item?.maffia === true, round: int(item?.round, 0) })).filter((item) => item.uid) : [],
     notes: Array.isArray(raw.notes) ? raw.notes.map(normalizeNote).filter((note) => note.text) : [],
+    cards: Object.fromEntries(Object.entries(map(raw.cards)).map(([uid, cards]) => [uid, cardMap(cards)])),
   };
 }
 

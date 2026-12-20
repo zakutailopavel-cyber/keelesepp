@@ -1,4 +1,4 @@
-# Rollimäng (Maffia) grupiruumis
+# Rollimäng (Maffia, Punker) grupiruumis
 
 Täielik Maffia-mäng Live Classroomi grupiruumis (omanik 20.12.2026, makett `printimiseks/rollimang-makett/makett2.html`).
 Õpetaja on juht, ruumi õpilased on mängijad (3–12; grupiruumis praegu kuni 4). Öö on tume tähistaevaga, päev hele;
@@ -54,9 +54,43 @@ mitte enda poolt. Test: `functions/live-games-emulator.integration.js` (on `npm 
 
 ## Uus stsenaarium / tase
 
-Lisa `scenarios.js`-i objekt sama kujuga (`id`, `title`, `level`, `roles` — samad rolli-id-d, `stories` `kind`-iga ja
-`{nimi}`-ga, `phrases`, `rules`, `voteTask`, `journalistTask`) ja pane `SCENARIOS`-isse. Mudel ja reeglid ei muutu;
-seadistusekraanile lisa valik (praegu alati vaikimisi stsenaarium).
+Maffia-tüüpi stsenaarium: lisa `scenarios.js`-i objekt sama kujuga (`id`, `title`, `level`, `roles` — samad rolli-id-d,
+`stories` `kind`-iga ja `{nimi}`-ga, `phrases`, `rules`, `voteTask`, `journalistTask`) ja pane `SCENARIOS`-isse.
+Teistsuguse mänguga stsenaarium (nagu Punker) saab `kind`-i, oma mudeli ja ekraanid; seadistusekraanil valib õpetaja
+„🎭 Maffia” või „🛖 Punker”.
+
+## Punker (teine stsenaarium, 20.12.2026)
+
+Omaniku makett `printimiseks/rollimang-makett/punker-makett.html` (+ `.png`). Katastroof × punker, punkris on kohti
+pooltele (`seats = max(1, floor(n / 2))`), 3–12 mängijat. Igal mängijal 6 salajast kaarti (amet, vanus, tervis, hobi,
+pagas, fakt; B2 eesti keeles + vene vihje). Ekraanid: õpetajal tume „betoon”, õpilase telefon hele, Välismaailm tume,
+„Punkri saatus” hele. Laboriekraanid: `rollimang-lab.html?view=psetup|popen|pspeak|pvote|pend` (õpetaja),
+`pcards|psvote|pworld|psend` (õpilane); pildid `printimiseks/rollimang-makett/build-punker/`.
+
+- **Failid:** `rollimang/punkerData.js` (4 katastroofi, 3 punkrit, 78 kaarti `tags`-iga, 10 sündmust, fraasid, reeglid
+  et + ru; stsenaarium `punker-b2`), `rollimang/punker.js` (mudel), `rollimang/Punker.jsx` (ekraanid),
+  `punker.test.js`; `useRollimang.js` (Punkri mootor), `Rollimang.jsx` (valik seadistuses, teema), `rollimang.css`
+  (`.rm--bunker`, `.pk-*`).
+- **Andmed (samad dokumendid, `firestore.rules` ei muutu):** avalik dokk `liveGames/{roomId}`: `scenario:
+  'punker-b2'`, `phase` ∈ `open | speak | talk | vote | revote | end`, `world`, `bunker`, `seats`, `alive` (punkri
+  kandidaadid), **`opened: { uid: { kind: cardId } }`** (ainult avatud kaardid), `turn` / `bonus` (`{ uid: voor }`),
+  `event: { id, round }`, `fate: { jah, ei }`, salajane hääletus (`votes: {}`, ainult `voted`), `revealed` jääb
+  tühjaks (reegel keelab sinna elavaid mängijaid). `roles/{uid}.cards` — tema 6 kaarti; `key/state.cards` — kõigi
+  kaardid (ainult õpetaja). `actions/{uid}`: `phase: 'open'` (voorus 1 kord, 1. voorus amet) või `'bonus'` (kõne /
+  arutelu ajal 1 kord voorus), `target` = kaardi liik; hääl `phase: 'vote' | 'revote'`, `target` = uid, valikuline
+  `text` (≤ 200 märki, näeb ainult õpetaja); lõpus `phase: 'fate'`, `target` = `jah | ei` (ainult väljas olijad).
+  Õpetaja klient kontrollib (`applyOpens`, `fateCount`) ja kirjutab avalikku dokki.
+- **Voor:** „Ava kaart” (igaüks avab telefonis 1 kaardi; „Kõne” avab puuduvatele järgmise kaardi ise, kinnitusega) →
+  „Kõne” (kandidaadid 1 min, nihkub igas voorus, siis Välismaailm 30 s: raadiouudis kaudses kõneviisis + raske
+  küsimus; ruumi taimer) → „Arutelu” (3 min taimer) → „Hääletus” (salajane: keda EI võeta; viik → üks uus hääletus
+  liidrite vahel, teine viik → keegi ei lahku) → tulemus → „Järgmine voor”. Väljahääletatu kõik kaardid avanevad.
+  Mäng lõpeb, kui kandidaate = kohti (või õpetaja „Punkri saatus”).
+- **Sündmus:** õpetaja „Saada sündmus” (valik / 🎲) → kõigi ekraanil selle vooru lõpuni.
+- **Punkri saatus:** kõik kaardid avatud; `bunkerFate` (reeglid, mitte AI): katastroofi `needs` (ravi, toit, elekter,
+  parandus, tuju) kaetakse punkri `has` või sees olijate kaartide `tags`-iga → 2–3 lauset („2 aastat hiljem: …”),
+  sildid „+ ravib / + elekter …”, väljas olijal „vale valik?”, kui tal oli puuduv oskus. Arutelu „Kui me oleksime
+  võtnud …, siis …”, välismaailma hääl, „Näita märkmeid kõigile”, „Uus mäng” (uus juhuslik katastroof ja punker).
+- **Märkmed:** HEA / VIGA nagu Maffias (`key/state.notes`).
 
 ## Piirangud
 
@@ -64,6 +98,8 @@ seadistusekraanile lisa valik (praegu alati vaikimisi stsenaarium).
   avatud (nagu Kiirküsimusel).
 - Käsitsi rollide jagamine on mudelis (`dealRoles(..., { manual })`), aga mitte veel seadistusekraanil.
 - Märkmed ei lähe tunni raporti; need jäävad mängu `key/state` dokki.
+- Punker: avamise käik ja boonus kasutavad sama `actions/{uid}` dokki — kui õpetaja ekraan pole lahti, võib boonus
+  avamise üle kirjutada (siis avab „Kõne” kaardi ise). Grupiruumis on praegu kuni 4 õpilast (Punker 3–12 mudelis).
 
 
 ## Reeglite piirang (2026-12-20)
