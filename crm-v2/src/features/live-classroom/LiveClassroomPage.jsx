@@ -13,7 +13,7 @@ import { liveLessonPresenceService } from '../../services/firebase/liveLessonPre
 import { messagesService } from '../../services/firebase/messages.js';
 import { studentsService } from '../../services/firebase/students.js';
 import { groupBoardService, studentBoardService } from '../../services/firebase/studentBoard.js';
-import { liveGroupRoomsService } from '../../services/firebase/liveGroupRooms.js';
+import { MAX_GROUP_STUDENTS, liveGroupRoomsService } from '../../services/firebase/liveGroupRooms.js';
 import { firebaseErrorMessage } from '../../utils/firebaseErrors.js';
 import { INVITATION_STATUS, isInvitationRouteUsable, newestInvitation, normalizeInvitation, roomExitReason, serverNow, studentAccountUid, timestampMillis, workspaceStudents } from './invitationModel.js';
 import { clientErrors } from '../client-errors/clientErrorReporter.js';
@@ -385,7 +385,7 @@ export default function LiveClassroomPage({
     boardService={boardService}
     library={libraryRepository}
     groupIds={groupIds}
-    onToggleGroup={(id) => setGroupIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : current.length >= 4 ? current : [...current, id]))}
+    onToggleGroup={(id) => setGroupIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : current.length >= MAX_GROUP_STUDENTS ? current : [...current, id]))}
     onInviteGroup={inviteGroup}
     invitingGroup={saving === 'group'}
     openGroups={openGroups}

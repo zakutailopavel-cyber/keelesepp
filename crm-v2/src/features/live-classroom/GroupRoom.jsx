@@ -25,7 +25,7 @@ import { useLessonPlan } from './useLessonPlan.js';
 import { defaultPlanSteps } from './lessonPlan.js';
 import { timestampMillis } from './invitationModel.js';
 import FloatingWindow, { FloatingLayer } from './FloatingWindow.jsx';
-import { stripHeight } from './floatingLayout.js';
+import { stripCols, stripHeight } from './floatingLayout.js';
 import MomentButton from './MomentButton.jsx';
 import GroupTalkMeter from './GroupTalkMeter.jsx';
 import GroupLessonHints from './GroupLessonHints.jsx';
@@ -39,6 +39,8 @@ const readOrientation = () => { try { return globalThis.localStorage?.getItem(OR
 // the layer lies between the page tab bar and the tool dock (as in the 1:1 room), so the strip never covers them
 const FLOAT_INSET = Object.freeze({ top: 52, bottom: 66 });
 const columnDefault = (bounds) => ({ ax: 'right', ay: 'top', dx: 14, dy: 4, w: bounds.w < 700 ? 96 : 180, min: false });
+// 5+ people: the column holds two tiles side by side, so it starts wider
+const gridDefault = (bounds) => ({ ax: 'right', ay: 'top', dx: 14, dy: 4, w: bounds.w < 700 ? 180 : 300, min: false });
 const rowDefault = (bounds) => ({ ax: 'left', ay: 'bottom', dx: 14, dy: 4, w: Math.min(bounds.w - 28, 760), min: false });
 
 function RemoteTile({ tile }) {
@@ -85,7 +87,7 @@ function GroupChat({ messages, me, closed, onSend }) {
 }
 
 /**
- * A group lesson (owner, 2026-10-04): a teacher and up to 4 students on one group board, everyone sees everyone
+ * A group lesson (owner, 2026-10-04): a teacher and up to 8 students (4 until 2026-12-20) on one group board, everyone sees everyone
  * (WebRTC mesh). The group board stays after the lesson; each student keeps their own board as well.
  */
 export default function GroupRoom({
@@ -184,8 +186,9 @@ export default function GroupRoom({
   });
   const tileCount = 1 + call.tiles.length;
   const row = orientation === 'row';
+  const grid = stripCols(tileCount, row) === 2;
   const heightFor = useCallback((w) => stripHeight(tileCount, row)(w), [tileCount, row]);
-  const presets = row ? { s: 90 * tileCount, m: 150 * tileCount, l: 230 * tileCount } : { s: 120, m: 180, l: 280 };
+  const presets = row ? { s: 90 * tileCount, m: 150 * tileCount, l: 230 * tileCount } : grid ? { s: 220, m: 300, l: 440 } : { s: 120, m: 180, l: 280 };
 
   const end = async () => {
     if (!(await askConfirm('Lõpetada grupitund? Ruum suletakse kõigile, grupi tahvel jääb alles ja iga õpilane saab selle koopia („Tunni tahvlid”).'))) return;
@@ -280,10 +283,10 @@ export default function GroupRoom({
           {gameShown ? <Rollimang rm={rm} teacher={teacher} user={user} room={room} timer={timer} onHide={() => (teacher ? setGameOpen(false) : setGameHiddenAt(gamePhaseKey))} /> : null}
         </main>
         <FloatingLayer inset={{ ...FLOAT_INSET, right: panel && globalThis.innerWidth > 760 ? 362 : 0 }}>
-          <FloatingWindow key={orientation} id={`group-${orientation}`} label="Grupi video" heightFor={heightFor} presets={presets}
-            defaultLayout={row ? rowDefault : columnDefault} minWidth={row ? 200 : 90} restoreContent={<span>Video ({tileCount})</span>}
+          <FloatingWindow key={`${orientation}${grid ? '-grid' : ''}`} id={`group-${orientation}${grid ? '-grid' : ''}`} label="Grupi video" heightFor={heightFor} presets={presets}
+            defaultLayout={row ? rowDefault : grid ? gridDefault : columnDefault} minWidth={row ? 200 : grid ? 160 : 90} restoreContent={<span>Video ({tileCount})</span>}
             controls={<button type="button" aria-label={row ? 'Pildid veergu' : 'Pildid ritta'} title={row ? 'Pildid veergu' : 'Pildid ritta'} onClick={flip}>{row ? <Rows2 size={14} aria-hidden="true" /> : <Columns2 size={14} aria-hidden="true" />}</button>}>
-            <div className={`lg-strip ${row ? 'is-row' : ''}`}>
+            <div className={`lg-strip ${row ? 'is-row' : grid ? 'is-grid' : ''}`}>
               <figure className={`lr-tile lr-tile--self lg-tile ${call.hasLocalMedia ? 'is-live' : ''}`}>
                 <video ref={call.localVideoRef} autoPlay playsInline muted />
                 {!call.hasLocalMedia ? <span className="lr-tile__avatar" aria-hidden="true">{String(user.displayName || '?').charAt(0).toUpperCase()}</span> : null}

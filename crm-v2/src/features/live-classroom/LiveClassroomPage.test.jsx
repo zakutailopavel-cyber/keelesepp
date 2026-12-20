@@ -95,7 +95,7 @@ describe('Live Classroom invitation lifecycle', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Grupitund/ }));
     fireEvent.click(await screen.findByRole('checkbox', { name: /Mari/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Jaan/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Kutsu grupp tundi \(2\/4\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Kutsu grupp tundi \(2\/8\)/ }));
     await waitFor(() => expect(groupService.create).toHaveBeenCalled());
     expect(groupService.create.mock.calls[0][0].students.map((item) => item.id).sort()).toEqual(['student-1', 'student-2']);
     expect(groupService.create.mock.calls[0][1]).toEqual(expect.objectContaining({ uid: 'teacher-1' }));

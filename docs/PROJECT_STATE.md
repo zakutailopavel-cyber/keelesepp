@@ -1,3 +1,18 @@
+## 2026-12-20 — Rollimäng 7 brauseris: õpetaja + 6 õpilast (agent/rollimang-6)
+
+- **Main:** `4450c74` (20.12.2026, sisaldab #1857 „kuni 8”). **Haru:** `agent/rollimang-6`, PR `main` vastu. **⚠ Vajab reeglite deploy'd** (`livePolls` `participantUids.size() <= 8`, oli 4).
+- **Tehtud:** uus e2e `e2e/tests/rollimang-group.spec.cjs`: üks Chromium, 7 konteksti (õpetaja + 6, kaks telefonis), emulaatorid; 6-liikmeline grupitund, kõne 7-ga, Kiirküsimus 6-le, terve Maffia ja terve Punker, faaside sünkroon kõigil 6-l, taimer, „Näita reegleid kõigile”, märkmed kõigile, saladus REST-iga (teise roll/kaardid/võti/käik 403). 35 pilti `printimiseks/rollimang-test/` (väljaspool repot). Käivitamine: `docs/ROLLIMANG.md` § „Mitme brauseri test”.
+- **Leitud ja parandatud vead:**
+  1. Kiirküsimus 5–8 õpilasega: reegel lubas `participantUids` ≤ 4 → küsimust ei saanud saata (`firestore.rules`, ainult number; emulaatoritest `live-polls-emulator.integration.js` 6 liikmega).
+  2. Kiirküsimus uues ruumis: õpetaja nägi „Vastanud 0/6”, kuigi kõik vastasid — vastuste ja võtme kuulajad alustati enne küsimuse dokki, reeglid keelasid, keelatud kuulaja ei taastu. `useQuickPoll.js` alustab neid alles siis, kui küsimus on olemas (test `QuickPoll.test.jsx`: võlts-teenus keeldub nagu reeglid).
+  3. Maffia „Lõpeta mäng” pärast võitu: reeglid keelasid (lõpus on kõigi rollid avalikud, `off` faasis ei tohi elavate rollid olla) → õpilastele jäi lõpuekraan. `closeGame()` (`rollimang.js`) tühjendab ka `revealed`; mäng peidetakse ainult õnnestunud sulgemisel; mälus olev teenus kontrollib nüüd sama reeglit (test `Rollimang.test.jsx`).
+  4. Videoaken 7 osalejaga: veerg oli ekraanist pikem, „Sina” kerimise taga. 5+ pilti → kaks kõrvuti (`floatingLayout.js` `stripCols`, `GroupRoom.jsx`, `liveRoom.css` `.lg-strip.is-grid`; uus akna id `group-column-grid`, vaikimisi laius 300 px).
+  5. Maffia lõpu nimekirjas olid avatarid välja venitatud ovaalid (`rollimang.css`).
+  6. Grupi valikus oli UI-s ikka „kuni 4” / „(n/4)” ja märkeruut lukustus 4 juures (`TeacherWorkspace.jsx`, `LiveClassroomPage.jsx` → `MAX_GROUP_STUDENTS`).
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 54 faili, 333 testi läbi; eslint muudetud failid 0 viga (vanad hoiatused jäid); `rollimang-group` e2e läbi (≈ 30 s mängud + sisselogimised); reeglite suurus `rules-probe` → 200 (mahub); emulaatoris (Java 21) `live-games`, `live-group-rooms`, `live-polls` — 6/6 läbi; e2e kaks korda järjest läbi.
+- **Piirangud / risk:** 7 võltsvideoga brauserit ühes Macis ujutasid Firestore **emulaatori** kuulamiskanalid üle (pärast seda ei jõudnud ükski uuendus lehtedele; test laeb pärast kõnet lehed uuesti). Päris Firestore'i ja päris seadmetega pole kontrollitud: mesh 7 osalejaga = igaüks saadab 6 videot. Väljahääletatu Punkris näeb kohe „Välismaailma” ekraani (mitte „Sa jääd punkrist välja” teadet) — jäeti nii.
+- **Järgmine ohutu samm:** omanik ühendab PR-i, deploy'b reeglid (`livePolls`), siis proovib päris grupitunnis 6 õpilasega videoga.
+
 ## 2026-12-20 — Grupitund kuni 8 õpilast
 
 - `MAX_GROUP_STUDENTS` 4 → 8 (`services/firebase/liveGroupRooms.js`) ja `firestore.rules` `validLiveGroupMembers` `memberUids.size() <= 8` (omaniku soov: Rollimängus 6+ mängijat). Reeglite suurus ei muutunud (ainult arv). Video külgveerg kerib (`.lg-side` overflow).

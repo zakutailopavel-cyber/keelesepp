@@ -1945,7 +1945,7 @@ service cloud.firestore {
           && data.roomId is string && data.roomId.size() > 0 && data.roomId.size() <= 200
           && pollIdArg == data.kind + '_' + data.roomId
           && data.teacherUid == uid()
-          && data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 4
+          && data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 8
           && data.round is int && data.round >= 1 && data.round <= 100000
           && data.mode in ['choice', 'gap']
           && data.question is string && data.question.size() <= 300

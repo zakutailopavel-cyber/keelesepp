@@ -358,6 +358,11 @@ export function closeVote(game, roles, moves) {
   };
 }
 
+// „Lõpeta mäng”: back to the board. A finished game revealed every role (also of the living), which the rules forbid
+// outside `end`, so closing also clears `revealed` (2026-12-20: closing after „Linn võitis” was refused, students kept
+// the end screen).
+export const closeGame = () => ({ phase: 'off', showRules: false, revealed: {} });
+
 export const toNight = (game) => ({ phase: 'night', round: game.round + 1, morning: null, votes: {}, voted: 0, result: null, candidates: [], queue: [], speaker: 0, tally: {} });
 
 // the vote is open while no result is out (a revote keeps it open)
