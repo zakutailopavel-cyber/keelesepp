@@ -6,6 +6,14 @@
 - **Kontroll:** pärast `origin/main` ühendamist `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` ja `src/features/worksheet-generator` — 124 faili (1 vahele), 2795 testi läbi, 13 vahele, 0 viga; eslint `ped/` 0 viga; `review.mjs ped-053 ped-056 --phases discover,practice` — leide pole, pildid (omaniku masinas, väljaspool repot) `printimiseks/pedagoogika/m08/`, vaadatud üle. Eesti keele korrektuur tehtud eraldi läbivaatusena.
 - **Piirangud:** sisu ei ole keeletoimetaja ega teine metoodik üle vaadanud. Ettevaatlikult sõnastatud: EL-i tehisintellekti määruse suure riskiga nõuete edasilükkamine 2.12.2027-ni (Euroopa Parlamendi andmetel), TI-Hüppe arvud (algne teade), keelekümbluse tulemused (valikukallutatus). Vene keele arengu kohta keelekümbluses Eesti uuringuid ei leitud. Avaldamata.
 - **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ped-050…ped-056.
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 10 (agent/ped-m10)
+
+- **Main:** kontrollitud `origin/main` f3feacb (20.12.2026), ühendatud harusse.
+- **Tehtud:** moodul 10 „Uurimuslik praktika ja portfoolio”: `admin/course/ped/module10.js`, `ped/m10/ped064–ped070.js` (6 tundi: loeng 2630–3230 sõna, 9 hinnatavat ülesannet / 55–61 punkti, 2-nädalane praktika; eksam ped-070 = portfoolio kaitse: juhtum, test 57 p, essee 1200–1500 sõna); `courseModules.ped.js` → `MODULES = [pedM01 … pedM07, pedM10]`. Programm `docs/PEDAGOOGIKA_KURSUS.md` (moodul 10 valmis + tunnitabel + kontrollimata kohad).
+- **Allikad kontrollitud:** kutsestandard „Õpetaja, tase 7” v12 (kutseregister), IKS § 6 kehtiv redaktsioon (Riigi Teataja), ALLEA 2023 eestikeelne sõnastus (akadeemia.ee), BERA 2024 (5. tr), Hirsjärvi jt 2005, Laherand 2008, Kasik 2007, Kasik jt 2011.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2291 testi läbi, 13 vahele, 0 viga; eslint `ped/` + `courseModules.ped.js` puhas; `review.mjs ped-067 ped-070 --phases discover,practice` → `printimiseks/pedagoogika/m10/` (väljaspool repot), leide pole, pildid üle vaadatud; eesti keele eraldi korrektuuriring (≈ 55 parandust).
+- **Risk / piirang:** muudatus ainult sisus; production, andmebaas ja avaldamine puutumata. Moodulid 8 ja 9 puuduvad veel.
+- **Järgmine samm:** omanik vaatab PR-i läbi; pärast ühendamist „Kursuse tootmine” → `ped` → avalda ped-064…070.
 
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 7 (agent/ped-m07)
 

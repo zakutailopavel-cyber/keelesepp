@@ -190,12 +190,26 @@ Tunnid: 1) haridussüsteem ja põhikooli- ja gümnaasiumiseadus; 2) riiklikud õ
 keeleoskusnõuded; 4) kutsestandard, atesteerimine ja täiendusõpe; 5) õpetaja eetika ja suhtlus lapsevanematega;
 6) andmekaitse ja õppija andmed. Eksam ped-063.
 
-### Moodul 10. Uurimuslik praktika ja portfoolio
+### Moodul 10. Uurimuslik praktika ja portfoolio (valmis)
 
 **Õpiväljund:** kavandab ja viib läbi väikese tegevusuuringu oma tundides ning esitab portfoolio. B.3.1, B.3.4.
-Tunnid: 1) uurimismeetodite alused haridusteadustes; 2) tegevusuuring; 3) andmete kogumine tunnis; 4) andmete analüüs;
-5) akadeemiline kirjutamine ja viitamine; 6) portfoolio ja eneseanalüüs kutsestandardi järgi. Eksam ped-070 (portfoolio
-kaitse essee ja juhtumi vormis).
+Kood: `ped/module10.js`, tunnid `ped/m10/ped064.js` … `ped070.js`. Mooduli praktikad moodustavad ühe tegevusuuringu
+(kava → uuriv faas ja 1. ring → andmekogumise vahendid → analüüs → aruanne → portfoolio).
+
+| ID | Teema |
+|---|---|
+| ped-064 | Uurimismeetodite alused (kutsestandard v12 B.3.1 tegevusnäitaja 5, Popper, Kuhn, Guba & Lincoln paradigmad, kvantitatiivne / kvalitatiivne / segameetodid Creswell & Plano Clark, uurimisküsimus, disainid, Yin, Duff, valim ja küllastumine, Shadish jt valiidsus ja ohud, Lincoln & Guba usaldusväärsus, eetika ALLEA 2023 / BERA 2024, IKS § 6 ja IKÜM art 9, Slavin vs Biesta, efektisuurus, replikatsioon Marsden jt) |
+| ped-065 | Tegevusuuring (Lewin, Stenhouse, Elliott, Carr & Kemmis kolm liiki, Kemmis & McTaggart spiraal, Burns, algseis, uuriv praktika Allwright / Allwright & Hanks, uuriv tegevusuuring Smith & Rebolledo, ET2 näide paaristööst, Herr & Anderson viis valiidsust, Hammersley, Borg 2010, Cochran-Smith & Lytle, topeltroll ja aruanne) |
+| ped-066 | Andmete kogumine (vaatlus- / enesearuande / keelekasutuse andmed, Flanders, COLT, SETT, aja- ja sündmusproov, välimärkmed, Labovi paradoks, transkriptsioon ja automaattuvastuse riskid, päevik Bailey, küsimustik Dörnyei & Taguchi, FLCAS, MALQ, intervjuu Kvale & Brinkmann / Mann, fookusgrupp, stimuleeritud meenutamine, valjusti mõtlemine, eel- / järel- / hilinenud test, Denzini triangulatsioon, andmehaldus IKÜM art 5) |
+| ped-067 | Andmete analüüs (kirjeldav statistika, mediaan väikeses rühmas, Likerti andmed, Cohen ja Plonsky & Oswald piirid koos arvutusnäitega, p-väärtus ASA 2016, Cumming, tabelid ja joonised, CAF, AS-üksus, TLU Pica arvutusnäitega, eesti keele sõnapõhiste mõõdikute piirang, kodeerijate kokkulepe, Braun & Clarke, Saldaña, Hsieh & Shannon, ühine tabel, negatiivne juhtum) |
+| ped-068 | Akadeemiline kirjutamine (Swales žanr ja CARS, IMRaD, kirjanduse süntees ja Eesti andmebaasid, meetod / tulemused / arutelu, APA 7 ja kursuse viitamiskuju, refereerimine ja tsiteerimine, plagiaat Howard / Pecorari, tehisintellekt, eesti teadusstiil Kasik / Erelt jt / ÕS, vormistusnormid, Hyland kindluse aste ja metadiskursus, pealkiri ja lühikokkuvõte) |
+| ped-069 | Portfoolio (Wolf & Dietz, Shulman, Zeichner & Wray, kutsestandard v12 üldoskused ja B.3.1–B.3.4, väide–tõend–analüüs, Delandshere & Arens, tõendi kvaliteet, Dunning jt, Korthageni sibulamudel ja tuumrefleksioon, Hatton & Smith refleksiooni tasandid, moodulite tõendite kaart, EPOSTL, Beijaard jt, Kelchtermans, Timperley jt, Darling-Hammond jt, kaitsmine) |
+| ped-070 | Mooduli 10 eksam = portfoolio kaitse (juhtum: vigane tegevusuuring ja portfoolio; test 57 punkti, lävend 70 %; essee 1200–1500 sõna rubriigiga) |
+
+Kontrollimata ja ettevaatlikult sõnastatud: tunni 4 arvud on näitlikud (tekstis nii märgitud); kutse andmise kord
+(portfoolio + vestlus) on kirjeldatud üldiselt ja suunab lugema kutse andja korda; Eesti „teadusuuringute
+eetikakoodeksit” ei nimetata (ei leidnud kinnitust) — kasutatud on ALLEA 2023 eestikeelset sõnastust (Teaduste Akadeemia).
+Moodulite 8 ja 9 sisule viidatakse programmi järgi (tunniteemad), sest need moodulid ei olnud valminud.
 
 ## 4. Juhend järgmistele agentidele
 
