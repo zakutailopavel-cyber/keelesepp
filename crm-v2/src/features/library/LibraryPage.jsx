@@ -33,8 +33,11 @@ import {
   sortLibrary,
   typeFacets,
   subjectFacets,
-  subjectOfLevel,
+  subjectOfItem,
 } from './libraryModel.js';
+import { courseBuilderService } from '../../services/firebase/courseBuilder.js';
+import { courseForLevelKey, courseLink } from '../course-builder/courseModel.js';
+import NewCourseDialog from '../course-builder/NewCourseDialog.jsx';
 import { pendingTextbookChanges, publishedPhaseDoc } from '../worksheet-studio/bookProgram.js';
 import MaterialPreview from './MaterialPreview.jsx';
 import { grammarTopics } from './grammarIndex.js';
@@ -58,6 +61,7 @@ const defaultRepository = libraryService;
 const defaultStudentRepository = studentsService;
 const defaultGroupRepository = groupsService;
 const defaultCurriculumInstaller = curriculumInstallerService;
+const defaultCourseRepository = courseBuilderService;
 const PAGE = 80;
 const SORTS = { toc: 'Õppekava järjekord', relevance: 'Asjakohasus', recent: 'Viimati muudetud', title: 'Pealkiri A–Z' };
 
@@ -213,7 +217,7 @@ function ModuleChanged({ results }) {
   return <time className="lib2-module-changed" dateTime={change.at} title={title}>Muudetud {shortDate(change.day)}</time>;
 }
 
-export default function LibraryPage({ repository = defaultRepository, studentRepository = defaultStudentRepository, groupRepository = defaultGroupRepository, curriculumInstaller = defaultCurriculumInstaller, worksheetRepository = lessonWorksheetsService }) {
+export default function LibraryPage({ repository = defaultRepository, studentRepository = defaultStudentRepository, groupRepository = defaultGroupRepository, curriculumInstaller = defaultCurriculumInstaller, worksheetRepository = lessonWorksheetsService, courseRepository = defaultCourseRepository }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -224,6 +228,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
   const [previewing, setPreviewing] = useState(null);
   const [editing, setEditing] = useState(undefined);
   const [exerciseEditing, setExerciseEditing] = useState(undefined);
+  const [creatingCourse, setCreatingCourse] = useState(false);
   const [success, setSuccess] = useState('');
   const [installingA2, setInstallingA2] = useState(false);
   const [refreshingPlans, setRefreshingPlans] = useState(false);
@@ -304,13 +309,19 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
   // the subject tab narrows everything below it (levels, modules, types, results)
   const subjects = useMemo(() => subjectFacets(searchLibrary(items, { query: q, type, favorites: favFilter, mineUid }).map((r) => r.item)), [items, q, type, favFilter, mineUid]);
   const subject = subjectParam || (q.trim() ? '' : (subjects.find((facet) => facet.key === storedSubject())?.key || subjects[0]?.key || ''));
-  const subjectItems = useMemo(() => (subject ? items.filter((item) => subjectOfLevel(item.level) === subject) : items), [items, subject]);
+  const subjectItems = useMemo(() => (subject ? items.filter((item) => subjectOfItem(item) === subject) : items), [items, subject]);
   const levels = useMemo(() => levelFacets(searchLibrary(subjectItems, { query: q, type, favorites: favFilter, mineUid }).map((r) => r.item)), [subjectItems, q, type, favFilter, mineUid]);
   const level = levelParam === 'all' ? '' : levelParam || (subject && !q.trim() && levels.length > 1 ? levels[0].key : '');
   const modules = useMemo(() => moduleFacets(searchLibrary(subjectItems, { query: q, level, type, favorites: favFilter, mineUid }).map((r) => r.item)), [subjectItems, q, level, type, favFilter, mineUid]);
   const types = useMemo(() => typeFacets(searchLibrary(subjectItems, { query: q, level, module, favorites: favFilter, mineUid }).map((r) => r.item)), [subjectItems, q, level, module, favFilter, mineUid]);
   const results = useMemo(() => sortLibrary(searchLibrary(subjectItems, { query: q, level, module, type, favorites: favFilter, mineUid })
     .filter(({ item }) => !phaseFilter || (item.withPhases && matchesPhaseFilter(item.phases, phaseFilter))), sort), [subjectItems, q, level, module, type, sort, favFilter, mineUid, phaseFilter]);
+  // the courses made on the website (course-builder): the level chip of a course links to its page
+  const courses = state.data?.courses || [];
+  const levelCourse = courseForLevelKey(courses, level);
+  // a new course has no lessons yet, so no level chip either: its link stays reachable here
+  // (an empty course shows under every subject: its own subject tab may not exist yet)
+  const subjectCourses = courses.filter((course) => !subject || course.subject === subject || !items.some((item) => item.curriculumId === course.id));
   const moduleProgress = useMemo(() => {
     const byModule = new Map();
     for (const { item } of results) byModule.set(item.moduleKey, [...(byModule.get(item.moduleKey) || []), item]);
@@ -455,6 +466,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
           <details className="lib2-menu">
             <summary className="button button--primary"><Plus size={17} /> Loo uus <ChevronDown size={15} /></summary>
             <div className="lib2-menu__list">
+              <button type="button" className="lib2-menu__course" onClick={(event) => { closeMenu(event); setCreatingCourse(true); }}><span aria-hidden="true">🎓</span><span>Kursus<small>moodulid → tunnid → 3 lehte</small></span></button>
               <button type="button" onClick={(event) => { closeMenu(event); navigate('/library/worksheets/new'); }}><LayoutTemplate size={16} /> Töölehe konstruktor</button>
               <button type="button" onClick={(event) => { closeMenu(event); setEditing(null); }}><Sparkles size={16} /> Lisa materjal</button>
             </div>
@@ -496,6 +508,13 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
           {levels.map((facet) => <button type="button" key={facet.key} title={facet.title} className={level === facet.key ? 'is-active' : ''} aria-pressed={level === facet.key} onClick={() => setParam({ tase: facet.key, moodul: '' })}>{facet.label} <span>{facet.count}</span></button>)}
           <button type="button" className={!level ? 'is-active' : ''} aria-pressed={!level} onClick={() => setParam({ tase: 'all', moodul: '' })}>Kõik tasemed</button>
         </div>
+      ) : null}
+
+      {subjectCourses.length ? (
+        <nav className="lib2-course-link" aria-label="Veebis loodud kursused">
+          <span>🎓 {levelCourse ? <><b>{levelCourse.title}</b> on veebis loodud kursus: moodulid ja tunnid muudad kursuse lehel.</> : 'Veebis loodud kursused:'}</span>
+          <span className="lib2-course-links">{(levelCourse ? [levelCourse] : subjectCourses).map((course) => <Link key={course.id} to={courseLink(course.id)}>{levelCourse ? 'Ava kursuse leht →' : course.title}</Link>)}</span>
+        </nav>
       ) : null}
 
       <div className="lib2-body">
@@ -568,7 +587,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
           ) : null}
           {results.length ? sections.map((section) => (
             <div className="lib2-section" key={section.key}>
-              {section.label ? <h3>{section.level ? <span>{section.level}</span> : null}{section.label}<small>{section.results.length}</small>{moduleProgress.get(section.key) ? <em className="lib2-module-progress">{moduleProgress.get(section.key)}</em> : null}<ModuleChanged results={section.results} />{isAdmin && moduleProgress.get(section.key) ? <button type="button" className="lib2-module-drafts" disabled={Boolean(moduleDrafts.key)} onClick={() => prepareModuleSheets(section)} title="Loob puuduvad lehed, lisab tunni pildid ja avaldab kvaliteedikontrolli läbinud lehed">{moduleDrafts.key === section.key ? moduleDrafts.text || 'Töötan…' : 'Valmista moodul ette'}</button> : null}</h3> : null}
+              {section.label ? <h3>{section.level ? <span>{section.level}</span> : null}{section.label}<small>{section.results.length}</small>{moduleProgress.get(section.key) ? <em className="lib2-module-progress">{moduleProgress.get(section.key)}</em> : null}<ModuleChanged results={section.results} />{isAdmin && moduleProgress.get(section.key) && !courseForLevelKey(courses, section.level) ? <button type="button" className="lib2-module-drafts" disabled={Boolean(moduleDrafts.key)} onClick={() => prepareModuleSheets(section)} title="Loob puuduvad lehed, lisab tunni pildid ja avaldab kvaliteedikontrolli läbinud lehed">{moduleDrafts.key === section.key ? moduleDrafts.text || 'Töötan…' : 'Valmista moodul ette'}</button> : null}</h3> : null}
               <ul className="lib2-list">{section.results.map(row)}</ul>
             </div>
           )) : <Card><EmptyState title="Midagi ei leitud" description={onlyFav ? 'Lemmikuid pole veel — märgi materjal tärniga.' : 'Proovi teist sõna või tühjenda filtrid.'} /></Card>}
@@ -587,6 +606,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
       {previewing ? <MaterialPreview item={previewing} worksheetRepository={worksheetRepository} onOpenPhase={openPhase} onClose={() => setPreviewing(null)} onEditWorksheet={previewing.sourceId ? openWorksheet : undefined} /> : null}
       {editing !== undefined ? <MaterialEditor item={editing} repository={repository} user={user} onOpenWorksheet={openWorksheet} onOpenPhase={openPhase} onPreview={(item) => { setEditing(undefined); setPreviewing(item); }} onClose={() => setEditing(undefined)} onSaved={(result) => { setEditing(undefined); setSuccess(`„${result.title}” ${result.created ? 'loodi' : 'salvestati'}.`); state.reload(); }} /> : null}
       {exerciseEditing !== undefined ? <ExerciseEditor item={exerciseEditing} repository={repository} user={user} onClose={() => setExerciseEditing(undefined)} onSaved={(result) => { setExerciseEditing(undefined); setSuccess(`Harjutus „${result.title}” ${result.created ? 'loodi' : 'salvestati'}.`); state.reload(); }} /> : null}
+      {creatingCourse ? <NewCourseDialog repository={courseRepository} user={user} takenTitles={[...new Set(items.map((item) => item.level).filter(Boolean)), ...courses.map((course) => course.title)]} onClose={() => setCreatingCourse(false)} onCreated={(course) => { setCreatingCourse(false); navigate(courseLink(course.id)); }} /> : null}
       {assigning ? <AssignmentModal item={assigning} user={user} repository={repository} studentRepository={studentRepository} groupRepository={groupRepository} onClose={() => setAssigning(null)} onAssigned={(result) => {
         const live = assigning.source?.worksheetDoc?.blocks?.length || result.sheets?.length ? (result.assignments || []).slice(0, 6) : [];
         setAssigning(null);

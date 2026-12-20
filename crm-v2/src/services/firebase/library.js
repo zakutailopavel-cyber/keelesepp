@@ -8,6 +8,7 @@ import { REPEAT_CHOICE, RepeatAssignmentError, nextAttempt, openRepeats } from '
 import { hasTranslatableContent, sheetForLanguage } from '../../features/curriculum/translationLanguage.js';
 import { translationLanguageService } from './translationLanguage.js';
 import { assignmentCopy, hasRoleCards } from '../../features/worksheet-studio/engine/roleCards.js';
+import { courseDocsOf, withoutCourseDocs } from '../../features/course-builder/courseModel.js';
 
 // the students' worksheet assignments, read to find a sheet given again (assignmentRepeats.js). 5 cards a query, as
 // homework.js reads them (the rules check every card). A failed read finds nothing: the sheet is assigned as before.
@@ -178,7 +179,8 @@ export const libraryService = {
   // the course lessons only (students may read them; exercises are staff-only)
   async listCurriculum() {
     const { db } = requireFirebaseClient();
-    return records(await getDocs(collection(db, 'curriculumLessons')));
+    // a course's own document (type 'course', docs/COURSE_BUILDER.md) is not a lesson
+    return withoutCourseDocs(records(await getDocs(collection(db, 'curriculumLessons'))));
   },
   async list() {
     const { db } = requireFirebaseClient();
@@ -186,8 +188,11 @@ export const libraryService = {
       getDocs(collection(db, 'curriculumLessons')),
       getDocs(collection(db, 'exercises')),
     ]);
+    const all = records(curriculumLessons);
     return {
-      curriculumLessons: records(curriculumLessons),
+      // the courses made on the website (type 'course') come apart from the lessons, so no list shows them as one
+      curriculumLessons: withoutCourseDocs(all),
+      courses: courseDocsOf(all),
       exercises: records(exercises),
     };
   },
