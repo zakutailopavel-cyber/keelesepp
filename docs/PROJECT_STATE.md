@@ -1,6 +1,6 @@
 ## 2026-12-20 — Tunniruumi tööleht makett'i järgi: üks pidev leht, eesmärgid paneelis, üks plaan (agent/live-sheet-clean)
 
-- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/live-sheet-clean`, draft-PR #PRNUM `main` vastu; ühendamata, deploy'ta.
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/live-sheet-clean`, draft-PR #1874 `main` vastu; ühendamata, deploy'ta.
 - **Eesmärk (omanik 20.12.2026 „Делай по макету”, `printimiseks/tund-labikaik/makett.png`, leiud `LEIUD.md`):** tunniruumi
   leht ilma A4 jäänusteta ja ilma õpetaja asjadeta lehel; skeemi z-index on eraldi PR #1873 (siin ei korrata).
 - **Tehtud:** `Sheet.jsx` prop `live` (`engine/liveSheet.js`): pidev leht, ilma jaluse / 2. lehe päise / logota, „Jaam N ·” ja
@@ -25,7 +25,7 @@
   automaatne plaanivahetus kirjutab toa plaani (ainult kui see on veel vaikeplaan).
 - **Lõpetamata:** tahvli kerimine lõpeb pärast lehte tühjas alas (LEIUD 2.4); „Edasi” ei keri tahvlit sammu ülesandeni;
   V7 „Kontrolli end” õpetajal kokku tõmbamata (LEIUD 1.8); minutiplaani sammude nimed tulevad sisust („пункт 1”).
-- **Järgmine ohutu samm:** omanik vaatab draft-PR #PRNUM ekraanipildid ja proovib ühte tundi; seejärel ühendamine ja release.
+- **Järgmine ohutu samm:** omanik vaatab draft-PR #1874 ekraanipildid ja proovib ühte tundi; seejärel ühendamine ja release.
 ## 2026-12-20 — „Tunni tagasiside õpetajale”: järgmise hommiku tagasiside tunni õpetajale (agent/teacher-lesson-review)
 
 - **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/teacher-lesson-review`, draft-PR `main` vastu; ühendamata, deploy'ta.
