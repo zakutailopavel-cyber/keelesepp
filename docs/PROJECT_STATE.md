@@ -1,3 +1,13 @@
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 5 (agent/ped-m05)
+
+- **Main:** `e0d4cbd` (20.12.2026, sisaldab moodulit 4), ühendatud harusse enne PR-i. **Haru:** `agent/ped-m05`, PR `main` vastu.
+- **Tehtud:** moodul 5 „Hindamine ja testimine”: `admin/course/ped/module05.js`, `ped/m05/ped029–ped035.js` (6 tundi: loeng 2650–2900 sõna, 8–9 hinnatavat ülesannet ja 49–51 punkti, 2-nädalane praktika; eksam ped-035: juhtum „9. klassi proovieksam”, test 57 punkti, essee rubriigiga); `courseModules.ped.js` loendisse moodul 5 numbri järjekorras (`[M01, M02, M04, M05]`). Lepingu muudatus (mooduli number id-st) tuli `main`-i koos mooduliga 4; see haru ei muuda seda.
+- **Allikad:** veebis kontrollitud määrus „Eesti keele tasemeeksamite ülesehitus ja läbiviimise kord” (13.06.2011 nr 24, kehtiv redaktsioon), harno.ee tasemeeksamite, põhikooli lõpueksamite ja riigieksamite lehed (punktid, kestus, 60 %/0 p, 45 %/6 kuud, e-eksam 2027), PGS §-d 29–30, PRÕK §-d 19–23, raamdokumendi eestikeelsed väljaanded (2007, sõsarväljaanne 2023). Rahvusvaheline kirjandus on reaalne, kuid osa artiklite lehekülgi on kirjutatud mälu järgi.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2139 testi läbi, 13 vahele, 0 viga (pärast `main`-i ühendamist, koos mooduliga 4); eslint `ped/`, `courseModules.ped.js`, `pedCurriculum*.js` 0 viga; `review.mjs ped-032 ped-035` (pildid `printimiseks/pedagoogika/m05/`, väljaspool repot) — paigutusvigu pole, v.a eksami essee 2. A4 leht on ainult jooned (nagu varem).
+- **Piirangud:** sisu ei ole keeletoimetaja ega teine metoodik üle vaadanud; Harno andmed (2027. a kuupäevad, e-eksami vorm) võivad muutuda ja tasub enne avaldamist üle vaadata. Keeleveana näide on märgitud `∗` (U+2217). Avaldamata.
+- **Lõpetamata:** moodul 3 (avatud PR #1845), moodulid 6–10.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ped-029…ped-035.
+
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 3 „Eesti keele struktuur õpetaja vaates” (agent/ped-m03)
 
 - **Main:** `f409e77` (20.12.2026, sisaldab moodulit 1). **Haru:** `agent/ped-m03`, PR baasiga `main` (vt GitHub).

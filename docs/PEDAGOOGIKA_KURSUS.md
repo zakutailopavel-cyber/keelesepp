@@ -114,12 +114,19 @@ tegevusi. B.3.2.
 | ped-027 | Grammatika (Norris & Ortega, Spada & Tomita, Ellis 2006, eksplitsiitne/implitsiitne, DeKeyser, Long: vormidele/vormile/tähendusele, ennetav ja reageeriv, PPP ja kriitika, TBLT Ellis / Willis / Long, Swan vs Ellis, sisendi esiletõstmine, töötlemisõpetus, teadvustamine, diktogloss, õpetatavus, Paulston, Swani pedagoogiline reegel, spiraalne programm, emakeele kasutus) |
 | ped-028 | Mooduli 4 eksam (juhtum „Uus kodu”, test 57 punkti, essee kahe osaoskuse või keelevahendiga tunnist) |
 
-### Moodul 5. Hindamine ja testimine
+### Moodul 5. Hindamine ja testimine (valmis)
 
 **Õpiväljund:** koostab ja analüüsib keeletesti, hindab õppijate soorituse CEFR-i ja Harno hindamisjuhendite järgi. B.3.2.
-Tunnid: 1) testimise põhimõisted: valiidsus, reliaablus, praktilisus, mõju; 2) CEFR ja tasemekirjeldused; 3) Harno
-tasemeeksamid A2–C1 ja 9. klassi e-eksam; 4) produktiivsete oskuste hindamine ja hindajatevaheline kokkulepe;
-5) testiülesannete koostamine ja analüüs; 6) kujundav hindamine ja hindamisest teavitamine. Eksam ped-035.
+
+| ID | Teema |
+|---|---|
+| ped-029 | Testimise põhimõisted (hindamine/testimine/evalveerimine, testiliigid, norm- ja kriteeriumipõhisus, konstrukt, valiidsuse klassikaline tüpoloogia, Messicku ühtne käsitus, Kane'i argumendipõhine valideerimine, Weiri sotsiokognitiivne raamistik, X = T + E, reliaabluse liigid, SEM, Bachmani ja Palmeri kasulikkus, tagasimõju Alderson & Wall, õiglus, ALTE) |
+| ped-030 | CEFR ja tasemekirjeldused (van Ek, tegevuspõhine lähenemine, tasemed ja plusstasemed, üldskaala ja enesehindamise tabel, tegevused ja pädevused, sõsarväljaanne 2020 ja vahendamine, North ja kirjelduste skaleerimine, kriitika Fulcher/Alderson/Hulstijn/Little, testi sidumise käsiraamat, eestikeelsed tõlked 2007 ja 2023, Hausenberg jt 2008, Kerge 2008, keelemapp) |
+| ped-031 | Harno tasemeeksamid A2–C1 (määrus nr 24 / 2011, osad, kestus, toor- ja kaalutud punktid, 60 % ja 0 punkti reegel, 45 % ja kuus kuud, tulemusvahemikud, kaks hindajat, ALTE), põhikooli eesti keel teise keelena e-eksam 2027 (PRÕK § 23 lg 1–1³), gümnaasiumi B2-ga ühitatud riigieksam, tagasimõju ja oma proovieksam |
+| ped-032 | Produktiivsete oskuste hindamine (soorituspõhine hindamine, holistiline/analüütiline/põhitunnuse skaala, skaala koostamine, Harno kriteeriumid, hindajaefektid ja Eckes, koolitus Weigle/Lumley & McNamara, rääkimine ja Brown 2003, täpne ja naaberkokkulangevus, Coheni kappa arvutusnäitega, Landis & Koch kriitikaga, mitmetahuline Raschi mudel, kalibreerimine ja modereerimine koolis) |
+| ped-033 | Testiülesannete koostamine ja analüüs (spetsifikatsioon ja kavand, ülesandetüübid ja meetodiefekt, valikvastuse reeglid Haladyna jt, kolm varianti Rodriguez 2005, lugemis-/kuulamis-/sõnavara-/grammatikaülesanded, eeltestimine, p ja D, distraktorianalüüs, Cronbachi alfa, KR-20, SEM ja lävend arvutusnäitega) |
+| ped-034 | Kujundav hindamine ja teavitamine (hindamise kolm funktsiooni, viis võtmestrateegiat, klassiruumi keelehindamine Rea-Dickins jt, PGS § 29 ja PRÕK §-d 19–22 sh protsendiskaala, hinded vs kommentaarid Butler 1988, hindamisuuringud Brookhart jt 2016 ja Guskey 2015, enesehindamine ja keelemapp, e-päevik ja andmekaitse, hindamispädevus) |
+| ped-035 | Mooduli 5 eksam (juhtum „9. klassi proovieksam enne e-eksamit”, test 57 punkti, essee oma kursuse hindamissüsteemist) |
 
 ### Moodul 6. Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus
 
