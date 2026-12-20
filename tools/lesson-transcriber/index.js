@@ -25,6 +25,7 @@ const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
 const { createLiveWorker, mergeLines, LINES_FILE } = require('./liveTranscript');
 const teacherReview = require('./teacherReview');
+const audioCheck = require('./audioCheck');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -649,6 +650,11 @@ async function analyzeNext() {
     const level = parts[0].studentId ? (await db.collection('students').doc(parts[0].studentId).get().catch(() => null))?.data()?.level || '' : '';
     const gated = (rec.language || 'et') === 'et' ? asrGate(errors, transcript, { level }) : null;
     if (gated) errors.splice(0, errors.length, ...gated.errors);
+    // audio cross-check (2026-12-20, audioCheck.js): a second recogniser (xls-r, CTC) listens to the learner's audio around
+    // each error; not heard or not clearly better than the correction → „kontrolli”; an asrGate „kontrolli” it confirms
+    // counts again. AUDIO_CHECK=off (default) or no model → unchanged.
+    const audio = gated ? await audioCheckWork(parts, transcript, errors) : null;
+    if (audio) errors.splice(0, errors.length, ...audio.errors);
     // GEC guard (2026-12-10): corrections that teach something wrong out, doubtful ones „kontrolli”, worksheet words kept
     let guard = null;
     if (hasGec) {
@@ -691,7 +697,7 @@ async function analyzeNext() {
     const analyzedAt = new Date().toISOString();
     const [first, ...rest] = parts;
     await first.ref.update({ analysis: {
-      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(noise.checked ? { noise } : {}), ...(gated?.gate.checked ? { asrGate: gated.gate } : {}), ...(profile ? { profile } : {}),
+      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(noise.checked ? { noise } : {}), ...(gated?.gate.checked ? { asrGate: gated.gate } : {}), ...(audio?.stats ? { audioCheck: audio.stats } : {}), ...(profile ? { profile } : {}),
       // „учебная точка” (2026-12-10): the learner kept trying forms of one word — for the teacher, no weight anywhere
       ...(profile && Array.isArray(profile.learningPoints) && profile.learningPoints.length ? { learningPoints: profile.learningPoints } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
@@ -714,6 +720,60 @@ async function analyzeNext() {
   } finally {
     current = { state: 'idle', recordingId: '' };
     analysisScanAt = 0; // another lesson may be waiting: look again on the next tick
+  }
+}
+
+// ── audio cross-check (audioCheck.js, audio_check.py, README „Audio cross-check”) ──
+// Night analysis only (never live). The learner's audio around each checkable error is cut here (ffmpeg, as for the
+// handover clip), all pieces of a lesson go to audio_check.py in one batch; the model stays loaded between lessons and
+// is stopped after AUDIO_CHECK_IDLE_MINUTES without work. Audio lives in a temp folder and is deleted right after.
+const AUDIO_CHECK = env('AUDIO_CHECK', 'off') === 'on';
+const AUDIO_CHECK_OPTS = {
+  minHeard: Number(env('AUDIO_CHECK_MIN_HEARD', String(audioCheck.DEFAULTS.minHeard))),
+  minMargin: Number(env('AUDIO_CHECK_MIN_MARGIN', String(audioCheck.DEFAULTS.minMargin))),
+};
+const AUDIO_CHECK_MAX = Number(env('AUDIO_CHECK_MAX_PIECES', '60'));
+let audioChecker = null;
+async function audioCheckWork(parts, transcript, errors) {
+  if (!AUDIO_CHECK) return null;
+  const plan = audioCheck.planAudioCheck(errors, transcript, parts);
+  if (!plan.pieces.length) return null;
+  audioChecker = audioChecker || audioCheck.createAudioChecker({
+    python: env('AUDIO_CHECK_PYTHON', env('PROFILE_PYTHON', 'python3')), log,
+    idleMs: Number(env('AUDIO_CHECK_IDLE_MINUTES', '20')) * 60 * 1000,
+  });
+  if (!audioChecker.canTry()) return null;
+  current = { ...current, detail: `heli kontroll ${plan.pieces.length}` };
+  await beat();
+  const started = Date.now();
+  const pieces = plan.pieces.slice(0, AUDIO_CHECK_MAX);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-audiocheck-'));
+  try {
+    const sources = {};
+    const items = [];
+    for (const piece of pieces) {
+      try {
+        if (!sources[piece.path]) {
+          sources[piece.path] = path.join(dir, `src-${Object.keys(sources).length}${path.extname(piece.path) || '.webm'}`);
+          await bucket.file(piece.path).download({ destination: sources[piece.path] });
+        }
+        const wav = path.join(dir, `${piece.id}.wav`);
+        await run(FFMPEG, ['-y', '-loglevel', 'error', '-ss', piece.fromSec.toFixed(3), '-i', sources[piece.path], '-t', (piece.toSec - piece.fromSec).toFixed(3), '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', wav]);
+        items.push({ id: piece.id, wav, said: piece.said, corrected: piece.corrected, words: piece.words });
+      } catch (err) { log('audio check cut error', piece.path, String(err.message || err).slice(0, 200)); }
+    }
+    const results = await audioChecker.check(items);
+    if (!results) return null;
+    const applied = audioCheck.applyAudioCheck(errors, pieces, results, AUDIO_CHECK_OPTS);
+    const skipped = { ...plan.skipped, ...(plan.pieces.length > pieces.length ? { 'üle piiri': plan.pieces.length - pieces.length } : {}) };
+    const stats = { model: audioCheck.MODEL_NAME, ...applied.stats, ...(Object.keys(skipped).length ? { skipped } : {}), ...AUDIO_CHECK_OPTS, seconds: Math.round((Date.now() - started) / 1000) };
+    log('audio check', `${stats.checked} checked`, `${stats.doubted} kontrolli`, `${stats.restored} restored`, `${stats.seconds} s`);
+    return { errors: applied.errors, stats };
+  } catch (err) {
+    log('audio check error', String(err.message || err).slice(0, 200));
+    return null;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
