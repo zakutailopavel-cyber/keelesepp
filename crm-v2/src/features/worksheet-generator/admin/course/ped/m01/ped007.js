@@ -60,7 +60,7 @@ export const PED_007 = {
       ['Pashler jt (2008) leidsid tugevad tõendid õpetamise kohandamiseks õppimisstiilidele.', false],
       ['Kutsestandardis „Õpetaja, tase 7” on neli kohustuslikku kompetentsi.', true],
       ['Chomsky kritiseeris Skinneri käsitust keele omandamisest.', true],
-      ['„*Tegesin” on tõenäoliselt emakeele mõjust tulenev viga.', false],
+      ['„∗Tegesin” on tõenäoliselt emakeele mõjust tulenev viga.', false],
       ['Cowani (2001) järgi mahub tähelepanu fookusesse korraga umbes neli tükki.', true],
       ['Wood, Bruner ja Ross kirjeldasid toestamise kuut funktsiooni.', true],
       ['Dunlosky jt järgi on uuesti lugemine kõrge kasulikkusega tehnika.', false],

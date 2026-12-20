@@ -1,3 +1,30 @@
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 7 (agent/ped-m07)
+
+- **Main:** `c1d061a` (20.12.2026, sisaldab moodulid 1–4). **Haru:** `agent/ped-m07`, PR `main` vastu.
+- **Tehtud:** moodul 7 „Ealine pedagoogika ja kaasav haridus”: `admin/course/ped/module07.js`, `ped/m07/ped043–ped049.js` (6 tundi: loeng 2760–3250 sõna, 8–9 hinnatavat ülesannet, 2-nädalane praktika; eksam ped-049: juhtum, test 57 p, essee); `courseModules.ped.js` → `MODULES = [pedM01, pedM02, pedM03, pedM04, pedM07]`. Programm `docs/PEDAGOOGIKA_KURSUS.md` (moodul 7 valmis + tunnitabel).
+- **Allikad:** Eesti õigus kontrollitud Riigi Teatajast 20.12.2026 (PGS kehtiv redaktsioon §-d 6, 18, 21, 37, 46–49, 100¹⁵–100¹⁶; PRÕK §-d 5, 16, 17, 23 ja lisa 1; GRÕK § 13 ja lisa 1; alusharidusseadus, alushariduse riiklik õppekava 2025; keeleseadus; täiskasvanute koolituse seadus); Jaekel jt 2017, Larson-Hall 2008, Steenbergen-Hu jt 2016 tulemused kontrollitud ERIC-ist.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2177 testi läbi, 0 viga; eslint `ped/` puhas; review.mjs ped-046 ja ped-049 (discover, practice) renderdatud `printimiseks/pedagoogika/m07/`, leiud puuduvad; eesti keel üle loetud (eraldi korrektuuriring, parandused tehtud).
+- **Piirangud:** keeletoimetaja ega Astra ei ole üle vaadanud; artiklite lehekülgi tasub lugemisel kontrollida; tunnid ped-043–045, 047–048 renderdamata.
+- **Järgmine ohutu samm:** omanik vaatab PR-i ja ühendab; seejärel „Kursuse tootmine” → `ped` → „Avalda tund” ped-043…ped-049.
+
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 3 „Eesti keele struktuur õpetaja vaates” (agent/ped-m03)
+
+- **Main:** `f409e77` (20.12.2026, sisaldab moodulit 1). **Haru:** `agent/ped-m03`, PR baasiga `main` (vt GitHub).
+- **Tehtud:** `ped/module03.js`, `ped/m03/ped015–ped021.js` (6 tundi: hääldus ja välted, käänamine ja astmevaheldus, pööramine, sihitis ja aspekt, lause ja ühildumine, kontrastiivne analüüs; eksam ped-021); `courseModules.ped.js` (+moodul 3). Mooduli number tuleb nüüd `MODULE.id`-st, mitte kohast loendis: `ped.test.js` (moodulid numbri järjekorras, kordusteta) ja `pedCurriculum.js` (`roadmapModuleNumber`) + `pedCurriculum.test.js` (`order` = tunni number), et moodul 3 saaks valmida enne moodulit 2.
+- **Allikad:** kirjandus kontrollitud veebist 20.12 (Crossref, ScienceDirect, EKI, kirjastuste kataloogid): nt Lehiste 1960, Meister & Meister 2011, Lippus jt 2013, Asu & Teras 2009, Viht & Habicht 2020 (26 + 12 muuttüüpi), Erelt & Metslang 2017, Metslang 2001/2017, Tamm 2012, Ehala 2006/2011, Lindström 2005, Külmoja jt 1998, Eslon & Metslang 2007.
+- **Kontroll:** pärast `origin/main` ühendamist `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2063 testi läbi, 13 vahele, 0 viga; eslint muudetud failidel 0 viga; `review.mjs ped-018 ped-021 --phases discover,practice` — leide pole, pildid (omaniku masinas) `printimiseks/pedagoogika/m03/`, vaadatud üle. Vea tärn on lehel `∗` (U+2217), sest tavaline `*` läheb markdowni kursiiviks ja kaob (moodulis 1 on sama oht, nt mõistete „*nägesin”).
+- **Piirangud:** sisu ei ole keeletoimetaja üle vaadanud; osa raamatute lehekülgi pole viidatud (ainult artiklitel). Töödeldavusteooria ennustused eesti keele kohta on esitatud hüpoteesina. Avaldamata.
+- **Konflikt:** kui moodul 2 ühendatakse enne, jäta `courseModules.ped.js`-s mõlemad read numbri järjekorras.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ped-015…021.
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 4 „Osaoskuste ja keelevahendite didaktika” (agent/ped-m04)
+
+- **Main:** `8a556e9` (20.12.2026, sisaldab mooduleid 1 ja 2) liidetud. **Haru:** `agent/ped-m04`, PR base `main`.
+- **Tehtud:** `admin/course/ped/module04.js` ja `ped/m04/ped022–ped028.js` (lugemine, kuulamine, kirjutamine, rääkimine, sõnavara, grammatika + eksam); `courseModules.ped.js` (+moodul 4). Iga tund: loeng 2500–3100 sõna, põhimõisted, skeem, kirjandus 17–25 reaalset allikat; harjutused 9 ülesannet, 56–61 punkti; praktika 2 nädalat. Eksam: juhtum, test 57 punkti (lävend 70 %), essee rubriigiga.
+- **Lepingu muudatus:** `ped.test.js` ja `curriculum/pedCurriculum.test.js` võtavad mooduli numbri id-st (moodulid võivad valmida vales järjekorras); `pedCurriculum.js` `roadmapModuleNumber` = number id-st (moodul 1 ei muutu).
+- **Kontroll (pärast `origin/main` `8a556e9` ühendamist):** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2101 testi läbi, 13 vahele, 0 viga; eslint `ped/`, `courseModules.ped.js`, `pedCurriculum*.js` 0 viga; `review.mjs ped-022 ped-028` (pildid `printimiseks/pedagoogika/m04/`, väljaspool repot) — paigutusvigu pole, v.a eksami essee 2. A4 leht on ainult jooned (nagu moodulis 1).
+- **Piirangud:** sisu ei ole keeletoimetaja ega teine metoodik üle vaadanud; allikad on reaalsed ja osa neist kontrolliti veebis (Nakanishi 2015, Kang & Han 2015, Vandergrift & Tafaghodtari 2010, EKI põhisõnavara ja sagedussõnastik, PRÕK lisa 2), ülejäänud kirjeid tasub lugemisel kontrollida. Keeleveana näide on märgitud `∗` (U+2217). Avaldamata.
+- **Lõpetamata:** moodulid 3, 5–10.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ped-022…ped-028.
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 2 (agent/ped-m02)
 
 - **Alus:** haru `agent/pedagoogika-kursus` (PR #1842, avatud), `main` viimati kontrollitud 20.12.2026. **Haru:** `agent/ped-m02`, PR haru `agent/pedagoogika-kursus` vastu.
