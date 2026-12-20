@@ -76,6 +76,8 @@ test('Rollimäng: teacher + 6 students play a full Maffia and a full Punker game
   // two students look at the game on a phone
   await pages[4].setViewportSize({ width: 390, height: 844 });
   await pages[5].setViewportSize({ width: 390, height: 844 });
+  // a phone's buzz (navigator.vibrate) is counted: the student's turn / a new world move (Punker „Dünaamika”)
+  for (const page of pages) await page.addInitScript(() => { window.__buzz = 0; Object.defineProperty(navigator, 'vibrate', { configurable: true, value: () => { window.__buzz += 1; return true; } }); });
   const problems = [...await guard(teacher)];
   for (const page of pages) problems.push(...await guard(page));
   const by = Object.fromEntries(PLAYERS.map((person, index) => [person.uid, { ...person, page: pages[index] }]));
@@ -263,6 +265,9 @@ test('Rollimäng: teacher + 6 students play a full Maffia and a full Punker game
   await shot(teacher, '20-punker-seadistus');
   await rm.getByRole('button', { name: /Jaga kaardid ja alusta/ }).click();
   await allOn('Ava kaart');
+  // game 1 is played by hand (every step a click): „⚡ Automaatne” off; game 2 below runs with it
+  await rm.getByRole('button', { name: /Automaatne · sees/ }).click();
+  await expect(rm.getByRole('button', { name: /Automaatne · väljas/ })).toBeVisible();
   const cards = (await db.doc(`liveGames/${roomId}/key/state`).get()).data().cards;
   for (const person of PLAYERS) {
     const other = PLAYERS.find((item) => item.uid !== person.uid).uid;
@@ -427,6 +432,164 @@ test('Rollimäng: teacher + 6 students play a full Maffia and a full Punker game
   await shot(teacher, '28-punker-saatus-opetaja');
   await shot(by[p1].page, '28-punker-saatus-opilane');
   await shot(by[p5].page, '28-punker-saatus-telefon');
+  await rm.getByRole('button', { name: 'Lõpeta mäng' }).click();
+  await confirm(teacher);
+  await Promise.all(pages.map((page) => expect(page.getByRole('region', { name: 'Rollimäng' })).toHaveCount(0)));
+
+  log('punker 2: absurdne');
+  // --- Punker 2: the absurd deck and the other world moves (Koputus + swap, Vale uudis, Ühine hääl, sabotage solved) ---
+  await teacher.getByRole('button', { name: 'Rollimäng' }).click();
+  await rm.getByRole('button', { name: /Punker/ }).first().click();
+  await rm.getByRole('group', { name: 'Kaardipakk' }).getByRole('button', { name: /Absurdne/ }).click();
+  await rm.getByRole('button', { name: /Jaga kaardid ja alusta/ }).click();
+  await allOn('Ava kaart');
+  const game2 = await publicDoc();
+  expect(game2.deck).toBe('absurdne');
+  const cards2 = (await db.doc(`liveGames/${roomId}/key/state`).get()).data().cards;
+  expect(Object.values(cards2).every((hand) => Object.values(hand).filter((id) => id.includes('-x-')).length === 6)).toBe(true);
+  const castVotes = async (list) => { for (const [uid, target] of list) await vote(uid, target); };
+  // the room's countdown (emulator, admin): end it in a moment, or give it 10 minutes (so a slow machine is not hurried)
+  const countdown = (ms) => db.doc(`liveGroupRooms/${roomId}`).update({ countdown: { running: true, remainingMs: ms, durationMs: ms, label: 'Rollimäng', by: 'e2e', updatedAt: adminSdk().firestore.FieldValue.serverTimestamp() } });
+  // (first the teacher's own timer of this step must be there — else it would come after ours and replace it)
+  const expire = async () => {
+    await expect.poll(async () => (await db.doc(`liveGroupRooms/${roomId}`).get()).data().countdown?.by || 'e2e').not.toBe('e2e');
+    await countdown(800);
+  };
+  const longTime = () => expect(async () => {
+    await countdown(600_000);
+    await expect(rm.locator('.rm-panel')).toContainText(/9:5\d|10:00/, { timeout: 3000 });
+  }).toPass({ timeout: 30_000 });
+  // game 2 runs with „⚡ Automaatne” on: the teacher does not click Kõne / Arutelu / Hääletus / Lõpeta hääletus
+  await rm.getByRole('button', { name: /Automaatne · väljas/ }).click();
+  await expect(rm.getByRole('button', { name: /Automaatne · sees/ })).toBeVisible();
+  await expect(rm.locator('.rm-panel')).toContainText(/voor 1\/3 · ~1\d min/);
+  // by hand in rounds 2–3: the speakers, „Arutelu” and „Hääletus” (the automatic close of the vote stays)
+  const toVote = async () => {
+    await allOn('Kõne');
+    for (let i = 0; i < 6; i += 1) await rm.getByRole('button', { name: 'Järgmine kõneleja' }).click();
+    await rm.getByRole('button', { name: /Arutelu/ }).click();
+    await allOn('Arutelu');
+    await rm.getByRole('button', { name: /Hääletus/ }).click();
+    await allOn('Hääletus');
+  };
+  log('punker 2 r1: automaatne');
+  // round 1, all automatic: everyone opens → „Kõne” starts by itself (3 s)
+  for (const uid of [p1, p2, p3, p4, p5, p6]) await openCard(uid);
+  await allOn('Kõne');
+  await shot(by[p2].page, '30-absurdne-kaardid-opilane');
+  const queue = (await publicDoc()).queue;
+  // the waiting players' hint: who speaks before them + a ready start from the profession
+  await expect(by[queue[1]].page.locator('.pk-prep')).toContainText('Valmistu: sina räägid järgmisena!');
+  await expect(by[queue[2]].page.locator('.pk-prep')).toContainText(`Valmistu: järgmisena räägib ${nameOf(queue[1])}, siis sina.`);
+  await expect(by[queue[2]].page.locator('.pk-prep')).toContainText('Valmis algus: „Ma olen');
+  await shot(by[queue[2]].page, '36-valmistu-opilane');
+  await shot(teacher, '36-automaatne-kone-opetaja');
+  await shot(pages[4], '36-kone-telefon-1');
+  await shot(pages[5], '36-kone-telefon-2');
+  // „+30 s” for the first speaker
+  const timeBefore = (await db.doc(`liveGroupRooms/${roomId}`).get()).data().countdown.remainingMs;
+  await rm.getByRole('button', { name: '+30 s' }).click();
+  await expect.poll(async () => (await db.doc(`liveGroupRooms/${roomId}`).get()).data().countdown.remainingMs).toBeGreaterThan(timeBefore + 20_000);
+  // every speaker's time ends → the next one (once); after the last → „Arutelu”; its end → „Hääletus”
+  for (let i = 1; i < 6; i += 1) {
+    await expire();
+    await expect.poll(async () => (await publicDoc()).speaker, { timeout: 20_000 }).toBe(i);
+    await expect(by[queue[i]].page.locator('.pk-task').first()).toContainText('Sinu kord');
+  }
+  expect(await by[queue[5]].page.evaluate(() => window.__buzz)).toBeGreaterThan(0);
+  await expire();
+  await allOn('Arutelu');
+  await expect.poll(async () => (await publicDoc()).speaker).toBe(5);
+  await shot(by[p4].page, '37-automaatne-arutelu-telefon');
+  await expire();
+  await allOn('Hääletus');
+  // everyone voted → the vote closes by itself (3 s)
+  await castVotes([[p2, p1], [p3, p1], [p4, p1], [p5, p1], [p6, p1], [p1, p2]]);
+  await expect(rm.locator('.pk-result')).toContainText(`${nameOf(p1)} jääb punkrist välja`, { timeout: 20_000 });
+  await expect(by[p1].page.locator('.pk-world')).toContainText('Välismaailm');
+  await rm.getByRole('button', { name: /Järgmine voor/ }).click();
+  await allOn('Ava kaart');
+  await longTime();
+
+  log('punker 2 r2: koputus');
+  // round 2: p1 knocks; the bunker lets him in (3 : 2) and sends p6 out instead
+  await worldPick(p1, 'Koputus');
+  await rm.locator('.pk-wpanel').getByRole('button', { name: '▶ Käivita' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('Laske mind sisse')));
+  await expect(by[p1].page.getByText('Sinu käik käib!')).toBeVisible();
+  await rm.getByRole('button', { name: /Hääletus: kas lasta sisse/ }).click();
+  for (const [uid, answer] of [[p2, 'Jah, laseme sisse'], [p3, 'Jah, laseme sisse'], [p4, 'Jah, laseme sisse'], [p5, 'Ei'], [p6, 'Ei']]) {
+    await by[uid].page.locator('.pk-task').getByRole('button', { name: answer, exact: true }).click();
+  }
+  await expect(rm.locator('.pk-wnow')).toContainText('jah 3 · ei 2');
+  await shot(by[p3].page, '31-koputus-haaletus-telefon');
+  await rm.locator('.pk-wnow').getByRole('button', { name: 'Lõpeta hääletus' }).click();
+  await expect.poll(async () => (await publicDoc()).alive.includes(p1)).toBe(true);
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('Kes läheb tema asemel välja')));
+  for (const uid of [p1, p2, p3, p4, p5]) await by[uid].page.locator('.pk-task').getByRole('button', { name: nameOf(p6), exact: true }).click();
+  await by[p6].page.locator('.pk-task').getByRole('button', { name: nameOf(p2), exact: true }).click();
+  await expect(rm.locator('.pk-wnow').getByRole('button', { name: new RegExp(`^${nameOf(p6)} · 5`) })).toBeVisible();
+  await shot(teacher, '31b-koputus-vahetus-opetaja');
+  await shot(pages[5], '31c-koputus-vahetus-telefon');
+  await rm.locator('.pk-wnow').getByRole('button', { name: new RegExp(`^${nameOf(p6)} ·`) }).click();
+  await expect.poll(async () => (await publicDoc()).alive.includes(p6)).toBe(false);
+  expect(Object.keys((await publicDoc()).opened[p6]).length).toBe(6);
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText(`${nameOf(p1)} tuli punkrisse tagasi`)));
+  // the one who came back sees his cards, the one swapped out his world buttons at once
+  await expect(by[p1].page.locator('.pk-mine')).toBeVisible();
+  await expect(by[p6].page.getByRole('group', { name: 'Välismaailma käik' })).toBeVisible();
+  await shot(by[p6].page, '32-vahetatud-valismaailm-telefon');
+  await rm.locator('.pk-wpanel').getByRole('button', { name: 'Sulge' }).click();
+  log('punker 2 r2: vale uudis');
+  await worldPick(p6, 'Vale uudis');
+  await rm.locator('.pk-wrow').filter({ hasText: 'Vale uudis' }).getByRole('button', { name: '▶ Käivita' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('Raadiouudis')));
+  for (const [uid, answer] of [[p1, 'Usume'], [p2, 'Ei usu'], [p3, 'Usume'], [p4, 'Usume'], [p5, 'Ei usu']]) await by[uid].page.getByRole('button', { name: answer, exact: true }).click();
+  await expect(rm.locator('.pk-wnow')).toContainText('usume 3 · ei usu 2');
+  await rm.getByRole('button', { name: '❗ See oli vale!' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('See oli vale')));
+  await shot(by[p4].page, '33-vale-uudis-telefon');
+  await rm.locator('.pk-wpanel').getByRole('button', { name: 'Sulge' }).click();
+  // p1 came back with every card open: he is done in „Ava kaart”
+  await expect(by[p1].page.getByText('Kõik sinu kaardid on avatud')).toBeVisible();
+  for (const uid of [p2, p3, p4, p5]) await openCard(uid);
+  await toVote();
+  await castVotes([[p1, p2], [p3, p2], [p4, p2], [p5, p2], [p2, p1]]);
+  await expect(rm.locator('.pk-result')).toContainText(nameOf(p2), { timeout: 20_000 });
+  await rm.getByRole('button', { name: /Järgmine voor/ }).click();
+  await allOn('Ava kaart');
+  await longTime();
+
+  log('punker 2 r3: ühine hääl, sabotaaž lahendatud');
+  // round 3: p2 „Ühine hääl”, p6 sabotage → solved; a draw with the joint vote → revote → p3 out → fate
+  await worldPick(p2, 'Ühine hääl');
+  await worldPick(p6, 'Saboteerimine', { item: 'Lasin rotid sisse' });
+  await rm.locator('.pk-wrow').filter({ hasText: 'Ühine hääl' }).getByRole('button', { name: '▶ Käivita' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('ühe ühise hääle')));
+  await rm.locator('.pk-wrow').filter({ hasText: 'Saboteerimine' }).getByRole('button', { name: '▶ Käivita' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('Lahendage probleem')));
+  await rm.getByRole('button', { name: '✅ Lahendatud' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-wm')).toContainText('Punker lahendas probleemi')));
+  await rm.locator('.pk-wpanel').getByRole('button', { name: 'Sulge' }).click();
+  for (const uid of [p3, p4, p5]) await openCard(uid);
+  await toVote();
+  await expect(by[p2].page.locator('.pk-task.is-pick')).toContainText('Ühine hääl');
+  await by[p6].page.locator('.pk-task.is-pick').getByRole('button', { name: nameOf(p4), exact: true }).click();
+  await castVotes([[p1, p3], [p5, p3], [p3, p4], [p4, p5]]);
+  await expect(rm.locator('.pk-wpanel')).toContainText(`Ühine hääl: ${nameOf(p4)}`);
+  await shot(by[p6].page, '34-uhine-haal-telefon');
+  await rm.getByRole('button', { name: 'Lõpeta hääletus' }).click();
+  await expect(rm.locator('.rm-panel')).toContainText('Uus hääletus · viik');
+  await expect(by[p1].page.locator('.pk-vote button')).toHaveCount(2);
+  // p6 used his move this round (the sabotage), though his joint vote replaced the pick in his actions doc
+  await expect(rm.locator('.pk-wrow').filter({ hasText: nameOf(p6) })).toContainText('käik tehtud');
+  await by[p2].page.locator('.pk-task.is-pick').getByRole('button', { name: nameOf(p3), exact: true }).click();
+  await castVotes([[p1, p3], [p4, p3], [p5, p3], [p3, p4]]);
+  await rm.getByRole('button', { name: 'Lõpeta hääletus' }).click();
+  await Promise.all(pages.map((page) => expect(page.locator('.pk-fate')).toContainText('Punkri saatus')));
+  expect((await publicDoc()).alive.sort()).toEqual([p1, p4, p5].sort());
+  await shot(teacher, '35-absurdne-saatus-opetaja');
+  await shot(by[p2].page, '35-absurdne-saatus-telefon');
   await rm.getByRole('button', { name: 'Lõpeta mäng' }).click();
   await confirm(teacher);
   expect(problems).toEqual([]);

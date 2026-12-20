@@ -343,3 +343,18 @@
 .pk-katki { margin-left: auto; padding: 0 5px; border-radius: 5px; background: #c62828; color: #fff; font-size: 10px; }
 .pk-mc.is-broken .pk-mc__v { text-decoration: line-through; color: #8b93a7; }
 .pk-mc.is-broken .pk-mc__st { color: #c62828; }
+
+/* Punker „Dünaamika” (2026-12-20): ⚡ Automaatne + „+30 s” in the teacher's panel, the waiting player's hint */
+.pk-auto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.pk-auto small { flex-basis: 100%; }
+.pk-autosw { border: 1px solid rgba(255,255,255,.25); background: transparent; color: #c9cdd8; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pk-autosw.is-on { background: #2347e6; border-color: #2347e6; color: #fff; }
+.pk-more { padding: 4px 10px; font-size: 12px; }
+.pk-prep { background: #eef2ff; color: #0b1020; }
+.pk-prep > span { color: #3a4256; }
+.pk-prep.is-soon { background: #2347e6; color: #fff; animation: pk-pulse 1.6s ease-in-out 2; }
+.pk-prep.is-soon > span, .pk-prep.is-soon .rm-ru { color: #e3e9ff; }
+.pk-world .pk-prep:not(.is-soon) { background: #2a2f3c; color: #fff; }
+.pk-world .pk-prep:not(.is-soon) > span { color: #c9cdd8; }
+@keyframes pk-pulse { 50% { box-shadow: 0 0 0 6px rgba(35,71,230,.25); } }
+@media (prefers-reduced-motion: reduce) { .pk-prep.is-soon { animation: none; } }

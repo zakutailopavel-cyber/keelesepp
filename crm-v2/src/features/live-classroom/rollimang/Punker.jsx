@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { askConfirm } from '../../../components/ui/ConfirmHost.jsx';
 import {
   BUNKERS, CARD_KINDS, DECKS, EVENTS, KIND_INFO, PUNKER_ID, SABOTAGES, SPEAK_PHRASES, TALK_PHRASES, VOTE_PHRASE, END_PHRASE, WORLDS, WORLD_MOVES,
@@ -6,9 +6,10 @@ import {
 } from './punkerData.js';
 import {
   PUNKER_STEPS, bonusUsed, breakableKinds, bunkerFate, bunkerOf, canReply, cardLine, countAnswers, eventOf, hiddenKinds, openableKinds,
-  openedThisRound, punkerError, punkerView, randomEvent, sabotageLeft, seatsFor, setOf, swapLeader, swapTally, wmCanStart, worldOf,
+  punkerError, punkerView, randomEvent, roundsFor, sabotageLeft, seatsFor, setOf, swapLeader, swapTally, wmCanStart, wmReplyId, worldOf,
 } from './punker.js';
-import { allowedTargets, isVote, speakMs, voteOpen } from './rollimang.js';
+import { allowedTargets, isVote, voteOpen } from './rollimang.js';
+import { OPEN_MS, TALK_MS, minutes, openDone, prepHint, punkerSpeakMs, roundLeftMs, wmHolds } from './punkerTempo.js';
 
 // „Punker” screens (owner mockup 2026-12-20, printimiseks/rollimang-makett/punker-makett.html): the teacher's screen is
 // dark „concrete”, the student's phone light, the outside world dark, „Punkri saatus” light. A student's screen only
@@ -18,6 +19,42 @@ const COLORS = ['#e53935', '#0e93b8', '#7c3aed', '#ea580c', '#16a34a', '#2347e6'
 function Avatar({ uid, players, names, out = false }) {
   const index = Math.max(0, players.indexOf(uid));
   return <span className="pk-av" style={{ background: out ? '#6b7280' : COLORS[index % COLORS.length] }} aria-hidden="true">{String(names[uid] || '?').charAt(0).toUpperCase()}</span>;
+}
+
+// the room's „Rollimäng” timer (ms left) or null
+const roomLeft = (timer) => (timer?.countdown?.label === 'Rollimäng' ? timer.remainingMs : null);
+/** „voor 2/3 · ~8 min” — the round and the time left in it with the default timers (punkerTempo.js) */
+const roundLabel = (game, timer) => `voor ${game.round}/${roundsFor(game.playerUids.length)}${['open', 'speak', 'talk', 'vote', 'revote'].includes(game.phase) && !game.result ? ` · ~${minutes(roundLeftMs(game, roomLeft(timer) || 0))} min` : ''}`;
+
+// a short buzz + beep on the phone: the student's turn to speak, or a new world move on the screen (owner 2026-12-20)
+let beeper = null;
+function nudge() {
+  try { globalThis.navigator?.vibrate?.([160, 80, 160]); } catch { /* no vibration */ }
+  try {
+    const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!Context) return;
+    beeper = beeper || new Context();
+    if (beeper.state === 'suspended') beeper.resume?.().catch?.(() => {});
+    const tone = beeper.createOscillator();
+    const gain = beeper.createGain();
+    const at = beeper.currentTime;
+    tone.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.12, at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.25);
+    tone.connect(gain).connect(beeper.destination);
+    tone.start(at);
+    tone.stop(at + 0.26);
+  } catch { /* no sound */ }
+}
+// nudges once for every new cue (not for the one already there when the screen opens)
+function useNudge(cue) {
+  const last = useRef(cue);
+  useEffect(() => {
+    if (!cue || cue === last.current) { last.current = cue || last.current; return; }
+    last.current = cue;
+    nudge();
+  }, [cue]);
 }
 
 const mmss = (ms) => { const seconds = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };
@@ -193,7 +230,9 @@ function WorldPanel({ rm, game, names }) {
     {outside.map((uid) => {
       const pick = picks[uid];
       const move = pick ? worldMoveOf(pick.kind) : null;
-      return <div key={uid} className="pk-wrow"><span><b>{names[uid]}</b> · {move ? `${move.icon} ${move.et}${pick.who ? ` → ${names[pick.who] || '…'}` : ''}${pick.item ? ` · ${sabotageOf(pick.item)?.et}` : ''}` : <i>valib …</i>}</span>
+      // his move of this round was started, but a later joint vote replaced the pick in his actions doc
+      const spent = !pick && game.wmUsed?.[uid] === game.round;
+      return <div key={uid} className="pk-wrow"><span><b>{names[uid]}</b> · {move ? `${move.icon} ${move.et}${pick.who ? ` → ${names[pick.who] || '…'}` : ''}${pick.item ? ` · ${sabotageOf(pick.item)?.et}` : ''}` : spent ? '✓ käik tehtud' : <i>valib …</i>}</span>
         {pick && !pick.used ? <button type="button" className="rm-btn is-white" disabled={busy || !canStart} onClick={() => actions.worldMove(pick)}>▶ Käivita</button> : pick?.used ? <span className="pk-tag is-g">käivitatud</span> : null}</div>;
     })}
     {!wmCanStart(game) && outside.length ? <p className="pk-small is-light">Käike saab käivitada „Ava kaart”, „Kõne” ja „Arutelu” ajal.</p> : null}
@@ -260,7 +299,7 @@ function PlayerCards({ game, players, names }) {
     const hidden = CARD_KINDS.filter((kind) => !game.opened[uid]?.[kind]);
     return <div key={uid} className={`pk-pl ${out ? 'is-out' : ''} ${speaking === uid ? 'is-speak' : ''}`}>
       <div className="pk-ph"><Avatar uid={uid} players={players} names={names} out={out} />{names[uid]}
-        {speaking === uid ? <span className="pk-tag is-g">räägib</span> : out ? <span className="pk-tag">välismaailm</span> : game.phase === 'open' && openedThisRound(game, uid) ? <span className="pk-tag is-g">✓</span> : null}</div>
+        {speaking === uid ? <span className="pk-tag is-g">räägib</span> : out ? <span className="pk-tag">välismaailm</span> : game.phase === 'open' && openDone(game, uid) ? <span className="pk-tag is-g">✓</span> : null}</div>
       <div className="pk-cards">
         {open.map((kind) => <div key={kind} className={`pk-c ${game.broken[uid]?.[kind] ? 'is-broken' : ''}`}><span className="pk-t">{KIND_INFO[kind].et}</span><span className="pk-cv">{cardOf(game.opened[uid][kind])?.et}</span>{game.broken[uid]?.[kind] ? <b className="pk-katki">katki</b> : null}</div>)}
         {hidden.map((kind) => <div key={kind} className="pk-c is-h">🔒 {KIND_INFO[kind].et.toLowerCase()}</div>)}
@@ -319,15 +358,33 @@ function Fate({ game, names, players, teacher = false, rm = null }) {
 
 // ---------------- teacher ----------------
 
+/** „⚡ Automaatne” and „+30 s” (the teacher's panel): what the game does by itself in this step. */
+function AutoBar({ rm, game, timer }) {
+  const { auto, actions, busy } = rm;
+  const running = roomLeft(timer) !== null;
+  let text = '';
+  if (wmHolds(game)) text = '⏸ Ootab, kuni välismaailma käik lõpeb.';
+  else if (game.phase === 'open') text = 'Kõne algab ise, kui kõik on avanud või aeg on täis.';
+  else if (game.phase === 'speak') text = 'Aeg täis → järgmine kõneleja; pärast viimast algab arutelu.';
+  else if (game.phase === 'talk') text = 'Aeg täis → hääletus.';
+  else if (voteOpen(game)) text = game.joint === game.round ? 'Ühine hääl: hääletus lõpeb, kui aeg on täis.' : 'Lõpeb ise, kui kõik on hääletanud (või aeg on täis).';
+  return <div className="pk-auto">
+    <button type="button" className={`pk-autosw ${auto ? 'is-on' : ''}`} aria-pressed={auto} onClick={() => actions.setAuto(!auto)}>⚡ Automaatne · {auto ? 'sees' : 'väljas'}</button>
+    {running ? <button type="button" className="rm-btn is-ghost pk-more" disabled={busy} onClick={actions.more}>+30 s</button> : null}
+    {auto && text ? <small className="pk-small is-light">{text}</small> : null}
+  </div>;
+}
+
 export function PunkerTeacher({ rm, players, names, timer }) {
   const { game, busy, actions } = rm;
   if (game.phase === 'end') return <div className="pk-end"><Fate game={game} names={names} players={players} teacher rm={rm} /></div>;
   const who = game.queue[game.speaker];
-  const left = timer?.countdown?.label === 'Rollimäng' ? timer.remainingMs : (who ? speakMs(game, who) : 0);
+  const left = roomLeft(timer) ?? (who ? punkerSpeakMs(game, who) : 0);
   const after = game.queue.slice(game.speaker + 1);
   const nextLiving = after.find((uid) => game.alive.includes(uid));
   const world = after.filter((uid) => !game.alive.includes(uid));
-  const waiting = game.alive.filter((uid) => !openedThisRound(game, uid));
+  const waiting = game.alive.filter((uid) => !openDone(game, uid));
+  const auto = <AutoBar rm={rm} game={game} timer={timer} />;
   const open = voteOpen(game);
   const goSpeak = async () => {
     if (waiting.length && !(await askConfirm(`Kõik pole kaarti avanud (${waiting.map((uid) => names[uid]).join(', ')}). Avan neile järgmise kaardi ise?`))) return;
@@ -335,21 +392,21 @@ export function PunkerTeacher({ rm, players, names, timer }) {
   };
   let panel = null;
   if (game.phase === 'open') {
-    panel = <><div className="rm-glass"><div className="pk-k">Ava kaart · voor {game.round}</div>
+    panel = <><div className="rm-glass"><div className="pk-k">Ava kaart · {roundLabel(game, timer)}</div>
       <div className="pk-timer">{game.alive.length - waiting.length}/{game.alive.length}</div>
-      <p className="pk-small is-light">{game.round === 1 ? 'Esimeses voorus avab igaüks oma ameti.' : 'Igaüks avab oma telefonis ühe kaardi.'}{waiting.length ? ` Ootan: ${waiting.map((uid) => names[uid]).join(', ')}` : ' Kõik on avanud.'}</p></div>
+      <p className="pk-small is-light">⏱ {mmss(roomLeft(timer) ?? OPEN_MS)} · {game.round === 1 ? 'Esimeses voorus avab igaüks oma ameti.' : 'Igaüks avab oma telefonis ühe kaardi.'}{waiting.length ? ` Ootan: ${waiting.map((uid) => names[uid]).join(', ')}` : ' Kõik on avanud.'}</p>{auto}</div>
       <EventPicker rm={rm} />
       <div className="rm-cta"><button type="button" className="rm-btn is-primary" disabled={busy} onClick={goSpeak}>🎤 Kõne</button></div></>;
   } else if (game.phase === 'speak') {
-    panel = <><div className="rm-glass"><div className="pk-k">Kõne · {who ? `${names[who]}${game.alive.includes(who) ? '' : ' (välismaailm)'}` : 'kõik on rääkinud'}</div>
+    panel = <><div className="rm-glass"><div className="pk-k">Kõne · {who ? `${names[who]}${game.alive.includes(who) ? '' : ' (välismaailm)'}` : 'kõik on rääkinud'} · {roundLabel(game, timer)}</div>
       <div className="pk-timer">{who ? mmss(left) : '—'}</div>
-      <p className="pk-small is-light">{who && !game.alive.includes(who) ? '📻 Raadiouudis 30 s + raske küsimus punkrile' : ''}{nextLiving ? `Järgmine: ${names[nextLiving]}` : ''}{world.length ? ` · siis Välismaailm (${world.map((uid) => names[uid]).join(', ')}, 30 s)` : ''}</p></div>
+      <p className="pk-small is-light">{who && !game.alive.includes(who) ? '📻 Raadiouudis 30 s + raske küsimus punkrile' : ''}{nextLiving ? `Järgmine: ${names[nextLiving]}` : ''}{world.length ? ` · siis Välismaailm (${world.map((uid) => names[uid]).join(', ')}, 30 s)` : ''}</p>{auto}</div>
       <Notes rm={rm} /><EventPicker rm={rm} />
       <div className="rm-cta"><button type="button" className="rm-btn is-primary" disabled={busy} onClick={actions.talk}>💬 Arutelu</button>
         <button type="button" className="rm-btn is-ghost" disabled={busy || !who} onClick={actions.next}>Järgmine kõneleja</button></div></>;
   } else if (game.phase === 'talk') {
-    panel = <><div className="rm-glass"><div className="pk-k">Arutelu · 3 min</div><div className="pk-timer">{timer?.countdown?.label === 'Rollimäng' ? mmss(timer.remainingMs) : '3:00'}</div>
-      <p className="pk-small is-light">Kes on punkris kasulik ja kes mitte? {TALK_PHRASES.join(' · ')}</p></div>
+    panel = <><div className="rm-glass"><div className="pk-k">Arutelu · {roundLabel(game, timer)}</div><div className="pk-timer">{mmss(roomLeft(timer) ?? TALK_MS)}</div>
+      <p className="pk-small is-light">Kes on punkris kasulik ja kes mitte? {TALK_PHRASES.join(' · ')}</p>{auto}</div>
       <Notes rm={rm} /><EventPicker rm={rm} />
       <div className="rm-cta"><button type="button" className="rm-btn is-primary" disabled={busy} onClick={actions.punkerVote}>🗳 Hääletus</button></div></>;
   } else if (isVote(game.phase)) {
@@ -357,8 +414,8 @@ export function PunkerTeacher({ rm, players, names, timer }) {
     const out = game.result?.outUid;
     panel = <><div className="rm-glass"><div className="pk-k">{game.phase === 'revote' ? 'Uus hääletus · viik' : 'Hääletus · salajane'}</div>
       <div className="pk-timer">{open ? Object.keys(rm.votes).length : game.voted}/{game.alive.length + (game.result?.outUid ? 1 : 0)}</div>
-      <p className="pk-small is-light">Keda punkrisse EI võeta? {game.candidates.length ? `Valik: ${game.candidates.map((uid) => names[uid]).join(', ')}` : ''}</p>
-      {reasons.length ? <div className="pk-reasons">{reasons.map((item) => <p key={item.uid}><b>{names[item.uid]}:</b> {item.text}</p>)}</div> : null}</div>
+      <p className="pk-small is-light">Keda punkrisse EI võeta? {game.candidates.length ? `Valik: ${game.candidates.map((uid) => names[uid]).join(', ')}` : ''}{open && roomLeft(timer) !== null ? ` · ⏱ ${mmss(roomLeft(timer))}` : ''}</p>
+      {reasons.length ? <div className="pk-reasons">{reasons.map((item) => <p key={item.uid}><b>{names[item.uid]}:</b> {item.text}</p>)}</div> : null}{open ? auto : null}</div>
       {game.result ? <div className="pk-result" role="status">{out ? `${names[out]} jääb punkrist välja → Välismaailm` : 'Viik — keegi ei lahku'}</div> : null}
       <Notes rm={rm} />
       <div className="rm-cta">{open ? <button type="button" className="rm-btn is-primary" disabled={busy} onClick={actions.closeVote}>Lõpeta hääletus</button>
@@ -397,6 +454,11 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
   const view = punkerView(game, me);
   const [pick, setPick] = useState('');
   const [why, setWhy] = useState('');
+  const wm = game.wm && game.wm.round === game.round ? game.wm : null;
+  const myTurn = game.phase === 'speak' && game.queue[game.speaker] === me;
+  useNudge(myTurn ? `speak:${game.game}:${game.round}:${game.speaker}` : wm ? `wm:${wmReplyId(wm)}` : '');
+  const prep = prepHint(game, me, names);
+  const prepBox = prep ? <div className={`pk-task pk-prep ${prep.soon ? 'is-soon' : ''}`} role="status"><b>⏳ {prep.line}</b><span>Valmis algus: {prep.ready}</span><span className="rm-ru">{prep.ru}</span></div> : null;
   if (view === 'watch') return <div className="rm-solo"><h2 className="rm-h">Mäng käib</h2><p className="rm-muted">Sa ei ole selles mängus. Kuula ja märgi üles head laused.</p></div>;
   if (view === 'end') {
     const out = !game.alive.includes(me);
@@ -406,7 +468,7 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
       <Fate game={game} names={names} players={players} />
     </div>;
   }
-  const status = <div className="pk-small">Punker · voor {game.round} · {view === 'world' ? 'sina oled' : game.phase === 'speak' && game.queue[game.speaker] === me ? <b>sinu kord</b> : isVote(game.phase) ? 'hääletus' : PUNKER_STEPS.find((step) => step.id === game.phase)?.label.toLowerCase()}</div>;
+  const status = <div className="pk-small">Punker · {roundLabel(game, timer)} · {view === 'world' ? 'sina oled' : game.phase === 'speak' && game.queue[game.speaker] === me ? <b>sinu kord</b> : isVote(game.phase) ? 'hääletus' : PUNKER_STEPS.find((step) => step.id === game.phase)?.label.toLowerCase()}</div>;
   if (view === 'world') {
     const world = worldOf(game.world);
     const speaking = game.phase === 'speak' && game.queue[game.speaker] === me;
@@ -417,14 +479,16 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
       <WorldMoveBanner game={game} names={names} />
       <WorldMoveMine rm={rm} game={game} me={me} names={names} />
       <WorldPicker rm={rm} game={game} me={me} names={names} />
-      {speaking ? <div className="pk-turn">🎙 Sinu kord · {mmss(timer?.countdown?.label === 'Rollimäng' ? timer.remainingMs : 30_000)}</div> : null}
+      {prepBox}
+      {speaking ? <div className="pk-turn">🎙 Sinu kord · {mmss(roomLeft(timer) ?? punkerSpeakMs(game, me))}</div> : null}
       <div className="pk-task is-dim"><b>📻 Raadiouudis (30 s)</b><span>Räägi, mis väljas toimub. Kasuta kaudset kõneviisi: {world.radio}</span><span className="rm-ru">Расскажи, что происходит снаружи, в косвенном наклонении: «…olevat…».</span></div>
       <div className="pk-task is-dim"><b>❓ Raske küsimus punkrile</b><span>„Mida te teeksite, kui …?” — punker peab vastama. Näiteks: {world.question}</span><span className="rm-ru">Задай бункеру трудный вопрос — бункер должен ответить.</span></div>
       <div className="pk-task is-dim"><b>🗳 Lõpus</b><span>Välismaailm hääletab: kas punkri valik oli õige?</span></div>
     </div>;
   }
   const speaking = game.phase === 'speak' && game.queue[game.speaker] === me;
-  const done = openedThisRound(game, me);
+  const done = openDone(game, me);
+  const allOpen = hiddenKinds(game, me).length === 0;
   const canBonus = ['speak', 'talk'].includes(game.phase) && !bonusUsed(game, me) && hiddenKinds(game, me).length > 0;
   const choosable = game.phase === 'open' && !done ? openableKinds(game, me) : canBonus ? hiddenKinds(game, me) : [];
   const targets = allowedTargets({ uid: me, alive: game.alive, phase: game.phase, candidates: game.candidates });
@@ -448,13 +512,15 @@ export function PunkerStudent({ rm, user, players, names, timer }) {
     <EventBanner game={game} />
     <WorldMoveBanner game={game} names={names} />
     <WorldMoveMine rm={rm} game={game} me={me} names={names} />
+    {speaking ? <div className="pk-turn" role="status">🎙 Sinu kord · {mmss(roomLeft(timer) ?? punkerSpeakMs(game, me))}</div> : null}
+    {prepBox}
     <h3 className="pk-h3">Minu kaardid</h3>
-    {game.phase === 'open' ? <p className="pk-small">{done ? '✓ Kaart on avatud. Oota kõnet.' : game.round === 1 ? 'Esimeses voorus avad oma ameti. Puuduta kaarti ja vajuta „Ava kaart”.' : 'Vali üks kaart, mille avad kõigile.'}<span className="rm-ru">{done ? 'Карта открыта. Жди речи.' : 'Выбери одну карту, которую откроешь всем.'}</span></p> : null}
+    {game.phase === 'open' ? <p className="pk-small">{allOpen ? '✓ Kõik sinu kaardid on avatud. Oota kõnet.' : done ? '✓ Kaart on avatud. Oota kõnet.' : game.round === 1 ? 'Esimeses voorus avad oma ameti. Puuduta kaarti ja vajuta „Ava kaart”.' : 'Vali üks kaart, mille avad kõigile.'}<span className="rm-ru">{done ? 'Карта открыта. Жди речи.' : 'Выбери одну карту, которую откроешь всем.'}</span></p> : null}
     <MyCards rm={rm} game={game} me={me} pick={pick} onPick={choosable.length ? setPick : null} choosable={choosable} />
     {choosable.includes(pick) ? <button type="button" className="rm-btn is-primary" disabled={busy} onClick={async () => { if (await actions.open(pick)) setPick(''); }}>{game.phase === 'open' ? `🃏 Ava kaart: ${KIND_INFO[pick].et}` : `+ Boonus: ava ${KIND_INFO[pick].et.toLowerCase()}`}</button> : null}
     {game.phase === 'speak' || game.phase === 'talk' ? <div className="pk-task">
       <b>{game.phase === 'speak' ? '🎤 1 minut: miks peab sind punkrisse võtma?' : '💬 Arutelu: kes on punkris kasulik?'}</b>
-      <span>{game.phase === 'speak' ? (speaking ? `Sinu kord · ${mmss(timer?.countdown?.label === 'Rollimäng' ? timer.remainingMs : 60_000)}. ` : `Räägib ${names[game.queue[game.speaker]] || '…'}. `) : ''}Kasuta avatud kaarte.{canBonus ? ' Kui tahad, ava veel üks (+ boonus).' : ''}</span>
+      <span>{game.phase === 'speak' ? (speaking ? `Sinu kord · ${mmss(roomLeft(timer) ?? punkerSpeakMs(game, me))}. ` : `Räägib ${names[game.queue[game.speaker]] || '…'}. `) : ''}Kasuta avatud kaarte.{canBonus ? ' Kui tahad, ava veel üks (+ boonus).' : ''}</span>
       <div className="pk-phr">{(game.phase === 'speak' ? SPEAK_PHRASES : TALK_PHRASES).map((text) => <span key={text}>{text}</span>)}</div></div> : null}
     {game.phase === 'speak' || game.phase === 'talk' ? <p className="pk-small">{game.phase === 'speak' ? 'Почему тебя надо взять в бункер? Опирайся на открытые карты.' : 'Кто полезен в бункере, а кто нет? Спорь вежливо.'}</p> : null}
     {game.phase === 'talk' ? <OthersOpen game={game} me={me} names={names} players={players} /> : null}

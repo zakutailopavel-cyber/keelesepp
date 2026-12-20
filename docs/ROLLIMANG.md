@@ -132,6 +132,49 @@ Omaniku soov 20.12.2026: väljas olijad (Välismaailm) mängivad aktiivselt ja u
 - **Labor:** `rollimang-lab.html?view=pwpick|pwsab|pwknock` (õpetaja), `pwphone|pwacc|pwbribe` (telefon), 6 mängijat;
   pildid `printimiseks/rollimang-makett/build-punker2/` (väljaspool repot).
 
+## Dünaamika (Punker, 20.12.2026)
+
+Omanik 20.12.2026: „mäng peab olema dünaamiline”. Eesmärk: voor ≤ 10–12 min, õpetajal võimalikult vähe klikke, igal
+mängijal on alati midagi teha. Kood: `rollimang/punkerTempo.js` (puhtad funktsioonid + testid `punkerTempo.test.js`),
+mootor `useRollimang.js`, ekraanid `Punker.jsx`, stiil `rollimang.css` (`.pk-auto`, `.pk-prep`). Uusi ekraane ega
+andmevälju pole; `firestore.rules` ja `functions/` ei muutunud (taimer on sama ruumi `countdown`, silt `Rollimäng`).
+
+**Taimerid (vaikimisi, `punkerTempo.js`):** Ava kaart 60 s · kõne 1. voorus 60 s, alates 2. voorust 45 s · välismaailm
+30 s · Arutelu 3 min · Hääletus 60 s · uus hääletus 45 s · „+30 s”.
+
+**⚡ Automaatne (vaikimisi sees, õpetaja paneelis; valik jääb brauserisse `localStorage` `rollimang-punker-auto`):**
+
+| Samm | Läheb edasi ise, kui … |
+|---|---|
+| Ava kaart → Kõne | kõik kandidaadid on avanud (3 s paus) või 60 s on täis (puuduja kaardi avab „Kõne” ise). Kandidaat, kelle kõik kaardid on juba avatud (nt „Koputus” tõi ta tagasi), on valmis. |
+| Kõneleja → järgmine | tema aeg on täis; pärast viimast algab kohe Arutelu. |
+| Arutelu → Hääletus | 3 min on täis. |
+| Hääletus → tulemus | kõik on hääletanud (3 s paus, häält saab muuta) või aeg on täis ja vähemalt üks hääl on antud. „Ühise hääle” voorus ainult aja lõpus (välismaailm lepib kokku). |
+| Tulemus → järgmine voor | **ei** — õpetaja vajutab „🃏 Järgmine voor” (hetk arutamiseks). |
+
+Välismaailma käik peatab automaatika: käigu taimer asendab faasi taimerit, faasi järelejäänud aeg (≥ 15 s) tuleb tagasi,
+kui käik lõpeb või suletakse. Kuulujutt ja Altkäemaks sulguvad ise oma 30 s lõpus, Koputuse 1 min kõne lõpus algab
+hääletus „kas lasta sisse?”; Saboteerimise, vahetuse ja Vale uudise otsustab õpetaja. Iga taimeri lõppu kasutatakse ainult
+üks kord (`updatedAt`), käsitsi klikk kasutab selle samuti ära — vana taimeri hiline hetktõmmis ei vii mängu kaks sammu edasi.
+
+**Telefonil:** lühike vibratsioon + piiks (`navigator.vibrate`, WebAudio), kui on sinu kord rääkida või ekraanile tuleb uus
+välismaailma käik / selle uus samm. Ootaval kandidaadil „⏳ Valmistu: järgmisena räägib X, siis sina” (või „sina räägid
+järgmisena” / „Sinu kord tuleb N kõneleja pärast”) + valmis algus „„Ma olen <amet>. Kuna ma oskan …, siis …””;
+välismaailmal raadiouudise algus. Olekureas ja õpetaja paneelis „voor 2/3 · ~8 min” (vooru järelejäänud aeg
+vaikimisi taimeritega, `roundLeftMs`).
+
+**Arvutus 6 mängijale (3 kohta, 3 vooru):**
+
+| | Enne (PR #1860) | Pärast |
+|---|---|---|
+| Õpetaja klikid voorus (ilma käikudeta) | 11–12: Kõne (+ kinnitus), 6 × Järgmine kõneleja, Arutelu, Hääletus, Lõpeta hääletus, Järgmine voor | 1: Järgmine voor (+ soovi korral „+30 s”) |
+| 1. voor | ≈ 12–13 min: Ava kaart ilma piirita (1–2 min), kõned 6 × 1 min, Arutelu 3, hääletus ilma piirita (1–2 min), + õpetaja viivitus igal üleminekul | ≤ 11 min: 1 + 6 + 3 + 1 |
+| 2. voor (5 + 1 väljas) | ≈ 13–14 min koos käikudega | ≈ 9¼ min + käigud (~1½) ≈ 10¾ |
+| 3. voor (4 + 2 väljas) | ≈ 13–14 min | ≈ 9 min + käigud ≈ 10½ |
+| Ootamine ilma tegevuseta | kuulajad kõnede ajal (5 inimest × 5–6 min), avanud ootavad aeglaseimat, kõik ootavad hääletuse sulgemist | kuulajal järjekord + valmis lause, oma kord piiksuga; Ava kaart ≤ 60 s; hääletus sulgub ise |
+
+Lülita välja: „⚡ Automaatne · sees” → „väljas” (siis kõik nagu enne: iga samm klikiga).
+
 ## Piirangud
 
 - Õpetaja klient on mootor: komissari vastus, maffia ühised valikud ja avalikud hääled tekivad, kui õpetaja ekraan on
@@ -141,6 +184,9 @@ Omaniku soov 20.12.2026: väljas olijad (Välismaailm) mängivad aktiivselt ja u
 - Välismaailma käigud: valik, ühine hääl ja `reply` on samas `actions/{uid}` dokis. Kui õpetaja ekraan pole lahti, võib
   hilisem käik (nt hääl ilma merge'ita) varasema vastuse üle kirjutada enne, kui õpetaja klient selle avalikku dokki
   kopeeris. Õpetaja ekraan peab olema avatud (nagu kogu mootoril).
+- Dünaamika: automaatika jookseb õpetaja kliendis — kui õpetaja ekraan on kinni või taust-vahelehel aeglane, ei lähe
+  mäng ise edasi. Kahe avatud õpetaja-vahelehe korral teevad mõlemad sama sammu (kirjutavad sama väärtuse). Piiks võib
+  telefonis vaikida, kuni õpilane pole lehel midagi puudutanud (brauseri heli reegel); vibratsiooni iPhone ei toeta.
 - Punker: avamise käik ja boonus kasutavad sama `actions/{uid}` dokki — kui õpetaja ekraan pole lahti, võib boonus
   avamise üle kirjutada (siis avab „Kõne” kaardi ise). Grupiruumis on kuni 8 õpilast (Punker 3–12 mudelis).
 
