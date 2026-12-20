@@ -9,7 +9,7 @@ const { promisify } = require('node:util');
 const admin = require('firebase-admin');
 const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
 const { applyCorrections } = require('./accuracy');
-const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes } = require('./lib');
+const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes, parseWhisperJson, isEnglishNoise } = require('./lib');
 const { transcribeChunks } = require('./asrPipeline');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
@@ -23,6 +23,7 @@ const { asrGate } = require('./asrGate');
 const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
+const { createLiveWorker, mergeLines, LINES_FILE } = require('./liveTranscript');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -181,7 +182,7 @@ async function transcribeSegment(seg, lessonLang, dir, { rec = null, notes = nul
 let current = { state: 'idle', recordingId: '' };
 async function beat() {
   try {
-    await db.collection('transcriberStatus').doc(workerId(HOST)).set(heartbeat({ host: HOST, startedAt: STARTED_AT, hours: WORK_HOURS ? `${String(WORK_HOURS.from).padStart(2, '0')}-${String(WORK_HOURS.to).padStart(2, '0')}` : '', windowOpen: inHoursWindow(new Date(), WORK_HOURS), ...current }));
+    await db.collection('transcriberStatus').doc(workerId(HOST)).set(heartbeat({ host: HOST, startedAt: STARTED_AT, hours: WORK_HOURS ? `${String(WORK_HOURS.from).padStart(2, '0')}-${String(WORK_HOURS.to).padStart(2, '0')}` : '', windowOpen: inHoursWindow(new Date(), WORK_HOURS), live: liveBeat(), ...current }));
   } catch (err) { log('heartbeat error', err.message); }
 }
 
@@ -387,6 +388,100 @@ async function liveWork() {
       fs.rmSync(dir, { recursive: true, force: true });
       current = { state: 'idle', recordingId: '' };
     }
+  }
+}
+
+// ── „Õpilane räägib · otse” (liveTranscript.js, owner 2026-12-20) ──
+// Runs at any hour, beside the night window: the teacher's browser uploads the learner's track in short files
+// (lessonRecordings/{id}/live-*.webm) while a lesson is recorded; each becomes a line with the learner's errors in
+// lessonRecordings/{id}/live-lines.json within seconds (Storage: no Firestore rule, the learner cannot read it). Late files (> LIVE_MAX_LAG_SECONDS) are skipped, at most
+// LIVE_MAX_LESSONS lessons at once. LIVE_TRANSCRIPT=off switches it off (the heartbeat then says live: false and the
+// browsers stop cutting files).
+const LIVE_TRANSCRIPT = env('LIVE_TRANSCRIPT', 'on') !== 'off';
+// beam 5 measured as fast as 1 on 5-s files (≈1 s whisper on the M5 Pro, 2026-12-20) and reads better
+const LIVE_BEAM = env('LIVE_BEAM', '5');
+let liveLessons = new Map();
+let liveStats = { lessons: 0, lastLagMs: 0 };
+const liveBeat = () => ({ on: LIVE_TRANSCRIPT, lessons: liveStats.lessons || 0, lagMs: Math.round(liveStats.lastLagMs || 0) });
+let liveGec = { at: 0, ok: false };
+let liveForms;
+async function liveKnown() {
+  if (liveForms === undefined) liveForms = (await loadDidactics().catch(() => null))?.forms || null;
+  return liveForms ? (w) => Boolean(wordLevel(w, liveForms)) : null;
+}
+const liveLineLists = new Map(); // recordingId → its lines (the live-lines.json content)
+async function deleteLiveFiles(recordingId) {
+  // the short audio files only; live-lines.json stays with the lesson's audio (deleted with it after 60 days)
+  const [all] = await bucket.getFiles({ prefix: `lessonRecordings/${recordingId}/live-` });
+  const files = all.filter((f) => !f.name.endsWith(LINES_FILE));
+  for (const f of files) await f.delete().catch(() => {});
+  if (files.length) log('live files removed', recordingId, files.length);
+}
+const liveWorker = createLiveWorker({
+  log,
+  listLessons: async () => [...liveLessons.values()],
+  listFiles: async (recordingId) => {
+    const [files] = await bucket.getFiles({ prefix: `lessonRecordings/${recordingId}/live-`, autoPaginate: false, maxResults: 100 });
+    return files.map((f) => ({ name: path.basename(f.name), createdMs: Date.parse(f.metadata?.timeCreated || '') || Date.now() }));
+  },
+  transcribe: async (item) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-live-chunk-'));
+    try {
+      const wav = await toWav(`lessonRecordings/${item.recordingId}/${item.name}`, dir);
+      const out = path.join(dir, 'out');
+      const vad = fs.existsSync(VAD_MODEL) ? ['--vad', '-vm', VAD_MODEL] : [];
+      await run(WHISPER, ['-m', modelFor('et'), '-l', 'et', '-t', THREADS, '-f', wav, '-ojf', '-of', out, '-np', '-mc', '0', '-sns', '-bs', LIVE_BEAM, '-bo', LIVE_BEAM, ...vad], { maxBuffer: 16 * 1024 * 1024, timeout: 60 * 1000 });
+      const json = JSON.parse(fs.readFileSync(`${out}.json`, 'utf8'));
+      return parseWhisperJson(json, { speaker: 'student', offsetMs: item.startMs }).filter((l) => !isEnglishNoise(l.text, 'et'));
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  },
+  gec: async (sentence) => {
+    if (Date.now() - liveGec.at > 5 * 60 * 1000) liveGec = { at: Date.now(), ok: env('ANALYSIS', 'on') !== 'off' && (await ollamaModels()).includes(GEC_MODEL) };
+    if (!liveGec.ok) return '';
+    return ollama({ model: GEC_MODEL, prompt: GEC_PROMPT(sentence), raw: true, keep_alive: '15m', options: { temperature: 0, num_predict: 200, stop: ['\n', '###'] } }, 15 * 1000);
+  },
+  // all lines of a lesson in one Storage file the recording's teacher reads (storage.rules, lessonRecordings/{id}/*)
+  writeLine: async (recordingId, seq, data) => {
+    const file = bucket.file(`lessonRecordings/${recordingId}/${LINES_FILE}`);
+    if (!liveLineLists.has(recordingId)) {
+      // the Mac restarted mid-lesson: carry on with the lines already there
+      const [buf] = await file.download().catch(() => [null]);
+      let old = [];
+      try { old = buf ? JSON.parse(buf.toString('utf8')).lines || [] : []; } catch { old = []; }
+      liveLineLists.set(recordingId, old);
+    }
+    const lines = mergeLines(liveLineLists.get(recordingId), data);
+    liveLineLists.set(recordingId, lines);
+    await file.save(JSON.stringify({ v: 1, updatedAt: new Date().toISOString(), lines }), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store' } });
+  },
+  deleteFile: async (recordingId, name) => { await bucket.file(`lessonRecordings/${recordingId}/${name}`).delete({ ignoreNotFound: true }); },
+});
+function watchLiveLessons() {
+  db.collection('lessonRecordings').where('status', '==', 'recording').onSnapshot((snap) => {
+    const next = new Map();
+    for (const d of snap.docs) {
+      const r = d.data();
+      if (r.mode === 'classroom') continue;
+      next.set(d.id, { id: d.id, teacherUid: r.teacherUid || '', language: r.language || 'et', startedAt: r.startedAt || '' });
+    }
+    // a lesson that stopped recording: its unworked short files are not needed (the 5-minute files are the archive)
+    for (const id of liveLessons.keys()) if (!next.has(id)) { liveLineLists.delete(id); deleteLiveFiles(id).catch((err) => log('live cleanup error', id, err.message)); }
+    liveLessons = next;
+  }, (err) => { log('live watch error', err.message); setTimeout(watchLiveLessons, 60 * 1000); });
+}
+async function liveLoop() {
+  watchLiveLessons();
+  for (;;) {
+    let busy = false;
+    if (liveLessons.size) {
+      try {
+        const r = await liveWorker.step();
+        liveStats = r;
+        busy = r.busy;
+      } catch (err) { log('live loop error', err.message); }
+      progress();
+    } else liveStats = { lessons: 0, lastLagMs: 0 };
+    await new Promise((r) => setTimeout(r, busy ? 500 : liveLessons.size ? 1000 : 3000));
   }
 }
 
@@ -802,6 +897,8 @@ async function main() {
   await beat();
   setInterval(beat, 60 * 1000).unref?.();
   setInterval(watchdog, 60 * 1000).unref?.();
+  // the live text runs beside everything else, at any hour (its whisper runs are short)
+  if (LIVE_TRANSCRIPT) liveLoop().catch((err) => log('live loop stopped', err.message));
   let lastTick = 0;
   let windowOpen = null;
   for (;;) {

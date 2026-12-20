@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import LiveRoom from './LiveRoom.jsx';
 import { sampleDocument } from '../worksheet-studio/engine/sample.js';
 import { beforeAll as preloadBeforeAll } from 'vitest';
@@ -99,5 +99,23 @@ describe('the worksheet tabs in the live lesson', () => {
     expect(stage.contains(bar)).toBe(false);
     expect(bar.compareDocumentPosition(stage) & globalThis.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Tööleht: Täna' })).toHaveTextContent(/^Täna$/);
+  });
+});
+
+describe('„Õpilane räägib · otse” in the teacher side panel', () => {
+  // the side panel is for desktop / tablet widths
+  const realMatchMedia = globalThis.matchMedia;
+  beforeEach(() => { globalThis.matchMedia = (query) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }); });
+  afterEach(() => { globalThis.matchMedia = realMatchMedia; });
+  it('is on top of the teacher panel in an Estonian lesson and never in the learner\'s room', async () => {
+    renderRoom('teacher', services());
+    const card = await screen.findByRole('region', { name: 'Õpilane räägib · otse', hidden: true });
+    // the card has no consent (student card recordingConsent false): it says so instead of listening
+    expect(within(card).getByRole('status', { hidden: true }).textContent).toContain('nõusolekut pole');
+  });
+  it('is not rendered for the learner', async () => {
+    renderRoom('student', services());
+    await screen.findByRole('tablist', { name: 'Tahvli lehed' });
+    expect(screen.queryByRole('region', { name: 'Õpilane räägib · otse', hidden: true })).toBe(null);
   });
 });
