@@ -1,7 +1,7 @@
-## 2026-12-21 — „Kõnevigade märgistus” (/margistus): inimese märgised ASR/GEC kuldvalimiks (agent/speech-labels)
+## 2026-12-21 — „Kõnevigade märgistus” (/margistus): inimese märgised ASR/GEC kuldvalimiks (agent/speech-labels, PR #1880)
 
 - **Main:** `899101e` (21.12.2026). **Haru:** `agent/speech-labels` **#1877 haru `agent/rules-compact` peal** (reeglite ruum);
-  draft-PR `main` vastu; ühendamata, deploy'ta. **Sõltuvus:** #1877 enne (või koos) — muidu ei mahu reegel 256 000 B sisse.
+  draft-PR #1880 (alus `agent/rules-compact`); ühendamata, deploy'ta. **Sõltuvus:** #1877 enne (või koos) — muidu ei mahu reegel 256 000 B sisse.
 - **Eesmärk:** Astra ülevaade 21.12: „täpsus tuleb inimese märgistusest” — 200–500 märgist, et eristada õpilase vigu ASR-i
   valesti kuulmisest ja kalibreerida #1871 (xls-r „heli kontroll”).
 - **Tehtud:** leht `/margistus` (admin: kooli 40 uusimat salvestust; õpetaja: oma tunnid): järjekord analüüsi vigadest
