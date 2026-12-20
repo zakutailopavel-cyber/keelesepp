@@ -30,7 +30,7 @@
   muuda alati mõlemat keeleversiooni. Kontroll: 0 katkist linki/ankrut (32), hreflang vastastikune, 0 konsooli viga 1366/390 px,
   ekraanipildid `printimiseks/site-seo/new-*.png`. Detailid: AUDIT § 6a.
 - **Lõpetamata:** ettepanekud PROPOSALS 6–10 (tasemelehed, RU matemaatika/inglise, lasteleht, artiklid, uudised), CRM noindex,
-  piltide 800 px variandid, kalkulaatori hind taseme järgi (praegu kõik 25 €).
+  piltide 800 px variandid. Kalkulaator (ET+RU) arvestab nüüd hinna taseme lõigu järgi: 0→A2 25 €, A2→B1/B1→B2 30 €, B2→C1 35 € (AUDIT § 6a).
 - **Järgmine samm:** omanik vaatab PR-i ja AUDIT § 6, kinnitab Search Console'i; pärast ühendamist avaldada Vercel CLI-ga.
 ## 2026-12-20 — Kursuse koostaja: „Uus kursus” veebis (agent/course-builder)
 

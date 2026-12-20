@@ -127,8 +127,11 @@ Top 5 (**ehitatud, vt § 6a**): (1) RU kursuste leht, (2) tasemeeksami leht ET+R
 - Kontroll lokaalselt (node-server `vercel.json` rewrite'idega): 21 lehte, 32 linki/ankrut — 0 katkist, hreflang paarid
   vastastikused; Playwright 1366 px ja 390 px: 0 konsooli viga, 0 horisontaalset ülevoolu (RU eratundide H1 lühendatud, sest
   `h1 em` on `nowrap`); kõik JSON-LD parsivad. Ekraanipildid `printimiseks/site-seo/new-*.png`.
-- Teadaolev: kursuste kalkulaator (ET ja RU) arvestab kõiki tunde 25 €-ga, kuigi alates 1.01.2027 B1–B2 = 30 €, C1 = 35 € —
-  vana loogika, jäeti muutmata (vajab omaniku otsust, kas arvestada taseme hinnaga).
+- Kalkulaator (`kursused.html`, `ru/kursused.html`; teistel lehtedel seda pole) arvestab nüüd tunni hinna taseme lõigu järgi
+  (omaniku 2027 hinnad): 0→A2 25 €, A2→B1 ja B1→B2 30 €, B2→C1 35 € (`EUR=[25,30,30,35]` lõikude `LES=[40,25,35,50]` kõrval).
+  Tundide arv ja ±15 % ajavahemik samad; silt „Hind · 25–35 € tund taseme järgi”. Kontroll Playwrightiga (ET 1366 px, RU 390 px):
+  0→A2 1000 €, A2→B1 750 €, B1→B2 1050 €, B2→C1 1750 €, 0→C1 4550 €; tulumaksu tagastus arvutub uuest summast; 0 konsooli viga.
+  Ühtlasi parandatud ET „1 tundi nädalas” → „1 tund nädalas”.
 
 ## 6. Mida omanik peab ise tegema
 
