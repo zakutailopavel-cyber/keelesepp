@@ -15,7 +15,8 @@ import Sheet from './engine/Sheet.jsx';
 import { answerProgress, checkDocument } from './engine/registry.js';
 import { effectiveScore } from './engine/storedScore.js';
 import GoalEvidence from './GoalEvidence.jsx';
-import { BOARD_SHEET_SCALE, useFitScale } from './useFitScale.js';
+import { BOARD_LIVE_SHEET_SCALE, useFitScale } from './useFitScale.js';
+import BoardSheetLabel from './BoardSheetLabel.jsx';
 import { SheetFlowContext, useFlowKeyboard, useScreenFlow } from './sheetFlow.js';
 import { petCelebrate, petQuiet } from '../pet/petEvents.js';
 import './engine/sheet.css';
@@ -154,7 +155,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const hostFlow = useContext(SheetFlowContext);
   const screenFlow = useScreenFlow(!board && hostFlow === null);
   const flow = hostFlow ?? (board ? false : screenFlow);
-  const scale = board ? BOARD_SHEET_SCALE : fitted;
+  const scale = board ? BOARD_LIVE_SHEET_SCALE : fitted;
   const zoomStyle = flow ? undefined : { zoom: scale };
   const setCanvas = useCallback((node) => { canvasRef.current = node; fitRef(node); }, [fitRef]);
 
@@ -506,10 +507,12 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       {flowBar}
       {/* over the sheet, not above it (the sheet lies exactly like the teacher's copy): the student sees why tasks are missing */}
       {stepped.hidden > 0 ? <div className="ws-live-wait is-over" role="status"><Clock3 size={17} aria-hidden="true" /> Õpetaja avab ülesandeid ükshaaval. Järgmine tuleb peagi.</div> : null}
+      <BoardSheetLabel title={assignment.title || doc.meta?.title} />
       <div className="st-canvas" ref={setCanvas} onDoubleClick={words.onDoubleClick} onPointerUp={words.onPointerUp}>
         <SheetAnnotations annotations={teacherMarks}>
         <div className="st-zoom" style={zoomStyle}>
-          <Sheet flow={flow} doc={stepped.doc} mode={review ? 'review' : 'interactive'} answers={answers} setAnswer={review ? undefined : setAnswer} results={checked?.results || shownMarks} focusId={review ? '' : focusId} blockPopovers={answerNotes || teacherKey.notes} onPick={teacherKey.onPick} transcripts={transcripts} blockClasses={marks?.classes || null} blockBadges={marks?.badges || null} />
+          {/* the live lesson sheet (engine/liveSheet.js): one continuous page, no A4 footer / logo, pair tasks without recorder */}
+          <Sheet flow={flow} doc={stepped.doc} mode={review ? 'review' : 'interactive'} answers={answers} setAnswer={review ? undefined : setAnswer} results={checked?.results || shownMarks} focusId={review ? '' : focusId} blockPopovers={answerNotes || teacherKey.notes} onPick={teacherKey.onPick} transcripts={transcripts} blockClasses={marks?.classes || null} blockBadges={marks?.badges || null} live="student" />
         </div>
         </SheetAnnotations>
       </div>
