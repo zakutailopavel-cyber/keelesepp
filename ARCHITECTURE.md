@@ -124,6 +124,26 @@ contentHint are not transmitted, so they cannot identify a screen). Peers withou
 way (screen replaces the camera track, announced with `slot: false`). The share takes the main area (`ScreenStage.jsx`,
 „Ekraan / Tahvel” switch); group rooms have no screen share.
 
+Board text input (2026-12-20 `agent/board-text-instant`, tahvel audit `printimiseks/tahvel-audit/AUDIT.md` T1–T5, P1;
+the same `StudentBoard` on a plain page and on a worksheet page): a new text, note or callout is **optimistic** — the
+element is shown and its editor focused in the same pointer event, before the server answers (`addNow`). The
+Firestore service makes the id on the device (`newElementId` = `doc(collection).id`; `add(…, { id })` writes it with
+`setDoc`, a create for the rules exactly like `addDoc`; no new fields, `firestore.rules` untouched); a service without
+`newElementId` (tests, sheet-lab) gets a local `local-…` id that is swapped under the open editor when `add` resolves.
+Saves of a still-pending element wait for its id (`settled`); a refused create removes it and shows the error. Board
+keys (`onKey`) and every board hotkey ignore a key when `textInput.js isTypingKey` says it belongs to typing (target or
+focused element is a field, or `isComposing` / keyCode 229). The editor lives in `BoardTextEditor.jsx` (memo): typing
+changes only its own state; the board keeps the text in `draftRef` and sends it to the other side over the call with
+its own 150 ms throttle (`typingPush`; the last state is flushed at blur, the end after the save). The plain textarea
+(note, callout) is uncontrolled, so the browser's undo works; `RichTextEditor` keeps its own undo history (typed letters
+in a row = one step, Enter / paste / each format = own step; Cmd/Ctrl+Z, Shift+Cmd+Z, Ctrl+Y and Edit-menu
+`historyUndo/Redo`), ignores Enter during IME composition, and opens with `initialCaret` from the double-click point
+(`caretOffsetAt` on the shown `.sb-text` / `.sb-note`). A note is edited on its own paper (`.sb-editor--note`) and its
+measured height is saved (`h`) when it grew. Element drawings are cached per element object (`renderCached`; deps:
+scale, worksheet, staff, room, anchor spots, gap heights; handlers reach current state through `acts`), and unchanged
+elements keep their object across snapshots (`sameElement`), so a cursor, a remote letter or a selection does not
+rebuild 150 drawings. Lab: `sheet-lab.html?room=1&board=1&lat=250` delays `add` like a slow server.
+
 Room on small screens (2026-11-05 `agent/live-room-small-screens`, 1:1 and group, teacher and student): `.lr` is
 exactly the viewport (`100dvh`, page scroll locked with `body:has(.lr)`); the top bar is one row of fixed height
 (`--lr-top-h`, 52 px when the window is ≤ 820 px high; phones ≤ 760 px keep two rows). `topBarFit.js`
