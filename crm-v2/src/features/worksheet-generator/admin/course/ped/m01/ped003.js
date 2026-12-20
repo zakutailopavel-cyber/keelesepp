@@ -19,7 +19,7 @@ export const PED_003 = {
     ]),
     lecture('p3_d_l2', '2. Piaget: skeemid ja arenguetapid', [
       'Šveitsi psühholoog Jean Piaget kirjeldas teadmise arengut skeemide (*schemas*) kaudu. Skeem on organiseeritud teadmise- või tegevusmuster. Uue kogemuse puhul toimub kas assimilatsioon (*assimilation*) — uus info sobitatakse olemasolevasse skeemi — või akommodatsioon (*accommodation*) — skeemi muudetakse, sest uus info sinna ei sobi. Tasakaalustamine (*equilibration*) on protsess, mille käigus vastuolu (kognitiivne konflikt) lahendatakse ja mõtlemine liigub kõrgemale tasandile.',
-      'Keeleõppest saab tuua selge näite. Venekeelne õppija, kes on õppinud, et eesti keeles väljendab koha tähendust käändelõpp (majas, majja), võib alguses sobitada ka sõna „kodu” sama skeemi ja öelda „*ma lähen kodusse”. Kui ta kohtab vormi „koju”, tekib vastuolu ning skeem tuleb muuta: osal sõnadel on lühike sisseütlev. Õpetaja võib sellise kognitiivse konflikti teadlikult esile kutsuda, näidates õppijale vorme, mis tema reeglisse ei sobi, ja paludes reeglit täpsustada.',
+      'Keeleõppest saab tuua selge näite. Venekeelne õppija, kes on õppinud, et eesti keeles väljendab koha tähendust käändelõpp (majas, majja), võib alguses sobitada ka sõna „kodu” sama skeemi ja öelda „∗ma lähen kodusse”. Kui ta kohtab vormi „koju”, tekib vastuolu ning skeem tuleb muuta: osal sõnadel on lühike sisseütlev. Õpetaja võib sellise kognitiivse konflikti teadlikult esile kutsuda, näidates õppijale vorme, mis tema reeglisse ei sobi, ja paludes reeglit täpsustada.',
       'Piaget kirjeldas nelja arenguetappi: sensomotoorne (umbes 0–2 aastat), eeloperatsionaalne (umbes 2–7), konkreetsete operatsioonide (umbes 7–11) ja formaalsete operatsioonide etapp (alates umbes 11. eluaastast). Kõige olulisem keeleõpetaja jaoks on erinevus konkreetse ja abstraktse mõtlemise vahel: noorem kooliõpilane õpib paremini konkreetsete esemete, piltide, tegevuste ja mustrite kaudu, abstraktse grammatikareegli ja metakeele (termin „osastav”, „aspekt”) mõistmine eeldab arenenumat abstraktset mõtlemist. Hilisemad uuringud on näidanud, et etapid ei ole nii jäigad ja universaalsed, kui Piaget eeldas, ning lapse võimed sõltuvad ka ülesande kontekstist; vanusepiirid on suunised, mitte reeglid (vt ealise pedagoogika moodul 7).',
     ]),
     lecture('p3_d_l3', '3. Võgotski sotsiokultuuriline teooria', [
@@ -35,7 +35,7 @@ export const PED_003 = {
       'Sellest tuleneb dünaamilise hindamise (*dynamic assessment*; Poehner 2008) idee: hinnatakse mitte ainult seda, mida õppija iseseisvalt teeb, vaid ka seda, kuidas ta reageerib abile. Kaks õppijat, kes teevad testis sama vea, võivad olla väga erinevas olukorras: üks parandab vea pärast vihjet „vaata veel kord seda sõna”, teine vajab õiget vormi ja selgitust. Esimene on omandamisele palju lähemal.',
     ]),
     keyBox('p3_d_scale', 'Astmeline tagasiside eesti keele tunnis (Aljaafreh & Lantolf 1994 põhimõttel)', [
-      'Õppija lause: „*Eile ma ostsin uus kleit.”',
+      'Õppija lause: „∗Eile ma ostsin uus kleit.”',
       '1. „Loe lause veel kord läbi. Kas kõik on korras?” (õppija leiab ise)',
       '2. „Vaata lause lõppu.” (koht on kitsendatud)',
       '3. „Sõna *kleit* ei ole päris õige.” (viga on märgitud)',
@@ -144,7 +144,7 @@ export const PED_003 = {
       ['pettumuse ohjamine', '„See on raske lause ka eestlasele. Proovime koos.”'],
       ['lahenduse näitamine', '„Kuula, kuidas mina ütlen: Ma olen Anna, töötan raamatupidajana.”'],
     ], 'g_analyys'),
-    choice('p3_p_regulation', 'Astmeline tagasiside.', 'Õppija ütles: „*Ma lähen kodusse.” Vali iga olukorra jaoks järgmine samm Aljaafrehi ja Lantolfi põhimõttel.', [
+    choice('p3_p_regulation', 'Astmeline tagasiside.', 'Õppija ütles: „∗Ma lähen kodusse.” Vali iga olukorra jaoks järgmine samm Aljaafrehi ja Lantolfi põhimõttel.', [
       ['Õpetaja alustab. Mis on kõige implitsiitsem esimene samm?', 'Palub lause veel kord öelda ja kontrollida.', 'Ütleb kohe: „Õige on koju.”', 'Selgitab lühikese sisseütleva reeglit.'],
       ['Õppija kordab sama lauset. Mis on järgmine samm?', 'Osutab vea kohale: „Viimane sõna.”', 'Annab kohe õige vormi ja selgituse.', 'Lõpetab tegevuse ja jätkab järgmisega.'],
       ['Õppija ütleb „kodus?”. Mis on järgmine samm?', 'Nimetab vea olemuse: „Kuhu? Mitte kus.”', 'Kiidab: „Väga hea, õige.”', 'Annab koduse ülesande sama teemaga.'],
