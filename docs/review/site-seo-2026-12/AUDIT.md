@@ -99,8 +99,36 @@ laste lehed vanuse järgi. Töötukassa kuulutused ja superprof/getapro on omaet
 ## 5. Ettepanekud, mis vajavad omaniku OK-d
 
 Vt [`PROPOSALS.md`](PROPOSALS.md) — 10 lehte/plokki koos ET+RU pealkirja, H1 ja meta description'i mustanditega.
-Top 5: (1) RU kursuste leht, (2) tasemeeksami leht ET+RU, (3) RU koopiad /kursus-b1 ja /eksam-9, (4) KKK ET+RU,
+Top 5 (**ehitatud, vt § 6a**): (1) RU kursuste leht, (2) tasemeeksami leht ET+RU, (3) RU koopiad /kursus-b1 ja /eksam-9, (4) KKK ET+RU,
 (5) eratundide/online leht RU. Lisaks: CRM-i noindex, piltide 800 px variandid, analüütika.
+
+## 6a. Uued lehed (omanik „Да” kõigile 5 ettepanekule, 21.12.2026) — samas PR-is
+
+| Leht | Paar (hreflang) | JSON-LD |
+|---|---|---|
+| `/ru/kursused` (`ru/kursused.html`, koos kalkulaatoriga) | `/kursused` | BreadcrumbList, Course |
+| `/ru/kursus-b1` | `/kursus-b1` | BreadcrumbList, Course |
+| `/ru/eksam-9` (EIS-näidis: ülesanded eesti keeles, juhised RU) | `/eksam-9` | BreadcrumbList, Course |
+| `/tasemeeksam` (`tasemeeksam.html`) | `/ru/ekzamen-po-estonskomu` | BreadcrumbList, Course, FAQPage |
+| `/kkk` (`kkk.html`, 16 küsimust 5 rühmas) | `/ru/voprosy` | BreadcrumbList, FAQPage |
+| `/ru/chastnye-uroki` (individuaal- ja veebitunnid) | — (ainult RU) | BreadcrumbList, Course, FAQPage |
+
+- Faktid ainult saidilt ja hinnamärkmest (2027 hinnad, −10/−20 %, esimene tund nagu tavaline tund, kui ei meeldinud ja ei jätka —
+  ei maksa; märkus pärast iga tundi). „Tasuta/бесплатно” ainult iseõppe/Harjuta kohta.
+- Harno faktid on võetud harno.ee/eesti-keele-tasemeeksamid (loetud 21.12.2026): neli osa, kultuuri/ajaloo teadmisi ei kontrollita,
+  kodakondsuseks vähemalt B1, eksamid kord kvartalis Tallinnas/Tartus/Narvas/Jõhvis, 2027 kuupäevad ja registreerimise tähtajad,
+  tulemused ≤ 40 päeva, < 45 % → uuesti ≥ 6 kuu pärast, alates 1.01.2027 riigilõiv 3. ja järgmisel korral. **Kuupäevade tabel
+  vajab uuendamist, kui Harno need muudab** (lehel on „seisuga 21.12.2026” + link).
+- Lingid: ET jalusesse „Tasemeeksam A2–C1” ja „Küsimused ja vastused” (10 lehte), avalehe KKK-ploki lõppu „Kõik küsimused →”;
+  RU menüü „Эстонский” → `/ru/kursused`, RU jalus (Учёба: курсы, индивидуальные уроки, экзамен A2–C1, экзамен 9 класса;
+  Школа: вопросы и ответы), RU avalehe lingid kursustele/eksamile → RU lehed. ET lehtede RU-nupp viib paarilehele.
+- `vercel.json` rewrite'id + Content-Type 8 uuele teele (ilma ja kaldkriipsuga), `.vercelignore` `!/tasemeeksam.html`,
+  `!/kkk.html` (`/ru` kaust oli juba lubatud), `sitemap.xml` +8 URL-i.
+- Kontroll lokaalselt (node-server `vercel.json` rewrite'idega): 21 lehte, 32 linki/ankrut — 0 katkist, hreflang paarid
+  vastastikused; Playwright 1366 px ja 390 px: 0 konsooli viga, 0 horisontaalset ülevoolu (RU eratundide H1 lühendatud, sest
+  `h1 em` on `nowrap`); kõik JSON-LD parsivad. Ekraanipildid `printimiseks/site-seo/new-*.png`.
+- Teadaolev: kursuste kalkulaator (ET ja RU) arvestab kõiki tunde 25 €-ga, kuigi alates 1.01.2027 B1–B2 = 30 €, C1 = 35 € —
+  vana loogika, jäeti muutmata (vajab omaniku otsust, kas arvestada taseme hinnaga).
 
 ## 6. Mida omanik peab ise tegema
 

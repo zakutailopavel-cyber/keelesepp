@@ -1,6 +1,6 @@
-## 2026-12-21 — Avalik sait www.epkoolitus.ee: audit + tehniline SEO (agent/site-seo)
+## 2026-12-21 — Avalik sait www.epkoolitus.ee: audit + tehniline SEO + 8 uut lehte (agent/site-seo, PR #1882)
 
-- **Main:** `89a5abd` (21.12.2026). **Haru:** `agent/site-seo`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Main:** `89a5abd` (21.12.2026). **Haru:** `agent/site-seo`, draft-PR #1882 `main` vastu; ühendamata, deploy'ta.
 - **Eesmärk (omanik):** leida saidi vead ja sisu, et tuleksime otsingus välja. Audit: `docs/review/site-seo-2026-12/AUDIT.md`,
   ettepanekud tekstimustanditega: `docs/review/site-seo-2026-12/PROPOSALS.md`, ekraanipildid `printimiseks/site-seo/`.
 - **Leitud:** vigu peaaegu pole (0 katkist linki/pilti, 0 konsooli viga, aadress Laki 11b õige), aga Google'is on ~6 URL-i,
@@ -23,7 +23,14 @@
 - **Riskid / käsitsi väravad:** `@media (scripting)` vanemates brauserites (< Safari 17 / Chrome 120) jätab plokid kohe
   nähtavaks ilma animatsioonita — ohutu. Sait läheb üles ainult Vercel CLI-ga värskest `origin/main`-ist pärast ühendamist.
   Omanik: Search Console + sitemap, Google Business Profile, registrite aadress, Facebooki vana postitus, lahtiolekuajad.
-- **Lõpetamata:** ettepanekud PROPOSALS 1–10 (RU kursuselehed, tasemeeksam, KKK, tasemelehed…), CRM noindex, piltide 800 px variandid.
+- **Lisaks (omanik „Да” ettepanekutele 1–5, sama PR):** uued lehed `ru/kursused.html`, `ru/kursus-b1.html`, `ru/eksam-9.html`,
+  `tasemeeksam.html` + `ru/ekzamen-po-estonskomu.html`, `kkk.html` + `ru/voprosy.html`, `ru/chastnye-uroki.html` (hreflang paarid,
+  canonical, JSON-LD Course/FAQPage/BreadcrumbList, sitemap, `vercel.json` rewrite'id, `.vercelignore`); ET/RU jaluse ja menüü
+  lingid. Harno kuupäevad 2027 tabelis (harno.ee, seisuga 21.12.2026) — uuendada, kui Harno muudab. Lehed on tavaline HTML:
+  muuda alati mõlemat keeleversiooni. Kontroll: 0 katkist linki/ankrut (32), hreflang vastastikune, 0 konsooli viga 1366/390 px,
+  ekraanipildid `printimiseks/site-seo/new-*.png`. Detailid: AUDIT § 6a.
+- **Lõpetamata:** ettepanekud PROPOSALS 6–10 (tasemelehed, RU matemaatika/inglise, lasteleht, artiklid, uudised), CRM noindex,
+  piltide 800 px variandid, kalkulaatori hind taseme järgi (praegu kõik 25 €).
 - **Järgmine samm:** omanik vaatab PR-i ja AUDIT § 6, kinnitab Search Console'i; pärast ühendamist avaldada Vercel CLI-ga.
 ## 2026-12-20 — Kursuse koostaja: „Uus kursus” veebis (agent/course-builder)
 

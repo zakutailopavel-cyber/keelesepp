@@ -1,5 +1,9 @@
 # Ettepanekud: uued lehed ja plokid otsingu jaoks (vajavad omaniku OK-d)
 
+**21.12.2026: omanik ütles „Да” punktidele 1–5; need on ehitatud samas PR-is (vt AUDIT § 6a).** Lõplikud URL-id:
+`/ru/kursused`, `/tasemeeksam` + `/ru/ekzamen-po-estonskomu`, `/ru/kursus-b1`, `/ru/eksam-9`, `/kkk` + `/ru/voprosy`, `/ru/chastnye-uroki`
+(ET `/eratunnid` paari ei tehtud). Punktid 6–10 ootavad endiselt otsust.
+
 Mustandid, mitte avaldatud tekst. Hindu, tulemusi ega lubadusi ei lisatud; „tasuta” ainult iseõppe/Harjuta kohta.
 Iga uus fail tuleb lisada `.vercelignore` whitelist'i, `vercel.json` rewrite'i, `sitemap.xml`-i ja hreflang-paari.
 Enne ehitamist: makett omanikule (reegel „mockup first”). Tähis: T = `<title>`, H1, MD = meta description (≤ 155 märki).
