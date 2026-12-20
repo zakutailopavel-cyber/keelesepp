@@ -1,3 +1,42 @@
+## 2026-12-20 — „Õpilane räägib · otse”: õpilase kõne otse tekstiks koos vigadega (agent/live-transcript)
+
+- **Main:** `d542f05` (20.12.2026). **Haru:** `agent/live-transcript`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026):** veebitunnis näeb õpetaja 5–10 s jooksul, mida ÕPILANE ütles (ainult õpilase heliraja
+  järgi), võimalikud vead punaselt alla joonitud + parandus roheliselt, ühe puudutusega „✓ Vigade hulka” / „Lisa kodutöösse”.
+  Makett kinnitatud (`printimiseks/live-abiline-makett/makett.png`).
+- **Tehtud (arhitektuur v1, ilma uute tasuliste teenusteta, ilma reeglimuudatuseta):** brauser (`liveChunker.js`,
+  `RoomRecorder.jsx`) lõikab salvestamise ajal õpilase raja pausi kohalt 2,5–8 s failideks ja laeb need salvestuse enda
+  Storage kausta `lessonRecordings/{id}/live-{seq}-{startMs}.webm` (olemasolev storage-reegel); kooli Mac (`liveTranscript.js`,
+  `index.js` `liveLoop`, töötab igal kellaajal) teeb igast failist rea (whisper TalTech, beam 5, VAD) + GEC-i vead
+  (`judgeCorrection` + `gecNoise`) ja kirjutab `lessonRecordings/{id}/live-lines.json` (viimased 200 rida); õpetaja kaart
+  `LiveSpeechCard.jsx` paneeli peal loeb seda faili (metaandmed 1,5 s järel). Max 3 tundi korraga, üle 30 s hilinenud
+  fail jäetakse vahele, lühifailid kustutatakse. „Vigade hulka” = „Hetk” vea sildiga õiges kohas salvestuses; „Lisa
+  kodutöösse” = selle tunni kodutöö „Paranda oma lause tunnist: „…””. Heartbeat `transcriberStatus.live = { on, lessons,
+  lagMs }`; brauser lõikab faile ainult siis, kui Mac ütleb `live.on`.
+- **Miks mitte Firestore:** kompileeritud `firestore.rules` ≈ 255 981 / 256 000 B (mõõdetud ka ise: põhi ≈ 254 976 B enne
+  #1863, uus loe-reegel +285 B) ja õpilane loeb salvestuse dokumenti salvestamise ajal — seega read Storage'is.
+  `firestore.rules`, `storage.rules`, `functions/` EI muutunud.
+- **Failid:** `crm-v2/src/features/lesson-recording/{liveChunker.js, liveChunker.test.js, RoomRecorder.jsx,
+  transcriberStatus.js}`, `crm-v2/src/features/live-classroom/{LiveSpeechCard.jsx, liveSpeech.js, liveSpeech.css,
+  liveSpeech.test.jsx, LiveRoom.jsx, LiveRoom.tabs.test.jsx, TeacherSidePanel.jsx, roomPanels.js}`,
+  `crm-v2/src/services/firebase/{lessonRecordings.js, lessonRecordings.live.test.js}`, `tools/lesson-transcriber/{liveTranscript.js,
+  liveTranscript.test.js, index.js, lib.js, lib.test.js, package.json, README.md}`, `functions/storage-rules-emulator.integration.js` (test), `docs/LESSON_RECORDING.md` („Otse
+  transkriptsioon (live)”), see kirje.
+- **Kontroll:** `tools/lesson-transcriber` `npm test` — 179/179 läbi; `npx vitest run src/services/firebase
+  src/features/lesson-recording src/features/live-classroom` — 143 faili, 932 testist 931 läbi, 1 kukkus koormuse all
+  (`LiveRoom.typing.test.jsx`, eraldi käivitades 8/8 läbi; muudatusega seoseta); eslint puudutatud failid 0 viga; Storage reeglite emulaator (`functions/storage-rules-emulator.integration.js`, uus test „live text”) 4/4 läbi.
+  Kohalik suitsutest kooli Macis (sünteetiline hääl, 5 s fail, tootmistöötaja samal ajal töös, koormus 16–20): ffmpeg
+  25–45 ms, whisper 1,0–1,9 s, GEC 0,9–2,4 s → 2,0–4,1 s faili kohta; hinnanguline viivitus lause lõpust kaardini 5–8 s.
+  Päris tunnis (brauser + Storage + Mac) EI ole veel proovitud; renderdatud kaarti brauseris ei vaadatud.
+- **Riskid / piirangud:** GEC on mudeli oletus (kaart: „võimalik viga”, õpetaja kinnitab); ainult eesti keele tunnid;
+  Storage'i päringud ≈ 1 list/s tunni kohta + kaardi metaandmed 1,5 s järel (sendid tunnitunni kohta); kui GEC-mudel
+  vahetub Ollamas gemma'ga (AI-tekstid), võib üks rida hilineda.
+- **Deploy (DEPLOY_LEDGER.md jaoks, rida lisab koordinaator):** reegleid/funktsioone pole; vaja (1) saidi release'i ja (2)
+  kooli Maci töötaja uuendust (`tools/lesson-transcriber` → `~/KeeleSeppTranscriber/app`, `launchctl kickstart -k
+  gui/$(id -u)/ee.keelesepp.transcriber`; vaikimisi `LIVE_TRANSCRIPT=on`). Järjekord vaba.
+- **Lõpetamata:** päris tunni kontroll; „Vigade hulka” ei lähe veel „Reeglid → Õpilase vead täna” nimekirja (läheb „Hetked”-esse).
+- **Järgmine ohutu samm:** pärast Maci uuendust üks proovitund (omanik + test-õpilase kaart nõusolekuga), logist `live line …
+  lag … ms` read ja kaardi ekraanipilt.
 ## 2026-12-20 — Täpsus: õpetaja parandab tunni teksti ridu (agent/transcript-corrections)
 
 - **Main:** `d542f05` (20.12.2026). **Haru:** `agent/transcript-corrections`, draft-PR `main` vastu, ühendamata, deploy'ta.

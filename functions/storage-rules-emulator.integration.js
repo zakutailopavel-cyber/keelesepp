@@ -134,3 +134,23 @@ test('classroom recording: room track files by the recording teacher only', asyn
   await admin.firestore().doc(`lessonRecordings/${id}`).update({ status: 'uploaded' });
   assert.equal(await upload(teacher, `lessonRecordings/${id}/room_002.webm`, 'audio/webm'), 403, 'closed after „Lõpeta”');
 });
+
+// „Õpilane räägib · otse” (2026-12-20): the learner's short live files and the Mac's live-lines.json sit in the same
+// folder, under the same rule — no rules change: the recording's teacher uploads the short files while it records and
+// reads the lines; the learner (who reads the recording document while it records) never reads the lines file.
+test('live text: short files by the recording teacher, lines file not for the learner', async () => {
+  safe();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const teacher = await account('teacher');
+  const other = await account('teacher');
+  const learner = await account('student');
+  const id = `inv-live_${Date.now()}`;
+  await admin.firestore().doc(`lessonRecordings/${id}`).set({ invitationId: 'inv-live', teacherUid: teacher.uid, studentId: 'st-live', studentUid: learner.uid, status: 'recording', segments: [] });
+  assert.equal(await upload(teacher, `lessonRecordings/${id}/live-000000-1200.webm`, 'audio/webm'), 200);
+  assert.equal(await upload(other, `lessonRecordings/${id}/live-000001-9000.webm`, 'audio/webm'), 403, 'not another teacher');
+  assert.equal(await upload(learner, `lessonRecordings/${id}/live-000001-9000.webm`, 'audio/webm'), 403, 'not the learner');
+  await admin.storage().bucket(BUCKET).file(`lessonRecordings/${id}/live-lines.json`).save(JSON.stringify({ v: 1, lines: [] }), { contentType: 'application/json' });
+  assert.equal(await read(teacher, `lessonRecordings/${id}/live-lines.json`), 200, 'the teacher reads the live lines');
+  assert.equal(await read(learner, `lessonRecordings/${id}/live-lines.json`), 403, 'the learner never reads them');
+  assert.equal(await read(other, `lessonRecordings/${id}/live-lines.json`), 403, 'nor another teacher');
+});

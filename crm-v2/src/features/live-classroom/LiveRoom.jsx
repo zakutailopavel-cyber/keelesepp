@@ -5,7 +5,7 @@ import {
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { holdReloads } from '../../app/staleBuild.js';
-import { loadEnd, loadHints, loadHomework, loadMaterials, loadRecorder, loadRulesTab, loadWarmup, loadWords, prefetchRoomPanels } from './roomPanels.js';
+import { loadEnd, loadHints, loadHomework, loadMaterials, loadLiveSpeech, loadRecorder, loadRulesTab, loadWarmup, loadWords, prefetchRoomPanels } from './roomPanels.js';
 import TeacherSidePanel from './TeacherSidePanel.jsx';
 import { useTeacherPanel } from './teacherPanelState.js';
 import RoomPartBoundary from './RoomPartBoundary.jsx';
@@ -27,6 +27,7 @@ import TalkMeter from './TalkMeter.jsx';
 import RecordingIndicator from '../lesson-recording/RecordingIndicator.jsx';
 import RoomPet from '../pet/RoomPet.jsx';
 import { transcriberLabel, useTranscriberStatus } from '../lesson-recording/transcriberStatus.js';
+import { recordingLanguage } from '../../services/firebase/lessonRecordings.js';
 import { timestampMillis } from './invitationModel.js';
 import { useLiveCall } from './useLiveCall.js';
 import { useObserverPeers } from './useLessonObserver.js';
@@ -62,6 +63,7 @@ const LessonHomeworkPanel = lazyComponent(loadHomework);
 const LessonEndPanel = lazyComponent(loadEnd);
 const MaterialsPanel = lazyComponent(loadMaterials);
 const TeacherRulesTab = lazyComponent(loadRulesTab);
+const LiveSpeechCard = lazyComponent(loadLiveSpeech);
 
 const dateLabel = (date = new Date()) => new Intl.DateTimeFormat('et-EE', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
 const clock = (ms) => {
@@ -276,6 +278,10 @@ export default function LiveRoom({
   const startedAt = useMemo(() => timestampMillis(invitation.respondedAt) || timestampMillis(invitation.createdAt) || Date.now(), [invitation.createdAt, invitation.respondedAt]);
   const lessonDate = useMemo(() => dateLabel(new Date(startedAt)), [startedAt]);
   const subject = student?.subject || invitation.subject || (teacher ? '' : invitation.title);
+  // „Õpilane räägib · otse” (2026-12-20): Estonian lessons of a teacher (not a guest link); the learner's short files are
+  // cut only while the school Mac says its live loop runs (heartbeat `live.on`)
+  const liveCard = teacher && !guest && recordingLanguage(subject) === 'et';
+  const liveText = liveCard && transcriber.online && transcriber.live;
 
   useEffect(() => {
     const timer = globalThis.setInterval(() => setNow(Date.now()), 1000);
@@ -745,7 +751,10 @@ export default function LiveRoom({
           </FloatingWindow> : <ObserverMedia observers={watching.observers} streams={watching.streams || {}} showVideo={false} />}
         </FloatingLayer>
 
-        {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }} tabs={{
+        {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }}
+          top={liveCard ? <LiveSpeechCard invitation={invitation} user={user} recording={momentRecording} consent={consent} transcriber={transcriber}
+            {...(recordingService ? { service: recordingService } : {})} {...(momentsService ? { moments: momentsService } : {})} {...(homeworkService ? { homework: homeworkService } : {})} /> : null}
+          tabs={{
           now: teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} /> : null,
           words: <LessonWordsPanel studentId={invitation.studentId} invitationId={invitation.id} user={user} teacher since={lessonSince} seenAt={wordsSeenAt} lang={/inglise|english/i.test(subject) ? 'en' : 'et'} {...(wordsService ? { service: wordsService } : {})} />,
           rules: <TeacherRulesTab invitation={invitation} sheets={sheetList} lessons={guest ? [] : recent.lessons} loading={recent.loading} onWarmup={guest ? undefined : () => { setMenu(''); setPanel('warmup'); }} />,
@@ -790,7 +799,7 @@ export default function LiveRoom({
           <div className={panel === 'record' && teacher ? 'lr-drawer' : 'lr-drawer is-hidden'} aria-hidden={panel !== 'record'}>
             {/* RoomRecorder below keeps fallback={null}: it mounts while the drawer is still hidden (auto-recording) */}
             <header><strong>Tunni salvestamine</strong><IconButton label="Sulge salvestamine" onClick={() => setPanel('')}><X size={18} /></IconButton></header>
-            <div className="lr-drawer__body">{teacher ? <><RoomPartBoundary label="Salvestust"><Suspense fallback={null}><RoomRecorder invitation={invitation} user={user} streams={streams} consent={consent} auto onStateChange={setRecState} subject={subject} {...(recordingService ? { service: recordingService } : {})} /></Suspense></RoomPartBoundary>{transcriber.known ? <p className={`lr-transcriber ${transcriber.online ? 'is-on' : 'is-off'}`} role="status">{transcriberLabel(transcriber)}</p> : null}</> : null}</div>
+            <div className="lr-drawer__body">{teacher ? <><RoomPartBoundary label="Salvestust"><Suspense fallback={null}><RoomRecorder invitation={invitation} user={user} streams={streams} consent={consent} auto live={liveText} onStateChange={setRecState} subject={subject} {...(recordingService ? { service: recordingService } : {})} /></Suspense></RoomPartBoundary>{transcriber.known ? <p className={`lr-transcriber ${transcriber.online ? 'is-on' : 'is-off'}`} role="status">{transcriberLabel(transcriber)}</p> : null}</> : null}</div>
           </div>
         </aside>
       </div>

@@ -12,8 +12,9 @@ import './teacherSidePanel.css';
 /**
  * `panel` from useTeacherPanel; `tabs` { words, rules, plan, homework }: the content of each tab (a node; the plan is
  * always mounted — the board's sheet puts its teacher page into it); `badges` { tabId: number } on folded / other tabs.
+ * `top`: a card above the tabs that stays visible on every tab („Õpilane räägib · otse”, 2026-12-20); null = none.
  */
-export default function TeacherSidePanel({ panel, tabs, badges = {} }) {
+export default function TeacherSidePanel({ panel, tabs, badges = {}, top = null }) {
   // a tab without content (null — „Praegu” in a lesson without a minute plan) is not shown; its saved choice → „Plaan”
   const shown = PANEL_TABS.filter(({ id }) => tabs[id] != null);
   const current = shown.some(({ id }) => id === panel.tab) ? panel.tab : 'plan';
@@ -35,6 +36,7 @@ export default function TeacherSidePanel({ panel, tabs, badges = {} }) {
         </div>
         <button type="button" className="lr-icon lr-tpanel__fold" aria-label="Peida õpetaja paneel" title="Peida paneel — tööleht saab rohkem ruumi" onClick={panel.fold}><ChevronsRight size={18} aria-hidden="true" /></button>
       </header>
+      {top ? <div className="lr-tpanel__live"><RoomPartBoundary label="Otse teksti"><Suspense fallback={null}>{top}</Suspense></RoomPartBoundary></div> : null}
       {shown.map(({ id, label }) => {
         const active = current === id;
         // the plan stays mounted (the sheet's teacher page is portalled into it); the others only while shown

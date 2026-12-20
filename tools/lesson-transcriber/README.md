@@ -42,6 +42,15 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
    ```
    Log: `~/KeeleSeppTranscriber/transcriber.log`.
 
+## Live text during a lesson („Õpilane räägib · otse”, 2026-12-20)
+
+Beside everything below, at any hour: while a web lesson is recorded, the teacher's browser uploads the learner's track in
+short files (`lessonRecordings/{id}/live-*.webm`); `liveTranscript.js` turns each into a line with the learner's errors
+in `lessonRecordings/{id}/live-lines.json` within seconds (whisper with TalTech's model, beam `LIVE_BEAM`=5, + the GEC
+model). At most 3 lessons, files older than 30 s are skipped, the short files are deleted after use. The heartbeat says
+`live.on`; the browser cuts files only then. Off: `LIVE_TRANSCRIPT=off`. Details: `docs/LESSON_RECORDING.md` „Otse
+transkriptsioon (live)”.
+
 ## What it does every minute
 
 - A recording left in `recording` for more than 3 hours (teacher closed the tab) is handed over as `uploaded`.
