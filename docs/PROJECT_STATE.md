@@ -1,6 +1,6 @@
-## 2026-12-20 — „Abiline” võtab vihjeid õpilase otse kõnest (agent/abiline-live-speech)
+## 2026-12-20 — „Abiline” võtab vihjeid õpilase otse kõnest (agent/abiline-live-speech, PR #1869)
 
-- **Main:** `3218953` (20.12.2026). **Haru:** `agent/abiline-live-speech`, draft-PR `main` vastu; ühendamata, deploy'ta.
+- **Main:** `3218953` (20.12.2026). **Haru:** `agent/abiline-live-speech`, draft-PR #1869 `main` vastu; ühendamata, deploy'ta.
 - **Eesmärk (omanik 20.12.2026: „да, Abiline пусть берёт ошибки из живой речи”):** Kiht 1 „Abiline” näitab ka otse-teksti
   (#1864) võimalikke vigu, mitte ainult lehe märkeid.
 - **Tehtud (ainult UI + loogika):** otse-tekst loetakse LiveRoomis üks kord (`useLiveLines`) ja „✓ Vigade hulka” / „Lisa
