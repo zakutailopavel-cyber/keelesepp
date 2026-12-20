@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ClipboardPlus, X } from 'lucide-react';
+import { Check, ClipboardPlus, EarOff, X } from 'lucide-react';
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import { lessonMomentsService } from '../../services/firebase/lessonMoments.js';
 import { homeworkService } from '../../services/firebase/homework.js';
@@ -77,6 +77,7 @@ export default function LiveSpeechCard({
       <div className="lr-live__actions">
         <button type="button" className="lr-live__btn is-primary" disabled={Boolean(busy) || pickedDone.mark} onClick={() => act('mark')}><Check size={14} /> {pickedDone.mark ? 'Vigade hulgas' : 'Vigade hulka'}</button>
         <button type="button" className="lr-live__btn" disabled={Boolean(busy) || pickedDone.homework} onClick={() => act('homework')}><ClipboardPlus size={14} /> {pickedDone.homework ? 'Kodutöös' : 'Lisa kodutöösse'}</button>
+        <button type="button" className="lr-live__btn" title="Õpilane ütles õigesti, masin kuulis valesti" disabled={Boolean(busy) || pickedDone.misheard} onClick={() => act('misheard')}><EarOff size={14} /> {pickedDone.misheard ? 'Märgitud' : 'Valesti kuuldud'}</button>
       </div>
       {note ? <p className="lr-live__note" role="alert">{note}</p> : null}
     </div> : null}

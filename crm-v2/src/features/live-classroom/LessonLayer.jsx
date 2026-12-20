@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, ClipboardPlus, MoreHorizontal } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ClipboardPlus, EarOff, MoreHorizontal } from 'lucide-react';
 import { homeworkService as defaultHomework } from '../../services/firebase/homework.js';
 import { localDate } from '../../utils/localDate.js';
 import { clockLabel, goToStep, nextStep, startPlan } from './lessonPlan.js';
@@ -120,6 +120,7 @@ export function AssistantCard({ invitation, user, today, now, errors = [], talk,
         {speech && liveActions ? <>
           <button type="button" className="ll-btn" disabled={liveBusy || liveDone.mark} onClick={() => liveActions.act(hint.line, hint.error, 'mark')}><Check size={14} aria-hidden="true" /> {liveDone.mark ? 'Vigade hulgas' : 'Vigade hulka'}</button>
           <button type="button" className="ll-btn" disabled={liveBusy || liveDone.homework} onClick={() => liveActions.act(hint.line, hint.error, 'homework')}><ClipboardPlus size={14} aria-hidden="true" /> {liveDone.homework ? 'Kodutöös' : 'Lisa kodutöösse'}</button>
+          <button type="button" className="ll-btn" title="Õpilane ütles õigesti, masin kuulis valesti" disabled={liveBusy || liveDone.misheard} onClick={() => liveActions.act(hint.line, hint.error, 'misheard')}><EarOff size={14} aria-hidden="true" /> {liveDone.misheard ? 'Märgitud' : 'Valesti kuuldud'}</button>
         </> : null}
         {hint.kind === 'task' ? <button type="button" className="ll-btn" onClick={() => onMore?.('rules')}>Kõik vead</button> : null}
         <button type="button" className={`ll-btn${speech ? ' is-primary' : ''}`} onClick={later}>{hints.length > 1 ? 'Järgmine' : 'Hiljem'}</button>

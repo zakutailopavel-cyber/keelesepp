@@ -68,6 +68,8 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
   the helper block gives the old file byte for byte; full emulator suite 275/275 before and after, same test names.
   Guard: `functions/firestore-rules-shorthand.test.js` (part of `npm test --prefix functions`) fails on a new
   spelled-out `request.resource.data` / `resource.data`.
+- 2026-12-21, `agent/speech-labels` (on top of #1877, not deployed): `speechLabels` rule +1 623 B → **≈ 220 061 B**
+  (probe at 250 / 290 padding: base 261 590 vs new 263 213; ≈ 174 B a padding match).
 - Measured in rules-size-probe-c1939a through the Rules API (the firebase CLI shows the refusal only as 409/503):
   ruleset + `PATCH releases/cloud.firestore` with N padding matches, read „actual: N bytes”; compare with the old file at
   the same N (base 300 → 307 833, new 300 → 270 290; base 1 → 256 150, base 2 → 256 319, so the base itself is

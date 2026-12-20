@@ -49,6 +49,8 @@ export const ROUTE_ACCESS = Object.freeze({
   // „Tunni tagasiside õpetajale” (owner 2026-12-20): storage.rules let only the lesson's teacher and the owner read
   '/tagasiside': ACCESS.STAFF,
   '/tagasiside/:recordingId': ACCESS.STAFF,
+  // „Kõnevigade märgistus” (2026-12-21): admins label the school's newest lessons, a teacher the own ones
+  '/margistus': ACCESS.STAFF,
   '/live-classroom': ACCESS.LIVE_CLASSROOM,
   '/live-classroom/vaatle/:invitationId': ACCESS.ADMIN,
   '/teachers': ACCESS.ADMIN,

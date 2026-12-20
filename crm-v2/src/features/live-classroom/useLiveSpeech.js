@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import { lessonMomentsService } from '../../services/firebase/lessonMoments.js';
 import { homeworkService } from '../../services/firebase/homework.js';
+import { speechLabelsService } from '../../services/firebase/speechLabels.js';
+import { liveItem } from '../speech-labels/speechLabels.js';
 import { localDate } from '../../utils/localDate.js';
 import { momentRecord } from '../lesson-recording/lessonMoments.js';
 import { errorMomentLabel, homeworkTask, liveAudioPath, liveLines, sentenceAt } from './liveSpeech.js';
@@ -40,11 +42,12 @@ export function useLiveLines(recordingId, service = lessonRecordingsService) {
 export const liveErrorKey = (line, error) => `${line.key}:${error.index}`;
 
 /**
- * „✓ Vigade hulka” (a „Hetk” mark where the learner said it) and „Lisa kodutöösse” (the learner's own sentence to
- * correct) for a live error — only ever on the teacher's click. → { done: { key: { mark?, homework? } }, busy, note,
- * act(line, error, 'mark' | 'homework') → true when it was saved }.
+ * „✓ Vigade hulka” (a „Hetk” mark where the learner said it), „Lisa kodutöösse” (the learner's own sentence to
+ * correct) and „Valesti kuuldud” (2026-12-21: the machine misheard — a `speechLabels` label for the gold set, the same
+ * document as /margistus) for a live error — only ever on the teacher's click. → { done: { key: { mark?, homework?,
+ * misheard? } }, busy, note, act(line, error, 'mark' | 'homework' | 'misheard') → true when it was saved }.
  */
-export function useLiveErrorActions({ invitation, user, recording = null, moments = lessonMomentsService, homework = homeworkService } = {}) {
+export function useLiveErrorActions({ invitation, user, recording = null, moments = lessonMomentsService, homework = homeworkService, labels = speechLabelsService } = {}) {
   const [done, setDone] = useState({});
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
@@ -57,6 +60,11 @@ export function useLiveErrorActions({ invitation, user, recording = null, moment
       if (kind === 'mark') {
         // the mark sits where the learner said it (recording ms), not where the teacher pressed
         await moments.add(momentRecord({ invitation, recording, user, label: errorMomentLabel(error), now: (recording?.t0 || 0) + line.startMs }));
+      } else if (kind === 'misheard') {
+        // the room's recording is the teacher's own (the recorder is this user): teacherUid = the user
+        const item = liveItem({ id: recording?.id || '', teacherUid: user?.uid || '' }, line, error);
+        if (!item) throw new Error('Salvestus puudub.');
+        await labels.save({ item, label: 'misheard', user });
       } else {
         await homework.createFromLesson({ invitation, user, task: homeworkTask(sentenceAt(line.text, error.from)), due: inWeek(), boardPage: null, worksheet: null, voice: false });
       }
@@ -66,6 +74,6 @@ export function useLiveErrorActions({ invitation, user, recording = null, moment
       setNote(err?.message || 'Ei õnnestunud. Proovi uuesti.');
       return false;
     } finally { setBusy(''); }
-  }, [busy, homework, invitation, moments, recording, user]);
+  }, [busy, homework, invitation, labels, moments, recording, user]);
   return useMemo(() => ({ done, busy, note, act }), [done, busy, note, act]);
 }

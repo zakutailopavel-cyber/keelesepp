@@ -952,6 +952,47 @@ in the card ≈ 0.6 s pause + upload ≈ 0.5 s + Mac poll ≤ 1 s + 2–4 s work
 `~/KeeleSeppTranscriber/app` + `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`). Order does not matter: the
 browser cuts files only after the updated Mac announces `live.on`.
 
+## Kõnevigade märgistus: human labels of flagged errors (2026-12-21, PR „speech-labels”)
+
+Gold set (Astra review 2026-12-21: precision of flagged errors can only be set by human labels; target 200–500). Without it
+we cannot tell learner errors from recogniser mishearings, nor calibrate the xls-r „heli kontroll” (#1871).
+
+- **Page `/margistus`** (`features/speech-labels/SpeechLabelsPage.jsx`, staff route): an admin gets the school's 40 newest
+  recordings (`orderBy startedAt desc`), a teacher the own ones (`teacherUid == uid`). Queue (`speechLabels.js buildQueue`):
+  lessons joined as everywhere (`joinRecordingParts`), newest lesson first, inside a lesson in time order; Estonian lessons
+  only; (a) `analysis.errors` (raw, before „Pole viga”) except `source: 'teacher'` — key = `errorReview.js errorKey`
+  (the same hash as „Pole viga”), `recordingId` = the lesson's first part, `atMs` = `startMs` on the joined clock;
+  (b) errors of `live-lines.json` for recordings of the last 14 days (one Storage read each, lines still `checking`
+  skipped) — key `l{seq}-{index}` (`index` = the error's place in `lineTokens`, as the live card), `recordingId` = that part.
+  Already labelled ids are left out.
+- **One item:** ▶ (Space) plays the clip — analysis: the lesson audio from `atMs − 1 s`, 5–12 s (≈ 0.45 s a word;
+  `recordingAudio.js useClipPlayer`, student track, else room/teacher); live: the line's own short file from
+  `audioOffsetMs − 0.3 s`. Once the labeller has answered once, each next item plays by itself; the next file's URL is
+  asked in advance. The heard sentence with the learner's changed words in red (live: the error's word span; analysis: words
+  not in the fix by LCS), the proposed fix in blue, chips `analüüs` / `otse`, `heli: kinnitatud|kontrolli`, „kontrolli
+  salvestisest”. Answers (keys 1–4): `correct` „✓ Õige viga”, `wrongFix` „Parandus vale” (asks an optional right fix,
+  `fixText`), `misheard` „Valesti kuuldud”, `unclear` „Pole selge”. Saved in the background (`setDoc`, overwrite); a failed
+  save puts the item back with a note.
+- **Header:** labelled N; precision of counted errors = ✓ / (✓ + Parandus vale + Valesti kuuldud) („Pole selge” not in
+  it); the same split by `audioCheck` verdict (kinnitatud / kontrolli / none) — the calibration view for #1871.
+- **Live room:** „Õpilane räägib · otse” and „Abiline” got a third action „Valesti kuuldud” (`useLiveErrorActions` kind
+  `misheard`, `speechLabels.js liveItem`) — the same document as the page; `teacherUid` = the teacher in the room.
+- **Data:** `speechLabels/{recordingId}_{errorKey}` = `{ recordingId, errorKey (≤ 40), teacherUid (the recording's teacher),
+  src ('analysis' | 'live'), atMs (int ≥ 0), label ('correct' | 'wrongFix' | 'misheard' | 'unclear'), fixText (≤ 600, only
+  with wrongFix), asrText (≤ 2000), said, fix, audioCheck ('' | 'kinnitatud' | 'kontrolli'), unsure, audio (live: the short
+  file's Storage path, else ''), audioFromMs, byUid, at (ISO) }`. **Rules:** create/update by an admin or (staff and)
+  `teacherUid == uid`, always `get(lessonRecordings/{recordingId}).teacherUid == teacherUid`, `byUid == uid`, id =
+  `recordingId + '_' + errorKey`, only these keys; read admin or `teacherUid == uid` (a teacher's query must filter by it);
+  no delete. Students and parents never (no student/parent view reads it). Emulator test
+  `functions/speech-labels-emulator.integration.js`. Compiled rules ≈ 220 061 B (+1 623 B on #1877).
+- **Export** `tools/speech-labels/export.mjs` (read-only, Admin SDK): `--out <file outside the repo> [--csv] [--since
+  YYYY-MM-DD]` → JSONL/CSV rows `{ id, recordingId, errorKey, src, label, asrText, said, fix, fixText, audioCheck, unsure,
+  audio, clipFromMs, clipToMs, teacher (T-A…), at }`; `audio` = Storage path of the learner's file, the clip's place in it
+  in ms (joined parts on the first part's clock; nothing when the audio was deleted). No audio is copied anywhere; cut the
+  clips within 60 days. Tests `tools/speech-labels/export.test.mjs`.
+- **Lab:** `/margistus-lab.html` (`?admin`), fictional data, vite dev only.
+- **Deploy:** rules only (#1877 first) → DEPLOY_LEDGER → site release. Nothing for the Mac, functions or Storage.
+
 ## Tunni tagasiside õpetajale (2026-12-20, PR „teacher-lesson-review”)
 
 After each fresh lesson's analysis the Mac also writes an Estonian review for the lesson's teacher (numbers from the
@@ -1029,6 +1070,7 @@ of the folder's general read rule: only the lesson's teacher and the owner read 
   - „Pole viga” (`lessonRecordings.dismissError`) also sets `hidden.<key>` when that sentence is in the lesson's
     practice (best effort; the mark is saved either way). „Taasta” does not turn it back on — the switch does.
   - Labs (fictional data): `/own-lab.html` (the card), `/tunni-lab.html?teacher` (the block).
+- `speechLabels/{recordingId}_{errorKey}` (2026-12-21): human labels of flagged errors — „Kõnevigade märgistus” above.
 - `transcriberStatus/{workerId}`: staff read, written only by the worker (Admin SDK).
 - Storage: `lessonRecordings/{recordingId}/*` written only by the recording teacher while `recording`, audio < 20 MB.
   The same folder also holds the live text's short files `live-{seq}-{startMs}.webm` (kept, deleted with the folder after 60 days) and

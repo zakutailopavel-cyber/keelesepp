@@ -1,0 +1,41 @@
+/* „Kõnevigade märgistus” (2026-12-21): brand blue / black / white, red only for the marked words */
+.sl-page { --sl-blue: var(--color-primary, #1f4fd8); max-width: 860px; }
+.sl-stats { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: stretch; margin: 0 0 14px; }
+.sl-stat { padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface, #fff); }
+.sl-stat b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.sl-stat span { color: var(--muted); font-size: .76rem; }
+.sl-split { display: flex; flex-wrap: wrap; gap: 4px 14px; align-content: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: .84rem; font-variant-numeric: tabular-nums; }
+.sl-split__title { width: 100%; color: var(--muted); font-size: .74rem; }
+.sl-split small { color: var(--muted); }
+.sl-counts { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; }
+.sl-card { padding: 18px 20px; }
+.sl-meta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; color: var(--muted); font-size: .8rem; }
+.sl-left { margin-left: auto; font-variant-numeric: tabular-nums; }
+.sl-chip { padding: 1px 8px; border: 1px solid var(--border); border-radius: var(--radius-pill); font-size: .72rem; }
+.sl-chip--live { border-color: var(--sl-blue); color: var(--sl-blue); }
+.sl-chip--kinnitatud { background: var(--sl-blue); border-color: var(--sl-blue); color: #fff; }
+.sl-chip--kontrolli { border-style: dashed; }
+.sl-body { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin: 14px 0 16px; }
+.sl-play { display: grid; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--sl-blue); color: #fff; cursor: pointer; }
+.sl-play:disabled { background: var(--gray-300, #cbd5e1); cursor: not-allowed; }
+.sl-heard { margin: 0; font-size: 1.25rem; line-height: 1.5; }
+.sl-heard mark { padding: 0 2px; border-bottom: 2px solid var(--danger, #dc2626); background: transparent; color: var(--danger, #dc2626); }
+.sl-fix { margin: 6px 0 0; font-size: 1.05rem; }
+.sl-fix span { color: var(--muted); font-size: .85rem; }
+.sl-fix b { color: var(--sl-blue); }
+.sl-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sl-btn { display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 46px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface, #fff); color: inherit; font-weight: 700; cursor: pointer; }
+.sl-btn:hover { border-color: var(--sl-blue); }
+.sl-btn kbd { padding: 0 6px; border: 1px solid var(--border); border-radius: 5px; font: 600 .75rem/1.5 ui-monospace, monospace; }
+.sl-btn--correct { background: var(--sl-blue); border-color: var(--sl-blue); color: #fff; }
+.sl-btn--correct kbd { border-color: rgba(255, 255, 255, .6); }
+.sl-btn--unclear, .sl-btn.is-quiet { color: var(--muted); font-weight: 600; }
+.sl-fixform { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.sl-fixform label { display: grid; flex: 1 1 260px; gap: 4px; font-size: .82rem; }
+.sl-fixform input { padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 1rem; }
+.sl-note { margin: 10px 0 0; color: var(--danger-text, #b91c1c); font-size: .84rem; }
+.sl-foot { margin-top: 12px; color: var(--muted); font-size: .76rem; }
+@media (max-width: 640px) {
+  .sl-stats { grid-template-columns: 1fr 1fr; }
+  .sl-actions { grid-template-columns: 1fr 1fr; }
+}

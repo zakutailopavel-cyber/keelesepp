@@ -55,10 +55,10 @@ describe('Abiline from live speech: order and „Järgmine”', () => {
   });
 });
 
-function Card({ live, moments, homework }) {
+function Card({ live, moments, homework, labels = { save: vi.fn() } }) {
   const invitation = { id: 'inv-1', studentId: 's-1' };
   const user = { uid: 't1' };
-  const liveActions = useLiveErrorActions({ invitation, user, recording: { id: 'inv-1_1000', t0: 1000 }, moments, homework });
+  const liveActions = useLiveErrorActions({ invitation, user, recording: { id: 'inv-1_1000', t0: 1000 }, moments, homework, labels });
   return <AssistantCard invitation={invitation} user={user} today={empty} now={{}} talk={null} live={live} liveActions={liveActions} listening homework={homework} />;
 }
 
@@ -89,6 +89,20 @@ describe('AssistantCard with live speech', () => {
 
     fireEvent.click(within(card).getByRole('button', { name: 'Järgmine' }));
     expect(card).toHaveTextContent('sõnajärg');
+  });
+
+  it('„Valesti kuuldud” writes a speech label for the gold set (the same document as /margistus), only on click', async () => {
+    const labels = { save: vi.fn(async () => ({})) };
+    render(<Card live={lines} moments={{ add: vi.fn() }} homework={{ createFromLesson: vi.fn() }} labels={labels} />);
+    const card = screen.getByRole('region', { name: 'Abiline' });
+    expect(labels.save).not.toHaveBeenCalled();
+    fireEvent.click(within(card).getByRole('button', { name: /Valesti kuuldud/ }));
+    await waitFor(() => expect(labels.save).toHaveBeenCalledTimes(1));
+    const { item, label, user } = labels.save.mock.calls[0][0];
+    expect(label).toBe('misheard');
+    expect(user.uid).toBe('t1');
+    expect(item).toMatchObject({ id: 'inv-1_1000_l3-0', recordingId: 'inv-1_1000', errorKey: 'l3-0', src: 'live', atMs: 80000, teacherUid: 't1', said: 'poes.', fix: 'poodi.' });
+    expect(await within(card).findByRole('button', { name: /Märgitud/ })).toBeDisabled();
   });
 
   it('a new live error does not push away the hint the teacher is reading', () => {
