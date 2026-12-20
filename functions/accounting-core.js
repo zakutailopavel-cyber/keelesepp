@@ -239,7 +239,12 @@ function bankBooksRule({ invoices = [], payments = [], payerCredits = [], refund
   // booked payment
   const waitingPayments = payments
     .filter((p) => !isVoidedPayment(p) && cents(p) > 0 && !before(paymentBookDate(p)) && !paymentBooked(p))
-    .map((p) => ({ id: p.id, invoiceId: String(p.invoiceId || ""), invoiceNum: String(p.invoiceNum || ""), paidAt: paymentBookDate(p), amountCents: cents(p), method: String(p.method || ""), payerName: String(p.payerName || p.studentName || "") }));
+    .map((p) => {
+      const invoice = invoiceById.get(p.invoiceId) || {};
+      // every name the payment is known by: „Seo arve/maksega” finds the bank payer's payments by them (2026-12-20)
+      const names = [...new Set([p.payerName, invoice.payerName, invoice.parentName, p.studentName, invoice.studentName].map((n) => String(n || "").trim()).filter(Boolean))];
+      return { id: p.id, invoiceId: String(p.invoiceId || ""), invoiceNum: String(p.invoiceNum || invoice.num || ""), paidAt: paymentBookDate(p), amountCents: cents(p), method: String(p.method || ""), payerName: String(p.payerName || p.studentName || ""), studentName: String(p.studentName || invoice.studentName || ""), names };
+    });
   const waitingInvoices = invoices.filter((i) => cents(i) > 0 && i.status !== "Tühistatud" && !outsideBooks(i) && !invoiceBooked(i)).length;
   return { allows, firstBooked, invoiceBooked, paymentBooked, waiting: { payments: waitingPayments, invoices: waitingInvoices } };
 }

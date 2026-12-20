@@ -87,4 +87,62 @@ describe('BankBooksPanel', () => {
     await waitFor(() => expect(repository.importBankStatement).toHaveBeenCalledWith(expect.stringContaining('Счёт клиента'), 'okt.csv'));
     expect(await screen.findByText(/okt.csv: 5 rida \(5 uut, 0 juba olemas\) · seotud 2 · kinnitada 1/)).toBeInTheDocument();
   });
+
+  // „Seo arve/maksega” (owner 2026-12-20), invented names and amounts
+  const waiting = { invoices: 2, payments: [
+    { id: 'pa', invoiceNum: 'KS-2099-001', paidAt: `${month}-10`, amountCents: 8200, method: 'bank', payerName: 'Jaan', names: ['Jaan', 'Mari Test'], studentName: 'Mari Test' },
+    { id: 'pb', invoiceNum: 'KS-2099-002', paidAt: `${month}-12`, amountCents: 4100, method: 'bank', payerName: '', names: ['Mari Test'], studentName: 'Mari Test' },
+    { id: 'pc', invoiceNum: 'KS-2099-003', paidAt: `${month}-09`, amountCents: 7000, method: 'bank', payerName: 'Kati Teine', names: ['Kati Teine'] },
+  ] };
+  const linkLines = [
+    { id: 'lhv_7', state: 'unmatched', date: `${month}-09`, direction: 'C', amountCents: 12300, counterpartyName: 'JAAN NÄIDE', explanation: 'Mari Test' },
+    { id: 'lhv_8', state: 'categorized', date: `${month}-08`, direction: 'C', amountCents: 12300, counterpartyName: 'JAAN NÄIDE', explanation: 'detsember', category: { account: '1200', label: 'Nõuded ostjate vastu' }, entryKeys: ['bank-line:lhv_8'] },
+  ];
+  const linkRepo = () => repo({ loadBank: vi.fn().mockResolvedValue({ lines: linkLines, rules: [], balances: {}, bankBooksSince: '2026-11-01', imports: [] }) });
+
+  it('links an unmatched line to the payer\'s waiting payments: two payments add up to the line', async () => {
+    const repository = linkRepo();
+    render(<BankBooksPanel repository={repository} entries={[]} accounts={accounts} waiting={waiting} />);
+    const open = await screen.findByRole('region', { name: 'Ilma dokumendita read' });
+    fireEvent.click(within(open).getByRole('button', { name: /Seo arve\/maksega/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Seo pangarida arve maksetega' });
+    const payer = within(dialog).getByRole('table', { name: 'Selle maksja maksed' });
+    expect(within(payer).getByText('KS-2099-001')).toBeInTheDocument();
+    expect(within(payer).queryByText('KS-2099-003')).toBeNull();
+    const submit = within(dialog).getByRole('button', { name: /Seo \d+ makse/ });
+    expect(submit).toBeDisabled();
+    fireEvent.click(within(payer).getByLabelText(/Vali makse KS-2099-001/));
+    expect(within(dialog).getByText(/Puudu 41,00/)).toBeInTheDocument();
+    expect(submit).toBeDisabled();
+    fireEvent.click(within(payer).getByLabelText(/Vali makse KS-2099-002/));
+    expect(within(dialog).getByText('Summa klapib')).toBeInTheDocument();
+    // another payer's payment by search; adding it makes the sum too big
+    fireEvent.change(within(dialog).getByLabelText(/Otsi teisi makseid/), { target: { value: '70' } });
+    const others = within(dialog).getByRole('table', { name: 'Teised ootavad maksed' });
+    fireEvent.click(within(others).getByLabelText(/Vali makse KS-2099-003/));
+    expect(within(dialog).getByText(/Üle 70,00/)).toBeInTheDocument();
+    fireEvent.click(within(others).getByLabelText(/Vali makse KS-2099-003/));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Seo 2 makset' }));
+    await waitFor(() => expect(repository.confirmBankLine).toHaveBeenCalledWith('lhv_7', { paymentIds: ['pa', 'pb'] }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('warns about a line on 1200 with the payer\'s payments waiting and fixes it: Tühista first, then the dialog', async () => {
+    const repository = linkRepo();
+    render(<BankBooksPanel repository={repository} entries={[]} accounts={accounts} waiting={waiting} />);
+    const alert = await screen.findByRole('region', { name: '1200 ja ootavad maksed' });
+    expect(alert).toHaveTextContent(/1 makse · 82,00 €/);
+    fireEvent.click(within(alert).getByRole('button', { name: /Seo arve\/maksega/ }));
+    fireEvent.click(within(alert).getByRole('button', { name: 'Tühista ja seo' }));
+    await waitFor(() => expect(repository.uncategorizeBankLine).toHaveBeenCalledWith('lhv_8', 'Seotakse arve maksega'));
+    const dialog = await screen.findByRole('dialog', { name: 'Seo pangarida arve maksetega' });
+    expect(within(dialog).getByText('detsember')).toBeInTheDocument();
+  });
+
+  it('warns before a line is categorised to 1200 while the payer\'s payments wait for the bank', async () => {
+    render(<BankBooksPanel repository={linkRepo()} entries={[]} accounts={[...accounts, { code: '1200', name: 'Nõuded ostjate vastu' }]} waiting={waiting} />);
+    const open = await screen.findByRole('region', { name: 'Ilma dokumendita read' });
+    fireEvent.change(within(open).getByLabelText('Konto lhv_7'), { target: { value: '1200' } });
+    expect(within(open).getByRole('alert')).toHaveTextContent(/2 makset „Ootab panka”/);
+  });
 });

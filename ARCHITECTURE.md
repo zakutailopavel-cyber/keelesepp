@@ -192,6 +192,21 @@ sheets, given homework, „Anna kodutöö” → Kiht 2), 3 Märkimine (`Attenda
 save —, note, difficulties, calendar mark, the two end buttons). Summary, handoff, board copy and `endMark` are unchanged.
 Phones and narrow windows keep the old drawer „Tunni lõpp” and bar. Lab: `sheet-lab.html?set=…&live=1&liveRole=teacher&plan=1&marks=1`.
 
+„Abiline” from live speech (owner 2026-12-20, PR „abiline-live-speech”; `useLiveSpeech.js`, `liveLayers.js`
+`speechErrorGroups` / `speechTopic` / `SPEECH_TOPICS`): LiveRoom reads `live-lines.json` once (`useLiveLines`) and keeps one
+set of live-error actions (`useLiveErrorActions`: „✓ Vigade hulka” = `lessonMoments.add` with `errorMomentLabel` at the
+learner's ms, „Lisa kodutöösse” = `homework.createFromLesson` with `homeworkTask`) shared by `LiveSpeechCard` (props
+`feed`, `actions`; without them it reads and acts on its own) and `AssistantCard` (`live`, `liveActions`), so an error taken
+in one card shows as taken in the other. The live errors (lines with `status: done`) are grouped by type — sõnajärg, kääne,
+verbi vorm, sõna vorm, sõna puudu, liigne sõna, sõnavalik (the same split as the transcriber's `errorTopics`) — the newest
+example is shown and acted on; a type heard only as `unsure` counts from 2 times. Order in `assistantHints`: sheet „Viga”
+marks → repeated live types (2×+) → tasks → single live errors → talk → step error / silent prompt. Live hints carry the
+chip „otse kõne” + „võimalik viga”, a teacher move (ask a question that needs the form, do not interrupt), „Selgita” (the
+corrected sentences), „✓ Vigade hulka”, „Lisa kodutöösse”, „Järgmine”. Nothing is added without a click. Anti-spam: the hint
+on screen is pinned (`pin`) until „Järgmine”, so new lines never replace it; a live type moved past comes back only when it
+repeats again and ≥ `LIVE_AGAIN_MS` (3 min) passed. Lab: `…&live=1&liveRole=teacher&plan=1&speech=1` (fake recording via
+LiveRoom's lab-only `labRecording` prop, invented lines).
+
 Countdown timer (teacher tool, 1:1 and group; `countdown.js`, `useCountdown.js`, `CountdownTimer.jsx`,
 `services/firebase/liveCountdown.js`): one map `countdown { running, remainingMs, durationMs, label, by, updatedAt }` on
 `liveLessonInvitations/{id}` (1:1) or `liveGroupRooms/{id}` (group) — docs the students already read. Rules: only the
