@@ -1,7 +1,7 @@
 # Rollimäng (Maffia, Punker) grupiruumis
 
 Täielik Maffia-mäng Live Classroomi grupiruumis (omanik 20.12.2026, makett `printimiseks/rollimang-makett/makett2.html`).
-Õpetaja on juht, ruumi õpilased on mängijad (3–12; grupiruumis praegu kuni 4). Öö on tume tähistaevaga, päev hele;
+Õpetaja on juht, ruumi õpilased on mängijad (3–12; grupiruumis kuni 8, alates 20.12.2026). Öö on tume tähistaevaga, päev hele;
 värvid sinine / must / valge.
 
 ## Failid
@@ -99,9 +99,42 @@ pagas, fakt; B2 eesti keeles + vene vihje). Ekraanid: õpetajal tume „betoon�
 - Käsitsi rollide jagamine on mudelis (`dealRoles(..., { manual })`), aga mitte veel seadistusekraanil.
 - Märkmed ei lähe tunni raporti; need jäävad mängu `key/state` dokki.
 - Punker: avamise käik ja boonus kasutavad sama `actions/{uid}` dokki — kui õpetaja ekraan pole lahti, võib boonus
-  avamise üle kirjutada (siis avab „Kõne” kaardi ise). Grupiruumis on praegu kuni 4 õpilast (Punker 3–12 mudelis).
+  avamise üle kirjutada (siis avab „Kõne” kaardi ise). Grupiruumis on kuni 8 õpilast (Punker 3–12 mudelis).
 
 
 ## Reeglite piirang (2026-12-20)
 
 Kompileeritud `firestore.rules` on 256 000 B piiri lähedal (main ≈ 253 500 B). Seetõttu on `liveGames` reeglid kompaktsed: õpilane kirjutab ainult oma `actions/{uid}` (uid = tema), loeb ainult avalikku dokumenti, oma `roles/{uid}` ja oma käiku; `key/state` ja teiste rollid loeb ainult toa õpetaja. Mängu, vooru, faasi, rolli, elusoleku ja „mitte enda poolt” kontrollib **õpetaja klient** (`currentMoves`, `nightActors`, `maffiaChoice`, `tallyVotes`), mis jätab sobimatu käigu arvestamata. Avalikku dokumenti saab kirjutada ainult avatud toa õpetaja ja elava mängija roll ei tohi seal olla avalik.
+
+## Mitme brauseri test: õpetaja + 6 õpilast (2026-12-20)
+
+`e2e/tests/rollimang-group.spec.cjs` — üks Chromium, 7 eraldi konteksti korraga (õpetaja + 6 väljamõeldud õpilast,
+kaks telefoni laiusega). Ainult emulaatorid (Auth + Firestore päris `firestore.rules`-iga), production'it ei puudutata
+(`guard()` blokeerib Google'i hostid).
+
+Mida kontrollib: õpetaja teeb 6-liikmelise grupitunni (`Vali kuni 8`, „Kutsu grupp tundi (6/8)”), kõik liituvad; kõne 7
+osalejaga (võltskaamera) — videoaknas on kõik 7 pilti ekraanil (5+ osalejat → kaks pilti kõrvuti); Kiirküsimus jõuab
+kõigi 6-ni ja õpetaja näeb „Vastanud 6/6”; **terve Maffia** (öö → hommik → päev → hääletus kaks vooru: ohver, päästetu,
+komissari vastus, vaimud, avalik hääletus, taimer jookseb õpilase ekraanil, „Näita reegleid kõigile”, märge →
+„Näita märkmeid kõigile”, „Lõpeta mäng” sulgeb mängu kõigil); **terve Punker** (Ava kaart, puuduja kaardi avab „Kõne”,
+boonuskaart, kõne, arutelu, salajane hääletus põhjendusega, viik → uus hääletus, Välismaailm räägib, sündmus,
+3 vooru → Punkri saatus, välismaailma hääl jah/ei, märkmed kõigile). Iga faasi järel vaadatakse kõigi 6 õpilase
+faasiriba. Saladus: iga õpilane loeb oma ID-tokeniga REST-i kaudu — oma `roles/{uid}` 200, teise `roles`, `key/state`
+ja teise `actions` 403; avalikus dokis pole ühtki avamata kaarti; õpilase ekraanil pole rollisilte.
+
+Käivitamine (Java 21, `functions/node_modules` on vaja seemne jaoks):
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21 PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH
+npx --yes firebase-tools@15.22.3 emulators:exec --project demo-keelesepp-e2e --only auth,firestore,storage \
+  "cd e2e && ROLLIMANG_SHOTS=$PWD/printimiseks/rollimang-test npx playwright test rollimang-group"
+```
+
+(`bash e2e/run.sh rollimang-group` teeb sama, aga käivitab ka Functions emulaatori.) `ROLLIMANG_CALL=0` jätab kõne
+vahele (kiirem, nõrgal masinal). Pildid: `ROLLIMANG_SHOTS` (vaikimisi `e2e/test-results/rollimang`), vea korral
+`fail-0…6.png` (0 = õpetaja). Kestus ≈ 1 min.
+
+Teadaolev: 7 võltsvideoga brauserit ühes nõrgas Macis ujutavad **Firestore emulaatori** kuulamiskanalid üle
+(`firestore-debug.log`: „too many pending messagings in the back channel”), pärast seda ei saa ükski leht enam
+uuendusi. Test laeb pärast kõnet kõik 7 lehte uuesti. Päris Firestore'is ja päris seadmetega pole seda kontrollitud —
+vaata esimeses päris grupitunnis, kas mäng jõuab videokõne ajal kõigi ekraanile.

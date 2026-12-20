@@ -1,6 +1,6 @@
 // An in-memory stand-in for services/firebase/liveGames.js (tests and the rollimang lab; never used by the app).
 // One store can be shared by the teacher's and the students' hooks, like Firestore. Normalizes like the real one.
-import { normalizeAction, normalizeGame, normalizeKey, normalizeRole } from './rollimang.js';
+import { closeGame, normalizeAction, normalizeGame, normalizeKey, normalizeRole } from './rollimang.js';
 
 export function memoryGameService({ now = () => Date.now() } = {}) {
   const docs = new Map();
@@ -10,6 +10,12 @@ export function memoryGameService({ now = () => Date.now() } = {}) {
   const set = (path, value) => { docs.set(path, value); emit(); };
   const merge = (path, patch) => { if (!docs.has(path)) throw new Error(`missing ${path}`); docs.set(path, { ...docs.get(path), ...patch }); emit(); };
   const base = (roomId) => `liveGames/${roomId}`;
+  // like firestore.rules: outside `end` the public doc never shows a living player's role
+  const publicPatch = (roomId, patch) => {
+    const next = { ...docs.get(base(roomId)), ...patch };
+    if (next.phase !== 'end' && Object.keys(next.revealed || {}).some((uid) => (next.alive || []).includes(uid))) throw new Error('permission-denied: a living player\'s role in the public doc');
+    merge(base(roomId), patch);
+  };
   return {
     docs,
     subscribe: (roomId, onChange) => watch(() => (docs.has(base(roomId)) ? normalizeGame(docs.get(base(roomId))) : null), onChange),
@@ -24,10 +30,10 @@ export function memoryGameService({ now = () => Date.now() } = {}) {
       Object.entries(roles).forEach(([uid, role]) => docs.set(`${base(roomId)}/roles/${uid}`, { uid, game: game.game, role, mates: role === 'maffia' ? maffia.filter((item) => item !== uid) : [], pack: {}, checks: [], lastHeal: '', ...(cards ? { cards: cards[uid] || {} } : {}) }));
       emit();
     },
-    async update(roomId, patch) { merge(base(roomId), patch); },
+    async update(roomId, patch) { publicPatch(roomId, patch); },
     async updateKey(roomId, patch) { merge(`${base(roomId)}/key/state`, patch); },
     async updateRole(roomId, uid, patch) { merge(`${base(roomId)}/roles/${uid}`, patch); },
     async act(roomId, move) { set(`${base(roomId)}/actions/${move.uid}`, { ...move, at: now() }); },
-    async close(roomId) { merge(base(roomId), { phase: 'off', showRules: false }); },
+    async close(roomId) { publicPatch(roomId, closeGame()); },
   };
 }

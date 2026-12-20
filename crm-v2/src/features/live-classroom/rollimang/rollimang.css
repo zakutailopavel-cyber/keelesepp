@@ -146,6 +146,8 @@
 .rm-roles-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rm-roles-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #f5f7fd; }
 .rm-roles-list li span { flex: 1; font-weight: 700; }
+/* the avatar stays a circle (the name span stretches, not it; 2026-12-20 multi-browser test) */
+.rm-roles-list li .rm-av { flex: none; }
 .rm-roles-list li.is-out { opacity: .6; }
 .rm-review { display: grid; gap: 6px; padding: 12px; border-radius: 14px; border: 1px solid #e6eaf4; }
 .rm-review p { display: flex; gap: 8px; margin: 0; font-size: 13px; }

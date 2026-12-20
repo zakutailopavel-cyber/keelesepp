@@ -83,6 +83,13 @@ describe('Rollimäng — a whole game on one shared (fake) Firestore', () => {
     expect(seat('u4').getAllByText('Linn võitis!').length).toBeGreaterThan(0);
     await click(seat('t').getByRole('button', { name: 'Näita märkmeid kõigile' }));
     expect(seat('u2').getByText('„ta olevad” → olevat')).toBeTruthy();
+
+    // „Lõpeta mäng” after the end closes the game for everyone (2026-12-20: the rules refused it — the end doc shows
+    // the living players' roles — and the students kept the end screen)
+    const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
+    try { await click(seat('t').getByRole('button', { name: 'Lõpeta mäng' })); } finally { confirm.mockRestore(); }
+    expect(service.docs.get('liveGames/room1')).toMatchObject({ phase: 'off', revealed: {} });
+    expect(seat('u2').queryByText('Linn võitis!')).toBeNull();
   });
 
   it('the rules: everyone can open them, the teacher shows them to all', async () => {

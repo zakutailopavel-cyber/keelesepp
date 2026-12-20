@@ -18,8 +18,10 @@ function fakePolls() {
   return {
     state,
     subscribe: (kind, roomId, fn) => sub(listeners.poll, fn, normalizePoll(state.poll)),
-    subscribeKey: (kind, roomId, fn) => sub(listeners.key, fn, state.key),
-    subscribeAnswers: (kind, roomId, fn) => sub(listeners.answers, fn, []),
+    // like the rules: before the room's first question the poll doc does not exist, so the teacher's listeners on its
+    // answers / key are refused — and a refused Firestore listener never comes back
+    subscribeKey: (kind, roomId, fn, onError) => (state.poll ? sub(listeners.key, fn, state.key) : (onError?.(new Error('permission-denied')), () => {})),
+    subscribeAnswers: (kind, roomId, fn, onError) => (state.poll ? sub(listeners.answers, fn, []) : (onError?.(new Error('permission-denied')), () => {})),
     subscribeMyAnswer: (kind, roomId, uid, fn) => {
       if (!listeners.mine.has(uid)) listeners.mine.set(uid, new Set());
       return sub(listeners.mine.get(uid), fn, null);

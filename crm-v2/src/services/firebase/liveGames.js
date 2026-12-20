@@ -1,6 +1,6 @@
 import { collection, doc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
-import { normalizeAction, normalizeGame, normalizeKey, normalizeRole } from '../../features/live-classroom/rollimang/rollimang.js';
+import { closeGame, normalizeAction, normalizeGame, normalizeKey, normalizeRole } from '../../features/live-classroom/rollimang/rollimang.js';
 
 // „Rollimäng” (Maffia) of a group room — docs/ROLLIMANG.md, features/live-classroom/rollimang/rollimang.js.
 // `liveGames/{roomId}` public (the room's teacher + the players read it, only the teacher writes); roles/{uid} (that
@@ -68,6 +68,6 @@ export const liveGamesService = {
   },
   async close(roomId) {
     const { db } = requireFirebaseClient();
-    await updateDoc(gameRef(db, roomId), { phase: 'off', showRules: false, updatedAt: serverTimestamp() });
+    await updateDoc(gameRef(db, roomId), { ...closeGame(), updatedAt: serverTimestamp() });
   },
 };

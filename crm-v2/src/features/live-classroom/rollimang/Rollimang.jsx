@@ -339,7 +339,8 @@ export default function Rollimang({ rm, teacher, user, room, timer, onHide }) {
   // Punker: the teacher's screen is dark „concrete”, the phone light, the outside world dark, the end light
   const theme = punker ? (live && game.phase === 'end' ? 'rm--day rm--pkend' : teacher || (live && punkerView(game, user?.uid) === 'world') ? 'rm--bunker' : 'rm--day') : night ? 'rm--night' : 'rm--day';
   const rulesScenario = punker ? scenarioOfKind('punker') : rm.scenario;
-  const close = async () => { if (await askConfirm('Lõpetada mäng ja minna tagasi tahvlile?')) await rm.actions.close(); onHide?.(); };
+  // back to the board only when the game really closed (an error stays on screen)
+  const close = async () => { if (await askConfirm('Lõpetada mäng ja minna tagasi tahvlile?') && await rm.actions.close()) onHide?.(); };
   const showRules = rulesOpen || (!teacher && game?.showRules && rulesSeenAt !== phaseKey);
   return <section className={`rm ${theme} ${teacher ? 'rm--teacher' : 'rm--student'}`} role="region" aria-label="Rollimäng">
     <header className="rm-bar">
