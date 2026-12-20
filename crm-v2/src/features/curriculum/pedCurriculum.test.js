@@ -11,7 +11,7 @@ describe('Õppevara records of „Õpetaja pedagoogika” (course ped)', () => {
   it('files every lesson under Eesti keel → Õpetaja pedagoogika, the seventh lesson of a module is its exam', () => {
     expect(records.map((r) => r.id)).toEqual(MODULES.flatMap((mod) => Object.keys(mod.LESSONS)));
     expect(subjectOfLevel(PED_LEVEL)).toBe('et');
-    // the order is the lesson number (ped-036 → 36), also when an earlier module has not landed yet
+    // modules may arrive out of turn (module 4 before 2 and 3): the order is the lesson's number in the course
     records.forEach((r) => expect(r).toMatchObject({ type: 'lesson', subject: 'Eesti keel', level: PED_LEVEL, order: Number(r.id.split('-').pop()), curriculumId: PED_CURRICULUM_ID, roadmapVersion: PED_VERSION, roadmapManaged: true }));
     expect(records.filter((r) => r.roadmapKind === 'check').map((r) => r.id)).toEqual(records.filter((r) => r.order % 7 === 0).map((r) => r.id));
     expect(records[0].roadmapModuleGoal.length).toBeGreaterThan(40);

@@ -51,7 +51,6 @@ export function pedCurriculumRecords(modules) {
       roadmapLessonId: id,
       roadmapLessonNumber: number,
       roadmapModuleId: mod.MODULE.id,
-      // the number in the module id (ped-module-06 → 6): modules are written in parallel and may land out of turn
       roadmapModuleNumber: Number(mod.MODULE.id.split('-').pop()),
       roadmapModuleTitle: mod.MODULE.title,
       roadmapModuleGoal: mod.MODULE.goal || '',

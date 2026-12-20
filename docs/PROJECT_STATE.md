@@ -1,13 +1,21 @@
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 6 (agent/ped-m06)
 
 - **Main:** `8a556e9` (20.12.2026, enne PR-i liidetud värske origin/main). **Haru:** `agent/ped-m06`, PR `main` vastu (vt GitHub).
-- **Tehtud:** moodul 6 „Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus”: `ped/module06.js`, `ped/m06/ped036–ped042.js` (6 tundi: loeng 2700–3200 sõna, 8 hinnatavat ülesannet ≥ 46 punkti, 2-nädalane praktika; eksam: juhtum, test 57 punkti, essee rubriigiga). `courseModules.ped.js` MODULES numbrijärjekorras.
-- **Lepingu muudatus:** `ped.test.js` loeb mooduli numbri `MODULE.id`-st (moodulid võivad jõuda main'i vales järjekorras); `pedCurriculum.js` `roadmapModuleNumber` = number ID-st, `pedCurriculum.test.js` võrdleb `order` tunni numbriga.
+- **Tehtud:** moodul 6 „Tunni ja kursuse kavandamine, klassijuhtimine, veaparandus”: `ped/module06.js`, `ped/m06/ped036–ped042.js` (6 tundi: loeng 2700–3200 sõna, 8 hinnatavat ülesannet ≥ 46 punkti, 2-nädalane praktika; eksam: juhtum, test 57 punkti, essee rubriigiga). `courseModules.ped.js` MODULES numbrijärjekorras (moodulid 1, 2, 4, 6; 3 ja 5 tulevad oma PR-idega).
 - **Allikad:** reaalsed; veebis kontrollitud Lyster & Ranta 1997 jaotus (55 % ümbersõnastused, reaktsioon 31 %, väljakutsumine 100 %), „Täienduskoolituse standard” (HTM 19.06.2015 nr 27, § 2), AutÕS § 19 p 2 üldtingimused. Vea näited märgiga `∗`.
 - **Kontroll:** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 0 viga; eslint muudetud failid puhtad; `tools/v7-review/review.mjs ped-040` (Teooria + Harjutused) → `printimiseks/pedagoogika/m06/`, robot leide ei leidnud, pildid üle vaadatud.
 - **Piirangud:** sisu ei ole keeletoimetaja ega Astra üle vaadanud; artiklite lehekülgi tasub lugemisel kontrollida; AutÕS § 19 täpne kehtiv sõnastus (tulunduslikkus) jäeti lugejale kontrollida. Avaldamata.
 - **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → avaldada ped-036…ped-042.
 
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 4 „Osaoskuste ja keelevahendite didaktika” (agent/ped-m04)
+
+- **Main:** `8a556e9` (20.12.2026, sisaldab mooduleid 1 ja 2) liidetud. **Haru:** `agent/ped-m04`, PR base `main`.
+- **Tehtud:** `admin/course/ped/module04.js` ja `ped/m04/ped022–ped028.js` (lugemine, kuulamine, kirjutamine, rääkimine, sõnavara, grammatika + eksam); `courseModules.ped.js` (+moodul 4). Iga tund: loeng 2500–3100 sõna, põhimõisted, skeem, kirjandus 17–25 reaalset allikat; harjutused 9 ülesannet, 56–61 punkti; praktika 2 nädalat. Eksam: juhtum, test 57 punkti (lävend 70 %), essee rubriigiga.
+- **Lepingu muudatus:** `ped.test.js` ja `curriculum/pedCurriculum.test.js` võtavad mooduli numbri id-st (moodulid võivad valmida vales järjekorras); `pedCurriculum.js` `roadmapModuleNumber` = number id-st (moodul 1 ei muutu).
+- **Kontroll (pärast `origin/main` `8a556e9` ühendamist):** `npx vitest run src/features/worksheet-generator/admin/course src/features/curriculum src/features/self-study` — 72 faili läbi, 1 vahele; 2101 testi läbi, 13 vahele, 0 viga; eslint `ped/`, `courseModules.ped.js`, `pedCurriculum*.js` 0 viga; `review.mjs ped-022 ped-028` (pildid `printimiseks/pedagoogika/m04/`, väljaspool repot) — paigutusvigu pole, v.a eksami essee 2. A4 leht on ainult jooned (nagu moodulis 1).
+- **Piirangud:** sisu ei ole keeletoimetaja ega teine metoodik üle vaadanud; allikad on reaalsed ja osa neist kontrolliti veebis (Nakanishi 2015, Kang & Han 2015, Vandergrift & Tafaghodtari 2010, EKI põhisõnavara ja sagedussõnastik, PRÕK lisa 2), ülejäänud kirjeid tasub lugemisel kontrollida. Keeleveana näide on märgitud `∗` (U+2217). Avaldamata.
+- **Lõpetamata:** moodulid 3, 5–10.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ped-022…ped-028.
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 2 (agent/ped-m02)
 
 - **Alus:** haru `agent/pedagoogika-kursus` (PR #1842, avatud), `main` viimati kontrollitud 20.12.2026. **Haru:** `agent/ped-m02`, PR haru `agent/pedagoogika-kursus` vastu.

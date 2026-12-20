@@ -88,12 +88,20 @@ venekeelsete õppijate tüüpvigu. B.3.2. Tunnid: 1) hääldus ja välted, proso
 3) pööramine, ajad, kõneviisid, tegumood; 4) objekt ja täis-/osasihitis, aspekt; 5) lause ja sõnajärg, ühildumine;
 6) kontrastiivne analüüs: vene–eesti tüüpvead ja nende põhjused. Eksam ped-021.
 
-### Moodul 4. Osaoskuste ja keelevahendite didaktika
+### Moodul 4. Osaoskuste ja keelevahendite didaktika (valmis)
 
 **Õpiväljund:** kavandab ja põhjendab lugemise, kuulamise, kirjutamise, rääkimise, sõnavara ja grammatika õpetamise
-tegevusi. B.3.2. Tunnid: 1) lugemine (ülalt-alla ja alt-üles töötlus, strateegiad, laiendatud lugemine);
-2) kuulamine; 3) kirjutamine (protsess- ja žanripõhine lähenemine, kirjalik tagasiside); 4) rääkimine ja suuline
-interaktsioon; 5) sõnavara õpetamine; 6) grammatika õpetamine (PPP, ülesandepõhine õpe, vormile keskendumine). Eksam ped-028.
+tegevusi. B.3.2.
+
+| ID | Teema |
+|---|---|
+| ped-022 | Lugemine (madalama ja kõrgema taseme protsessid, Kintsch, lugemise lihtne vaade, Goodman ja Stanovich, skeemiteooria, tekstikatvus Laufer / Hu & Nation / Nation 2006, keelelävi Clarke / Alderson / Bernhardt & Kamil, lugemisviisid, kolm etappi, vastastikune õpetamine, ekstensiivne lugemine Day & Bamford / Nakanishi / Jeon & Day / Waring & Takaki, eesti vormid lugeja vaates, lugemise hindamine) |
+| ped-023 | Kuulamine (kuulamise eripära, Rost, Goh 2000 ja Andersoni astmed, Fieldi dekodeerimine ja tähenduse loomine, mõistmispõhise tunni kriitika ja diagnostiline lähenemine, metakognitiivne tsükkel ja MALQ, subtiitrid, ekstensiivne kuulamine, välted, palatalisatsioon, esisilbirõhk, kõnekeel) |
+| ped-024 | Kirjutamine (Flower & Hayes, Bereiter & Scardamalia, Silva, Zamel, toote-, protsessi- ja žanripõhine lähenemine, protsessi-žanri, Feezi õpetamis-õppimise tsükkel, Storch, Truscott–Ferris, Kang & Han, Ellise tüpoloogia, veakoodid ja vigade päevik, eesti õigekiri / liitsõnad / V2 / ametlik kiri, hindamine ja digivahendid) |
+| ped-025 | Rääkimine ja suuline interaktsioon (Bygate, Levelt ja Kormos, CAF, Skehan ja Robinson, planeerimine, ülesande kordamine, 4/3/2, de Jong & Perfetti, püsiühendid, Long, Dörnyei & Scott suhtlusstrateegiad, viisakus, ülesandeliigid, Goh & Burnsi tsükkel, ooteaeg, ärevus, Munro & Derwing, edasilükatud tagasiside, individuaaltund) |
+| ped-026 | Sõnavara (Nationi sõna teadmine, laius ja sügavus, sagedus ja eesti sagedus- ning põhisõnavara sõnastik, neli lõime, juhuslik ja tahtlik õppimine, Elgort, kaasatus ja tunnuste analüüs, Webb 2007, semantilised rühmad, kollokatsioonid, põhivormid, rektsioon, sõnamoodustus, strateegiad ja Sõnaveeb, mõõtmine) |
+| ped-027 | Grammatika (Norris & Ortega, Spada & Tomita, Ellis 2006, eksplitsiitne/implitsiitne, DeKeyser, Long: vormidele/vormile/tähendusele, ennetav ja reageeriv, PPP ja kriitika, TBLT Ellis / Willis / Long, Swan vs Ellis, sisendi esiletõstmine, töötlemisõpetus, teadvustamine, diktogloss, õpetatavus, Paulston, Swani pedagoogiline reegel, spiraalne programm, emakeele kasutus) |
+| ped-028 | Mooduli 4 eksam (juhtum „Uus kodu”, test 57 punkti, essee kahe osaoskuse või keelevahendiga tunnist) |
 
 ### Moodul 5. Hindamine ja testimine
 
@@ -116,9 +124,6 @@ Kood: `ped/module06.js`, tunnid `ped/m06/ped036.js` … `ped042.js`.
 | ped-040 | Suuline veaparandus (Hendrickson, viga/eksimus, Lyster & Ranta 1997 kuus liiki ja jaotus, reaktsioon ja parandus, kaks mõõdet, Lyster 1998, Mackey jt 2000, Doughty & Varela, Sheen 2004/2008, Ammar & Spada, Lyster 2004, Ellis jt 2006, Russell & Spada, Li, Lyster & Saito, Brown 2016, ajastus, Burt, õppijate hoiakud, hääldus ja sõnavara) |
 | ped-041 | Kirjalik tagasiside ja vigade analüüs (Hyland & Hyland, fokuseeritud vs kõikehõlmav, otsene vs kaudne, Ferris & Roberts, Chandler, Ellis 2010 kaasatus, Han & Hyland, Storch & Wigglesworth, Carless & Boud, sihthüpotees, Lennon, pinnastrateegia, Vann jt, kohustuslikud kontekstid, rühma veaprofiil, Butler 1988, vigade päevik, AWE) |
 | ped-042 | Mooduli 6 eksam (juhtum: B1-kursus „Eesti keel tööl”; test 57 punkti; essee oma kursuse kavandamisest ja tagasisidesüsteemist) |
-
-Märkus: `pedCurriculum.js` võtab mooduli numbri nüüd mooduli ID-st (`ped-module-06` → 6) ja `pedCurriculum.test.js` võrdleb
-järjekorda tunni numbriga, et moodulid võiksid main’i jõuda vales järjekorras.
 
 ### Moodul 7. Ealine pedagoogika ja kaasav haridus
 
@@ -153,6 +158,8 @@ kaitse essee ja juhtumi vormis).
 - Uus moodul: `ped/moduleNN.js` (malliks `module01.js`) ja tunnid `ped/mNN/pedXXX.js`; lisa moodul
   `courseModules.ped.js` loendisse `MODULES`. Muud faile muuta pole vaja: register, laadija, Õppevara kirjed ja testid
   võtavad mooduli automaatselt.
+- Moodulid võivad valmida vales järjekorras (moodul 4 enne mooduleid 2 ja 3): `MODULES` hoiab mooduleid numbri
+  järjekorras, testid ja Õppevara kirjed võtavad mooduli numbri tema id-st (`ped-module-04` → tunnid ped-022…ped-028).
 - Plokid: ainult `ped/pedBlocks.js` abifunktsioonid (`lecture`, `outcomes`, `terms`, `scheme`, `readTable`, `keyBox`,
   `literature`, `choice`, `truefalse`, `match`, `sort`, `gaps`, `cloze`, `task`, `protocol`, `reflection`, `criteria`,
   `selfCheck`). Mootorit, CSS-i, marsruute, Firebase'i, reegleid ega funktsioone **ei muudeta**.
