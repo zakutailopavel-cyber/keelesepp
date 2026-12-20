@@ -51,7 +51,8 @@ export function pedCurriculumRecords(modules) {
       roadmapLessonId: id,
       roadmapLessonNumber: number,
       roadmapModuleId: mod.MODULE.id,
-      roadmapModuleNumber: m + 1,
+      // the module's own number (ped-module-03 → 3), not its place in MODULES: modules may land out of order
+      roadmapModuleNumber: Number(mod.MODULE.id.split('-').pop()) || m + 1,
       roadmapModuleTitle: mod.MODULE.title,
       roadmapModuleGoal: mod.MODULE.goal || '',
       roadmapKind: exam ? 'check' : 'theme',

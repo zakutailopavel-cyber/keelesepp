@@ -14,6 +14,7 @@ import { moduleProblems } from '../quality.js';
 
 const words = (text) => String(text || '').replace(/[*_=]/g, ' ').split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
 const lessonsOf = (mod) => Object.entries(mod.LESSONS);
+const moduleNumber = (mod) => Number(mod.MODULE.id.split('-').pop());
 const isExam = (id) => Number(id.split('-').pop()) % 7 === 0;
 // the text a learner reads on a sheet (lecture sections, boxes, tables), not the literature list
 const readText = (blocks) => blocks.filter((b) => ['text', 'notice', 'table', 'tip'].includes(b.type) && b.data.title !== 'Kirjandus' && !/^Tunni eesmärk/.test(b.data.title || ''))
@@ -37,11 +38,16 @@ describe('course „Õpetaja pedagoogika” (ped)', () => {
     expect(COURSE_MODULES.filter((m) => m.MODULE.course === 'ped')).toEqual(MODULES);
     // the learner-sheet norms leave it out, so „Kursuse tootmine” does not lock its publishing
     MODULES.forEach((mod) => expect(moduleProblems(moduleSheets(mod))).toEqual([]));
-    MODULES.forEach((mod, i) => expect(mod.MODULE).toMatchObject({ id: `ped-module-${String(i + 1).padStart(2, '0')}`, course: 'ped', audience: 'teacher' }));
+    MODULES.forEach((mod) => expect(mod.MODULE).toMatchObject({ id: expect.stringMatching(/^ped-module-\d\d$/), course: 'ped', audience: 'teacher' }));
+    // modules are written in parallel and may land out of order (module 3 before module 2), but MODULES keeps them in
+    // number order without repeats
+    const numbers = MODULES.map(moduleNumber);
+    expect(numbers).toEqual([...new Set(numbers)].sort((a, b) => a - b));
   });
 
   it('numbers the lessons through the course: module N = ped-(7N-6) … ped-(7N), the last one the exam', () => {
-    MODULES.forEach((mod, m) => {
+    MODULES.forEach((mod) => {
+      const m = moduleNumber(mod) - 1;
       expect(Object.keys(mod.LESSONS)).toEqual(Array.from({ length: 7 }, (_, k) => `ped-${String(m * 7 + k + 1).padStart(3, '0')}`));
     });
   });

@@ -1,3 +1,13 @@
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 3 „Eesti keele struktuur õpetaja vaates” (agent/ped-m03)
+
+- **Main:** `f409e77` (20.12.2026, sisaldab moodulit 1). **Haru:** `agent/ped-m03`, PR baasiga `main` (vt GitHub).
+- **Tehtud:** `ped/module03.js`, `ped/m03/ped015–ped021.js` (6 tundi: hääldus ja välted, käänamine ja astmevaheldus, pööramine, sihitis ja aspekt, lause ja ühildumine, kontrastiivne analüüs; eksam ped-021); `courseModules.ped.js` (+moodul 3). Mooduli number tuleb nüüd `MODULE.id`-st, mitte kohast loendis: `ped.test.js` (moodulid numbri järjekorras, kordusteta) ja `pedCurriculum.js` (`roadmapModuleNumber`) + `pedCurriculum.test.js` (`order` = tunni number), et moodul 3 saaks valmida enne moodulit 2.
+- **Allikad:** kirjandus kontrollitud veebist 20.12 (Crossref, ScienceDirect, EKI, kirjastuste kataloogid): nt Lehiste 1960, Meister & Meister 2011, Lippus jt 2013, Asu & Teras 2009, Viht & Habicht 2020 (26 + 12 muuttüüpi), Erelt & Metslang 2017, Metslang 2001/2017, Tamm 2012, Ehala 2006/2011, Lindström 2005, Külmoja jt 1998, Eslon & Metslang 2007.
+- **Kontroll:** vt PR (vitest worksheet-generator/admin/course + curriculum + self-study, eslint, review.mjs pildid `printimiseks/pedagoogika/m03/`).
+- **Piirangud:** sisu ei ole keeletoimetaja üle vaadanud; osa raamatute lehekülgi pole viidatud (ainult artiklitel). Töödeldavusteooria ennustused eesti keele kohta on esitatud hüpoteesina. Avaldamata.
+- **Konflikt:** kui moodul 2 ühendatakse enne, jäta `courseModules.ped.js`-s mõlemad read numbri järjekorras.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ped-015…021.
+
 ## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 1 (agent/pedagoogika-kursus)
 
 - **Main:** `5e61f39` (20.12.2026). **Haru:** `agent/pedagoogika-kursus`, draft-PR (vt GitHub).

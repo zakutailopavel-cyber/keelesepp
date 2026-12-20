@@ -73,12 +73,23 @@ VanPatten); 3) interaktsioon ja väljund (Long, Swain), tähendusläbirääkimin
 liidese küsimus (DeKeyser, N. Ellis), vormile keskendumine; 5) individuaalsed erinevused: vanus, keeleandekus, strateegiad;
 6) mitmekeelsus, transfeer ja ülekeelsus (*translanguaging*) Eesti koolis. Eksam ped-014.
 
-### Moodul 3. Eesti keele struktuur õpetaja vaates
+### Moodul 3. Eesti keele struktuur õpetaja vaates (valmis)
 
 **Õpiväljund:** kirjeldab eesti keele häälikusüsteemi, morfoloogiat ja süntaksit õpetamise seisukohast ning ennustab
-venekeelsete õppijate tüüpvigu. B.3.2. Tunnid: 1) hääldus ja välted, prosoodia; 2) käänamine ja tüvevaheldus, muuttüübid;
-3) pööramine, ajad, kõneviisid, tegumood; 4) objekt ja täis-/osasihitis, aspekt; 5) lause ja sõnajärg, ühildumine;
-6) kontrastiivne analüüs: vene–eesti tüüpvead ja nende põhjused. Eksam ped-021.
+venekeelsete õppijate tüüpvigu. B.3.2. Kood: `ped/module03.js`, tunnid `ped/m03/ped015.js` … `ped021.js`.
+
+| ID | Teema |
+|---|---|
+| ped-015 | Hääldus, välted ja prosoodia (vokaalid ja konsonandid, häälikute ja tähtede vahekord, kolm väldet: kestussuhe ja põhitoon, rõhk ja intonatsioon, Flege SLM ja Best PAM, mõistetavus vs võõrapärasus, taju enne hääldust) |
+| ped-016 | Käänamine, tüvevaheldus ja muuttüübid (14 käänet, põhivormid ja omastava tüvi, nõrgenev/tugevnev ja kvantitatiivne/kvalitatiivne astmevaheldus, ÕS-i ja Sõnaveebi muuttüübid, rektsioon, vältimine, töödeldavus) |
+| ped-017 | Pööramine: ajad, kõneviisid ja tegumood (tulevik olevikuga, täisminevik, tingiv, käskiv, kaudne, umbisikuline vs vene passiiv, ma/da-tegevusnimi, des-vorm ja kesksõnad, rektsioon, eitusvorm) |
+| ped-018 | Sihitis ja aspekt (osasihitise tingimused, täissihitise vormid, aspekt vs aspektuaalsus, ühendverbid, vene aspekt kui osaline sild, struktureeritud sisend) |
+| ped-019 | Lause, sõnajärg ja ühildumine (lausetüübid, V2 ja inversioon, infostruktuur, null-koopula, nelja viimase käände ühildumiserand, eitus ja liitlause, töödeldavus) |
+| ped-020 | Kontrastiivne analüüs: vene–eesti tüüpvead (Lado, Wardhaugh, veaanalüüsi 5 sammu, pinnastrateegia, keeltevaheline mõju, globaalne/lokaalne viga, fossiliseerumine, EVKK) |
+| ped-021 | Mooduli 3 eksam (juhtum: B1-õppija kirjand ja õpetaja tagasiside; test 57 punkti; essee oma õppijate veaanalüüsist) |
+
+Kontrollimata ja ettevaatlikult sõnastatud: eesti keele töödeldavusteooria ennustused on esitatud hüpoteesina; Lehiste
+kestussuhted (2 : 3, 3 : 2, 2 : 1) on „umbes”; arvud tunni 6 näites on näitlikud (tekstis nii märgitud).
 
 ### Moodul 4. Osaoskuste ja keelevahendite didaktika
 
@@ -132,7 +143,9 @@ kaitse essee ja juhtumi vormis).
 ### Failid
 
 - Uus moodul: `ped/moduleNN.js` (malliks `module01.js`) ja tunnid `ped/mNN/pedXXX.js`; lisa moodul
-  `courseModules.ped.js` loendisse `MODULES`. Muud faile muuta pole vaja: register, laadija, Õppevara kirjed ja testid
+  `courseModules.ped.js` loendisse `MODULES` numbri järjekorras. Moodulid võivad valmida paralleelselt ja vahelt
+  puududa (nt moodul 3 enne moodulit 2): mooduli number ja tunni-ID-d tulevad `MODULE.id`-st (`ped-module-03`), mitte
+  kohast loendis (`ped.test.js`, `pedCurriculum.js` `roadmapModuleNumber`). Muud faile muuta pole vaja: register, laadija, Õppevara kirjed ja testid
   võtavad mooduli automaatselt.
 - Plokid: ainult `ped/pedBlocks.js` abifunktsioonid (`lecture`, `outcomes`, `terms`, `scheme`, `readTable`, `keyBox`,
   `literature`, `choice`, `truefalse`, `match`, `sort`, `gaps`, `cloze`, `task`, `protocol`, `reflection`, `criteria`,
