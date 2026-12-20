@@ -1,3 +1,29 @@
+## 2026-12-20 — Veebitund kihtides: Tund / ⋯ Rohkem / Lõpeta tund (agent/live-room-layers, PR #1867)
+
+- **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/live-room-layers`, draft-PR #1867 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026, makett `printimiseks/live-abiline-makett/makett.png` kinnitatud):** live-abiline oli nõrk ja
+  kõik segamini; tavalisele õpetajale on vaja kihte — esmalt tund, materjal ja aktiivne abiline.
+- **Tehtud (ainult UI + CSS, õpetaja 1:1 tuba ≥ 761 px):** Kiht 1 „Tund” (vaikimisi) parempaneelis: „Õpilane räägib · otse”
+  (#1864, alles), „Praegu” (samm n/m, aeg, „Ütle”, „Järgmine”, ◀ / „Edasi ▶”; ilma tunni minutiplaanita vaikimisi samm-
+  sammult voog `DEFAULT_FLOW`), „Abiline” (üks vihje korraga: lehe „Viga” märge + parandus, valed vastused, vähe kõnet,
+  sammu tüüpviga; „Selgita” / „Lisa kodutöösse” / „Järgmine”), „Õpilane räägib %”. Kiht 2 „⋯ Rohkem”: kõik volditavad
+  ülariba nupud alati menüüs + Juhi vaadet, Sõnad, Vead ja reeglid, Eesmärgid, Tunni sammud; paneeli vahelehed „⋯ Rohkem” /
+  „← Tund” taga. Kiht 3 „Lõpeta tund”: üks ekraan, kolm veergu (Mis tehti / Kodutöö / Märkimine) olemasolevast
+  `LessonEndPanel`-ist (`columns`) + tunniplaani kohalolu nupud (`AttendanceList`, sama salvestus). Telefon / kitsas aken:
+  vana vaade.
+- **Failid:** `crm-v2/src/features/live-classroom/{LessonLayer.jsx, EndScreen.jsx, liveLayers.js, liveLayers.css,
+  liveLayers.test.jsx}` (uued), `{LiveRoom.jsx, TeacherSidePanel.jsx, teacherPanelState.js, LessonEndPanel.jsx,
+  LessonPlanPanel.jsx, LiveRoom.tabs.test.jsx}`, labor `crm-v2/src/test/sheetLab/liveRoomLab.jsx` (`&plan=1&marks=1`),
+  `ARCHITECTURE.md` § Live Classroom („Layered live lesson”). Andmed, reeglid, funktsioonid EI muutunud.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 57 faili, 388/388 läbi; koos `src/features/lesson-recording`
+  — 92 faili, 634/634 läbi (koormuse all aeglane `LiveRoom.tabs` otse-kaardi test sai `findByRole` timeout 5000);
+  `npm run build` OK; eslint muudetud failid 0 viga. Ekraanipildid laborist (`sheet-lab.html?set=course:a2-002:practice&live=1&liveRole=teacher&plan=1&marks=1`,
+  1440×900 ja 1024×768): `printimiseks/live-abiline-makett/built-kiht1|kiht2-menu|kiht2-panel|kiht3-desktop|tablet.png`.
+- **Riskid / piirangud:** päris tunnis proovimata; Abiline ei loe veel otse-teksti vigu (need jäävad otse-kaardile);
+  samm ei liigu ajaga ise (käsitsi või esiletõstetud ülesande järgi, nagu enne); grupituba muutmata.
+- **Lõpetamata:** Abiline + otse-teksti vead ühte voogu; grupitoa kihid.
+- **Järgmine ohutu samm:** omanik vaatab ekraanipilte ja annab ühe proovitunni tagasiside PR #1867 alla.
+
 ## 2026-12-20 — „Õpilane räägib · otse”: õpilase kõne otse tekstiks koos vigadega (agent/live-transcript)
 
 - **Main:** `d542f05` (20.12.2026). **Haru:** `agent/live-transcript`, draft-PR `main` vastu; ühendamata, deploy'ta.

@@ -28,7 +28,7 @@ export default function LessonEndPanel({
   invitation, user, subject = '', startedAt = '', pages = [], sheets = [], ending = false, onEnd,
   lessonKey: linkedKey, saveHandoff = saveLessonHandoff, attendance = null,
   summaryService = lessonSummariesService, wordsService = studentWordsService, homeworkService = defaultHomework,
-  boardCopies = lessonCopiesService, goalsService = null,
+  boardCopies = lessonCopiesService, goalsService = null, columns = null,
 }) {
   const [note, setNote] = useState('');
   const [words, setWords] = useState([]);
@@ -111,43 +111,69 @@ export default function LessonEndPanel({
     onEnd?.({ endMark: markHeld && status !== 'Puudus_eta' ? 'held' : 'skip' });
   };
 
+  const intro = <p className="vw-note">Õpilane ja vanem näevad pärast tundi kokkuvõtet: tunni lehed, uued sõnad ja kodutöö.</p>;
+  const pagesPart = <>
+    <h3 className="vw-heading">Tahvli lehed ({pages.length})</h3>
+    {pages.length ? <ul className="vw-list">{pages.map((page) => <li key={page.id}><span>{page.title || 'Leht'}</span></li>)}</ul> : <p className="vw-muted">Tunnis kasutati ainult põhitahvlit.</p>}
+    {copyPages.length ? <label className="vw-check"><input type="checkbox" checked={keepBoard} onChange={(event) => setKeepBoard(event.target.checked)} /> Jäta õpilasele tunni tahvel ({copyPages.map((page) => page.title || 'Leht').join(', ')}) — ainult vaatamiseks, „Tunni tahvlid” all</label> : null}
+  </>;
+  const sheetsPart = sheets.length ? <>
+    <h3 className="vw-heading">Töölehed tunnis ({sheets.length})</h3>
+    <ul className="vw-list">{sheets.map((sheet) => {
+      const open = unfinishedSheets([sheet]).length > 0;
+      return <li key={sheet.id}><span><strong>{sheet.title}</strong><small>{open ? 'Pooleli' : 'Esitatud'}</small></span>
+        {open ? (given.has(sheet.id) ? <small className="vw-muted">Kodutööks antud ✓</small>
+          : <button type="button" className="vw-btn" disabled={Boolean(giving) || busy || ending} onClick={() => giveSheet(sheet)}>Anna kodutööks</button>) : null}</li>;
+    })}</ul>
+  </> : null;
+  const goalsPart = invitation.studentId ? <><h3 className="vw-heading">Eesmärgid</h3><RoomGoals studentId={invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} end {...(goalsService ? { service: goalsService } : {})} /></> : null;
+  const wordsPart = <>
+    <h3 className="vw-heading">Uued sõnad ({words.length})</h3>
+    {words.length ? <><p className="vw-muted">{words.map((item) => item.word).join(', ')}</p><p className="vw-muted">Õpilane leiab need Sõnavaras kaardipakina „Tund {new Date().toLocaleDateString('et-EE', { day: 'numeric', month: 'short' })}”.</p></> : <p className="vw-muted">Sõnu ei lisatud („Sõnad”).</p>}
+  </>;
+  const homeworkPart = <>
+    <h3 className="vw-heading">Kodutöö ({homework.length})</h3>
+    {homework.length ? <ul className="vw-list">{homework.map((item) => <li key={item.id}><span>{item.task}</span></li>)}</ul> : <p className="vw-muted">Kodutööd ei antud („Rohkem” → „Anna kodutöö”).</p>}
+  </>;
+  const markPart = <>
+    {markHeld && attendance?.status !== 'absent'
+      ? <><LessonNoteField className="vw-lnote" value={note} onChange={setNote} showError={noteTried} label="Märkus ja sõnum õpilasele (läheb ka päevikusse)" placeholder="Tegime: … Kodus harjuta: …" />
+        <DifficultyChips value={hard} onChange={setHard} /></>
+      : <label className="vw-field"><span>Sõnum õpilasele (valikuline)</span>
+        <textarea rows={3} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Tubli töö! Järgmises tunnis kordame …" /></label>}
+    {/* Kiht 3 shows the attendance buttons themselves in its column */}
+    {attendance && !columns ? <p className="vw-muted">Kohalolu tunniplaanis: <strong>{markLabel(attendance)}</strong>{attendance.auto ? ' (soovitus — muuda „Tunniplaanis”)' : ''}</p> : null}
+    <label className="vw-check"><input type="checkbox" checked={markHeld} onChange={(event) => setMarkHeld(event.target.checked)} /> {attendance?.status === 'absent'
+      ? `Märgi tund kalendris: Puudus (ei teatanud)${linked ? '' : ' — kalender pakub selle lisada'}`
+      : linked
+      ? 'Märgi tund kalendris toimunuks (teema töölehest, märkus läheb päevikusse)'
+      : 'Tund ei olnud kalendris: kalender pakub selle lisada ja märkida toimunuks (teema töölehest, märkus päevikusse)'}</label>
+    <p className="vw-note">Salvestatud tunni AI analüüs ilmub mõne minuti pärast õpilase kaardile („Tunnid”). Seal on õpilase vigade teemad ja nupud „Anna kodutöö teemade järgi” ning „Lisa parandused kaartidele”.</p>
+    {error ? <p className="vw-error" role="alert">{error}</p> : null}
+    <div className="vw-actions">
+      <button type="button" className="vw-btn is-primary" disabled={busy || ending} onClick={() => finish(true)}>Saada kokkuvõte ja lõpeta tund</button>
+      <button type="button" className="vw-btn" disabled={busy || ending} onClick={() => finish(false)}>Lõpeta ilma kokkuvõtteta</button>
+    </div>
+  </>;
+
+  // Kiht 3 „Lõpeta tund” (layered room, 2026-12-20): the same parts on one screen in three columns — what was done,
+  // homework, marking. `columns` { done, homework, mark }: extra nodes the room puts on top of each column.
+  if (columns) {
+    return <div className="vw-panel vw-panel--columns">
+      <section className="vw-col" aria-label="Mis tehti"><h2 className="vw-col__title">1 · Mis tehti</h2>{columns.done}{pagesPart}{wordsPart}{goalsPart}</section>
+      <section className="vw-col" aria-label="Kodutöö"><h2 className="vw-col__title">2 · Kodutöö</h2>{columns.homework}{sheetsPart}{homeworkPart}</section>
+      <section className="vw-col" aria-label="Märkimine"><h2 className="vw-col__title">3 · Märkimine</h2>{columns.mark}{intro}{markPart}</section>
+    </div>;
+  }
   return (
     <div className="vw-panel">
-      <p className="vw-note">Õpilane ja vanem näevad pärast tundi kokkuvõtet: tunni lehed, uued sõnad ja kodutöö.</p>
-      <h3 className="vw-heading">Tahvli lehed ({pages.length})</h3>
-      {pages.length ? <ul className="vw-list">{pages.map((page) => <li key={page.id}><span>{page.title || 'Leht'}</span></li>)}</ul> : <p className="vw-muted">Tunnis kasutati ainult põhitahvlit.</p>}
-      {copyPages.length ? <label className="vw-check"><input type="checkbox" checked={keepBoard} onChange={(event) => setKeepBoard(event.target.checked)} /> Jäta õpilasele tunni tahvel ({copyPages.map((page) => page.title || 'Leht').join(', ')}) — ainult vaatamiseks, „Tunni tahvlid” all</label> : null}
-      {sheets.length ? <>
-        <h3 className="vw-heading">Töölehed tunnis ({sheets.length})</h3>
-        <ul className="vw-list">{sheets.map((sheet) => {
-          const open = unfinishedSheets([sheet]).length > 0;
-          return <li key={sheet.id}><span><strong>{sheet.title}</strong><small>{open ? 'Pooleli' : 'Esitatud'}</small></span>
-            {open ? (given.has(sheet.id) ? <small className="vw-muted">Kodutööks antud ✓</small>
-              : <button type="button" className="vw-btn" disabled={Boolean(giving) || busy || ending} onClick={() => giveSheet(sheet)}>Anna kodutööks</button>) : null}</li>;
-        })}</ul>
-      </> : null}
-      {invitation.studentId ? <><h3 className="vw-heading">Eesmärgid</h3><RoomGoals studentId={invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} end {...(goalsService ? { service: goalsService } : {})} /></> : null}
-      <h3 className="vw-heading">Uued sõnad ({words.length})</h3>
-      {words.length ? <><p className="vw-muted">{words.map((item) => item.word).join(', ')}</p><p className="vw-muted">Õpilane leiab need Sõnavaras kaardipakina „Tund {new Date().toLocaleDateString('et-EE', { day: 'numeric', month: 'short' })}”.</p></> : <p className="vw-muted">Sõnu ei lisatud („Sõnad”).</p>}
-      <h3 className="vw-heading">Kodutöö ({homework.length})</h3>
-      {homework.length ? <ul className="vw-list">{homework.map((item) => <li key={item.id}><span>{item.task}</span></li>)}</ul> : <p className="vw-muted">Kodutööd ei antud („Rohkem” → „Anna kodutöö”).</p>}
-      {markHeld && attendance?.status !== 'absent'
-        ? <><LessonNoteField className="vw-lnote" value={note} onChange={setNote} showError={noteTried} label="Märkus ja sõnum õpilasele (läheb ka päevikusse)" placeholder="Tegime: … Kodus harjuta: …" />
-          <DifficultyChips value={hard} onChange={setHard} /></>
-        : <label className="vw-field"><span>Sõnum õpilasele (valikuline)</span>
-          <textarea rows={3} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Tubli töö! Järgmises tunnis kordame …" /></label>}
-      {attendance ? <p className="vw-muted">Kohalolu tunniplaanis: <strong>{markLabel(attendance)}</strong>{attendance.auto ? ' (soovitus — muuda „Tunniplaanis”)' : ''}</p> : null}
-      <label className="vw-check"><input type="checkbox" checked={markHeld} onChange={(event) => setMarkHeld(event.target.checked)} /> {attendance?.status === 'absent'
-        ? `Märgi tund kalendris: Puudus (ei teatanud)${linked ? '' : ' — kalender pakub selle lisada'}`
-        : linked
-        ? 'Märgi tund kalendris toimunuks (teema töölehest, märkus läheb päevikusse)'
-        : 'Tund ei olnud kalendris: kalender pakub selle lisada ja märkida toimunuks (teema töölehest, märkus päevikusse)'}</label>
-      <p className="vw-note">Salvestatud tunni AI analüüs ilmub mõne minuti pärast õpilase kaardile („Tunnid”). Seal on õpilase vigade teemad ja nupud „Anna kodutöö teemade järgi” ning „Lisa parandused kaartidele”.</p>
-      {error ? <p className="vw-error" role="alert">{error}</p> : null}
-      <div className="vw-actions">
-        <button type="button" className="vw-btn is-primary" disabled={busy || ending} onClick={() => finish(true)}>Saada kokkuvõte ja lõpeta tund</button>
-        <button type="button" className="vw-btn" disabled={busy || ending} onClick={() => finish(false)}>Lõpeta ilma kokkuvõtteta</button>
-      </div>
+      {intro}
+      {pagesPart}
+      {sheetsPart}
+      {goalsPart}
+      {wordsPart}
+      {homeworkPart}
+      {markPart}
     </div>
   );
 }

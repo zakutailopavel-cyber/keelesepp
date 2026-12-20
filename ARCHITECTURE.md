@@ -151,6 +151,27 @@ started from the calendar hands its mark through `lessonHandoff.js` to the calen
 (Kohal/Hilines → `Toimunud`, Puudub → `Puudus_eta`); group rooms are not linked to calendar groups, so their marks stay
 in the plan. The student sees only „Samm X/Y” over the data channel.
 
+Layered live lesson (teacher, 1:1 room, desktop / tablet ≥ 761 px; owner OK on the mockup 2026-12-20,
+`printimiseks/live-abiline-makett/`; `LessonLayer.jsx`, `EndScreen.jsx`, pure `liveLayers.js`, `liveLayers.css`). UI only —
+no new data, rules or functions. **Kiht 1 „Tund”** (default view, `useTeacherPanel({ startTab: 'lesson' })`): the side panel
+shows the live text card („Õpilane räägib · otse”), „Praegu” (`NowCard`: step n/m, step time and bar, „Ütle: …” from the
+lesson's own minute plan or `DEFAULT_FLOW` lines of the default Soojendus/Avasta/Harjuta/Kasuta/Kokkuvõte plan, „Järgmine”,
+◀ / „Edasi ▶” → the same `liveLessonPlans` writes as „Tunniplaan”; auto-start on join and `useFollowFocus` unchanged),
+„Abiline” (`AssistantCard`: one hint at a time from `assistantHints` — the teacher's „Viga” marks on the room's sheets with
+the fix, tasks with wrong answers, learner talk < 40 % in the last 10 min, the step's typical error / silent prompt;
+„Hiljem/Järgmine” hides it for the session, the talk hint returns after 10 min; „Lisa kodutöösse” = `homework.createFromLesson`
+as the live text card does) and the talk share (one `useTalkMeter` in LiveRoom feeds Kiht 1 and the top-bar pill shown only
+while the panel is folded). **Kiht 2 „⋯ Rohkem”**: every foldable top-bar button is always folded into the „Rohkem” menu
+(`fold = all foldSteps`), plus „Juhi vaadet”, Sõnad, Vead ja reeglid, Eesmärgid, Tunni sammud; the side panel's tabs
+(Praegu details, Sõnad, Reeglid, Plaan, Kodutöö, Eesmärgid) sit behind the panel's „⋯ Rohkem” / „← Tund”; the plan tab
+stays mounted (sheet teacher-page portal) and the live card stays mounted but hidden. Top bar keeps: back, info, title,
+clock, recording, Hetk, mic / camera / screen / call, „Rohkem”, „Lõpeta tund”. **Kiht 3 „Lõpeta tund”**: `EndScreen` over
+the room (region „Tunni lõpp”) lays the existing `LessonEndPanel` out in three columns via its `columns` prop — 1 Mis tehti
+(plan steps done / skipped / ahead, minutes, talk share, today's mistakes, pages, words, goals), 2 Kodutöö (unfinished
+sheets, given homework, „Anna kodutöö” → Kiht 2), 3 Märkimine (`AttendanceList` from LessonPlanPanel — same `attendance`
+save —, note, difficulties, calendar mark, the two end buttons). Summary, handoff, board copy and `endMark` are unchanged.
+Phones and narrow windows keep the old drawer „Tunni lõpp” and bar. Lab: `sheet-lab.html?set=…&live=1&liveRole=teacher&plan=1&marks=1`.
+
 Countdown timer (teacher tool, 1:1 and group; `countdown.js`, `useCountdown.js`, `CountdownTimer.jsx`,
 `services/firebase/liveCountdown.js`): one map `countdown { running, remainingMs, durationMs, label, by, updatedAt }` on
 `liveLessonInvitations/{id}` (1:1) or `liveGroupRooms/{id}` (group) — docs the students already read. Rules: only the
