@@ -2,6 +2,8 @@
 // morning stories (the victim's / the saved player's name goes into `{nimi}`; **…** marks a clue) and the phrases of
 // its level. A new scenario or level is one more object in SCENARIOS; the game model (rollimang.js) does not change.
 
+import { PUNKER_SCENARIO } from './punkerData.js';
+
 const maffiaTallinnB2 = Object.freeze({
   id: 'maffia-tallinn-b2',
   title: 'Maffia · Tallinna vanalinna öö',
@@ -66,6 +68,7 @@ const maffiaTallinnB2 = Object.freeze({
   journalistTask: 'Uudis 2 minutit kaudses kõneviisis: „Pealtnägijate sõnul olevat …”',
 });
 
-export const SCENARIOS = Object.freeze({ [maffiaTallinnB2.id]: maffiaTallinnB2 });
+// „Punker” (kind: 'punker') has its own model (punker.js) and screens (Punker.jsx); its content is in punkerData.js
+export const SCENARIOS = Object.freeze({ [maffiaTallinnB2.id]: maffiaTallinnB2, [PUNKER_SCENARIO.id]: PUNKER_SCENARIO });
 export const DEFAULT_SCENARIO = maffiaTallinnB2.id;
 export const scenarioOf = (id) => SCENARIOS[id] || SCENARIOS[DEFAULT_SCENARIO];

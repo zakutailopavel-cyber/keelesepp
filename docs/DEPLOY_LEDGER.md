@@ -64,6 +64,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| (no deploy needed) | 2026-12-20 | `a02fdff` (#1852 Rollimäng: in `functions/` only the new emulator test `live-games-emulator.integration.js` and the `test:emulator` script in `functions/package.json` changed — no function code, nothing to deploy). |
 | learnerEmailsTick | 2026-12-19 20:55 UTC | `b3dabaa` (#1841 announcement e-mail may carry its own text from `announcementEmails/<id>`). From the PR branch merged with `origin/main`, „Deploy complete”. |
 | syncStaffUidsFromStudent, syncStaffUidsFromUser | 2026-12-18 20:50 UTC | `7ca0c09` (#1819 new triggers keeping `users.staffUids` in sync with the cards). From the PR branch merged with `origin/main`, „Deploy complete”. |
 | handoverClipApi | 2026-12-18 UTC | `be50cd6` (#1818 new function: the learner's last ~20 s of speech for the handover card; admin + the card's teachers, the substitute only while the confirmed card is theirs; streamed, no rule change; owner's „Может слушать” 2026-12-18). From the PR branch up to date with `origin/main`, „Deploy complete”. |

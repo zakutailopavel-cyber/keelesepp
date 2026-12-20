@@ -107,3 +107,97 @@ describe('Rollimäng — a whole game on one shared (fake) Firestore', () => {
     } finally { vi.useRealTimers(); }
   });
 });
+
+describe('Punker — a whole game on one shared (fake) Firestore', () => {
+  let service;
+  beforeEach(() => { service = memoryGameService(); vi.spyOn(Math, 'random').mockReturnValue(0.999); });
+  afterEach(() => { vi.restoreAllMocks(); });
+  const doc = () => service.docs.get('liveGames/room1');
+
+  it('cards in the private docs, open → speak → talk → secret vote → the outside world → the fate of the bunker', async () => {
+    render(<><Seat uid="t" teacher service={service} />{MEMBERS.map((member) => <Seat key={member.studentUid} uid={member.studentUid} service={service} />)}</>);
+    await click(seat('t').getByRole('button', { name: /Punker/ }));
+    await click(seat('t').getByRole('button', { name: /Läänemeri tõusis/ }));
+    await click(seat('t').getByRole('button', { name: /Jaga kaardid ja alusta/ }));
+    expect(doc()).toMatchObject({ scenario: 'punker-b2', phase: 'open', seats: 2, world: 'meri', revealed: {}, opened: {} });
+    const cards = service.docs.get('liveGames/room1/key/state').cards;
+    expect(Object.keys(cards.u1)).toHaveLength(6);
+    expect(service.docs.get('liveGames/room1/roles/u1').cards).toEqual(cards.u1);
+    // no hidden card in the public doc
+    Object.values(cards.u2).forEach((id) => expect(JSON.stringify(doc())).not.toContain(id));
+
+    // round 1: only the profession can be opened
+    expect(seat('u1').getByText('Minu kaardid')).toBeTruthy();
+    expect(seat('u1').queryByRole('button', { name: /Fakt/ })).toBeNull();
+    await click(seat('u1').getByRole('button', { name: /Amet/ }));
+    await click(seat('u1').getByRole('button', { name: /Ava kaart: Amet/ }));
+    expect(Object.keys(doc().opened.u1)).toEqual(['amet']);
+    expect(doc().turn.u1).toBe(1);
+
+    // „Kõne”: the others' professions are opened by the teacher; the queue
+    await click(seat('t').getByRole('button', { name: /Kõne/ }));
+    expect(doc()).toMatchObject({ phase: 'speak', queue: ['u1', 'u2', 'u3', 'u4'] });
+    expect(Object.keys(doc().opened)).toHaveLength(4);
+    expect(seat('u1').getByText('sinu kord')).toBeTruthy();
+    expect(seat('u1').getByText('Kuna ma oskan …, siis …')).toBeTruthy();
+    // a bonus card while speaking
+    await click(seat('u1').getByRole('button', { name: /Hobi/ }));
+    await click(seat('u1').getByRole('button', { name: /Boonus/ }));
+    expect(Object.keys(doc().opened.u1).sort()).toEqual(['amet', 'hobi']);
+    // the teacher's event and note
+    await click(seat('t').getByRole('button', { name: 'Saada sündmus' }));
+    expect(doc().event.round).toBe(1);
+    expect(seat('u3').getAllByText(/Sündmus:/).length).toBeGreaterThan(0);
+    fireEvent.change(seat('t').getByLabelText('Märge'), { target: { value: '∗ma olen kasulik punkris → punkrile' } });
+    await click(seat('t').getByRole('button', { name: '+ VIGA' }));
+    expect(service.docs.get('liveGames/room1/key/state').notes).toHaveLength(1);
+
+    // talk → secret vote (+ a sentence)
+    await click(seat('t').getByRole('button', { name: /Arutelu/ }));
+    await click(seat('t').getByRole('button', { name: /Hääletus/ }));
+    expect(seat('u2').getByText('Keda punkrisse EI võeta?')).toBeTruthy();
+    for (const voter of ['u2', 'u3', 'u4']) await click(seat(voter).getByRole('button', { name: /Anna/ }));
+    await click(seat('u1').getByRole('button', { name: /Kati/ }));
+    fireEvent.change(seat('u2').getByLabelText('Põhjendus'), { target: { value: 'Ma hääletan Anna vastu, sest ta norskab.' } });
+    await click(seat('u2').getByRole('button', { name: 'Saada' }));
+    expect(doc().votes).toEqual({});
+    expect(doc().voted).toBe(4);
+    expect(seat('t').getByText(/ta norskab/)).toBeTruthy();
+    await click(seat('t').getByRole('button', { name: 'Lõpeta hääletus' }));
+    expect(doc().alive).toEqual(['u2', 'u3', 'u4']);
+    expect(doc().opened.u1).toEqual(cards.u1);
+
+    // round 2: Anna is the outside world
+    await click(seat('t').getByRole('button', { name: /Järgmine voor/ }));
+    expect(seat('u1').getByText('🌍 Välismaailm')).toBeTruthy();
+    expect(seat('u1').getByText(/Raadiouudis/)).toBeTruthy();
+    await click(seat('u2').getByRole('button', { name: /Vanus/ }));
+    await click(seat('u2').getByRole('button', { name: /Ava kaart: Vanus/ }));
+    await click(seat('t').getByRole('button', { name: /Kõne/ }));
+    expect(doc().queue).toEqual(['u3', 'u4', 'u2', 'u1']);
+    await click(seat('t').getByRole('button', { name: /Arutelu/ }));
+    await click(seat('t').getByRole('button', { name: /Hääletus/ }));
+    for (const voter of ['u3', 'u4']) await click(seat(voter).getByRole('button', { name: /Boris/ }));
+    await click(seat('u2').getByRole('button', { name: /Kati/ }));
+    await click(seat('t').getByRole('button', { name: 'Lõpeta hääletus' }));
+
+    // 2 seats → the end: all cards open, the story, the outside world's vote
+    expect(doc()).toMatchObject({ phase: 'end', alive: ['u3', 'u4'] });
+    expect(doc().opened).toEqual(cards);
+    expect(seat('t').getByText('Punkri saatus')).toBeTruthy();
+    expect(seat('t').getByText(/hiljem:/)).toBeTruthy();
+    await click(seat('u1').getByRole('button', { name: 'Ei, vale' }));
+    expect(doc().fate).toEqual({ jah: 0, ei: 1 });
+    await click(seat('t').getByRole('button', { name: 'Näita märkmeid kõigile' }));
+    expect(seat('u4').getByText('∗ma olen kasulik punkris → punkrile')).toBeTruthy();
+  });
+
+  it('the Punker rules in Estonian and Russian', async () => {
+    render(<><Seat uid="t" teacher service={service} /><Seat uid="u1" service={service} /></>);
+    await click(seat('t').getByRole('button', { name: /Punker/ }));
+    await click(seat('t').getByRole('button', { name: /Jaga kaardid ja alusta/ }));
+    await click(seat('t').getByRole('button', { name: 'Näita reegleid kõigile' }));
+    expect(seat('u1').getByRole('dialog', { name: 'Reeglid' })).toBeTruthy();
+    expect(seat('u1').getByText(/Внешний мир/)).toBeTruthy();
+  });
+});
