@@ -75,8 +75,8 @@ test("a teacher opens a group room for up to four students and invites only its 
   const ctx = await seed();
   const id = `room-${ctx.suffix}`;
   assert.equal(await commit(ctx.teacher, [write(`liveGroupRooms/${id}`, room(ctx, [ctx.mari, ctx.jaan]), { now: ["createdAt"] })]), 200);
-  const five = Array.from({ length: 5 }, () => ctx.mari);
-  assert.equal(await commit(ctx.teacher, [write(`liveGroupRooms/${id}-big`, room(ctx, five), { now: ["createdAt"] })]), 403, "at most four");
+  const nine = Array.from({ length: 9 }, () => ctx.mari);
+  assert.equal(await commit(ctx.teacher, [write(`liveGroupRooms/${id}-big`, room(ctx, nine), { now: ["createdAt"] })]), 403, "at most eight");
   assert.equal(await commit(ctx.mari, [write(`liveGroupRooms/${id}-student`, { ...room(ctx, [ctx.mari]), teacherUid: ctx.mari.uid }, { now: ["createdAt"] })]), 403, "students cannot open rooms");
 
   const invite = (studentId, studentUid, roomKey, inviteId) => write(`liveLessonInvitations/${inviteId}`, {

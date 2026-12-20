@@ -1,3 +1,8 @@
+## 2026-12-20 — Grupitund kuni 8 õpilast
+
+- `MAX_GROUP_STUDENTS` 4 → 8 (`services/firebase/liveGroupRooms.js`) ja `firestore.rules` `validLiveGroupMembers` `memberUids.size() <= 8` (omaniku soov: Rollimängus 6+ mängijat). Reeglite suurus ei muutunud (ainult arv). Video külgveerg kerib (`.lg-side` overflow).
+- Järgmine samm: mitme brauseriga test 7 osalejaga (agent/rollimang-6).
+
 ## 2026-12-20 — Mõttekaardid Sorteerimatas (agent/moistekaardid, #1854 peale)
 
 - **Main:** `a02fdff` (20.12.2026). **Haru:** `agent/moistekaardid` haru `agent/sorteerimata` (#1854) peal. Draft-PR on baasiga `agent/sorteerimata`; pärast #1854 ühendamist tuleb see suunata `main`-i.
