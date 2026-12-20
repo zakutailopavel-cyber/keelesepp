@@ -22,6 +22,32 @@
 .transcript__lines b { font-size: .8rem; }
 .transcript__lines p { margin: 0; line-height: 1.45; }
 @media (max-width: 560px) { .transcript__lines li { grid-template-columns: 1fr; gap: 2px; } }
+/* „Tunni tekst” after the lesson: ▶ one line, ✎ the teacher's correction (owner OK of the mockup 2026-12-20) */
+.transcript__intro { margin: 0; }
+.transcript__lines.is-editable li { grid-template-columns: 48px 70px minmax(0, 1fr) auto; align-items: start; }
+.transcript__lines.is-editable li.is-student { background: var(--green-soft); }
+.transcript__acts { display: inline-flex; gap: 4px; }
+.transcript__ib { width: 28px; height: 28px; border-radius: var(--radius-pill); border: 1px solid var(--border, var(--gray-300)); background: var(--surface); color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
+.transcript__ib.is-play { border-color: var(--green, #3859ff); color: var(--green, #3859ff); }
+.transcript__ib.is-on { border-color: var(--green, #3859ff); color: var(--green, #3859ff); }
+.transcript__ib.is-play.is-on { background: var(--green, #3859ff); color: #fff; }
+.transcript__fixed { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--success-soft); color: var(--success-text); font-size: .7rem; font-weight: 700; vertical-align: 1px; }
+.transcript__was { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; }
+.transcript__noise { color: var(--muted); }
+.transcript__edit { grid-column: 3 / -1; display: grid; gap: 6px; }
+.transcript__edit textarea { width: 100%; font: inherit; border: 2px solid var(--green, #3859ff); border-radius: var(--radius-md); padding: 6px 8px; min-height: 44px; resize: vertical; background: var(--surface); color: var(--ink); }
+.transcript__edit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.transcript__edit-row .form-hint { margin: 0; }
+.transcript__noise-btn { color: var(--muted); }
+@media (max-width: 560px) {
+  .transcript__lines.is-editable li { grid-template-columns: auto 1fr auto; grid-template-areas: "t w a" "x x x" "e e e"; gap: 4px 8px; align-items: center; }
+  .transcript__lines.is-editable time { grid-area: t; }
+  .transcript__lines.is-editable b { grid-area: w; }
+  .transcript__lines.is-editable p { grid-area: x; font-size: .95rem; }
+  .transcript__lines.is-editable .transcript__acts { grid-area: a; }
+  .transcript__lines.is-editable .transcript__ib { width: 34px; height: 34px; }
+  .transcript__lines.is-editable .transcript__edit { grid-area: e; grid-column: auto; }
+}
 .lesson-rows__actions { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .lesson-rows__actions .button { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .lesson-analysis { display: grid; gap: 10px; margin-bottom: 14px; }

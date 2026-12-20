@@ -21,7 +21,9 @@ export function joinRecordingParts(parts = []) {
   const first = sorted[0];
   const t0 = msOf(first.startedAt);
   const shift = (part) => Math.max(0, msOf(part.startedAt) - t0);
-  const transcript = sorted.flatMap((part) => (part.transcript || []).map((line) => ({ ...line, startMs: (line.startMs || 0) + shift(part), endMs: (line.endMs || 0) + shift(part) })));
+  // each line remembers its part, index and own start (`src`…): a teacher's correction is stored per part's line
+  // (transcriptCorrection.js lineSource)
+  const transcript = sorted.flatMap((part) => (part.transcript || []).map((line, i) => ({ ...line, startMs: (line.startMs || 0) + shift(part), endMs: (line.endMs || 0) + shift(part), src: part.id, srcIdx: i, srcStartMs: line.startMs || 0 })));
   const statuses = sorted.map((part) => part.status || 'recording');
   const open = statuses.filter((st) => st !== 'done' && st !== 'failed');
   const status = open.length ? STATUS_ORDER.find((st) => open.includes(st)) : statuses.includes('done') ? 'done' : 'failed';
