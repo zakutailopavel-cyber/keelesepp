@@ -1,7 +1,7 @@
 // Õpetaja pedagoogika, moodul 8, tund 5: keelekümblus Eestis (Kanada päritolu ja põhitunnused, aditiivne ja
 // subtraktiivne kakskeelsus, mudelid, Kanada uurimistulemused ja kümblusõppijate keele eripära, Eesti programmi ajalugu,
 // kehtivad mudelid ja tulemused, kümblusõpetaja töövõtted, keelekümbluse õppetunnid eestikeelsele õppele üleminekul).
-import { choice, cloze, criteria, gaps, keyBox, lecture, literature, match, outcomes, protocol, readTable, reflection, scheme, selfCheck, sort, task, terms, truefalse } from '../pedBlocks.js';
+import { choice, criteria, gaps, keyBox, lecture, literature, match, outcomes, protocol, readTable, reflection, scheme, selfCheck, sort, task, terms, truefalse } from '../pedBlocks.js';
 
 export const PED_054 = {
   title: 'Keelekümblus Eestis: mudelid, tulemused ja kümblusõpetaja töö',
