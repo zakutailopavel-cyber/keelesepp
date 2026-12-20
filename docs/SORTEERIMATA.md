@@ -67,6 +67,7 @@ dry-runi enne ühendamist; `APPLY=1` ainult `origin/main`-ist.
 | 2026-12-20 | `srt-mottekaart-<tase>-<teema>` × 30 | Mõttekaart · A1…B2 · <teema> (`mottekaardid.js`, `docs/MOTTEKAARDID.md`) | 1 Kaart · 2 Täida ise |
 | 2026-12-20 | `srt-kaanded-5kl-emakeel` | Käänded · 5. klass emakeel | 1 Käänded (5 ülesannet, vastused võtmes) · 2 Õpetajale · tunni plaan |
 | 2026-12-20 | `srt-silbitamine-algustaht-5kl-emakeel` | Silbitamine ja algustäht · 5. klass emakeel | 1 Silbitamine ja algustäht (7 ülesannet, 2 A4, vastused võtmes) |
+| 2026-12-20 | `srt-grammatika-b1-koond` | Grammatika kordamine · B1 · kõik 16 teemat ühel lehel | 2 Grammatika kordamine (17 ülesannet: üks iga B1 grammatikateema kohta + vigade parandus + kirjutamine, vastused võtmes) |
 
 Paberi lähtefailid on omaniku masinas (`printimiseks/…`, väljaspool repot). Kohandused paberist: rühma nimi ja kuupäev
 jäeti Maffiast välja; viited „leht 2 / leht 4” → „Mängijale” / „allpool”; vigade paranduse ülesandes juhis „Kui lause on

@@ -1,3 +1,15 @@
+## 2026-12-20 — Sorteerimata: B1 grammatika kordamine ühel lehel (agent/srt-grammatika-b1)
+
+- **Main:** `6c595ca` (20.12.2026). **Haru:** `agent/srt-grammatika-b1`, PR `main` vastu.
+- **Eesmärk (omanik 20.12.2026):** üks tööleht kõigi B1 grammatikateemadega (Õppevara → B1 → Grammatikateemad, 16 teemat)
+  10. klassi õpilasele, kes kordab 9. klassi e-eksami (B1) tasemel.
+- **Tehtud:** `admin/sorteerimata/grammatikaB1Koond.js` (`srt-grammatika-b1-koond`, üks Harjuta-leht, 17 ülesannet: igale teemale
+  üks lühike ülesanne kursuse järjekorras, siis vigade parandus ja kirjutamine, enesekontroll); rida `index.js`-is ja
+  `docs/SORTEERIMATA.md`-s. Õiged vormid on ülesannete endi vastuseväljades.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator/admin/sorteerimata` — 2 faili, 15 testi läbi.
+- **Avaldamine:** pärast ühendamist `APPLY=1 ~/.keelesepp-helpers/sorteerimata-publish.sh` (create-only kirje + leht).
+- **Järgmine samm:** omanik paigutab kirje Õppevaras ise õigesse kohta.
+
 ## 2026-12-20 — Punker: dünaamika + täismängu kontroll 7 brauseris (agent/punker-dynamic)
 
 - **Main:** `eb8cf21` (20.12.2026, sisaldab #1860). **Haru:** `agent/punker-dynamic`, PR `main` vastu (vt GitHub), ühendamata, deploy'ta.

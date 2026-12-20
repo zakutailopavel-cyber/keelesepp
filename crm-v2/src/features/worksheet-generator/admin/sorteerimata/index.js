@@ -9,6 +9,7 @@ import { MAFFIA_B2 } from './maffiaB2.js';
 import { MOTTEKAARDID } from './mottekaardid.js';
 import { KAANDED_5KL } from './kaanded5kl.js';
 import { SILBID_ALGUSTAHT_5KL } from './silbidAlgustaht5kl.js';
+import { GRAMMATIKA_B1_KOOND } from './grammatikaB1Koond.js';
 
 export const SORTEERIMATA = [
   KONTROLLTOO_KOHAKAANDED,
@@ -19,6 +20,8 @@ export const SORTEERIMATA = [
   // 5. klass, eesti keel emakeelena (owner 2026-12-20)
   KAANDED_5KL,
   SILBID_ALGUSTAHT_5KL,
+  // all 16 B1 grammar topics on one sheet (owner 2026-12-20)
+  GRAMMATIKA_B1_KOOND,
 ];
 
 export const SORTEERIMATA_RECORDS = sorteerimataRecords(SORTEERIMATA);
