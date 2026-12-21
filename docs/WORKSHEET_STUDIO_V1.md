@@ -66,6 +66,14 @@ Validation before save: known block types only, ≤ 150 blocks, ≤ 800 KB JSON,
 - Speaking & writing: speaking (voice recording with target duration), writing (lined, live sentence and keyword
   counters), self-check "Kas ma oskan?".
 - Layout: text, "Märka!" notice, tip, vocabulary box.
+- Text block instruction + „Põhitekst” (2026-12-21, agent/text-instruction-block): the `text` block has an optional
+  `data.instruction` („Juhis (algus, valikuline)” in the inspector, first field) drawn at the top as
+  `p.ws-text-instr` (the look of a task instruction, Md formatting; edited in place like heading/text), then the
+  heading, then the paragraphs. Without `instruction` the output is unchanged. Palette entry „Põhitekst” (group
+  „Tekst ja heli”, icon FileText) is an alias def `pohitekst` with `saveAs: 'text'`: `createBlock('pohitekst')` makes a
+  plain `text` block, `width: 'half'` (beside a half-width picture), data `{ instruction: 'Loe teksti.', heading:
+  'Marko', text: … }`. So pictures-in-text, gates, media bank etc. need no change. `sheetKit` hides aliases from the
+  block catalogue/types and rejects a stored `pohitekst` type. A text block stays a non-task (no number).
 
 Authors choose tones only from the brand palette; photos are downscaled (1600 px, JPEG) and shown in fixed-aspect
 slots with an author-set focal point, so any photo fits the layout.

@@ -23,6 +23,29 @@
   võimalik lihtne konflikt. Moodne teemas on aktsendivärvid brändisinised (roheline → tumesinine), menüü ruudud näitavad
   algvärve. Päris konstruktoris käsitsi proovimata.
 - **Järgmine ohutu samm:** omanik vaatab `built.png` üle ja ühendab PR-i; siis proovib konstruktoris ühe tekstiploki peal.
+## 2026-12-21 — Tekstiplokk: „Juhis” rida + uus „Põhitekst” plokk (agent/text-instruction-block)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/text-instruction-block`, draft-PR #1888; ühendamata, deploy'ta.
+- **Eesmärk:** omanik 21.12.2026: pildi (Marko bussis, leht „MINA”) kõrvale tekstiplokk — alguses alati juhis, siis
+  põhitekst, millega klass edasi töötab.
+- **Tehtud:** `text` plokil („Tekst / juhis”) on valikuline `data.instruction` — inspektoris esimene väli „Juhis (algus,
+  valikuline)”, lehel üleval ülesande juhise stiilis (`p.ws-text-instr`, Md), siis pealkiri, siis lõigud; topeltklõps
+  muudab juhist kohapeal nagu pealkirja/teksti. Vana plokk ilma juhiseta näeb välja täpselt nagu enne. Uus paleti kirje
+  „Põhitekst” (rühm „Tekst ja heli”) = alias `pohitekst` (`saveAs: 'text'`): loob tavalise `text` ploki, laius pool
+  lehte, andmed juhis + pealkiri + tekst. Ülesanne see ei ole (numbrit pole).
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{blocks/content.jsx, registry.js (createBlock: saveAs),
+  sheet.css, sheetFlow.css, engine.test.jsx (73→74), textInstruction.test.jsx (uus)}`, `worksheet-studio/sheetKit.js`
+  (alias kataloogist välja), `worksheet-generator/admin/course/stations.test.js` (alias ei ole NOT_TASKS tüüp),
+  `crm-v2/src/test/sheetLab/main.jsx` (`?set=pohitekst`), `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Skeem, reeglid,
+  functions — muutmata (uus väli on valikuline).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 110 faili, 917/917 läbi (uued 5);
+  `npx vitest run src/features/worksheet-generator src/test` — 102 faili läbi (1 vahele jäetud), 2753 läbi, 13 vahele;
+  `npm run build` OK. Ekraanipilt `printimiseks/pohitekst/built.png` (labor `sheet-lab.html?set=pohitekst&view=print`,
+  pilt kohatäitjana `bussipeatus.webp` — Marko bussis pilti main'is veel pole).
+- **Riskid / piirangud:** päris konstruktoris käsitsi proovimata (ainult labor + testid); juhis on `moodne` teemas hall
+  nagu ülesannete juhised.
+- **Järgmine ohutu samm:** omanik vaatab `built.png` ja PR-i üle; pärast ühendamist lisab lehele „MINA” pildi kõrvale
+  „Põhitekst” ploki.
 
 ## 2026-12-21 — PR #1883 (agent/group-room-layers): `main` ühendatud, CI test parandatud
 
@@ -15092,3 +15115,11 @@ required corners — see below why module 18 cannot close it).
 - `firestore.rules` lessonRecordings create: `get('recordingConsent', null) != false` (vastuseta kaart = lepingu „jah”; ainult `false` keelab). Kommentaar uuendatud.
 - Kontroll: emulaator (auth+firestore+storage, demo-keelesepp-finance) lesson-recording + storage-rules + transcript-corrections + rules-shorthand: 19/19; vitest lesson-recording + live-classroom 648/648.
 - Järgmine samm: merge → `firebase deploy --only firestore:rules` → DEPLOY_LEDGER → release → Maci transkriberi rsync + kickstart.
+
+## 2026-12-21 — Sõnavara plokk: sõna vormid ja tõlge ühel real (agent/vocab-rows)
+
+- Omaniku tagasiside: sõnavara „sõbralik, sõbraliku, sõbralikku – дружелюбный” jagunes komade järgi tükkideks ja oli raske lugeda.
+- `vocab` plokk (`engine/blocks/content.jsx`): kui ridades on kriips enne tõlget (` – `, ` — `, ` - `), joonistatakse tabel — üks sõna ühel real, vormid vasakult paremale (põhivorm paksult), siis tõlge hallilt. Ilma kriipsuta loend jääb vanaks voolavaks veerunimekirjaks.
+- CSS `.ws-vocab-rows` `engine/sheet.css`-is; sheet lab `?set=vocabrows`; test `engine/vocabRows.test.jsx` (3).
+- Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
+- Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.

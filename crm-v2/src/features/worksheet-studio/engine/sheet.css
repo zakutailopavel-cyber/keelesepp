@@ -80,6 +80,8 @@
 /* content blocks */
 .ws-textblock h4 { margin: 0 0 1.5mm; font: 900 14pt var(--font-head); color: var(--ks-navy); }
 .ws-textblock p { margin: 0 0 2mm; }
+/* the text block's instruction line („Juhis”, owner 2026-12-21): the same look as a task's instruction under its title */
+.ws-textblock p.ws-text-instr { margin: 0 0 2.4mm; font-size: 12pt; }
 .ws-notice { background: var(--notice); border-radius: 3.5mm; padding: 3mm 3.5mm; font-size: 11.5pt; height: 100%; }
 .ws-notice b { display: flex; gap: 1.8mm; align-items: center; font: 800 12.5pt var(--font-head); color: var(--ks-navy); margin-bottom: 1.4mm; }
 .ws-notice div { margin-bottom: 1mm; }
@@ -96,6 +98,11 @@
 .ws-vocab h4 { margin: 0 0 2mm; font: 900 14pt var(--font-head); color: var(--ks-navy); }
 .ws-vocab-cols { column-gap: 8mm; font-size: 12pt; }
 .ws-vocab-cols div { break-inside: avoid; padding: .5mm 0; overflow-wrap: anywhere; }
+.ws-vocab-rows { width: 100%; border-collapse: collapse; font-size: 12pt; }
+.ws-vocab-rows td { padding: 1.4mm 3mm 1.4mm 0; border-bottom: .25mm solid #ececf0; vertical-align: baseline; overflow-wrap: anywhere; }
+.ws-vocab-rows tr:last-child td { border-bottom: 0; }
+.ws-vocab-rows td.is-base { font-weight: 700; }
+.ws-vocab-rows td.ws-vocab-tr { color: #6b6b76; padding-right: 0; }
 
 /* gaps */
 .ws-bank { background: rgba(255,255,255,.7); border-radius: 3.5mm; padding: 2mm 4mm; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2mm 5mm; margin-bottom: 2.5mm; }
@@ -668,7 +675,7 @@
 .ws-root.theme-selge .ws-ch { grid-template-columns: 12mm 1fr; gap: 2.5mm; }
 .ws-root.theme-selge .ws-num { background: none !important; color: var(--ws-badge); font: 700 31pt/0.9 var(--font-head); width: auto; height: auto; place-items: start; }
 .ws-root.theme-selge .ws-ch h3 { font: 600 15pt/1.2 var(--font-head); color: #111; }
-.ws-root.theme-selge .ws-ch p { color: #374151; }
+.ws-root.theme-selge :is(.ws-ch p, .ws-text-instr) { color: #374151; }
 .ws-root.theme-selge :is(.ws-passage, .ws-bank, .ws-textblock, .ws-notice, .ws-tip, .ws-vocab) { background: var(--sel-soft); border-radius: 3mm; border: 0; }
 .ws-root.theme-selge .ws-passage, .ws-root.theme-selge .ws-bank { padding: 3.5mm 4.5mm; }
 .ws-root.theme-selge :is(.ws-dot, .ws-box, .ws-tfbox) { border-color: var(--sel); border-radius: .6mm; }
@@ -700,6 +707,7 @@
 .ws-root.theme-klassika .ws-num { border-radius: 0; width: 8mm; height: 8mm; font: 700 12pt var(--font-head); background: #1d2b4a !important; }
 .ws-root.theme-klassika .ws-ch h3 { font: 600 13pt/1.15 var(--font-head); text-transform: uppercase; letter-spacing: .8pt; color: #1d2b4a; }
 .ws-root.theme-klassika .ws-ch p { font-style: italic; grid-column: 2; }
+.ws-root.theme-klassika .ws-textblock p.ws-text-instr { font-style: italic; color: var(--tb-muted); }
 .ws-root.theme-klassika .ws-hdr { grid-template-columns: 1fr 84mm 30mm; }
 .ws-root.theme-klassika .ws-hbox, .ws-root.theme-klassika .ws-lvl { background: transparent; border: .35mm solid #1d2b4a; }
 .ws-root.theme-klassika .ws-logo { color: #1d2b4a; font-family: var(--font-head); letter-spacing: 1pt; text-transform: uppercase; font-size: 22pt; }
@@ -746,6 +754,7 @@
 .ws-root.theme-moodne .ws-ch h3 { font: 700 13.5pt/1.2 var(--font-head); text-transform: uppercase; letter-spacing: .4pt; color: var(--ws-badge, var(--md-deep)); }
 .ws-root.theme-moodne .ws-ch h3 span { font-weight: 600; font-size: 12pt; text-transform: none; letter-spacing: 0; }
 .ws-root.theme-moodne .ws-ch p { color: var(--ks-muted); font-size: 11.5pt; margin-top: .6mm; }
+.ws-root.theme-moodne .ws-textblock p.ws-text-instr { color: var(--ks-muted); font-size: 11.5pt; }
 /* boxes and pills */
 .ws-root.theme-moodne .ws-passage { background: var(--md-cream); border-radius: 3mm; padding: 3.5mm 4.5mm; }
 .ws-root.theme-moodne .ws-passage h4 { color: #8a4b00; text-transform: uppercase; letter-spacing: .4pt; font-weight: 700; }
@@ -812,6 +821,7 @@
 .ws-root.density-compact .ws-ch h3 { font-size: 12.5pt; }
 .ws-root.density-compact .ws-ch h3 span { font-size: 11pt; }
 .ws-root.density-compact .ws-ch p { font-size: 10.4pt; margin-top: .4mm; }
+.ws-root.density-compact .ws-textblock p.ws-text-instr { font-size: 10.4pt; margin-bottom: 1.6mm; }
 .ws-root.density-compact .ws-title h2 { font-size: 26pt; }
 .ws-root.density-compact .ws-title p { font-size: 12pt; }
 .ws-root.density-compact .ws-bank { padding: 1.4mm 3mm; margin-bottom: 1.8mm; }
