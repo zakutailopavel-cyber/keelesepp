@@ -34,6 +34,7 @@ import ChildSwitch, { childKeyOf } from './ChildSwitch.jsx';
 import ChildProgressCard from './ChildProgressCard.jsx';
 import { childSummary, isRealInvoice, moneyDue, upcomingLessons } from './parentHome.js';
 import NowLearningCard from './NowLearningCard.jsx';
+import ParentEssayCard from '../essay-growth/ParentEssayCard.jsx';
 import { WIDE_TABS_FROM, placeOf, scheduleRows, tabFromHash, timesAsk, visibleTabs } from './parentTabs.js';
 import InvoicePdfButton from './InvoicePdfButton.jsx';
 import UnpaidInvoicesNotice from './UnpaidInvoicesNotice.jsx';
@@ -196,7 +197,7 @@ function ScheduleCard({ rows, subjectTag, lessonRequest, onReschedule, readOnly 
   </section>;
 }
 
-export default function ParentDashboardPage({ studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService, invoiceRepository = invoicesService, lessonRepository = lessonsService, changeRequests = lessonChangeRequestsService, availabilityService = studentAvailabilityService, wordsService, summaryService, announcementService, boardCopiesService, pointsService, goalsLoader, speechService, paymentsApi, invoicePdfApi, paymentClaims }) {
+export default function ParentDashboardPage({ studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService, invoiceRepository = invoicesService, lessonRepository = lessonsService, changeRequests = lessonChangeRequestsService, availabilityService = studentAvailabilityService, wordsService, summaryService, announcementService, boardCopiesService, pointsService, goalsLoader, speechService, essayService, paymentsApi, invoicePdfApi, paymentClaims }) {
   const { user, preview } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -295,6 +296,8 @@ export default function ParentDashboardPage({ studentRepository = studentsServic
           {/* „Areng” (owner 2026-11-04): one curve of measured proficiency toward the level, mock exams marked; owner
               2026-12-09: one card with two tabs „Keeleoskus · Kõne” (the speech level from the last summary the admin sent) */}
           <ChildProgressCard key={`areng-${childKeyOf(child)}`} name={firstName} studentIds={childRecordIds} assignments={ofPerson(child, assignments)} targetLevel={targetLevelOf(child)} {...(pointsService ? { service: pointsService } : {})} {...(goalsLoader ? { loadGoals: goalsLoader } : {})} {...(wordsService ? { wordsService } : {})} {...(speechService ? { speechService } : {})} />
+          {/* „Kirjandi areng” (owner OK 2026-12-21): mother-tongue learners only, only what the admin released */}
+          <ParentEssayCard key={`kirjand-${childKeyOf(child)}`} records={childRecords} {...(essayService ? { service: essayService } : {})} />
           <NowLearningCard lessons={childLessons} assignments={childAssignments} today={today} />
         </div>
         <ChildCards child={child} summary={summary} upcoming={upcoming} subjects={subjects.length} onlyOneSubject={chosen} lessonRequest={lessonRequest} onReschedule={setRescheduling} readOnly={Boolean(preview)}
