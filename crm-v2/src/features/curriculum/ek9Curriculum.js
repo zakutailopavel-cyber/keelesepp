@@ -7,7 +7,7 @@
 export const EK9_CURRICULUM_ID = 'est-ek9-emakeel-v1';
 export const EK9_CURRICULUM_TITLE = 'KeeleSepp 9. klass emakeel (lõpueksam)';
 export const EK9_LEVEL = '9. klass emakeel';
-export const EK9_VERSION = '2026-10-21.1';
+export const EK9_VERSION = '2026-12-21.1';
 
 export const EK9_MODULES = Object.freeze([
   {
@@ -41,23 +41,23 @@ export const EK9_MODULES = Object.freeze([
     ],
   },
   {
-    number: 4, title: 'Sõnavormid ning kokku- ja lahkukirjutus', goal: 'Veaohtlikud käände- ja pöördevormid, astmevaheldus ning kokku- ja lahkukirjutamine.',
+    number: 4, title: 'Lauseõpetus ja kirjavahemärgid', goal: 'Liht-, koond-, rind- ja põimlause, lause laiendamine, koma reeglid (ka kiil, lisand, üte, võrdlus), otsekõne ning mitmekesine lauseehitus kirjandis.',
+    lessons: [
+      ['Lihtlause ja koondlause: lause laiendamine', 'Öeldis ja alus, lihtlause ja liitlause, lause laiendamine ja koondamine, korduvate lauseliikmete koma (ja, ning, ega, või; aga, kuid, ent, vaid).'],
+      ['Rindlause: sidesõnad ja koma', 'Rinnastavad sidesõnad ja koma rindlauses, sest ja seepärast, aga ja vaid rõhusõnana, koma ja-sõna ees pärast kõrvallauset, ütet või lisandit.'],
+      ['Põimlause: pea- ja kõrvallause', 'Sidesõnad ja siduvad asesõnad (et, kui, kuna, kuigi, mis, kes, mille), siduva asesõna kääne, kõrvallause koma, nagu- ja kui-võrdlus, lausete mitmekesisus kirjandis.'],
+      ['Kiil, lisand, üte ja otsekõne', 'Kiilu, järellisandi, ütte ja hüüdsõna koma; otsekõne kirjavahemärgid saatelause ees, järel ja keskel; täpne saateverb.'],
+      ['Mooduli 4 kontroll: lause ja kirjavahemärgid', 'Kaks lugemisteksti, viis keeleülesannet eksami vormis (ka kirjavahemärgid tekstis) ja lühikirjand eksami skaala järgi.'],
+    ],
+  },
+  {
+    number: 5, title: 'Sõnavormid ning kokku- ja lahkukirjutus', goal: 'Veaohtlikud käände- ja pöördevormid, astmevaheldus ning kokku- ja lahkukirjutamine.',
     lessons: [
       ['Käändsõnad: veaohtlikud vormid ja astmevaheldus', 'Käänetevahelised seosed, veaohtlikud käändevormid, astmevaheldus, võrdlusastmed, tüüpsõna.'],
       ['Tegusõna: pööre, aeg, kõneviis ja tegumood', 'Pöördelised ja käändelised vormid, veaohtlikud tegusõnad, ühend- ja väljendtegusõna.'],
       ['Käändsõnade kokku- ja lahkukirjutamine', 'Liitsõnad ja sõnaühendid, täiendsõna ja põhisõna, arvsõnad, omadussõnad.'],
       ['Tegusõnade ja muutumatute sõnade kokku- ja lahkukirjutamine', 'Ühendtegusõnad, määr- ja kaassõnad, muutumatute sõnade kokku- ja lahkukirjutamise reeglid.'],
-      ['Mooduli 4 kontroll: sõnavormid ja kokku-lahkukirjutus', 'Keeleülesanded ja ilukirjandusliku teksti lugemine eksami vormis.'],
-    ],
-  },
-  {
-    number: 5, title: 'Lause ja kirjavahemärgid', goal: 'Lauseliikmed, liht- ja liitlause, lauselühend, otse- ja kaudkõne ning nende kirjavahemärgid.',
-    lessons: [
-      ['Lauseliikmed ja koondlause', 'Öeldis, alus, sihitis, määrus, öeldistäide, täiend; korduvad lauseliikmed ja koondlause koma.'],
-      ['Lisand, üte ja kiil', 'Lisandi, ütte ja kiilu kasutamine ja kirjavahemärgistamine.'],
-      ['Rindlause, põimlause ja segaliitlause', 'Osalausete ühendamine, sidesõnad, pea- ja kõrvallause, koma liitlauses, sõnajärg.'],
-      ['Lauselühend, otsekõne, kaudkõne ja tsitaat', 'Lauselühendi õigekiri ja asendamine kõrvallausega; otsekõne muutmine kaudkõneks; tsitaat.'],
-      ['Mooduli 5 kontroll: lause ja kirjavahemärgid', 'Keeleülesanded ja meediateksti lugemine eksami vormis.'],
+      ['Mooduli 5 kontroll: sõnavormid ja kokku-lahkukirjutus', 'Keeleülesanded ja ilukirjandusliku teksti lugemine eksami vormis.'],
     ],
   },
   {

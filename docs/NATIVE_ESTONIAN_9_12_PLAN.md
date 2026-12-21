@@ -58,7 +58,7 @@ exam form. Phases stay Avasta / Harjuta / Kasuta, as in the CEFR courses.
 6. Kirjutamine: jutustav-arutlev lühikirjand (≥ 200 words: claim – reason – example – conclusion, opening, ending,
    self-check with the Harno grid); lesson 5 = the exam's writing part on time (90 min essay + language tasks).
 
-Built: module 1 „Tekstimõistmine” (ek9-001…005) and module 6 „Kirjutamine” (ek9-026…030), see „State” below.
+Built: module 1 „Tekstimõistmine” (ek9-001…005), module 4 „Lauseõpetus ja kirjavahemärgid” (ek9-016…020) and module 6 „Kirjutamine” (ek9-026…030), see „State” below.
 
 **12. klass (`ek12`)**
 
@@ -146,6 +146,23 @@ Built: module 1 „Tekstimõistmine” (ek9-001…005) and module 6 „Kirjutami
   - The installer for `curriculumLessons/ek9-NNN` (production write; owner's yes).
   - Publishing the sheets.
   - Modules 2–5 of grade 9 (module 4 in progress on agent/ek9-m04) and the whole grade 12 course.
+
+## State: module 4 (2026-12-21, branch `agent/ek9-m04`)
+
+- **Why first:** a pupil preparing for the 2027 exam is weakest in sentence structure, punctuation and spelling
+  (essays with 9–11 errors), so module 4 was built before modules 2–3.
+- **Files:** `ek9/module04.js` (016–018), `ek9/module04b.js` (019–020), `ek9/module04Key.js` + `module04KeyB.js`
+  (teacher key, one line per item, EKI „Koma” / „Otsekõne” rules), `ek9/module04Key.test.js`; registered in
+  `courseModules.ek9.js` and `strictModules.json`. Every gate is green.
+- **Lessons:** 016 lihtlause ja koondlause (laiendamine, korduvate lauseliikmete koma); 017 rindlause (sidesõnad, koma
+  ja-sõna ees, aga/vaid rõhusõnana); 018 põimlause (siduva asesõna kääne, nagu/kui võrdlus, lausete mitmekesisus
+  kirjandis); 019 kiil, lisand, üte, hüüdsõna, otsekõne (saatelause ees/järel/keskel); 020 check in exam form (two
+  readings 11+4+11+4 = 30 p, five language tasks = 30 p incl. punctuation in a text, essay 40 p with the exam scale).
+  Each teaching lesson has „Raskem” tasks; every closed task has ≥ 8 items; no RU→ET tasks; no pictures (as module 1).
+- **Curriculum order:** `curriculum/ek9Curriculum.js` had module 4 = word forms and module 5 = sentences, unlike the
+  outline above. Now module 4 = „Lauseõpetus ja kirjavahemärgid” (titles = code), the word-form module is 5;
+  `EK9_VERSION` 2026-12-21.1. If `curriculumLessons/ek9-016…025` already exist in production, their titles and
+  descriptions are the old ones until an update run (production write: owner's yes).
 
 ## Next safe step
 

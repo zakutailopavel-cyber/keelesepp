@@ -256,8 +256,20 @@ Pure logic: `crm-v2/src/features/worksheet-studio/sheetReuse.js` (+ `sheetReuse.
 
 - Touch / pen: the first tap selects a block, a second tap on its text opens the in-place editor (a mouse keeps the
   double click). Table rows are edited as their source line (`data-edit="rows#i"`).
-- „Suur tekst” (Aa in the top bar): the sheet as the `sheetFlow.css` column at 16 px; default on for touch tablets and
-  screens under 1024 px (`editor/touchEditing.js`, `localStorage ks-studio-column`). The A4 view stays for layout.
+- „Aa” in the top bar (`editor/SheetViewMenu.jsx`, owner 2026-12-21; before, Aa only toggled the column view and read
+  as a text-size button) opens one menu with three named parts:
+  - **Teksti suurus** Väike / Tavaline / Suur — part of the sheet: `meta.textSize` `'S' | 'L'` (Tavaline = no field;
+    `engine/textSize.js` `textSizePatch`). An undoable change like any other; teachers save, the admin publishes. Drawn
+    by `Sheet.jsx` as `.ts-s` / `.ts-l` on `.ws-root`, so the editor, the student's view, the live lesson, print and the
+    PDF all show it. Rahulik only (`textSizeWorks`): the factor (`--ws-text` .88 / 1.12) multiplies the level's
+    `--rh-fs-base`; older themes set every size by hand, there the menu says to switch to Rahulik and a stored size is
+    ignored. Also in Leht → „Teksti suurus” (Inspector). Sheet lab: `&textsize=S|L`.
+  - **Suurendus** − % + and „Mahuta laiusesse” — the editor canvas only, never the sheet (`editor/editorZoom.js`,
+    `localStorage ks-studio-zoom`; 100 % = A4 at real size, steps 50–200 %, 'fit' = the old width-filling scale and the
+    default). Off in the column view.
+  - **Vaade** A4 leht / Üks veerg (tahvel) — the former „Suur tekst”: the sheet as the `sheetFlow.css` column; default on
+    for touch tablets and screens under 1024 px (`editor/touchEditing.js`, `localStorage ks-studio-column`).
+  Sheet lab: `sheet-lab.html?set=…&view=studio` draws the whole constructor on a fake repository (screenshots).
 - Tablet (`(max-width: 1180px), (pointer: coarse)`): drawer starts closed; block settings are a bottom sheet lifted over
   the on-screen keyboard (`--st-kb`); 44 px targets; inputs 16 px. On the Õpik sheet the generator strip shows only tabs.
 - Book (`/library/worksheets/book`): the settings panel folds (`ks-book-side`); „Muuda” opens the sheet on the screen in
@@ -411,6 +423,20 @@ with its unit „19 SÕNA · 2 / 6–8 LAUSET”. While the clock runs, the phon
 (`clockPlace`), and cards/fields keep `scroll-margin-top` so the sticky clock never covers a task's start. `engine/writtenStyle.jsx` holds the context
 (off by default), the CSS is screen-only and scoped to `.ws-written-b … .is-written`, so print/PDF, the studio and every
 teacher view keep their look. The Ajaarvestus clock shows one segment per written task (written white, current blue).
+
+## Joonitud read — ruled writing lines in print (2026-12-21, agent/ruled-lines-print)
+
+Writing areas (`.ws-ruled`, planning / letter / e-mail textareas, `.v7-why`, `.v7-compose-text`, `.v7-twist-lines`) draw
+their lines with a `repeating-linear-gradient`. Chromium's PDF (browser „Prindi” and Playwright `page.pdf`) turns a
+gradient with **see-through stops** into a page-sized ~72 dpi picture; a 0.31 mm paper line (0.4 mm × .7776 zoom) is
+thinner than one of its pixels, so every 4th–5th line vanished (e.g. 13 of 15 lines in an essay box). With **opaque**
+stops it stays a vector shading and every line prints at any DPI. Contract: the paper stop is always
+`var(--ws-paper, transparent)` (screen: transparent, unchanged), and `@media print` sets `.ws-root { --ws-paper: #fff }`
+in `sheet.css` — every printed writing area sits on white paper. A new ruled gradient must use the same paper stop;
+`engine/ruledLinesPrint.test.js` guards it. Same PR: Klassika's planning/letter lines had a zero-width stop
+(`7mm, … 6.6mm`) and never showed — now `6.6mm → 7mm`. Phone answer fields (`sheetFlow.css`, screen only) and the
+screen-only „Ajakiri” style are untouched. Proof (line counts per writing area at 110/200/300/600 dpi):
+`printimiseks/ruled-lines/` (`proof.mjs` + `regions.swift`).
 
 ## Not in this slice
 

@@ -174,10 +174,10 @@ textarea.ed-input { resize: vertical; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .ws-book-studio .st-seg button[aria-pressed="true"] { color: #5eead4; }
   :root:not([data-theme="light"]) .ws-book-phases legend { color: var(--st-muted); }
-  /* the constructor: the current sheet tab, the „ready” chip and „Suur tekst” were dark green on dark green */
+  /* the constructor: the current sheet tab, the „ready” chip and the „Aa” menu's choice were dark green on dark green */
   :root:not([data-theme="light"]) .st-skin .lgb-tabs a[aria-current="page"],
   :root:not([data-theme="light"]) .st-skin .st-quality.ready .st-chip,
-  :root:not([data-theme="light"]) .ws-studio .st-column-toggle[aria-pressed="true"] { color: #5eead4; }
+  :root:not([data-theme="light"]) .ws-studio .st-viewmenu-pop .is-on { color: #5eead4; }
 }
 .ws-book-side { display: flex; flex-direction: column; gap: 8px; }
 .ws-book-order { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
@@ -941,7 +941,6 @@ textarea.ed-input { resize: vertical; }
   .st-skin .st-actions .st-btn { white-space: nowrap; }
   .ws-studio .st-canvas.ws-narrow .ws-root { max-width: 860px; }
   .ws-studio .st-canvas.ws-narrow .ws-card { position: relative; }
-  .ws-studio .st-column-toggle[aria-pressed="true"] { background: var(--st-accent-soft); border-color: transparent; color: var(--st-accent-dark); }
   /* a block brought into view stops below its own tool bar */
   .ws-studio .st-canvas [data-block] { scroll-margin-top: 72px; }
 }
@@ -950,7 +949,7 @@ textarea.ed-input { resize: vertical; }
   .ws-studio .st-inspector.is-floating { left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(8px + var(--st-kb, 0px)); width: auto; max-height: min(50dvh, calc(100dvh - var(--st-kb, 0px) - 120px)) !important; }
   .ws-studio.has-panel .st-canvas { padding-bottom: 52dvh; }
   .ws-studio.has-keyboard .st-toast { display: none; }
-  /* a compact top bar: the quality chip keeps its icon and count (the list opens on a tap), „Suur tekst” its icon */
+  /* a compact top bar: the quality chip keeps its icon and count (the list opens on a tap), „Aa” its icon */
   .st-skin .st-chip-text { display: none; }
 }
 @media (pointer: coarse) {
@@ -1004,3 +1003,23 @@ textarea.ed-input { resize: vertical; }
 
 /* the scheme a „Märka!” block shows (grammar-rules/NoticeScheme.jsx SchemeField) */
 .ws-studio .ed-scheme-thumb { width: 72px; height: auto; margin-top: 4px; border: 1px solid #dbe4ff; border-radius: 6px; background: #fff; }
+
+/* „Aa” (editor/SheetViewMenu.jsx): the sheet's text size, the editor's zoom and the column view in one menu */
+.ws-studio .st-viewmenu { position: relative; display: inline-flex; }
+.ws-studio .st-viewmenu-btn[aria-expanded="true"] { background: var(--st-field); color: var(--st-ink); }
+.ws-studio .st-viewmenu-pop { position: absolute; right: 0; top: 40px; z-index: 40; width: 320px; display: grid; gap: 14px; padding: 14px; background: var(--st-panel); color: var(--st-ink); border: 1px solid var(--st-line); border-radius: 12px; box-shadow: 0 12px 32px rgba(17,24,39,.14); font: 400 13px 'Inter', sans-serif; text-align: left; }
+.ws-studio .st-viewmenu-pop section { display: grid; gap: 6px; }
+.ws-studio .st-viewmenu-pop b { font-weight: 600; font-size: 13px; }
+.ws-studio .st-viewmenu-pop small { color: var(--st-muted); font-size: 12px; line-height: 1.35; }
+.ws-studio .st-viewmenu-seg { display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: var(--st-field); }
+.ws-studio .st-viewmenu-seg button { flex: 1 1 0; display: inline-flex; align-items: baseline; justify-content: center; gap: 5px; min-height: 34px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--st-muted); font: 500 13px 'Inter', sans-serif; cursor: pointer; }
+.ws-studio .st-viewmenu-seg button:hover { color: var(--st-ink); }
+.ws-studio .st-viewmenu-seg button.is-on { background: var(--st-panel); color: var(--st-ink); box-shadow: 0 1px 3px rgba(17,24,39,.12); }
+.ws-studio .st-viewmenu-a { font-weight: 600; line-height: 1; }
+.ws-studio .st-viewmenu-a.is-s { font-size: 11px; } .ws-studio .st-viewmenu-a.is-m { font-size: 14px; } .ws-studio .st-viewmenu-a.is-l { font-size: 17px; }
+.ws-studio .st-viewmenu-zoom { display: flex; align-items: center; gap: 4px; }
+.ws-studio .st-viewmenu-zoom output { min-width: 52px; text-align: center; font: 600 13px 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+.ws-studio .st-viewmenu-zoom .st-icon { border-color: var(--st-line); }
+.ws-studio .st-viewmenu-fit { margin-left: auto; }
+.ws-studio .st-viewmenu-fit.is-on { background: var(--st-accent-soft); border-color: transparent; color: var(--st-accent-dark); }
+@media (pointer: coarse) { .ws-studio .st-viewmenu-seg button { min-height: 44px; } }
