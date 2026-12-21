@@ -1,0 +1,76 @@
+/* „Sõnade tase” (WordLevelTools.jsx): the constructor's right-click menu and the „Täpsemalt” panel. Rahulik tokens
+   (docs/DESIGN_SYSTEM.md): Geist, white bordered cards without shadow, grey chips, brand blue for actions only. */
+.wl-menu, .wl-panel {
+  --wl-ink: #1B1B1F; --wl-body: #33333A; --wl-sec: #6B6B76; --wl-line: #888890; --wl-border: #ECECF0; --wl-chip: #F4F4F6;
+  --wl-blue: #2F55D4; --wl-blue-soft: #EEF2FF; --wl-blue-tint: #F2F5FF; --wl-blue-border: #E1E7FF; --wl-ok: #1F7A4D; --wl-bad: #B42318;
+  font-family: Geist, Inter, system-ui, sans-serif; color: var(--wl-body); font-size: 14px; line-height: 1.5;
+}
+.wl-menu { position: fixed; z-index: 2600; width: 300px; background: #fff; border: 1px solid var(--wl-border); border-radius: 12px; padding: 6px; box-shadow: 0 8px 28px rgba(27, 27, 31, .12); }
+.wl-menu-hdr { font-size: 12px; color: var(--wl-sec); padding: 6px 10px 4px; }
+.wl-menu > button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--wl-ink); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; min-height: 34px; }
+.wl-menu > button:hover, .wl-menu > button:focus-visible { background: var(--wl-chip); outline: none; }
+.wl-menu > button.is-main { color: var(--wl-blue); font-weight: 600; }
+.wl-menu > button.is-main:hover, .wl-menu > button.is-main:focus-visible { background: var(--wl-blue-soft); }
+.wl-key { margin-left: auto; color: var(--wl-sec); font-size: 12px; }
+.wl-menu-sep { height: 1px; background: var(--wl-border); margin: 5px 6px; }
+.wl-menu-result { margin: 2px 8px 6px; padding: 8px 10px; border-radius: 8px; background: var(--wl-chip); color: var(--wl-ink); font-size: 13px; }
+
+.wl-panel { position: fixed; z-index: 2500; right: 16px; top: 96px; width: 380px; max-height: calc(100dvh - 112px); overflow-y: auto; background: #fff; border: 1px solid var(--wl-border); border-radius: 14px; padding: 16px 18px; }
+.wl-head { display: flex; align-items: center; gap: 8px; }
+.wl-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--wl-ink); }
+.wl-chip { font-size: 11.5px; font-weight: 600; color: var(--wl-sec); background: var(--wl-chip); border-radius: 6px; padding: 1px 7px; }
+.wl-x { margin-left: auto; border: 0; background: transparent; color: var(--wl-sec); cursor: pointer; padding: 6px; border-radius: 8px; display: grid; place-items: center; }
+.wl-x:hover { background: var(--wl-chip); }
+.wl-muted { color: var(--wl-sec); font-size: 12.5px; margin: 6px 0 0; }
+.wl-muted b { color: var(--wl-ink); }
+.wl-card { border: 1px solid var(--wl-border); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+.wl-card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--wl-ink); display: flex; align-items: baseline; gap: 6px; }
+.wl-card h3 small { margin-left: auto; font-weight: 400; color: var(--wl-sec); font-size: 12px; }
+.wl-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--wl-chip); }
+.wl-bar span { display: block; height: 100%; }
+.wl-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 12px; color: var(--wl-sec); }
+.wl-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.wl-panel .lv-a1 { background: #D9D9E0; }
+.wl-panel .lv-a2 { background: #B4B4BE; }
+.wl-panel .lv-b1 { background: #7F8FCB; }
+.wl-panel .lv-b2 { background: var(--wl-blue); }
+.wl-panel .lv-c1 { background: var(--wl-ink); }
+.wl-panel .lv-unk { background: repeating-linear-gradient(45deg, #fff, #fff 2px, var(--wl-line) 2px, var(--wl-line) 3px); }
+.wl-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 0; border-top: 1px solid var(--wl-border); }
+.wl-card h3 + .wl-row { border-top: 0; }
+.wl-row.is-focus { background: var(--wl-blue-tint); margin: 0 -14px; padding: 9px 14px; }
+.wl-w { font-size: 14px; color: var(--wl-ink); font-weight: 600; }
+.wl-w small { font-weight: 400; color: var(--wl-sec); font-size: 12px; margin-left: 6px; }
+.wl-w small.wl-tag { background: var(--wl-chip); border-radius: 6px; padding: 0 6px; }
+.wl-lv { font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 1px 7px; justify-self: end; align-self: start; color: #fff; }
+.wl-lv.lv-b1 { color: var(--wl-blue); background: var(--wl-blue-soft); }
+.wl-lv.lv-a1, .wl-lv.lv-a2 { color: var(--wl-ink); }
+.wl-lv.lv-unk { color: var(--wl-sec); background: #fff; border: 1px dashed var(--wl-line); }
+.wl-mean { grid-column: 1 / -1; font-size: 12.5px; color: var(--wl-body); }
+.wl-sugg { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--wl-body); }
+.wl-sugg b { font-weight: 600; color: var(--wl-ink); }
+.wl-sugg svg { color: var(--wl-sec); }
+.wl-btn { margin-left: auto; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--wl-border); background: #fff; color: var(--wl-ink); font: 500 12px Geist, Inter, system-ui, sans-serif; cursor: pointer; }
+.wl-btn:hover:not(:disabled) { border-color: var(--wl-blue); color: var(--wl-blue); }
+.wl-btn:disabled { color: var(--wl-sec); background: var(--wl-chip); cursor: not-allowed; }
+.wl-acts { grid-column: 1 / -1; display: flex; gap: 14px; }
+.wl-link { border: 0; background: transparent; padding: 2px 0; color: var(--wl-blue); font: 500 12px Geist, Inter, system-ui, sans-serif; cursor: pointer; }
+.wl-link:hover { text-decoration: underline; }
+.wl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wl-wchip { font-size: 12.5px; background: var(--wl-chip); border-radius: 6px; padding: 2px 8px; color: var(--wl-ink); }
+.wl-wchip small { color: var(--wl-sec); margin-left: 4px; }
+.wl-stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 13px; }
+.wl-stats dt { color: var(--wl-body); }
+.wl-stats dd { margin: 0; font-weight: 600; color: var(--wl-ink); text-align: right; }
+.wl-good, .wl-bad, .wl-ok { font-size: 12.5px; margin: 8px 0 0; }
+.wl-good, .wl-ok { color: var(--wl-ok); }
+.wl-bad { color: var(--wl-bad); }
+.wl-source { font-size: 11.5px; color: var(--wl-sec); margin: 12px 0 0; }
+.wl-btn:focus-visible, .wl-link:focus-visible, .wl-x:focus-visible { outline: 2px solid var(--wl-blue); outline-offset: 2px; }
+
+@media (max-width: 560px) {
+  .wl-panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 70dvh; font-size: 14px; }
+  .wl-menu > button, .wl-btn, .wl-link, .wl-x { min-height: 44px; font-size: 14px; }
+  .wl-muted, .wl-legend, .wl-mean, .wl-source, .wl-chip, .wl-lv, .wl-wchip { font-size: 14px; }
+}
+@media print { .wl-menu, .wl-panel { display: none !important; } }

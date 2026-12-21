@@ -1,3 +1,21 @@
+## 2026-12-21 — „Sõnade tase” 2/3: parem klõps + „Täpsemalt” paneel konstruktoris (agent/sona-tase-editor)
+
+- **Main:** `69323d8` (21.12.2026). **Haru:** `agent/sona-tase-editor` **1/3 `agent/sona-tase-engine` (#1909) peal**;
+  PR alus `agent/sona-tase-engine`. Ühendamata, deploy'ta.
+- **Tehtud:** `editor/WordLevelTools.jsx` — valitud teksti parem klõps avab konstruktori menüü (Täpsemalt: sõnade tase ·
+  Lisa „Tunni sõnadesse” · Tõlgi (vene k.) · Loe ette (Neurokõne) · Kopeeri); „Täpsemalt” paneel maketi järgi (tasemeriba,
+  üle taseme sõnad algvormi, ühendverbi märgi ja tähendusega, sihttase, teksti raskus/LIX, allikas). „Jäta lubatuks” →
+  `meta.allowedWords`; „Lisa „Tunni sõnadesse”" → esimene `vocab` plokk (või uus). Labor `sheet-lab.html?set=sonatase&view=studio`.
+- **Sünonüümid:** turvalist allikat pole (Ekilexi võti ainult serveris, sünonüümide endpointi pole; Wordnet CC BY-SA vajab
+  omaniku otsust) → „Asenda lihtsamaga” on keelatud ja näitab „sünonüüme pole”; töötab ainult kureeritud ühendverbi
+  lihtsama sõnastusega, kui sõna on algvormis. „Lihtsusta lõiku” menüüs pole (lõigu lihtsustajat pole).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` → 117 faili / 972 testi läbi (uus `wordLevelTools.test.jsx` 6);
+  eslint muudetud failid 0 viga; `npm run build` OK; telefoni paigutus `e2e playwright.layout.config.cjs` 46/46 läbi.
+  Ekraanipildid päris konstruktorist: `printimiseks/sona-tase-built/a-kontekstimenuu.png`, `b-tapsemalt.png`, `b2-tapsemalt-all.png`.
+- **Riskid:** esimene menüü/paneel laeb kõik EKI tasemed (≈ 750 kB gz, üks kord sessioonis); paneel katab lehe parema serva
+  (sulgemisnupp ×). Telefonis parem klõps puudub — pikk vajutus valikul avab menüü ainult brauseris, mis saadab `contextmenu`.
+- **Järgmine ohutu samm:** 3/3 lehe hoiatus + allajoonimine.
+
 ## 2026-12-21 — „Sõnade tase” 1/3: mootor — sõna ja ühendverbi tase, algvorm, asukoht, LIX (agent/sona-tase-engine)
 
 - **Main:** `69323d8` (21.12.2026). **Haru:** `agent/sona-tase-engine`, PR (vt GitHub), ühendamata, deploy'ta.

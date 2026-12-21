@@ -37,6 +37,15 @@ async function loadDoc(set) {
       ...base.blocks.slice(0, 2),
     ] };
   }
+  // „Sõnade tase” (editor/WordLevelTools.jsx, owner mockup 2026-12-21): the Martin text on a B1 sheet (course A2→B1)
+  if (set === 'sonatase') {
+    const base = sampleDocument();
+    const read = createBlock('reading');
+    return { ...base, id: 'lab-sonatase', meta: { ...base.meta, title: 'Martin räägib endast', level: 'B1', goals: { g1: 'Kirjeldan iseloomu' } }, blocks: [
+      { ...read, id: 'martin', data: { ...read.data, title: 'Loe Martini tutvustust', instruction: 'Loe tekst läbi. Mis on Martini kolm iseloomuomadust?', passageTitle: '', passage: 'Minu nimi on Martin. Olen kuusteist aastat vana ja elan Tartus. Iseloomult olen üsna rahulik, uudishimulik ja kohusetundlik. Mulle meeldib ennast proovile panna, näiteks matkata või uusi asju õppida. Mind huvitab, kuidas asjad toimivad. Sõbrad ütlevad, et olen alati tasakaalus, isegi siis, kui midagi läheb valesti. Mõnikord olen siiski liiga põhjalik, natuke perfektsionist ja hajameelne. Pärast kooli sõidan bussiga koju. Raskel päeval saan ma ise hakkama.', questions: 'Mis on Martini kolm iseloomuomadust?\nMida Martin vabal ajal teeb?' } },
+      { ...createBlock('writing'), id: 'kirjuta', data: { ...createBlock('writing').data, title: 'Kirjuta endast', instruction: 'Kirjuta 4–5 lauset: milline sa oled?' } },
+    ] };
+  }
   // the e-exam's interactions (docs/E_EXAM_ENGINE.md): eexam-w | eexam-l | eexam-r
   if (examSheets[set]) return examSheets[set]();
   // Ajaarvestus (docs/AJAARVESTUS.md): a C1 writing sheet; &review=1 opens the teacher's review of it

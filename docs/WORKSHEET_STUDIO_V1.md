@@ -507,6 +507,30 @@ here is an `error`; it never stops „Salvesta” or „Avalda” and stays out 
   passes the units (`WorksheetStudioPage` → `analyzeWorksheet(doc, { forms, phrasal })`).
 - Tests: `didactics/wordLevels.test.js` (real etLex data, Martin sample, separated units), `didacticCheck.test.js`.
 
+**Editor (2/3)** — `editor/WordLevelTools.jsx` (+ `wordLevelEdit.js`, `useLevelLexicon.js`, `wordLevel.css`), mounted
+once in `WorksheetStudioPage` (state `levelPanel`):
+- **Right click on selected sheet text** (edit mode, not inside an open text field — there the browser's menu with
+  paste and spelling stays) opens the constructor's menu: header „Valitud: N sõna, M lauset” · **Täpsemalt: sõnade
+  tase** · **Lisa „Tunni sõnadesse”** (one word / unit → its base form; a longer piece → its words above the level or
+  unknown) · **Tõlgi (vene k.)** (TartuNLP via `speech.translate`, shown in the menu) · **Loe ette (Neurokõne)**
+  (`speech.speak`, first 600 characters) · **Kopeeri**. Translate / read aloud appear only where the host gives
+  `speech` (the CRM constructor). „Lihtsusta lõiku” is not in the menu: there is no per-selection simplifier yet
+  (`AiReading` simplifies a whole generated text on the school Mac). The menu loads the lexicon in the background.
+- **„Täpsemalt” panel** (fixed on the right, bottom sheet ≤ 560 px; hidden in print): level bar A1–C1 + „loendis
+  pole”, **Üle kursuse taseme · N** (word, base form, „ühendverb” tag, level badge, meaning et/ru for units, simpler
+  wording, „Asenda lihtsamaga”, „Lisa „Tunni sõnadesse”", „Jäta lubatuks”), the advice level (A2 sheets), the course's
+  target level words, the free words, „Teksti raskus” (sentences, average, longest, long words, LIX + band, verdict),
+  source line. `panel.focus` (a base form) highlights and scrolls to that row (used by 3/3).
+- **„Asenda lihtsamaga”**: replaces every whole-word occurrence in the selected block (`replaceWord`, keeps a capital).
+  Enabled only when a simpler wording is known *and* the word stands in its dictionary form — an inflected word would
+  get a wrong form. **Synonyms:** there is no safe source yet. etLex has none; Ekilex has synonyms but its key is a
+  server secret (`functions` `EKILEX_API_KEY`, used only for word forms) and no endpoint returns synonyms; the
+  Estonian Wordnet (CC BY-SA) would need an owner decision (download + share-alike). Until then the button is disabled
+  with „sünonüüme pole”; only the curated multi-word units carry a simpler wording.
+- **Jäta lubatuks** writes the base form into `meta.allowedWords` (this sheet only, the learner sees nothing);
+  **Lisa „Tunni sõnadesse”** appends to the first `vocab` box, or opens the sheet with a new „Tunni sõnad” box.
+- Lab: `sheet-lab.html?set=sonatase&view=studio` (the Martin text, B1). Tests: `editor/wordLevelTools.test.jsx`.
+
 ## Not in this slice
 
 1. (done in slice 2)
