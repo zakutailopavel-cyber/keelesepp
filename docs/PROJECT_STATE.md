@@ -1,3 +1,32 @@
+## 2026-12-21 — Profiil stiilis „Rahulik” (agent/profiil-rahulik)
+
+- **Main:** `14a7267` (21.12.2026, #1811 ühendatud). **Haru:** `agent/profiil-rahulik`, PR vt allpool; ühendamata, deploy'ta.
+- **Eesmärk:** kogu õpilase „Profiil” vahekaart DESIGN_SYSTEM.md stiilis B „Rahulik” (omanik 2026-12-21: disain peab
+  olema igal pool). Käitumine ja andmed ei muutunud.
+- **Tehtud:** Geist; valged kaardid 1 px `#ECECF0` raami ja 14 px nurgaga, ilma varjuta; hallid kiibid tumeda
+  tekstiga; sinine ainult põhitegevusel („＋ Tähelepanek”), linkidel, fookusel ja „Täna kontrolli” märgil; olekud
+  (hästi / jälgi / probleem, parem / halvem) rohelise / merevaigu / punase tekstina heledal toonil. Ei mingeid 2 px
+  siniseid raame ega küllaseid siniseid täidetud kiipe / plokke; suurtähtedega pealkirjad → lausekäände. „Järgmine
+  tund”: eesmärgid on read ühes kaardis, külgplokid hallid süvendid. „Rohkem” ja „Sõnavararatas” on suletuna üks
+  kaardirida, avatuna sisemised kaardid ilma pesastamiseta. Telefonis (≤ 560 px) kogu vahekaardil tekst ≥ 14 px ja
+  nupud ≥ 44 px (ka ratta paneel, „Täpsemalt”, „Rohkem”); telefonis on ratta teemad ka nuppudena ratta all.
+- **Failid:** `learner/profiil.css` (Rahuliku tokenid `.kokkuvote` / `.pf-goals` skoobis + tume teema), `students/kokkuvote.css`
+  (rakenduse tokenid → Rahulik, Card / Button vahekaardil), `students/brain.css`, `students/difficultyTrend.css`,
+  `learner/studentPicture.css`, `learner/fluency.css`, `learner/handover.css` (ka tunniruumis), `learner/vocabWheel.css`,
+  `learner/VocabWheelBlock.jsx` (ratta toonid brändisinisel skaalal, suuremad sildid, telefonis teemanupud),
+  `lesson-recording/speechGrowth.css`; `docs/DESIGN_SYSTEM.md` §7. Andmeid, reegleid ega teenuseid ei muudetud.
+- **Kontroll:** `npx vitest run src/features/students src/features/learner src/features/lesson-recording
+  src/features/essay-growth` — 126 faili, 998 testi läbi (teste muuta polnud vaja); `npx vitest run src/styles` 5 läbi;
+  `npm run lint` 0 viga (143 vana hoiatust); `npm run build` OK; `cd e2e && npx playwright test -c
+  playwright.layout.config.cjs` — 46 läbi (töölehtede komplekt, Profiili ei kata). Ekraanipildid väljamõeldud õppijaga
+  (`kokkuvote-lab.html?essay=1&sub=1`) 1440 ja 390 px, üleval / terve leht / kõik voldid lahti:
+  `printimiseks/profiil-rahulik/enne-*` ja `parast-*` (repost väljas). 390 px mõõtmine: ükski HTML-tekst < 14 px ega
+  nupp < 44 px; horisontaalset kerimist pole.
+- **Piirangud:** ratta SVG sildid on diagrammi sildid (~9–10 px ekraanil, enne ~7 px); telefonis on samad teemad
+  nuppudena. Laual on meta-tekstid ja kiibid 13 px. „Vanema aruanne” / „Enne tundi” modaalid on rakenduse
+  üldstiilis (portaal väljaspool vahekaarti). Tumedat teemat vaadati ühe ekraanipildiga (`parast-1440-top-tume.png`, „Järgmine tund”); ülejäänud plokid tumedas teemas ainult koodi järgi.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/profiil-rahulik/` pildid ja ühendab PR-i.
+
 ## 2026-12-21 — Profiil: „Järgmine tund” üleval, „Kirjandi areng” selle all, telefonis loetav (agent/profiil-next-lesson)
 
 - **Main:** `7e43a13` (21.12.2026). **Haru:** `agent/profiil-next-lesson`, PR #1811 (base → `main`, review'ks valmis); ühendamata, deploy'ta.

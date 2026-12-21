@@ -1,151 +1,213 @@
-/* „Profiil” (owner OK 2026-12-16, docs/review/profiil-maket): the site's blue / black / white; green and red only for
-   „hästi” / „vead”. */
-.pf-top, .pf-page, .pf-goals, .pf-next, .pf-wheel-fold { --pf-blue: var(--green, #3859ff); --pf-blue-text: var(--green-text, #2a3fc0); --pf-blue-soft: var(--green-soft, #eef1ff); --pf-ink: var(--ink, #1c1c1e);
-  --pf-mut: var(--muted, #6b6f7b); --pf-line: var(--border-cool, #e4e7ec); --pf-surface: var(--surface, #fff); --pf-soft: var(--surface-soft, #f7f7f9);
-  --pf-good: var(--success-text, #067647); --pf-good-bg: var(--success-soft, #ecfdf3); --pf-bad: var(--danger-text, #b42318); --pf-bad-bg: var(--danger-soft, #fef3f2);
-  color: var(--pf-ink); display: grid; gap: 14px; min-width: 0; }
-.pf-hero { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--pf-line); border-radius: 18px; background: var(--pf-surface); }
+/* „Profiil” (owner OK 2026-12-16, docs/review/profiil-maket) in style B „Rahulik” (docs/DESIGN_SYSTEM.md, 2026-12-21):
+   Geist, one level of white cards with a 1 px grey border and 14 px corners, grey chips with dark text, brand blue only
+   for the main action, links, focus and the one „täna” accent; green / amber / red only as text on a soft tint. */
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-cyrillic-wght-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+/* ---- the Rahulik tokens (DESIGN_SYSTEM.md §1, the same names and values as engine/themeRahulik.css), component-local
+   to the Profiil tab (.kokkuvote), its goals in the lesson room (.pf-goals) and the skill page; the soft status tints
+   are the ones of „Kirjandi areng” (essayGrowth.css). Dark app theme: the app's own dark tokens (styles/index.css);
+   the skill page (data-theme-scope="light") stays a light sheet. ---- */
+.kokkuvote, .pf-goals, .pf-page, .kokkuvote [data-theme-scope="light"] {
+  --rh-ink: #1b1b1f; --rh-body: #33333a; --rh-muted: #6b6b76; --rh-line: #888890; --rh-border: #ececf0; --rh-border-2: #d9d9e0;
+  --rh-bg: #fafafa; --rh-paper: #fff; --rh-chip: #f4f4f6; --rh-blue: #2f55d4; --rh-on-blue: #fff; --rh-blue-soft: #eef2ff; --rh-tint: #f2f5ff; --rh-tint-border: #e1e7ff;
+  --rh-ok: #1f7a4d; --rh-ok-soft: #e7f6ee; --rh-warn: #8a5a00; --rh-warn-soft: #fff4dc; --rh-bad: #b42318; --rh-bad-soft: #fdecec;
+  --rh-font: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media screen {
+  :root[data-theme="dark"] .kokkuvote, :root[data-theme="dark"] .pf-goals {
+    --rh-ink: #ececf0; --rh-body: #d6d7dc; --rh-muted: #9b9ea8; --rh-line: #82858f; --rh-border: #2e2f35; --rh-border-2: #3a3b42;
+    --rh-bg: #19191c; --rh-paper: #1c1c1e; --rh-chip: #26272c; --rh-blue: #8fa2ff; --rh-on-blue: #121214; --rh-blue-soft: #1b2140; --rh-tint: #1b2140; --rh-tint-border: #2c3a6b;
+    --rh-ok: #74d09b; --rh-ok-soft: #0d2619; --rh-warn: #f5a65b; --rh-warn-soft: #2a2108; --rh-bad: #ff998a; --rh-bad-soft: #2a1a19;
+  }
+  :root[data-theme="dark"] .kokkuvote [data-theme-scope="light"] {
+    --rh-ink: #1b1b1f; --rh-body: #33333a; --rh-muted: #6b6b76; --rh-line: #888890; --rh-border: #ececf0; --rh-border-2: #d9d9e0;
+    --rh-bg: #fafafa; --rh-paper: #fff; --rh-chip: #f4f4f6; --rh-blue: #2f55d4; --rh-on-blue: #fff; --rh-blue-soft: #eef2ff; --rh-tint: #f2f5ff; --rh-tint-border: #e1e7ff;
+    --rh-ok: #1f7a4d; --rh-ok-soft: #e7f6ee; --rh-warn: #8a5a00; --rh-warn-soft: #fff4dc; --rh-bad: #b42318; --rh-bad-soft: #fdecec;
+  }
+}
+
+.pf-top, .pf-page, .pf-goals, .pf-next, .pf-wheel-fold { --pf-blue: var(--rh-blue); --pf-blue-text: var(--rh-blue); --pf-blue-soft: var(--rh-blue-soft); --pf-ink: var(--rh-ink);
+  --pf-mut: var(--rh-muted); --pf-line: var(--rh-border); --pf-surface: var(--rh-paper); --pf-soft: var(--rh-chip);
+  --pf-good: var(--rh-ok); --pf-good-bg: var(--rh-ok-soft); --pf-bad: var(--rh-bad); --pf-bad-bg: var(--rh-bad-soft);
+  color: var(--pf-ink); display: grid; gap: 16px; min-width: 0; font-family: var(--rh-font); }
+.pf-hero { display: grid; gap: 8px; padding: 20px; border: 1px solid var(--pf-line); border-radius: 14px; background: var(--pf-surface); }
 .pf-hero__lv { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.pf-hero__lv b { font-size: 36px; line-height: 1; letter-spacing: -.02em; }
-.pf-hero__lv span { color: var(--pf-mut); font-size: 13px; }
-.pf-hero__bar { height: 8px; border-radius: 9px; background: var(--pf-line); overflow: hidden; }
-.pf-hero__bar i { display: block; height: 100%; background: var(--pf-blue); border-radius: 9px; }
-.pf-hero__ticks { display: grid; grid-template-columns: repeat(5, 1fr); color: var(--pf-mut); font-size: 11px; }
-.pf-hero__say { margin: 4px 0 0; font-size: 15px; }
-.pf-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-.pf-tile { display: grid; gap: 3px; align-content: start; text-align: left; padding: 12px 14px; border: 1px solid var(--pf-line); border-radius: 14px;
+.pf-hero__lv b { font-size: 36px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.pf-hero__lv span { color: var(--pf-mut); font-size: 14px; }
+.pf-hero__bar { height: 8px; border-radius: 999px; background: var(--pf-soft); overflow: hidden; }
+.pf-hero__bar i { display: block; height: 100%; background: var(--pf-blue); border-radius: 999px; }
+.pf-hero__ticks { display: grid; grid-template-columns: repeat(5, 1fr); color: var(--pf-mut); font-size: 13px; }
+.pf-hero__say { margin: 4px 0 0; color: var(--rh-body); font-size: 15px; }
+.pf-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.pf-tile { display: grid; gap: 4px; align-content: start; min-height: 44px; text-align: left; padding: 16px; border: 1px solid var(--pf-line); border-radius: 14px;
   background: var(--pf-surface); color: inherit; font: inherit; cursor: pointer; }
-.pf-tile:hover, .pf-tile:focus-visible { border-color: var(--pf-blue); background: var(--pf-blue-soft); outline: none; }
-.pf-tile.is-empty { border-style: dashed; }
-.pf-tile__name { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
-.pf-tile__name svg { color: var(--pf-blue-text); }
-.pf-tile__lv { font-size: 22px; font-weight: 800; }
-.pf-tile__facts { color: var(--pf-mut); font-size: 12px; }
-.pf-tile__bad { color: var(--pf-bad); font-size: 12.5px; }
-.pf-tile__good { color: var(--pf-good); font-size: 12.5px; }
-.pf-hint { margin: 0; }
+.pf-tile:hover { border-color: var(--rh-border-2); background: var(--rh-bg); }
+.pf-tile:focus-visible { outline: 2px solid var(--pf-blue); outline-offset: 2px; }
+.pf-tile.is-empty { background: var(--rh-bg); }
+.pf-tile__name { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; }
+.pf-tile__name svg { color: var(--pf-mut); }
+.pf-tile__lv { font-size: 22px; font-weight: 600; }
+.pf-tile__facts { color: var(--pf-mut); font-size: 13px; }
+.pf-tile__bad { color: var(--pf-bad); font-size: 13px; }
+.pf-tile__good { color: var(--pf-good); font-size: 13px; }
+.pf-hint { margin: 0; color: var(--pf-mut); font-size: 13px; }
 .pf-page__head { display: flex; align-items: center; gap: 8px; }
-.pf-page__head h2 { margin: 0; font-size: 20px; }
-.pf-back { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--pf-line); border-radius: 50%; background: var(--pf-surface); color: var(--pf-blue-text); cursor: pointer; }
-.pf-lv { margin-left: auto; padding: 3px 12px; border-radius: 999px; background: var(--pf-blue); color: #fff; font-weight: 800; font-size: 13px; }
-.pf-box { border-radius: 14px; padding: 12px 14px; }
-.pf-box h3 { margin: 0 0 6px; font-size: 15px; }
+.pf-page__head h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.pf-back { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--pf-line); border-radius: 50%; background: var(--pf-surface); color: var(--pf-ink); cursor: pointer; }
+.pf-back:focus-visible { outline: 2px solid var(--pf-blue); outline-offset: 2px; }
+/* the level pill (DESIGN_SYSTEM.md §2): pale blue, blue text */
+.pf-lv { margin-left: auto; padding: 4px 12px; border-radius: 999px; background: var(--pf-blue-soft); color: var(--pf-blue); font-weight: 600; font-size: 14px; }
+.pf-box { border-radius: 12px; padding: 12px 16px; }
+.pf-box h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
 .pf-box ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .pf-box.is-good { background: var(--pf-good-bg); } .pf-box.is-good h3 { color: var(--pf-good); }
 .pf-box.is-bad { background: var(--pf-bad-bg); } .pf-box.is-bad h3 { color: var(--pf-bad); margin: 0; }
 .pf-box.is-bad ul { margin-top: 8px; }
-.pf-err { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--pf-line); border-radius: 14px; background: var(--pf-surface); }
-.pf-err__top { display: flex; justify-content: space-between; gap: 10px; }
-.pf-err__top span { color: var(--pf-mut); font-size: 12px; white-space: nowrap; }
-.pf-rule { margin: 0; padding: 6px 9px; border-radius: 8px; background: var(--pf-soft); font-size: 13px; }
-.pf-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13.5px; }
+.pf-err { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--pf-line); }
+.pf-err__top { display: flex; justify-content: space-between; gap: 12px; }
+.pf-err__top span { color: var(--pf-mut); font-size: 13px; white-space: nowrap; }
+.pf-rule { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--pf-soft); font-size: 14px; }
+.pf-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
 .pf-ex s { color: var(--pf-bad); }
-.pf-ex b { color: var(--pf-good); }
-.pf-ex i { color: var(--pf-mut); font-size: 12px; }
-.pf-chip { display: inline-block; padding: 0 7px; border: 1px solid var(--pf-blue); border-radius: 999px; color: var(--pf-blue-text); font-size: 11px; }
-.pf-trend { margin: 0; font-size: 12.5px; color: var(--pf-mut); }
+.pf-ex b { color: var(--pf-good); font-weight: 600; }
+.pf-ex i { color: var(--pf-mut); font-size: 13px; }
+/* a grey chip with dark text (a word to read, DESIGN_SYSTEM.md §2) */
+.pf-chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--pf-soft); color: var(--rh-body); font-size: 13px; font-weight: 500; line-height: 1.4; }
+.pf-trend { margin: 0; font-size: 13px; color: var(--pf-mut); }
 .pf-trend.is-good { color: var(--pf-good); } .pf-trend.is-bad { color: var(--pf-bad); }
 .pf-qs s { color: var(--pf-bad); }
 .pf-compose { display: grid; }
-.pf-more { justify-self: start; padding: 8px 14px; border: 1px solid var(--pf-ink); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.pf-fold { border-top: 1px solid var(--pf-line); padding-top: 10px; }
-.pf-fold > summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
-/* .pf-rest sits outside the .pf-* variable scope (line 3): its own fallbacks, else the border and the card vanish */
-.pf-rest { border: 1px solid var(--border-cool, #e4e7ec); border-radius: 16px; padding: 10px 14px; background: var(--surface, #fff); }
-.pf-rest > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
-.pf-rest[open] > summary { margin-bottom: 12px; }
-@media (max-width: 560px) { .pf-tiles { grid-template-columns: 1fr 1fr; } .pf-tile__lv { font-size: 18px; } .pf-err__top { flex-direction: column; gap: 2px; } }
+.pf-more { justify-self: start; min-height: 40px; padding: 8px 16px; border: 1px solid var(--rh-border-2); border-radius: 10px; background: var(--pf-surface); color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
+.pf-fold { border-top: 1px solid var(--pf-line); padding-top: 8px; }
+.pf-fold > summary { display: flex; align-items: center; min-height: 40px; cursor: pointer; font-weight: 600; }
+/* „Rohkem” and „Sõnavararatas”: a closed fold is one white card row; open, the fold itself draws nothing and the cards
+   inside are the cards (one level only, DESIGN_SYSTEM.md §2) */
+.pf-rest, .pf-wheel-fold { display: block; min-width: 0; border: 0; padding: 0; background: none; font-family: var(--rh-font); }
+.pf-rest > summary, .pf-wheel-fold > summary { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 16px; border: 1px solid var(--rh-border); border-radius: 14px;
+  background: var(--rh-paper); color: var(--rh-ink); font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+.pf-rest > summary::-webkit-details-marker, .pf-wheel-fold > summary::-webkit-details-marker { display: none; }
+.pf-rest > summary::after, .pf-wheel-fold > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-left: auto; border: solid var(--rh-muted); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.pf-rest[open] > summary::after, .pf-wheel-fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.pf-rest > summary:hover, .pf-wheel-fold > summary:hover { border-color: var(--rh-border-2); }
+.pf-rest > summary:focus-visible, .pf-wheel-fold > summary:focus-visible { outline: 2px solid var(--rh-blue); outline-offset: 2px; }
+.pf-rest[open] > summary, .pf-wheel-fold[open] > summary { margin-bottom: 16px; }
+/* (display: grid on <details> does not reach its content in every browser: the rhythm is margins) */
+.pf-rest[open] > * + * { margin-top: 16px; }
 /* the skill page reuses the „Osaoskuse koond” parts (skillDetail.css, light colours): it stays a light sheet in the
    dark theme too (data-theme-scope="light", as worksheets do) */
-.pf-page { padding: 18px; border: 1px solid var(--pf-line); border-radius: 18px; background: var(--pf-surface); }
-.pf-free { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.pf-free li { border: 1px solid var(--pf-line); border-radius: 12px; padding: 10px 12px; }
-.pf-free__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; }
+.pf-page { padding: 20px; border: 1px solid var(--pf-line); border-radius: 14px; background: var(--pf-surface); }
+.pf-free { list-style: none; margin: 0; padding: 0; display: grid; }
+.pf-free li { border-top: 1px solid var(--pf-line); padding: 12px 0; }
+.pf-free li:first-child { border-top: 0; }
+.pf-free__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 14px; }
 .pf-free__head span { color: var(--pf-mut); }
-.pf-free__text { margin: 6px 0 0; white-space: pre-wrap; font-size: 14px; }
-.pf-free__fb { margin: 6px 0 0; font-size: 13px; color: var(--pf-mut); }
+.pf-free__text { margin: 8px 0 0; white-space: pre-wrap; font-size: 15px; }
+.pf-free__fb { margin: 8px 0 0; font-size: 14px; color: var(--pf-mut); }
 
-/* „Eesmärgid järgmiseks tunniks” (pedagogy pilot P2–P5) */
-.pf-goals { background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+/* „Eesmärgid järgmiseks tunniks” (pedagogy pilot P2–P5): one card, the goals are rows inside it (top rule), the goal due
+   today has the 3 px brand edge */
+.pf-goals { background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: 14px; padding: 20px; display: grid; gap: 12px; }
 .pf-goals__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pf-goals__head h3 { margin: 0; font-size: 18px; }
+.pf-goals__head h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .pf-goals__empty { margin: 0; color: var(--pf-mut); font-size: 14px; }
-.pf-goal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.pf-goal { border: 1px solid var(--pf-line); border-radius: 12px; padding: 12px; display: grid; gap: 6px; }
-.pf-goal.is-due { border-color: var(--pf-blue); box-shadow: inset 3px 0 0 var(--pf-blue); }
+.pf-goal-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.pf-goal { border-top: 1px solid var(--pf-line); padding: 16px 0; display: grid; gap: 8px; }
+.pf-goal-list > .pf-goal:first-child { border-top: 0; padding-top: 4px; }
+.pf-goal.is-due { padding-left: 14px; box-shadow: inset 3px 0 0 var(--pf-blue); }
 .pf-goal.is-done { opacity: .8; }
-.pf-goal__head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.pf-goal__ctx, .pf-goal__q { margin: 0; font-size: 13px; color: var(--pf-mut); }
-.pf-goal__q b { color: var(--pf-ink); }
-.pf-goal__checks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
-.pf-goal__more { display: flex; gap: 12px; }
-.pf-chip.is-due { background: var(--pf-blue); color: #fff; border-color: var(--pf-blue); }
-.pf-chip.is-goal { color: var(--pf-good); border-color: currentColor; }
-.pf-step { font-size: 12px; font-weight: 600; color: var(--pf-mut); }
+.pf-goal__head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--pf-mut); }
+.pf-goal__ctx, .pf-goal__q { margin: 0; font-size: 14px; color: var(--pf-mut); }
+.pf-goal__q b { color: var(--pf-ink); font-weight: 600; }
+.pf-goal__checks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.pf-goal__more { display: flex; gap: 16px; }
+/* „Täna kontrolli” = the one blue accent of a goal; a goal chip = green text on its tint */
+.pf-chip.is-due { background: var(--pf-blue-soft); color: var(--pf-blue); }
+.pf-chip.is-goal { background: var(--pf-good-bg); color: var(--pf-good); }
+.pf-step { font-size: 13px; font-weight: 500; color: var(--pf-mut); }
 .pf-step.is-self, .pf-step.is-mastered { color: var(--pf-good); }
 .pf-step.is-wrong { color: var(--pf-bad); }
-.pf-obs-btn { border: 1px solid var(--pf-line); background: var(--pf-surface); color: var(--pf-ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; min-height: 32px; }
-.pf-obs-btn.is-main { background: var(--pf-blue); color: #fff; border-color: var(--pf-blue); font-weight: 600; }
+/* the mark keys: white keys with a grey border; the main action („＋ Tähelepanek”, „Salvesta”) is the blue button */
+.pf-obs-btn { min-height: 36px; padding: 6px 14px; border: 1px solid var(--rh-border-2); border-radius: 8px; background: var(--pf-surface); color: var(--pf-ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.pf-obs-btn:hover:not(:disabled) { background: var(--rh-bg); border-color: var(--rh-line); }
+.pf-obs-btn:focus-visible, .pf-link:focus-visible, .pf-goal-add:focus-visible { outline: 2px solid var(--pf-blue); outline-offset: 2px; }
+.pf-obs-btn.is-main { background: var(--pf-blue); color: var(--rh-on-blue, #fff); border-color: var(--pf-blue); font-weight: 600; }
+.pf-obs-btn.is-main:hover:not(:disabled) { background: var(--pf-blue); border-color: var(--pf-blue); filter: brightness(.94); }
 .pf-obs-btn.is-self { color: var(--pf-good); }
 .pf-obs-btn.is-wrong { color: var(--pf-bad); }
 .pf-obs-btn:disabled { opacity: .5; cursor: default; }
-.pf-goal-add { border: 1px dashed var(--pf-blue); background: transparent; color: var(--pf-blue); border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-.pf-obs-form { display: grid; gap: 10px; border: 1px solid var(--pf-line); border-radius: 12px; padding: 12px; }
-.pf-obs-form label { display: grid; gap: 4px; font-size: 13px; color: var(--pf-mut); }
-.pf-obs-form input:not([type]), .pf-obs-form select { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--pf-line); border-radius: 10px; background: var(--pf-surface); color: var(--pf-ink); }
-.pf-obs-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+.pf-goal-add { min-height: 32px; border: 1px dashed var(--rh-border-2); background: transparent; color: var(--pf-blue); border-radius: 8px; padding: 2px 10px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.pf-obs-form { display: grid; gap: 12px; border-radius: 12px; padding: 16px; background: var(--rh-bg); border: 1px solid var(--pf-line); }
+.pf-obs-form label { display: grid; gap: 4px; font-size: 14px; color: var(--pf-mut); }
+.pf-obs-form input:not([type]), .pf-obs-form select { min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--rh-border-2); border-radius: 8px; background: var(--pf-surface); color: var(--pf-ink); }
+.pf-obs-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; }
 .pf-obs-form legend { color: var(--pf-mut); margin-bottom: 4px; }
-.pf-obs-form .pf-obs-radio { display: inline-flex; align-items: center; gap: 6px; color: var(--pf-ink); font-size: 14px; }
-.pf-obs-form__rule { display: grid; gap: 4px; font-size: 13px; color: var(--pf-mut); }
+.pf-obs-form .pf-obs-radio { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--pf-ink); font-size: 14px; }
+.pf-obs-form__rule { display: grid; gap: 4px; font-size: 14px; color: var(--pf-mut); }
 .pf-obs-actions { display: flex; gap: 8px; }
-.pf-obs-error { margin: 0; color: var(--pf-bad); font-size: 13px; }
+.pf-obs-error { margin: 0; color: var(--pf-bad); font-size: 14px; }
 .pf-goals, .pf-goals > *, .pf-obs-form, .pf-goal { min-width: 0; }
 .pf-obs-form input:not([type]), .pf-obs-form select, .pf-obs-form .fix-rule, .pf-obs-form .fix-rule__pick { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .pf-goal .pf-ex { flex-wrap: wrap; }
-.pf-link { border: 0; background: none; padding: 4px 0; color: var(--pf-blue-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.pf-link { min-height: 32px; border: 0; background: none; padding: 4px 0; color: var(--pf-blue); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.pf-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* the grammar rule of a goal (grammar-rules FixRule): a grey chip with dark text, not a saturated blue pill */
+.pf-goals .fix-rule__open, .pf-goals .fix-rule__pick { min-height: 36px; padding: 6px 12px; border: 1px solid transparent; border-radius: 8px; background: var(--pf-soft); color: var(--pf-ink); font-family: var(--rh-font); font-size: 14px; font-weight: 500; }
+.pf-goals .fix-rule__open { justify-content: flex-start; text-align: left; }
+.pf-goals .fix-rule__open svg { flex: none; color: var(--pf-blue); }
+.pf-goals .fix-rule__open:hover { border-color: var(--rh-border-2); }
+.pf-goals .fix-rule__open:focus-visible { outline: 2px solid var(--pf-blue); outline-offset: 2px; }
 /* one fix, only the changed words marked (FixDiff.jsx) */
-.pf-fix { font-size: 15px; line-height: 1.5; }
+.pf-fix { font-size: 16px; line-height: 1.5; }
 .pf-fix s { color: var(--pf-bad); text-decoration-thickness: 2px; }
-.pf-fix b { color: var(--pf-good); font-weight: 700; }
+.pf-fix b { color: var(--pf-good); font-weight: 600; }
 /* the goals in the lesson room (RoomGoals.jsx): narrow panel, this lesson's mark highlighted */
-.pf-goals--room { gap: 10px; }
-.pf-goals--room .pf-goal { padding: 12px; }
+.pf-goals--room { gap: 12px; padding: 16px; }
+.pf-goals--room .pf-goal { padding: 12px 0; }
+.pf-goals--room .pf-goal.is-due { padding-left: 12px; }
 .pf-goals--room .pf-goal__checks { gap: 6px; }
-.pf-obs-btn.is-on { background: var(--pf-blue); border-color: var(--pf-blue); color: #fff; }
+.pf-obs-btn.is-on { background: var(--pf-blue-soft); border-color: var(--rh-tint-border); color: var(--pf-blue); font-weight: 600; }
 
-/* „Järgmine tund” on top of „Profiil” (owner OK 2026-12-18, mockup 5): goals to check + what to bring + the handover card */
-.pf-next { border: 2px solid var(--pf-blue); border-radius: 18px; padding: 14px; background: var(--pf-surface); }
-.pf-next__head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.pf-next__head h2 { margin: 0; font-size: 18px; }
-.pf-next__head span { color: var(--pf-mut); font-size: 13px; }
-.pf-next__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-.pf-next__grid > .pf-goals { border: 0; padding: 0; }
-.pf-next__aside { display: grid; gap: 10px; min-width: 0; }
-.pf-next__tile { border: 1px solid var(--pf-line); border-radius: 14px; padding: 12px; }
-.pf-next__tile p { margin: 4px 0 0; font-size: 14px; }
-.pf-next__eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pf-mut); }
-.pf-wheel-fold { border: 1px solid var(--pf-line); border-radius: 16px; padding: 10px 14px; background: var(--pf-surface); display: block; }
-.pf-wheel-fold > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
-.pf-wheel-fold[open] > summary { margin-bottom: 12px; }
-@media (max-width: 760px) { .pf-next__grid { grid-template-columns: 1fr; } }
-.pf-goal__ticks { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--pf-mut); }
-.pf-goal__ticks label { display: inline-flex; gap: 5px; align-items: center; }
+/* „Järgmine tund” on top of „Profiil” (owner OK 2026-12-18, mockup 5): goals to check + what to bring + the handover card.
+   One white card; the goals and the two side notes are not cards of their own (the side notes are grey wells) */
+.pf-next { border: 1px solid var(--pf-line); border-radius: 14px; padding: 20px; background: var(--pf-surface); }
+.pf-next__head { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.pf-next__head h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.pf-next__head span { color: var(--pf-mut); font-size: 14px; }
+.pf-next__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.pf-next__grid > .pf-goals { border: 0; border-radius: 0; padding: 0; background: none; }
+.pf-next__aside { display: grid; gap: 12px; min-width: 0; }
+.pf-next__tile { border-radius: 12px; padding: 12px 16px; background: var(--pf-soft); }
+.pf-next__tile p { margin: 4px 0 0; color: var(--rh-body); font-size: 14px; }
+.pf-next__eyebrow { font-size: 13px; font-weight: 500; color: var(--pf-mut); }
+.pf-next .hc-block { border: 0; border-radius: 12px; padding: 12px 16px; background: var(--pf-soft); gap: 8px; }
+.pf-next .hc-block__head h2 { font-size: 16px; font-weight: 600; }
+.pf-next .hc-row { border-top-color: var(--rh-border-2); }
+.pf-wheel-fold > .vw, .pf-rest > * { min-width: 0; }
+@media (max-width: 760px) { .pf-next__grid { grid-template-columns: 1fr; gap: 16px; } }
+.pf-goal__ticks { display: flex; gap: 4px 16px; flex-wrap: wrap; font-size: 13px; color: var(--pf-mut); }
+.pf-goal__ticks label { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
+.pf-goal__ticks input { width: 16px; height: 16px; accent-color: var(--pf-blue); }
 
 /* Profiil top on the full width: „Kirjandi areng” (essayGrowth.css, max 820 px for the family cabinet) under
    „Järgmine tund” lines up with the blocks around it */
 .kokkuvote > .ka-card { max-width: none; }
-/* phone (style B, 2026-12-21 review at 390 px): the „Järgmine tund” block and the folds read at ≥ 14 px and every
-   control a teacher taps between lessons is ≥ 44 px tall */
+/* phone (≤ 560 px): every text in the tab reads at ≥ 14 px and every control a teacher taps is ≥ 44 px tall */
 @media (max-width: 560px) {
-  .pf-next__head span, .pf-next__tile p, .pf-goal__ctx, .pf-goal__q, .pf-next .pf-ex, .pf-next .pf-step, .pf-next .pf-rule,
-  .pf-next .pf-goal__ticks, .pf-next .hc-sub, .pf-next .hc-state, .pf-tile__facts, .pf-tile__bad, .pf-tile__good, .pf-trend,
-  .pf-next .pf-goal__checks > span, .pf-hero__lv span, p.form-hint.pf-hint { font-size: 14px; }
-  .pf-next .pf-chip { font-size: 14px; padding: 1px 8px; }
-  .pf-next__eyebrow { font-size: 14px; letter-spacing: .03em; }
-  .pf-next .pf-obs-btn, .pf-next .hc-btn, .pf-next .fix-rule__open { min-height: 44px; font-size: 14px; }
-  .pf-next .pf-link { min-height: 44px; font-size: 14px; display: inline-flex; align-items: center; }
-  .pf-next .pf-goal__ticks label { min-height: 44px; }
-  .pf-next .pf-goal__ticks input { width: 20px; height: 20px; }
-  .pf-rest > summary, .pf-wheel-fold > summary { padding: 11px 0; }
-  .pf-next .pf-goal__ticks { row-gap: 0; }
+  .pf-next, .pf-goals, .pf-hero, .pf-page { padding: 16px; }
+  .pf-next__grid > .pf-goals { padding: 0; }
+  .pf-next .hc-block, .pf-next__tile { padding: 12px; }
+  .pf-hero__ticks, .pf-tile__facts, .pf-tile__bad, .pf-tile__good, .pf-trend, .pf-hint, .pf-chip, .pf-step, .pf-goal__head,
+  .pf-goal__ticks, .pf-err__top span, .pf-ex i, .pf-next__eyebrow, .pf-goal-add { font-size: 14px; }
+  .pf-tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pf-tile { padding: 12px; }
+  .pf-tile__lv { font-size: 18px; }
+  .pf-err__top { flex-direction: column; gap: 2px; }
+  .pf-obs-btn, .pf-more, .pf-goals .fix-rule__open, .pf-goals .fix-rule__pick, .pf-goal-add { min-height: 44px; }
+  .pf-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .pf-goal__ticks { row-gap: 0; }
+  .pf-goal__ticks label, .pf-obs-form .pf-obs-radio { min-height: 44px; }
+  .pf-goal__ticks input { width: 20px; height: 20px; }
+  .pf-fold > summary { min-height: 44px; }
 }

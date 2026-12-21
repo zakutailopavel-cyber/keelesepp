@@ -1,93 +1,116 @@
-/* „Sõnavararatas” (owner OK 2026-12-18, docs/VOCAB_WHEEL.md): site blue / black / white, red only for „tahtis öelda”. */
-.vw { --vw-blue: var(--green, #3859ff); --vw-ink: var(--ink, #1c1c1e); --vw-mut: var(--muted, #6b6f7b); --vw-line: var(--border-cool, #e4e7ec);
-  --vw-soft: var(--green-soft, #eef1ff); --vw-red: #e5332a;
-  display: grid; gap: 12px; padding: 16px; border: 1px solid var(--vw-line); border-radius: 18px; background: var(--surface, #fff); color: var(--vw-ink); min-width: 0; }
+/* „Sõnavararatas” (owner OK 2026-12-18, docs/VOCAB_WHEEL.md) in style B „Rahulik” (docs/DESIGN_SYSTEM.md): one white card,
+   grey chips with dark text, recommendations and the speaking task as grey / pale-blue wells, white keys; red only for
+   „tahtis öelda” (as text and a soft tint). Tokens: learner/profiil.css. */
+.vw { --vw-blue: var(--rh-blue, #2f55d4); --vw-ink: var(--rh-ink, #1b1b1f); --vw-mut: var(--rh-muted, #6b6b76); --vw-line: var(--rh-border, #ececf0); --vw-key: var(--rh-border-2, #d9d9e0);
+  --vw-soft: var(--rh-chip, #f4f4f6); --vw-tint: var(--rh-tint, #f2f5ff); --vw-tint-border: var(--rh-tint-border, #e1e7ff); --vw-paper: var(--rh-paper, #fff);
+  --vw-red: var(--rh-bad, #b42318); --vw-red-soft: var(--rh-bad-soft, #fdecec);
+  display: grid; gap: 16px; padding: 20px; border: 1px solid var(--vw-line); border-radius: 14px; background: var(--vw-paper); color: var(--vw-ink); min-width: 0; font-family: var(--rh-font, inherit); }
 .vw-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.vw-head h2 { margin: 0; font-size: 18px; }
-.vw-mut { color: var(--vw-mut); font-size: 12.5px; margin: 0; }
-.vw-small { font-size: 12px; }
+.vw-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.vw-mut { color: var(--vw-mut); font-size: 14px; margin: 0; }
+.vw-small { font-size: 13px; }
 .vw-red { color: var(--vw-red); }
-.vw-next { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--vw-blue); color: #fff; }
-.vw-next span { font-size: 12px; opacity: .85; }
-.vw-next b { font-size: 15px; }
-.vw-next small { font-size: 12.5px; }
-.vw-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.vw-next { display: grid; gap: 2px; padding: 12px 16px; border: 1px solid var(--vw-tint-border); border-radius: 12px; background: var(--vw-tint); color: var(--vw-ink); }
+.vw-next span { color: var(--vw-blue); font-size: 13px; font-weight: 500; }
+.vw-next b { font-size: 15px; font-weight: 600; }
+.vw-next small { color: var(--vw-mut); font-size: 13px; }
+.vw-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .vw-wheel { display: grid; gap: 8px; min-width: 0; }
 .vw-svg { width: 100%; height: auto; display: block; }
 .vw-sector { cursor: pointer; outline: none; }
-.vw-cell { stroke: #fff; stroke-width: 1.5; }
-.vw-sector:hover .vw-cell, .vw-sector:focus-visible .vw-cell { stroke: var(--vw-ink); stroke-width: 1.2; }
+.vw-cell { stroke: var(--vw-paper); stroke-width: 1.5; }
+.vw-sector:hover .vw-cell { stroke: var(--vw-ink); stroke-width: 1.2; }
+.vw-sector:focus-visible .vw-cell { stroke: var(--vw-blue); stroke-width: 2.5; }
 .vw-sector.is-sel .vw-cell { stroke: var(--vw-ink); stroke-width: 2; }
 .vw-intent { stroke: var(--vw-red); stroke-width: 1.6; }
 .vw-label { fill: var(--vw-ink); }
 .vw-sub { fill: var(--vw-mut); }
-.vw-ring { font-size: 10.5px; font-weight: 700; fill: #fff; stroke: #111; stroke-width: 3px; paint-order: stroke; }
-.vw-legend { margin: 0; color: var(--vw-mut); font-size: 12px; }
+.vw-ring { font-size: 13px; font-weight: 600; fill: #fff; stroke: var(--vw-ink); stroke-width: 3px; paint-order: stroke; }
+.vw-legend { margin: 0; color: var(--vw-mut); font-size: 13px; line-height: 1.5; }
 .vw-panel { display: grid; align-content: start; gap: 4px; min-width: 0; }
-.vw-panel h3 { margin: 0; font-size: 16px; }
-.vw-panel h4 { margin: 12px 0 4px; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--vw-mut); }
+.vw-panel h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.vw-panel h4 { margin: 16px 0 6px; font-size: 14px; font-weight: 600; color: var(--vw-ink); }
 .vw-panel h4.vw-red { color: var(--vw-red); }
 .vw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.vw-chip { border-radius: 999px; padding: 3px 9px; font-size: 12.5px; background: var(--vw-soft); border: 1px solid transparent; overflow-wrap: anywhere; }
-.vw-chip em { font-style: normal; opacity: .75; font-size: 11px; margin-left: 4px; }
-.vw-chip.is-hot { background: var(--vw-blue); color: #fff; }
-.vw-chip.is-old { background: #fff; border-color: var(--vw-blue); color: var(--vw-blue); }
-.vw-chip.is-pas { background: #fff; border: 1px dashed var(--vw-mut); color: var(--vw-mut); }
-.vw-chip.is-int { background: #fff; border: 1.5px solid var(--vw-red); }
+.vw-chip { border-radius: 6px; padding: 3px 8px; font-size: 14px; background: var(--vw-soft); color: var(--rh-body, #33333a); border: 1px solid transparent; overflow-wrap: anywhere; }
+.vw-chip em { font-style: normal; color: var(--vw-mut); font-size: 13px; margin-left: 4px; }
+.vw-chip.is-hot { background: var(--rh-blue-soft, #eef2ff); color: var(--vw-ink); }
+.vw-chip.is-old { background: var(--vw-paper); border-color: var(--vw-key); color: var(--vw-ink); }
+.vw-chip.is-pas { background: var(--vw-paper); border: 1px dashed var(--vw-key); color: var(--vw-mut); }
+.vw-chip.is-int { background: var(--vw-red-soft); color: var(--vw-red); }
 .vw-chip.is-int em { color: var(--vw-red); opacity: 1; }
-.vw-chip.is-int.is-low { border-style: dashed; opacity: .75; }
-.vw-chip.is-uns { background: #fff; border: 1px dotted #aaa; color: #999; }
-.vw-empty { margin: 0; color: var(--vw-mut); font-size: 12.5px; }
-.vw-rank { width: 100%; border-collapse: collapse; font-size: 13px; }
-.vw-rank td { padding: 5px 4px; border-bottom: 1px solid var(--vw-line); }
-.vw-rank tr.is-sel td:first-child { font-weight: 700; }
+.vw-chip.is-int.is-low { background: var(--vw-paper); border: 1px dashed var(--vw-red); }
+.vw-chip.is-uns { background: var(--vw-paper); border: 1px dotted var(--vw-key); color: var(--vw-mut); }
+.vw-empty { margin: 0; color: var(--vw-mut); font-size: 14px; }
+.vw-rank { width: 100%; border-collapse: collapse; font-size: 14px; }
+.vw-rank td { padding: 6px 4px; border-bottom: 1px solid var(--vw-line); }
+.vw-rank tr.is-sel td:first-child { font-weight: 600; }
 .vw-rank__bar { width: 40%; }
 .vw-rank__bar i { display: block; height: 8px; border-radius: 4px; background: var(--vw-blue); min-width: 2px; }
-@media (max-width: 820px) { .vw-grid { grid-template-columns: 1fr; } .vw { padding: 12px; } }
+@media (max-width: 820px) { .vw-grid { grid-template-columns: 1fr; } }
 .vw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.vw-switch { display: inline-flex; border: 1px solid var(--vw-line); border-radius: 10px; overflow: hidden; }
-.vw-switch button { border: 0; background: #fff; color: var(--vw-ink); font: inherit; font-size: 13px; padding: 6px 12px; cursor: pointer; }
-.vw-switch button + button { border-left: 1px solid var(--vw-line); }
-.vw-switch button.is-on { background: var(--vw-ink); color: #fff; }
+/* segmented control: grey track, the chosen part a white raised key */
+.vw-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--vw-soft); }
+.vw-switch button { min-height: 32px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--vw-mut); font: inherit; font-size: 14px; font-weight: 500; padding: 4px 12px; cursor: pointer; }
+.vw-switch button:focus-visible, .vw-kind button:focus-visible, .vw-rec:focus-visible, .vw-task__act button:focus-visible, .vw-int__act > button:focus-visible, .vw-int__edit button:focus-visible, .vw-more > summary:focus-visible { outline: 2px solid var(--vw-blue); outline-offset: 2px; }
+.vw-switch button.is-on { border-color: var(--vw-line); background: var(--vw-paper); color: var(--vw-ink); font-weight: 600; }
 .vw-grow { margin: 0; font-weight: 600; }
-.vw-weeks { display: flex; align-items: flex-end; gap: 4px; height: 58px; overflow-x: auto; }
-.vw-weeks span { display: grid; grid-template-rows: 1fr auto; justify-items: center; width: 30px; height: 100%; flex: none; }
+.vw-weeks { display: flex; align-items: flex-end; gap: 4px; height: 66px; overflow-x: auto; }
+.vw-weeks span { display: grid; grid-template-rows: 1fr auto; justify-items: center; width: 40px; height: 100%; flex: none; }
 .vw-weeks i { align-self: end; width: 14px; min-height: 2px; background: var(--vw-blue); border-radius: 3px 3px 0 0; }
-.vw-weeks em { font-style: normal; font-size: 9.5px; color: var(--vw-mut); }
-.vw-weekbox { display: grid; gap: 4px; min-width: 0; }
+.vw-weeks em { font-style: normal; font-size: 13px; color: var(--vw-mut); }
+.vw-weekbox { display: grid; gap: 4px; min-width: 0; margin-bottom: 8px; }
 .vw-chip.is-active { box-shadow: inset 0 0 0 2px var(--vw-ink); }
 .vw-more { margin: 10px 0 4px; }
-.vw-more > summary { cursor: pointer; font-size: 13px; color: #555; }
+.vw-more > summary { display: flex; align-items: center; min-height: 36px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--vw-ink); }
 .vw-more[open] > summary { margin-bottom: 6px; }
-.vw-recs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.vw-rec { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--vw-blue); background: #fff; color: var(--vw-ink); font: inherit; cursor: pointer; }
-.vw-rec.is-need { background: var(--vw-blue); color: #fff; }
-.vw-rec span { font-size: 12px; opacity: .85; text-transform: uppercase; letter-spacing: .05em; }
-.vw-rec b { font-size: 15px; }
-.vw-rec small { font-size: 12.5px; }
-.vw-task { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--vw-soft); margin-top: 8px; }
-.vw-task__k { font-size: 12px; color: var(--vw-mut); }
-.vw-task p { margin: 0; font-size: 14px; }
+.vw-recs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vw-rec { display: grid; gap: 2px; min-height: 44px; text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid transparent; background: var(--vw-soft); color: var(--vw-ink); font: inherit; cursor: pointer; }
+.vw-rec:hover { border-color: var(--vw-key); }
+.vw-rec.is-need { border-color: var(--vw-tint-border); background: var(--vw-tint); }
+.vw-rec span { color: var(--vw-mut); font-size: 13px; font-weight: 500; }
+.vw-rec.is-need span { color: var(--vw-blue); }
+.vw-rec b { font-size: 15px; font-weight: 600; }
+.vw-rec small { color: var(--vw-mut); font-size: 13px; }
+.vw-task { display: grid; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--vw-soft); margin-top: 8px; }
+.vw-task__k { font-size: 13px; color: var(--vw-mut); }
+.vw-task p { margin: 0; font-size: 15px; }
 .vw-task__act, .vw-int__act, .vw-int__edit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.vw-task__act button, .vw-int__act > button, .vw-int__edit button { border: 1px solid var(--vw-ink); background: #fff; color: var(--vw-ink); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
-.vw-task__act button.is-on { background: var(--vw-ink); color: #fff; }
-.vw-int__act > button.is-ghost, .vw-int__edit button.is-ghost { border-color: var(--vw-line); color: var(--vw-mut); }
+.vw-task__act button, .vw-int__act > button, .vw-int__edit button { min-height: 36px; border: 1px solid var(--vw-key); background: var(--vw-paper); color: var(--vw-ink); border-radius: 8px; padding: 4px 12px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.vw-task__act button.is-on { border-color: var(--vw-tint-border); background: var(--rh-blue-soft, #eef2ff); color: var(--vw-blue); box-shadow: inset 0 0 0 1px var(--vw-blue); font-weight: 600; }
+.vw-int__act > button.is-ghost, .vw-int__edit button.is-ghost { border-color: transparent; background: transparent; color: var(--vw-mut); }
 .vw-task__act small { color: var(--vw-mut); }
 .vw-diff { display: grid; gap: 6px; }
-.vw-diff h3 { margin: 0; font-size: 15px; }
+.vw-diff h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .vw-ints { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.vw-int { display: grid; gap: 4px; padding: 8px 10px; border: 1.5px solid var(--vw-red); border-radius: 12px; background: #fff; }
-.vw-int.is-check { border-style: dashed; }
-.vw-int.is-closed { border-color: var(--vw-line); opacity: .8; }
+/* a difficulty: a grey well with a red edge (the colour is never alone: „kontrolli” / ▲ say it too) */
+.vw-int { display: grid; gap: 6px; padding: 12px 14px; border: 0; border-radius: 10px; background: var(--vw-soft); box-shadow: inset 3px 0 0 var(--vw-red); }
+.vw-int.is-closed { box-shadow: inset 3px 0 0 var(--vw-key); opacity: .8; }
 .vw-int__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
 .vw-int__ru { font-weight: 600; }
-.vw-int__state { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--vw-red); }
-.vw-int__state.is-closed { color: var(--vw-blue); }
+.vw-int__state { padding: 1px 8px; border-radius: 6px; background: var(--vw-red-soft); color: var(--vw-red); font-size: 13px; font-weight: 500; }
+.vw-int__state.is-confirmed { background: var(--rh-warn-soft, #fff4dc); color: var(--rh-warn, #8a5a00); }
+.vw-int__state.is-closed { background: var(--rh-ok-soft, #e7f6ee); color: var(--rh-ok, #1f7a4d); }
 .vw-int__et { margin: 0; }
-.vw-int__et em { font-style: normal; color: var(--vw-mut); font-size: 12px; margin-left: 6px; }
-.vw-int__edit input { flex: 1 1 220px; min-width: 0; padding: 5px 8px; border: 1px solid var(--vw-line); border-radius: 8px; font: inherit; }
-.vw-kind { display: inline-flex; border: 1px solid var(--vw-line); border-radius: 999px; overflow: hidden; }
-.vw-kind button { border: 0; background: #fff; font: inherit; font-size: 12px; padding: 4px 10px; cursor: pointer; color: var(--vw-mut); }
-.vw-kind button.is-on { background: var(--vw-ink); color: #fff; }
+.vw-int__et em { font-style: normal; color: var(--vw-mut); font-size: 13px; margin-left: 6px; }
+.vw-int__edit input { flex: 1 1 220px; min-width: 0; min-height: 36px; padding: 5px 8px; border: 1px solid var(--vw-key); border-radius: 8px; background: var(--vw-paper); color: var(--vw-ink); font: inherit; font-size: 16px; }
+.vw-kind { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--vw-paper); border: 1px solid var(--vw-line); }
+.vw-kind button { min-height: 30px; border: 1px solid transparent; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; padding: 2px 10px; cursor: pointer; color: var(--vw-mut); }
+.vw-kind button.is-on { background: var(--vw-soft); color: var(--vw-ink); font-weight: 600; }
 @media (max-width: 600px) { .vw-recs { grid-template-columns: 1fr; } }
-.vw-int__heard { margin: 0; font-size: 12.5px; color: var(--vw-blue); }
+.vw-int__heard { margin: 0; font-size: 14px; color: var(--vw-blue); }
+/* phone (≤ 560 px): text ≥ 14 px and every key ≥ 44 px, also inside the wheel's panel and „Täpsemalt” */
+@media (max-width: 560px) {
+  .vw { padding: 16px; }
+  .vw-small, .vw-next span, .vw-next small, .vw-legend, .vw-chip em, .vw-weeks em, .vw-rec span, .vw-rec small, .vw-task__k,
+  .vw-int__state, .vw-int__et em, .vw-kind button { font-size: 14px; }
+  .vw-switch button, .vw-kind button, .vw-task__act button, .vw-int__act > button, .vw-int__edit button, .vw-int__edit input, .vw-more > summary { min-height: 44px; }
+  .vw-switch, .vw-kind { flex-wrap: wrap; }
+  .vw-rank td { padding: 10px 4px; }
+}
+/* phones: the topics as keys under the wheel (VocabWheelBlock.jsx, compact) */
+.vw-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.vw-topics button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid var(--vw-key); border-radius: 8px; background: var(--vw-paper); color: var(--vw-ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.vw-topics button em { font-style: normal; color: var(--vw-mut); font-size: 14px; }
+.vw-topics button.is-on { border-color: var(--vw-tint-border); background: var(--rh-blue-soft, #eef2ff); color: var(--vw-blue); box-shadow: inset 0 0 0 1px var(--vw-blue); font-weight: 600; }
+.vw-topics button:focus-visible { outline: 2px solid var(--vw-blue); outline-offset: 2px; }
