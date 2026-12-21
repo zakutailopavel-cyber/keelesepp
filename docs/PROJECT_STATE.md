@@ -20,6 +20,84 @@
 - **Lõpetamata:** 9. klassi moodulid 2, 3 ja 5 (6 teeb teine agent); ek9 paigaldus/uuendus Õppevarasse.
 - **Järgmine ohutu samm:** omanik vaatab mooduli 4 lehed läbi; seejärel tema loaga ek9 õppekava uuendus Õppevaras.
 
+## 2026-12-21 — Sorteerimata: „Kirjand plaani järgi ja ajaga · 9. klass emakeel” (agent/srt-kirjand-9kl)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/srt-kirjand-9kl`, PR (mitte draft); ühendamata, avaldamata
+  (`sorteerimata-publish.sh` käivitamata), deploy'ta.
+- **Eesmärk:** 60-minutiline tund 23.12 9. klassi õpilasele, kes valmistub põhikooli eesti keele lõpueksamiks
+  (emakeel, jutustav-arutlev kirjand ≥ 200 sõna, 40 p). Tund on ehitatud tema kirjandi „Kas internet aitab või takistab
+  mul õppida?” vigadele: mõtted ainult nimetatud, lõpp kordab algust, laused ühe mudeliga, grammatika (saama + da,
+  osastav sihitis, mitmus, „paljudel inimestel”, eitus, arvsõna/mitu + osastav, sõnajärg pärast kõrvallauset, koma).
+- **Tehtud:** `admin/sorteerimata/kirjandPlaanAjaga9kl.js` (id `srt-kirjand-plaan-ajaga-9kl`, level „9. klass”), rida
+  `index.js`-is, test `sorteerimata.test.js`-is, rida `docs/SORTEERIMATA.md` tabelis. Leht 1 (õpilasele, 6 A4; ül 3–4 ühel lehel):
+  1 vigade parandus (8, range võti), 2 sõnajärg + mitu + koma (9, range võti), 3 lausete mitmekesisus (6 lauset,
+  sest/kuigi/näiteks/mistõttu/teisalt/seega; avatud, näidisvastused õpetaja märkuses), 4 üks lõik (väide → selgitus →
+  näide → järeldus, näidislõik võtmes), teemad A/B/C + 5 plaan (näidisplaan võtmes), 6 kirjand 40 min („vähemalt 200 sõna
+  (alla 150 sõna = 0 punkti)”, vahekontroll 20 min ≥ 80 sõna, sõnade arvu lahter; kokku ≈ 26 kirjarida: ≈ 15 kirjandi lehel + „Kirjandi järg” ≈ 11), 7 enesekontroll (6 punkti).
+  Leht 2 „Õpetajale · tunni plaan ja hindamine”: lähtetase (arendamata mõtted, ühesugused laused, ~18–20 viga 100 sõna
+  kohta; pikkus on kontroll, mitte peamine nõrkus — kirjutamine katkestati), tunni käik 0–8/8–12/12–15/15–55/55–60,
+  hindamistabel (sisu 20, õigekiri 10 vigade järgi 0–2/3–4/5–8/9–11/12+ → 10/8/6/3/1, sõnavara ja stiil 5, ülesehitus 5;
+  alla 150 sõna = 0), realistlik vigade eesmärk 9–11, hindamisleht, mida pärast tundi eesmärkideks märkida.
+- **Kontroll:** `cd crm-v2 && npx vitest run src/features/worksheet-generator/admin/sorteerimata` — 2 faili, 16 testi läbi.
+  Pildid ja PDF (review.mjs, sheet lab): `printimiseks/srt-kirjand-9kl/` (omaniku masinas, väljaspool repot), trükiks
+  `Kirjand_plaan_ajaga_9kl.pdf` (leht 1, 6 A4).
+- **Teadaolev piirang:** trükitud PDF-is (Chrome print) puudub kirjutamisalal (`.ws-ruled`, `repeating-linear-gradient`)
+  iga ~5.–6. joon — mootori CSS-i viga, parandatakse eraldi PR-is #1899 (ühendamata); see materjal CSS-i ei puuduta.
+  Kirjutamisplokk ei jagune üle lehe, seepärast on kirjandil eraldi „Kirjandi järg” plokk.
+- **Järgmine ohutu samm:** omanik ühendab PR-i ja käivitab `~/.keelesepp-helpers/sorteerimata-publish.sh` (dry-run, siis
+  `APPLY=1`).
+
+## 2026-12-21 — Trükitud kirjutusjooned ei kao enam (agent/ruled-lines-print)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/ruled-lines-print`, PR #1899; ühendamata, deploy'ta.
+- **Eesmärk:** PDF-is/trükis kadus kirjutusaladel iga 4.–5. joon (nt kirjandikastis 13 joont 15-st).
+- **Põhjus:** Chromiumi PDF teeb läbipaistvate peatustega gradiendist ~72 dpi pildi; 0,31 mm joon on pikslist peenem.
+- **Tehtud:** joonte gradientide paberipeatus on `var(--ws-paper, transparent)`; trükis `.ws-root { --ws-paper: #fff }`
+  → gradient on vektor, iga joon trükitakse. Ekraan ja telefoni vastuseväljad muutmata. Klassika planeerimis-/kirjajooned
+  (nullpaksusega peatus, polnud kunagi nähtavad) parandatud. Uus test `engine/ruledLinesPrint.test.js`.
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/sheet.css`, `themeRahulik.css` (üks rida 150), `v7.css`,
+  uus `ruledLinesPrint.test.js`; `docs/WORKSHEET_STUDIO_V1.md` („Joonitud read”), see kirje.
+- **Kontroll:** jooni loetud igas kirjutusalas PDF-ist 110/200/300/600 dpi juures: kirjandi tund enne 6/10 alal puudu,
+  pärast 0/10; kataloog 6 teemas pärast 0 puudu (300/600 dpi). `npx vitest run src/features/worksheet-studio` 113 faili,
+  932 testi läbi; lint 0 viga; build OK; `playwright.layout.config.cjs` 46/46. Pildid: `printimiseks/ruled-lines/`.
+- **Kirjandi maht:** 9. kl kirjandis („vähemalt 200 sõna”, haru `agent/srt-kirjand-9kl`) on 15 + 5 = 20 joont à 9 mm
+  paberil ≈ 180–220 käsitsi sõna — napp; soovitus sisuagendile: 24–26 joont. Sisu ei muudetud.
+- **Järgmine ohutu samm:** omanik vaatab PR-i pildid üle ja ühendab.
+
+## 2026-12-21 — Töölehe teksti suurus (S/M/L) ja konstruktori suurendus (agent/sheet-text-size)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/sheet-text-size`, PR #1898; ühendamata, deploy'ta.
+- **Probleem (omanik 21.12):** konstruktoris pole suurendust ja Rahuliku tekst on liiga suur; vaja kirjasuurust muuta.
+  „Aa” nupp ülaribal lülitas ainult üheveerulise vaate („Suur tekst”) ja paistis teksti suuruse nupuna.
+- **Omaniku otsus (koordinaatori kaudu, 21.12):** suurused paberil British Dyslexia Association'i stiilijuhise järgi
+  (sans-serif, 12–14 pt, reavahe ≈ 1,5). Senised Rahuliku suurused juba vastavad (lõuendil 15,4 pt ≈ 12 pt paberil;
+  A2 ≈ 13, A1 ≈ 14, lapsed ≈ 15, C1 ≈ 11,7), seega **„Tavaline” = senine suurus**, muutmata; vahepeal proovitud
+  väiksemad lõuendiväärtused (12,5–17 pt, alla BDA paberil) võeti tagasi, `lv-b2` klassi ei lisatud. Telefonil jäävad
+  `max(14px, …)` põrandad ja vastuseväljad ≥ 16 px.
+- **Tehtud:** `engine/textSize.js` (`meta.textSize` 'S' | 'L', Tavaline = välja pole; `.ts-s` × 0,88 / `.ts-l` × 1,12,
+  ainult Rahulik); `Sheet.jsx` paneb klassi `.ws-root`-ile (konstruktor, õpilase vaade, tund, trükk, PDF);
+  `themeRahulik.css` `--rh-fs = --rh-fs-base × --ws-text` (taseme baasid samad mis enne).
+  Uus „Aa” menüü `editor/SheetViewMenu.jsx`: Teksti suurus Väike/Tavaline/Suur (lehe osa, võetav tagasi, salvestub),
+  Suurendus − % + / „Mahuta laiusesse” (`editor/editorZoom.js`, ainult selles brauseris, `ks-studio-zoom`, 100 % = A4
+  päris suurus), Vaade A4 leht / Üks veerg (tahvel) (endine „Suur tekst”). Leht-paneelis ka „Teksti suurus” valik.
+  Sheet lab: `&textsize=S|L` ja `&view=studio` (terve konstruktor võltsrepoga).
+- **Failid:** uued `crm-v2/src/features/worksheet-studio/engine/textSize.js`, `editor/SheetViewMenu.jsx`,
+  `editor/editorZoom.js`, `textSize.test.jsx`; muudetud `engine/Sheet.jsx`, `engine/themeRahulik.css`, `WorksheetStudioPage.jsx`, `editor/Inspector.jsx`, `worksheetStudio.css`,
+  `touchEditing.test.jsx`, `src/test/sheetLab/main.jsx`, `src/test/sheetLab/studioLab.jsx`,
+  `docs/WORKSHEET_STUDIO_V1.md`, `docs/DESIGN_SYSTEM.md`, see kirje. Andmeskeem: uus valikuline väli `meta.textSize`
+  (vanad lehed = Tavaline). `firestore.rules`, `functions/` muutmata.
+- **Lehekülgi (s08 Harjuta / a2-012 Harjuta / a2-005 Avasta / kataloog):** Tavaline 3 / 3 / 6 / 27 (= enne),
+  Väike 3 / 2 / 5 / 23, Suur 3 / 3 / 6 / 29 (sheet lab, Playwright, trükivaade).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 113 faili, 941 testi läbi; `npx vitest run
+  src/features/worksheet-generator src/features/live-classroom src/test` — 166 faili läbi (1 vahele), 3182 testi läbi,
+  13 vahele; `npm run lint` 0 viga (143 hoiatust, eelnevad); `npm run build` OK; `cd e2e && npx playwright test -c
+  playwright.layout.config.cjs` — 46/46 läbi. Pildid: `printimiseks/teksti-suurus/` (konstruktor enne/pärast, menüü
+  avatud, S/M/L A4 lk 1 + PDF, telefon 320/390 Väike).
+- **Riskid / piirangud:** olemasolevad lehed ei muutu (Tavaline = senine). Grammatikaskeemi silt („Skeem”, „Puuduta — suurem”) on telefonil juba enne alla 14 px (`sheet.css`
+  `.ws-scheme__label` .64em), Väike teeb selle veel ~12 % väiksemaks — eelnev, eraldi parandus. Vanad teemad
+  (Moodne, Klassika, …) teksti suurust ei toeta (menüü ütleb seda).
+- **Lõpetamata:** midagi selle ülesande piires; skeemi sildi põrand on eraldi töö.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/teksti-suurus/` pildid üle ja annab PR-ile jah/ei.
 ## 2026-12-21 — „Kirjandi areng”: emakeele õppija kirjandite tulemused profiilis ja pere kabinetis (agent/kirjandi-areng)
 
 - **Main:** `36097fe` (21.12.2026). **Haru:** `agent/kirjandi-areng`, PR (mitte-draft) `main` vastu; ühendamata, deploy'ta.

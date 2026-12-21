@@ -107,13 +107,16 @@ describe('WorksheetStudioPage on a tablet', () => {
     </MemoryRouter>,
   );
 
-  it('opens with the drawer folded and the sheet as a column; „Suur tekst” switches to the A4 page and is remembered', async () => {
+  it('opens with the drawer folded and the sheet as a column; „Aa” → „A4 leht” switches to the A4 page and is remembered', async () => {
     screenIs((q) => q.includes('pointer: coarse') || q.includes('1180px'));
     const { container } = renderStudio();
-    await screen.findByRole('button', { name: 'Suur tekst' });
+    await screen.findByRole('button', { name: 'Teksti suurus ja suurendus' });
     expect(container.querySelector('.st-palette')).toBeNull();
     expect(container.querySelector('.st-canvas.ws-narrow .ws-root.is-flow')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Suur tekst' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Teksti suurus ja suurendus' }));
+    expect(screen.getByRole('radio', { name: 'Üks veerg (tahvel)' })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('radio', { name: 'A4 leht' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
     expect(container.querySelector('.ws-root.is-flow')).toBeNull();
     expect(container.querySelector('.ws-page')).not.toBeNull();
     expect(store.get('ks-studio-column')).toBe('off');
@@ -131,7 +134,7 @@ describe('WorksheetStudioPage on a tablet', () => {
   it('a computer keeps the drawer open and the A4 page', async () => {
     screenIs(() => false);
     const { container } = renderStudio();
-    await screen.findByRole('button', { name: 'Suur tekst' });
+    await screen.findByRole('button', { name: 'Teksti suurus ja suurendus' });
     expect(container.querySelector('.st-palette')).not.toBeNull();
     expect(container.querySelector('.ws-root.is-flow')).toBeNull();
   });
