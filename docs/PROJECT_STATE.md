@@ -1,3 +1,30 @@
+## 2026-12-21 — Sorteerimata: „Kirjand plaani järgi ja ajaga · 9. klass emakeel” (agent/srt-kirjand-9kl)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/srt-kirjand-9kl`, PR (mitte draft); ühendamata, avaldamata
+  (`sorteerimata-publish.sh` käivitamata), deploy'ta.
+- **Eesmärk:** 60-minutiline tund 23.12 9. klassi õpilasele, kes valmistub põhikooli eesti keele lõpueksamiks
+  (emakeel, jutustav-arutlev kirjand ≥ 200 sõna, 40 p). Tund on ehitatud tema kirjandi „Kas internet aitab või takistab
+  mul õppida?” vigadele: mõtted ainult nimetatud, lõpp kordab algust, laused ühe mudeliga, grammatika (saama + da,
+  osastav sihitis, mitmus, „paljudel inimestel”, eitus, arvsõna/mitu + osastav, sõnajärg pärast kõrvallauset, koma).
+- **Tehtud:** `admin/sorteerimata/kirjandPlaanAjaga9kl.js` (id `srt-kirjand-plaan-ajaga-9kl`, level „9. klass”), rida
+  `index.js`-is, test `sorteerimata.test.js`-is, rida `docs/SORTEERIMATA.md` tabelis. Leht 1 (õpilasele, 7 A4):
+  1 vigade parandus (8, range võti), 2 sõnajärg + mitu + koma (9, range võti), 3 lausete mitmekesisus (6 lauset,
+  sest/kuigi/näiteks/mistõttu/teisalt/seega; avatud, näidisvastused õpetaja märkuses), 4 üks lõik (väide → selgitus →
+  näide → järeldus, näidislõik võtmes), teemad A/B/C + 5 plaan (näidisplaan võtmes), 6 kirjand 40 min („vähemalt 200 sõna
+  (alla 150 sõna = 0 punkti)”, vahekontroll 20 min ≥ 80 sõna, sõnade arvu lahter) + järje read, 7 enesekontroll.
+  Leht 2 „Õpetajale · tunni plaan ja hindamine”: lähtetase (arendamata mõtted, ühesugused laused, ~18–20 viga 100 sõna
+  kohta; pikkus on kontroll, mitte peamine nõrkus — kirjutamine katkestati), tunni käik 0–8/8–12/12–15/15–55/55–60,
+  hindamistabel (sisu 20, õigekiri 10 vigade järgi 0–2/3–4/5–8/9–11/12+ → 10/8/6/3/1, sõnavara ja stiil 5, ülesehitus 5;
+  alla 150 sõna = 0), realistlik vigade eesmärk 9–11, hindamisleht, mida pärast tundi eesmärkideks märkida.
+- **Kontroll:** `cd crm-v2 && npx vitest run src/features/worksheet-generator/admin/sorteerimata` — 2 faili, 16 testi läbi.
+  Pildid ja PDF (review.mjs, sheet lab): `printimiseks/srt-kirjand-9kl/` (omaniku masinas, väljaspool repot), trükiks
+  `Kirjand_plaan_ajaga_9kl.pdf` (leht 1, 7 A4).
+- **Teadaolev piirang:** trükitud PDF-is (Chrome print) puudub kirjutamisalal (`.ws-ruled`, `repeating-linear-gradient`)
+  iga ~5.–6. joon — mootori CSS-i viga, mitte selle materjali oma; kirjutada saab, aga joonistik on katkendlik.
+  Kirjutamisplokk ei jagune üle lehe, seepärast on kirjandil eraldi „Kirjandi järg” plokk.
+- **Järgmine ohutu samm:** omanik ühendab PR-i ja käivitab `~/.keelesepp-helpers/sorteerimata-publish.sh` (dry-run, siis
+  `APPLY=1`).
+
 ## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
 
 - **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR #1892; ühendamata, deploy'ta.
