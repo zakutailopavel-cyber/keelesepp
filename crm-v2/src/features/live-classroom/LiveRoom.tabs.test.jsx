@@ -102,7 +102,7 @@ describe('the worksheet tabs in the live lesson', () => {
   });
 });
 
-describe('„Õpilane räägib · otse” in the teacher side panel', () => {
+describe('„Abiline · kõne” (live speech) in the teacher side panel', () => {
   // the side panel is for desktop / tablet widths
   const realMatchMedia = globalThis.matchMedia;
   beforeEach(() => { globalThis.matchMedia = (query) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }); });
@@ -110,14 +110,14 @@ describe('„Õpilane räägib · otse” in the teacher side panel', () => {
   it('is on top of the teacher panel in an Estonian lesson and never in the learner\'s room', async () => {
     renderRoom('teacher', services());
     // a busy runner renders the whole teacher room slowly
-    const card = await screen.findByRole('region', { name: 'Õpilane räägib · otse', hidden: true }, { timeout: 5000 });
+    const card = await screen.findByRole('region', { name: 'Abiline · kõne', hidden: true }, { timeout: 5000 });
     // the card has no consent (student card recordingConsent false): it says so instead of listening
     expect(within(card).getByRole('status', { hidden: true }).textContent).toContain('ei salvesta');
   });
   it('is not rendered for the learner', async () => {
     renderRoom('student', services());
     await screen.findByRole('tablist', { name: 'Tahvli lehed' });
-    expect(screen.queryByRole('region', { name: 'Õpilane räägib · otse', hidden: true })).toBe(null);
+    expect(screen.queryByRole('region', { name: 'Abiline · kõne', hidden: true })).toBe(null);
   });
 });
 

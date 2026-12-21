@@ -948,7 +948,9 @@ teacher write (while `recording`, audio < 20 MB) and only that teacher and admin
    (`CLIP_KEEP_DAYS`, „Säilitamine”; the full audio still goes after 60 days). The worker lists from near the newest handled seq (`fromSeq`, GCS
    `startOffset`) and after a restart skips the seqs already in the lines file. Each line is logged
    with `asr … ms`, `gec … ms`, `lag … ms`.
-3. **Lines file.** The Mac writes all lines of a lesson into one Storage file (the last 200 lines):
+3. **Lines file.** The Mac writes the lines of a lesson into Storage (since Abiline v2, 2026-12-21: **all** lines — the
+   newest 200–300 in `live-lines.json`, older ones moved in steps of 100 to `live-lines-archive.json`; `v: 2` adds
+   `hints[]`, `summary`, `archivedUpTo` and per line `filter` / `glued`, see „Abiline v2” below):
    `lessonRecordings/{recordingId}/live-lines.json` = `{ v: 1, updatedAt, lines: [{ seq, startMs, endMs, text, unsure[],
    errors[{ from, to, fix, kind, unsure? }], status: 'checking' | 'done' | 'skipped', lagMs, at, checked?, audio,
    audioOffsetMs? }] }` — `audio` = the line's kept short file, `audioOffsetMs` = where its speech starts in that file.
@@ -972,6 +974,69 @@ teacher write (while `recording`, audio < 20 MB) and only that teacher and admin
    error has `recordingId` + `atMs` == the line's `startMs` → its line in `live-lines.json` (ASR text, fix) and its `audio`
    file; `lessonMoments` rules allow no extra fields (`hasOnly`), so nothing more is written there.
 5. **Heartbeat.** `transcriberStatus/{host}.live = { on, lessons, lagMs }` (lib.js `heartbeat`); staff read it already.
+
+### Abiline v2 — one hint at a time (2026-12-21, PR „abiline-v2”)
+
+Owner approved mockup A (`printimiseks/abiline-makett-v2/`, outside the repo). Why: on the first live day (21.12.2026,
+3 lessons, `printimiseks/abiline-analuus/raport.md`) only 23 % of the flagged lines were errors worth saying (53 %
+recognition noise — Russian in Latin letters, misheard words, reading aloud; 13 % fragments cut mid-sentence; 11 %
+wrong GEC fixes), 1.4–2.1 red marks per minute, and the teacher pressed nothing. The card now shows one checked hint
+with a ready teacher question; the running text is folded.
+
+**Mac (`tools/lesson-transcriber/liveHints.js`, pure; used by `liveTranscript.js` `checkLine` and `linesFiles`).**
+1. *Line filter* (`lineFilter`): `foreign` — Cyrillic, or Russian written in Latin letters (`RU_LATIN` word list +
+   letter shapes such as a final „-õ” for „ы”, „zh”), or > 60 % of the content words unknown to the EKI level
+   vocabularies (`known`, loaded once in `liveLoop`); `reading` — the line matches the lesson's worksheet texts
+   (`readAloud.js` `readMatcher` on `lessonSources.js`, the same sources as the night analysis; loaded in the background
+   per live lesson, again every 3 min); `fragment` — fewer than 3 real words. Foreign and reading lines get **no GEC**.
+2. *Gluing* (`glueWindow`): the next file (seq + 1) within 1.5 s of the previous one is the same utterance (the browser
+   cuts on a 0.6-s pause): the GEC sees both together (whisper's closing full stop out, the capital lowered); errors in
+   this file's words stay on this line, errors in the previous file's words go to that line, and the previous line's
+   „extra word / missing word at the cut” errors are dropped when the glued check does not repeat them. A lone
+   fragment is not checked until the next file is glued to it.
+3. *Hint queue* (`buildHints`, from ALL lines each time the file is written — deterministic, a restart rebuilds it):
+   an error becomes a candidate only if it is sure (not `unsure`), in checked speech, not at a cut, at most 3 words,
+   not a known wrong GEC fix (`knownWrongFix`: „koos …-ga” → genitive, valmistuma → valmistama, numerals, names,
+   digits) and not self-corrected (`selfCorrected`: the fix said in one of the next 3 lines within 15 s; counted as
+   `summary.selfCorrected` → „Ise parandas N×”). `hintKind` names it: **strong** patterns shown after one occurrence —
+   eitus („ei tahavad → ei taha”), palju + partitive plural, missing „on/olla”, verb-second word order with a
+   pronoun, da-/ma-infinitive after a modal verb; **repeated-only** — another form of the same word, a missing or an
+   extra word (the same said → fix twice). Vocabulary swaps are never hints (mostly misheard). Each kind has an Estonian
+   question template (`prompt`, no model): „„Nad tahavad töötada”. Aga eitavalt?”, „„Ja see … väga raske.” — mis sõna
+   puudub?”. At most one new hint per **2.5 min** of lesson time (`HINT_GAP_MS`); a hint keeps the example it was
+   released with, its `count` keeps growing. `hints[] = { id, lineSeq, startMs, atMs, sentence, from, to, said, fix,
+   context, kind, label, prompt, count, seqs[] }`; `summary = { total, selfCorrected, reading, lagMs, waiting }`.
+4. *Reliability:* the lines file is saved at most once per 1.5 s per lesson (`createSaver`, coalesced; Storage allows
+   1 write/s per object — 21.12 a line was lost to the limit); the archive is written only when lines move; every
+   line's log has `load` (os.loadavg 1 min) so a slow whisper can be explained; the 30-s skip stays. Retention
+   (`index.js`, 60 days) reads both files, keeps the kept files' lines in `live-lines.json` and deletes the archive;
+   „Ei salvesta” deletes both (`retention.js` `isKeptClip`).
+
+**Measured offline (replay of the three 21.12 lessons' kept `live-lines.json` — the last 200 lines each, ≈ 82 min — with
+the same local GEC; script outside the repo, no production writes).** Before: 150 flagged lines ≈ 110 per hour, 23 %
+of them errors worth saying. After: 4 hints in 82 min ≈ 2.9 per hour, all 4 real errors (palju korda → kordi;
+„Pärast valmistumist ma leian” → leian ma; „Ei unustasid” → ei unustanud; „Ja see väga raske” → on, 4×); 8
+self-corrections recognised (e.g. „Nad ei tahavad töötada.” → next line „Aa, nad ei taha töötada.” is not shown).
+Lines filtered: 25 foreign, 1 reading (the read text of lesson 1 was not on an assigned worksheet, so the Mac could
+not see it — its misreads did not repeat and gave no hint), 148 fragments. The hint rate is under the 4–8/h target:
+the gate prefers precision; loosening = more kinds in `hintKind` or `strong` for more patterns, measured again.
+
+**Card (`LiveSpeechCard.jsx`, region „Abiline · kõne”, Rahulik tokens in `liveSpeech.css`).** Header „Abiline”, „1 / N”,
+status (kuulab / „~N s hiljem” when `summary.lagMs` > 12 s or ≥ 3 files wait). One hint: kind chip, „N× tunnis”,
+„praegu / N min tagasi”, ▶ (the learner's file of that line), the sentence with the wrong word struck on pale red (a
+missing word as ‸), „→ context **fix**” + „✓ õige”, „Küsi” box, buttons **✓ Ütlesin** (a „Hetk” `Viga: said → fix`
+at the line's place and the error's „Vea ring” in Harjuta, the same `useLiveErrorActions` 'mark' as before; next hint), **Kodutöösse** (the sentence as homework, as before), **Pole viga** (hidden
+and a „Pole viga” mark through the existing `dismissError` — `errorReview` on the recording + `analyzerFeedback`,
+reason „Otse tunnis (Abiline)” — no new field or rule). What the teacher did is kept per recording in
+`localStorage` `ks-abiline:{recordingId}`. A hint not acted on for 5 min of lesson time gives way to newer ones
+(`hintQueue`). No hint: „Loeb lehelt — ei kontrolli” (`summary.reading`), „Mac jääb maha” (lag), else „Kõik korras.”.
+„Kõik read (N)” opens the lines in grey: filtered lines with a chip (teine keel / pooleli / loeb lehelt), sure errors
+dotted red + „→ fix” (a tap gives the earlier actions: Vigade hulka · Kodutöösse · Valesti kuuldud), unsure ones plain. An old `v: 1` file (no hints) shows „Kõik korras.” and the lines. Kiht 1's
+assistant („Abiline · leht” while the live card is there) no longer gets the raw live errors (no double hints).
+Lab: `sheet-lab.html?room=1&live=1&liveRole=teacher&speech=1&plan=1&abiline=hint|ok|reading|lag`.
+
+**Mac update:** only `tools/lesson-transcriber` (no rules, no functions). Old browsers keep working with the new file
+(they read `lines`); the new card works with an old Mac (no hints → „Kõik korras.” + lines).
 
 **Limits.** At most 3 lessons at once (the newest); files later than 30 s are skipped; the GEC is a model's guess — the
 card says „võimalik viga” and a teacher confirms with one tap; English lessons get no live text (the GEC is Estonian);

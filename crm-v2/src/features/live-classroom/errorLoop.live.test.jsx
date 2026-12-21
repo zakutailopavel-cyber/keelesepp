@@ -14,6 +14,8 @@ describe('LiveSpeechCard → Vea ring', () => {
     const moments = { add: vi.fn(async (r) => r) };
     const loops = { create: vi.fn(async (id, r) => ({ id, ...r })) };
     render(<LiveSpeechCard invitation={invitation} user={user} recording={recording} consent transcriber={{ known: true, online: true, live: true }} service={service} moments={moments} homework={{}} loops={loops} />);
+    // Abiline v2: the lines are folded under „Kõik read”
+    fireEvent.click(screen.getByRole('button', { name: /Kõik read/ }));
     fireEvent.click(screen.getByText('poes').closest('button'));
     fireEvent.click(screen.getByRole('button', { name: /Vigade hulka/ }));
     await waitFor(() => expect(loops.create).toHaveBeenCalledTimes(1));
@@ -28,6 +30,8 @@ describe('LiveSpeechCard → Vea ring', () => {
     const moments = { add: vi.fn(async (r) => r) };
     const loops = { create: vi.fn(async () => { throw new Error('offline'); }) };
     render(<LiveSpeechCard invitation={invitation} user={user} recording={recording} consent transcriber={{ known: true, online: true, live: true }} service={service} moments={moments} homework={{}} loops={loops} />);
+    // Abiline v2: the lines are folded under „Kõik read”
+    fireEvent.click(screen.getByRole('button', { name: /Kõik read/ }));
     fireEvent.click(screen.getByText('poes').closest('button'));
     fireEvent.click(screen.getByRole('button', { name: /Vigade hulka/ }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Märge on salvestatud, aga Harjutusse see ei läinud.');
