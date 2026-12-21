@@ -105,7 +105,7 @@
   numbreid.
 ## 2026-12-21 — Abiline v2: tunnis üks vihje korraga (agent/abiline-v2)
 
-- **Main:** `f629fad` (21.12.2026). **Haru:** `agent/abiline-v2`, PR vt allpool (review'ks valmis, mitte draft); ühendamata,
+- **Main:** `f629fad` (21.12.2026). **Haru:** `agent/abiline-v2`, PR #1908 (review'ks valmis, mitte draft); ühendamata,
   deploy'ta, kooli Maci ei uuendatud.
 - **Eesmärk:** omanik kinnitas 21.12 maketi A (`printimiseks/abiline-makett-v2/`): live-tunnis õpetaja ei loe jooksvat
   teksti, vaid näeb ühte kontrollitud vihjet koos valmis küsimusega. Analüüs `printimiseks/abiline-analuus/raport.md`:
