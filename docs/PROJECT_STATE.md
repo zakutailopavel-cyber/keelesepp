@@ -1,6 +1,6 @@
 ## 2026-12-21 — Tekstiplokk: „Juhis” rida + uus „Põhitekst” plokk (agent/text-instruction-block)
 
-- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/text-instruction-block`, draft-PR (vt PR-i); ühendamata, deploy'ta.
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/text-instruction-block`, draft-PR #1888; ühendamata, deploy'ta.
 - **Eesmärk:** omanik 21.12.2026: pildi (Marko bussis, leht „MINA”) kõrvale tekstiplokk — alguses alati juhis, siis
   põhitekst, millega klass edasi töötab.
 - **Tehtud:** `text` plokil („Tekst / juhis”) on valikuline `data.instruction` — inspektoris esimene väli „Juhis (algus,
