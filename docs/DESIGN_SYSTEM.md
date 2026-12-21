@@ -1,0 +1,99 @@
+# KeeleSepp design system — sheets and learner UI
+
+Normative since 2026-12-21 (owner chose direction B „Rahulik äpp”, a calm Notion / Linear-like page; reference mockup
+`printimiseks/leht-moodne/index.html`, column B). Every worksheet, Õpik sheet, live-lesson sheet and every new learner
+screen follows this file. Code: `crm-v2/src/features/worksheet-studio/engine/themeRahulik.css` (theme „Rahulik”,
+`engine/look.js` `DEFAULT_THEME`), Geist in `crm-v2/public/fonts/geist/` (SIL OFL 1.1, `OFL.txt`).
+
+## 1. Tokens
+
+### Type
+
+One family: **Geist** (fallback Inter, system-ui). Self-hosted, no font request leaves the app; printed / saved PDFs
+embed it. Body weight 400, headings 600, instructions 500. No uppercase task titles — sentence case everywhere.
+
+| Level | Screen (phone column) | Print A4 | Line height | Characters per line |
+|---|---|---|---|---|
+| Kids (age / school class in `meta.level`) | 20 px | 15 pt | 1.7 | 35–45 |
+| A1 | 18 px | 14 pt | 1.65 | 40–55 |
+| A2 | 17 px | 13 pt | 1.6 | 50–60 |
+| B1–B2 (and no level) | 16 px | 12 pt | 1.55 | 55–70 |
+| C1 | 16 px | 11.5–12 pt | 1.5 | 60–75 |
+
+The level class comes from `look.js` `levelClass(meta.level)` (`lv-kids`, `lv-a1`, `lv-a2`, `lv-c1`; B1–B2 = base).
+Sheet title ≈ 1.95 × body (28–32 px on screen), task title 1.2 × body (18–20 px), instruction = body size at weight 500,
+captions 0.875 × body (14 px). The A4 page is a 270 mm canvas printed at × 0.7776, so a canvas size is the paper size
+÷ 0.7776 (`--rh-fs: 15.4pt` on the canvas = 12 pt on paper).
+
+### Colour
+
+| Token | Value | Use |
+|---|---|---|
+| ink | `#1B1B1F` | headings, task titles, number squares |
+| body | `#33333A` | running text |
+| secondary | `#6B6B76` | instructions, captions, meta |
+| answer line | `#888890` | writing lines, gap underlines, check boxes (3.5:1) |
+| border | `#ECECF0` | card borders, rules (decorative) |
+| screen background | `#FAFAFA` | page on screen (white in print) |
+| card / paper | `#FFFFFF` | cards |
+| chip / well | `#F4F4F6` | word chips, picture placeholders, table head |
+| brand blue | `#2F55D4` | actions, links, focus, accents, the learner's own answers |
+| blue soft / tint | `#EEF2FF` / `#F2F5FF` (border `#E1E7FF`) | level pill / „Märka!” and tip cards |
+| correct | `#1F7A4D` + „✓ Õige” | never colour alone |
+| wrong | `#B42318` + „× Proovi uuesti” | never colour alone |
+
+Brand colours only: blue, black, white and the greys above. Task titles are black; blue is for actions, links, focus and
+accents (a block's chosen accent, the 3 px left edge).
+
+### Geometry
+
+Spacing scale 4 / 8 / 12 / 16 / 24 / 32 / 48 px. Cards: radius 12–14 px, 1 px border, **no shadow**, padding 16–20 px
+(phone 12–16 px). Chips and fields: radius 6–8 px. Number square 24–26 px, radius 8 px. Focus ring 2 px brand blue with
+2 px offset. Touch targets ≥ 44 px. Pictures rounded 12–16 px.
+
+## 2. Components
+
+- **Card** — one level only: a task, a text, a vocabulary list is a white card; „Märka!” / tip on its own is a tinted
+  card. Inside a card nothing draws a second card: a reading text gets a thin left rule, a tip a thin blue rule, groups
+  a top rule. Teacher-chosen background (`look.bg`) = tinted card; accent = 3 px brand left edge.
+- **Task head** — black rounded number square · sentence-case title · grey instruction under the title.
+- **Three different things** — a word to read: grey chip, no border; a word the learner moves or taps: white key with a
+  border and a heavier lower edge (`cursor: grab`); an answer field: an underlined writing place (light grey well on
+  screen), never a chip.
+- **Level pill** — pale blue pill with the level, can-do line grey beside it, small logo on the right.
+
+## 3. Print (A4)
+
+White paper, no fills and no shadows (chips, wells, tints become white with a thin grey border; „Märka!” gets a dark
+left rule), gaps as lines, everything readable in black-and-white. Margins ≈ 12 mm (canvas padding 15.5 / 16 / 12 mm).
+Handwriting lines ≈ 9 mm apart on paper (canvas `--rh-ruled: 11.6mm`, kids 14 mm). Print rhythm: 3 mm between rows,
+4 mm card padding (canvas). A card never breaks across pages (`break-inside: avoid`); a long list task continues with
+its title „(järg)” and never leaves its title alone at the bottom; a side-by-side row that does not fit is placed one
+block under the other (`pageSplit.js canStack` `loose`, not for pictures, word strips, video, charts, drawings). Fewer
+tasks per page rather than smaller type: with Rahulik a sheet prints on more pages than with Moodne (measured
+2026-12-21: 2 → 3, 2 → 3, 4 → 6, catalogue 18 → 27; see PROJECT_STATE for the measured alternatives).
+
+## 4. Phone and tablet
+
+One column, 16 px side padding, no horizontal scroll (checked at 320, 390 and 768 px). Text never under 15 px; fields
+16 px (iOS zoom). The sheet stays light paper even in a dark app shell (`color-scheme: light` on the sheet).
+
+## 5. Acceptance checklist (every sheet / UI change)
+
+- [ ] No uppercase task titles; sentence case.
+- [ ] No ad-hoc colours, fonts or radii — only the tokens above.
+- [ ] No nested cards, no decorative shadows.
+- [ ] What to do is clear within 3 seconds (number, title, one instruction line).
+- [ ] Answer fields are visible and distinct from word chips and draggable words.
+- [ ] Nothing clipped at 200 % zoom; nothing wider than the screen at 320 px.
+- [ ] Keyboard navigation works; focus ring visible.
+- [ ] Right / wrong never shown by colour alone.
+- [ ] Meaning survives a black-and-white print without fills.
+- [ ] Screenshots reviewed (screen, phone 390 px, A4 print) before the PR leaves draft.
+
+## 6. Themes
+
+„Rahulik” is the house theme: every sheet without an explicit `meta.theme` is drawn in it. Moodne, Klassika, Selge,
+Ajakiri, Pastell, Lastele, Must-valge and Õpik (vana) stay selectable in the inspector; a sheet that stored one keeps
+it. The compiled Õpik book (`BookPage.jsx`, `BOOK_THEME`) still uses Klassika — its cover / contents / opener pages
+have their own lime design and need their own Rahulik pass.

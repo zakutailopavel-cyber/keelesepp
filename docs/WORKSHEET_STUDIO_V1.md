@@ -46,6 +46,14 @@ edge on the body (`.has-edge`); with a frame it colours the frame. The accent go
 headings (in „Moodne” it is a brand blue). `styleOf` / `withStyle` (Kopeeri / Kleebi stiil, „Kõigile sama tüüpi”)
 carry `look.bg`; the presets set none, so their samples show the white card. Lab: `/sheet-lab.html?set=colours`.
 
+Sheet theme (`meta.theme`, 2026-12-21): no stored theme = the house theme **Rahulik** (`engine/look.js` `DEFAULT_THEME`,
+`themeClass`; CSS `engine/themeRahulik.css`, imported at the top of `sheet.css`, every rule scoped by `.theme-rahulik`).
+The inspector stores the default as „no theme”, so every sheet saved while Moodne was the default is now Rahulik; a
+sheet with an explicit theme (`moodne`, `klassika`, `selge`, …) keeps it, all stay selectable. The sheet root also gets
+a level class from `meta.level` (`look.js` `levelClass`: `lv-kids` / `lv-a1` / `lv-a2` / `lv-c1`) that sets the type
+size; pagination reads the page's own padding (`Sheet.jsx`). Rahulik honours `look.bg` (`.has-bg` tinted card) and the
+accent edge (`.has-edge`) when they are present. Design rules: `docs/DESIGN_SYSTEM.md`.
+
 Also written: `worksheetDocSchema`, `worksheetDocUpdatedAt`, `updatedAt`, and an `activityLog` entry
 (`worksheet_doc.created|updated`). A new worksheet creates a new `curriculumLessons` document
 (`type: 'material'`, title/level/topic from meta). **`worksheetData` (v1) is never modified**, so CRM v1 and existing
