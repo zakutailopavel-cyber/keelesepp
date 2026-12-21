@@ -1666,6 +1666,23 @@ service cloud.firestore {
       }
     }
 
+    // „Kõnevigade märgistus” (LESSON_RECORDING.md, 2026-12-21): a human label of one flagged learner error (gold set for
+    // ASR/GEC). Written by an admin or the recording's teacher with their own uid; `teacherUid` = the recording's
+    // teacher (read by that teacher and admins); no delete. Students and parents never.
+    match /speechLabels/{id} {
+      allow read: if isAdmin() || (isStaff() && od().teacherUid == uid());
+      allow create, update: if slOk(nd(), id);
+      function slOk(d, id) {
+        return id == d.recordingId + '_' + d.errorKey && d.byUid == uid()
+          && d.keys().hasOnly(['recordingId', 'errorKey', 'teacherUid', 'src', 'atMs', 'label', 'fixText', 'asrText', 'said', 'fix', 'audioCheck', 'unsure', 'audio', 'audioFromMs', 'byUid', 'at'])
+          && d.label in ['correct', 'wrongFix', 'misheard', 'unclear'] && d.src in ['analysis', 'live']
+          && d.errorKey is string && d.errorKey.size() <= 40 && d.atMs is int && d.atMs >= 0
+          && d.asrText is string && d.asrText.size() <= 2000 && d.get('fixText', '').size() <= 600 && d.at is string
+          && (isAdmin() || (isStaff() && d.teacherUid == uid()))
+          && get(/databases/$(database)/documents/lessonRecordings/$(d.recordingId)).data.teacherUid == d.teacherUid;
+      }
+    }
+
     match /analyzerFeedback/{feedbackId} {
       // „Pole viga” copies for the school Mac (tools/lesson-transcriber skips a correction dismissed in 2+ lessons).
       // Written by the recording's teacher or an admin with their own uid; read by admins (and the Mac's Admin SDK).

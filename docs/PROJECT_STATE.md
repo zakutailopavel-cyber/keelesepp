@@ -1,3 +1,39 @@
+## 2026-12-21 — „Kõnevigade märgistus” (/margistus): inimese märgised ASR/GEC kuldvalimiks (agent/speech-labels, PR #1880)
+
+- **Main:** `899101e` (21.12.2026). **Haru:** `agent/speech-labels` **#1877 haru `agent/rules-compact` peal** (reeglite ruum);
+  draft-PR #1880 (alus `agent/rules-compact`); ühendamata, deploy'ta. **Sõltuvus:** #1877 enne (või koos) — muidu ei mahu reegel 256 000 B sisse.
+- **Eesmärk:** Astra ülevaade 21.12: „täpsus tuleb inimese märgistusest” — 200–500 märgist, et eristada õpilase vigu ASR-i
+  valesti kuulmisest ja kalibreerida #1871 (xls-r „heli kontroll”).
+- **Tehtud:** leht `/margistus` (admin: kooli 40 uusimat salvestust; õpetaja: oma tunnid): järjekord analüüsi vigadest
+  (`analysis.errors`, `startMs`, mitte õpetaja omad, ainult eesti tunnid) + otse-ridade vigadest (`live-lines.json`, 14 p);
+  ▶ klipp (analüüs: −1 s … ≥ +4 s salvestisest, `useClipPlayer`; otse: rea oma fail), kuuldud lause vea sõnad punasega,
+  parandus; nupud/klahvid 1 „✓ Õige viga” · 2 „Parandus vale” (+ valikuline õige parandus) · 3 „Valesti kuuldud” · 4 „Pole
+  selge”, tühik = kuula. Salvestus taustal, järgmine kohe ekraanil (+ järgmise faili URL ette). Päis: märgitud N, täpsus =
+  ✓ / (✓ + parandus vale + valesti kuuldud), jaotus `audioCheck` järgi (kinnitatud / kontrolli / kontrollimata).
+  Otsekaart + Abiline: kolmas nupp „Valesti kuuldud” (sama dokument). Eksport `tools/speech-labels/export.mjs`.
+- **Andmed/reeglid:** uus `speechLabels/{recordingId}_{errorKey}` `{ recordingId, errorKey, teacherUid, src, atMs, label,
+  fixText, asrText, said, fix, audioCheck, unsure, audio, audioFromMs, byUid, at }`; kirjutab admin või salvestuse õpetaja
+  (`get(lessonRecordings).teacherUid == teacherUid`), `byUid == uid`, ainult need võtmed, 4 märgist; loeb admin + sama
+  õpetaja; kustutada ei saa. Õpilased/vanemad mitte kunagi. Kompileeritud suurus **≈ 220 061 B** (#1877 218 438 + 1 623 B,
+  mõõdetud rules-size-probe-c1939a Rules API kaudu, 250/290 täidist), vaba ≈ 35 900 B. Indekseid pole vaja.
+- **Failid:** `firestore.rules`, `functions/speech-labels-emulator.integration.js`, `.github/workflows/financial-core-emulator.yml`,
+  `crm-v2/src/features/speech-labels/{speechLabels.js, SpeechLabelsPage.jsx, speechLabels.css, speechLabels.test.jsx}`,
+  `crm-v2/src/services/firebase/speechLabels.js`, `crm-v2/src/features/live-classroom/{useLiveSpeech.js, LiveSpeechCard.jsx,
+  LessonLayer.jsx, liveAbiline.test.jsx}`, `crm-v2/src/app/{routes.jsx, accessPolicy.js}`, labor `crm-v2/margistus-lab.html` +
+  `src/test/margistusLab/main.jsx` (väljamõeldud andmed), `tools/speech-labels/{export.mjs, export.test.mjs}`,
+  `docs/LESSON_RECORDING.md` („Kõnevigade märgistus”), see kirje.
+- **Kontroll:** emulaator (Java 21) `speech-labels` + `transcript-corrections` + `lesson-recording` 12/12;
+  `vitest run src/features/speech-labels src/features/live-classroom src/app` 76 faili / 469 testi läbi; eslint muudetud
+  failid 0 viga; `npm run build` ok; `node --test tools/speech-labels/export.test.mjs` 3/3; `functions/firestore-rules-shorthand`
+  3/3. Ekraanipilt laborist (väljaspool repot) `printimiseks/margistus/built.png`.
+- **Riskid:** õpetaja päring loeb kõik tema salvestused (üks võrdusfilter, nagu `listForStudent`; repo
+  `firestore.indexes.json` ei halda indekseid); otse-vea võti `l{seq}-{index}` sõltub `lineTokens` järjekorrast (sama, mis
+  kaardil); heli kustub 60 p pärast — klipid enne seda eksportida. Menüüs linki pole (aadress `/margistus`).
+- **Käsitsi väravad:** #1877 ühendus → `firebase deploy --only firestore:rules` („Deploy complete”) → rida
+  `docs/DEPLOY_LEDGER.md` → selle PR-i ühendus → release. Functions/Storage/indeksid ei muutu.
+- **Lõpetamata:** tulemuste raport (täpsus taseme/õpetaja järgi) ekspordi peale; märgiste kasutus öises analüüsis (praegu ainult
+  mõõtmine).
+- **Järgmine ohutu samm:** pärast deploy'd omanik märgib ~50 viga ja vaatab päise jaotust „kinnitatud” vs „kontrolli”.
 ## 2026-12-21 — „Vea ring”: kinnitatud viga → 3 kaarti Harjutuses → kordus 1/7/21 → „Parandatud ✓ / Kordub” (agent/error-loop)
 
 - **Main:** `899101e` (20.12.2026). **Haru:** `agent/error-loop`, mis **põhineb `agent/rules-compact` (PR #1877) peal** —

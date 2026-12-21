@@ -37,6 +37,7 @@ const BlindRatingPage = lazyComponent(() => import('../features/pilot/BlindRatin
 const FirmMonthPage = lazyComponent(() => import('../features/finance/FirmMonthPage.jsx'));
 const TeacherReviewPage = lazyComponent(() => import('../features/teacher-review/TeacherReviewPage.jsx'));
 const TeacherReviewsListPage = lazyComponent(() => import('../features/teacher-review/TeacherReviewsListPage.jsx'));
+const SpeechLabelsPage = lazyComponent(() => import('../features/speech-labels/SpeechLabelsPage.jsx'));
 const FinanceSettingsPage = lazyComponent(() => import('../features/finance/FinanceSettingsPage.jsx'));
 const AccountingPage = lazyComponent(() => import('../features/accounting/AccountingPage.jsx'));
 const PurchasesPage = lazyComponent(() => import('../features/purchases/PurchasesPage.jsx'));
@@ -149,6 +150,8 @@ export default function AppRoutes() {
             {/* „Tunni tagasiside õpetajale” (owner 2026-12-20): storage.rules let only the lesson's teacher and the owner read */}
             <Route path="tagasiside" element={staffPage(<TeacherReviewsListPage />)} />
             <Route path="tagasiside/:recordingId" element={staffPage(<TeacherReviewPage />)} />
+            {/* „Kõnevigade märgistus” (2026-12-21): human labels of flagged learner errors — staff only (firestore.rules speechLabels) */}
+            <Route path="margistus" element={staffPage(<SpeechLabelsPage />)} />
             <Route path="tasks" element={staffPage(<TasksPage />)} />
             <Route path="groups" element={staffPage(<GroupsPage />)} />
             <Route path="library" element={staffPage(<LibraryPage />)} />
