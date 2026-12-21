@@ -1,3 +1,25 @@
+## 2026-12-21 — 9. klassi emakeel, moodul 4 „Lauseõpetus ja kirjavahemärgid” (agent/ek9-m04)
+
+- **Main:** `a7caea3` (21.12.2026; haru tehtud `36097fe` pealt). **Haru:** `agent/ek9-m04`, PR vt allpool; ühendamata, deploy'ta.
+- **Eesmärk:** 9. klassi õpilane, kes valmistub põhikooli eesti keele lõpueksamiks, on nõrgim lauseehituses,
+  kirjavahemärkides ja õigekirjas. Moodul 4 (tunnid ek9-016…020) on tehtud mooduli 1 mustri ja väravate järgi.
+- **Tehtud:** `ek9/module04.js` (016 lihtlause ja koondlause, 017 rindlause, 018 põimlause), `ek9/module04b.js` (019
+  kiil, lisand, üte ja otsekõne; 020 kontroll eksami vormis: kaks lugemisteksti 30 p, viis keeleülesannet 30 p,
+  lühikirjand 40 p eksami skaalal), õpetaja võti `module04Key.js` + `module04KeyB.js`, test `module04Key.test.js`
+  (võti = ülesannete punktid, ≥ 8 punkti igas suletud ülesandes, pealkirjad = õppekava, „Raskem” igas õpetavas tunnis).
+  Registreeritud `courseModules.ek9.js` ja `strictModules.json`. Komareeglid EKI keelenõu „Koma” ja „Otsekõne” järgi.
+- **Õppekava:** `curriculum/ek9Curriculum.js` moodulid 4 ja 5 vahetatud (4 = lauseõpetus, 5 = sõnavormid ning
+  kokku- ja lahkukirjutus), uued tunnipealkirjad ja -kirjeldused, `EK9_VERSION` 2026-12-21.1. Production'i
+  `curriculumLessons/ek9-016…025` (kui need on paigaldatud) kannavad vanu pealkirju, kuni omaniku loaga uuendatakse.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator` — 103 faili läbi (1 vahele jäetud), 2762 testi läbi,
+  13 vahele jäetud; `npx vitest run src/features/worksheet-studio` — 112 faili, 929 testi läbi;
+  `npx vitest run src/features/curriculum src/features/pet` — 30 faili, 203 testi läbi; eslint muudetud failidel puhas;
+  `npm run build` OK. Ekraanipildid (ekraan, telefon 390, A4 PDF) `printimiseks/ek9-m04/` (repost väljas).
+- **Piirangud:** tekstid on KeeleSepa kohandatud tekstid (fakte ei kontrollitud); keelekorrektor ei lugenud; pilte pole
+  (nagu moodulis 1); lehed avaldamata; production'isse ei kirjutatud.
+- **Lõpetamata:** 9. klassi moodulid 2, 3 ja 5 (6 teeb teine agent); ek9 paigaldus/uuendus Õppevarasse.
+- **Järgmine ohutu samm:** omanik vaatab mooduli 4 lehed läbi; seejärel tema loaga ek9 õppekava uuendus Õppevaras.
+
 ## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
 
 - **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR #1892; ühendamata, deploy'ta.
