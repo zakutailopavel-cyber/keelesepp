@@ -72,6 +72,37 @@
 - **Lõpetamata:** Mac'i ASR kontroll `vearing_*` failidele; komplekti kustutamine õpetaja UI-st (reegel lubab).
 - **Järgmine ohutu samm:** pärast #1877 deploy'd rebase `main` peale ja omaniku proovitund: üks „✓ Vigade hulka” →
   järgmisel hommikul õpilase Harjutuses 3 kaarti.
+## 2026-12-20 — Heli kontroll: teine tuvastaja kuulab iga märgitud viga üle (agent/asr-audio-check)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/asr-audio-check`, draft-PR #1871 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik „Делай” 20.12.2026):** õppija vigadest paljud on Whisperi valesti kuuldud sõnad, Whisperi enda
+  kindlus (0,76–1,0) seda ei näita. Teine, sõltumatu eesti tuvastaja (TalTechNLP/xls-r-300m-et, CTC, CC-BY-4.0) kuulab
+  öises analüüsis õppija heli vea ümber üle.
+- **Tehtud:** `tools/lesson-transcriber/audioCheck.js` (plaan: lause sõnaajad ± 250 ms õppija failist; otsus; vigadele
+  kandmine; püsiv Pythoni protsess, mudel laetakse üks kord, peatub 20 min jõudeolekul) + `audio_check.py` (xls-r CTC:
+  mida kuulis, CTC skoor lausele „nagu kirjutatud” vs „parandatud”) + `index.js` `analyzeNext` (pärast asrGate'i, enne
+  GEC-valvurit; heli lõikab ffmpeg nagu käekaardi klipp, ajutine kaust kustutatakse kohe). Reegel: viga jääb loetuks ainult
+  kui xls-r kuuleb vea sõnu (≥ 0,8) **ja** CTC skoor on parandusest selgelt parem (≥ 2); muidu `unsure: true`,
+  `asrGate: "heli: …"` („kontrolli”, CRM näitab nagu enne). asrGate'i „kontrolli”, mille heli kinnitab, loetakse jälle
+  (`asrGateWas`). Uued väljad: `errors[i].audioCheck`, `analysis.audioCheck`. Lipp `AUDIO_CHECK=on|off` (vaikimisi off,
+  plist'is off); Python/mudel puudu → üks logirida, käitumine nagu enne.
+- **Failid:** `tools/lesson-transcriber/{audioCheck.js, audioCheck.test.js, audio_check.py, test_audio_check.py,
+  requirements-audio-check.txt, index.js, package.json, ee.keelesepp.transcriber.plist, README.md}`,
+  `docs/LESSON_RECORDING.md` („Audio cross-check”), see kirje. Reeglid, `functions/`, CRM EI muutunud.
+- **Kontroll:** `npm test` (tools/lesson-transcriber) — 210 testi, 209 läbi, 1 vahele (integratsioon lipu taga);
+  integratsioonitest päris mudeliga (`AUDIO_CHECK_IT=1`, oma venv /private/tmp all) läbi, mudeli laadimine 1,8 s;
+  `pytest test_audio_check.py` 4/4; pip `--dry-run` transkriberi venv'i vastu: konflikte pole (EstNLTK, numpy 2.5.5 jäävad).
+  Kuiv proov (prod ainult lugemine, 10 helifaili, heli prügikasti): 15 seni loetud viga → 9 kinnitatud, 6 „kontrolli”
+  (5 × ei kuule vea sõnu, 1 × parandus sobib heliga sama hästi); 0,08–0,36 s tüki kohta, kokku 4,8 s.
+- **Riskid:** läved on esialgsed (31 vea põhjal) — loetud vigu võib jääda vähemaks; mõlemad tuvastajad võivad kuulda
+  sama valesti; ~1,3 GB RAM öösel, kuni 20 min pärast viimast tundi.
+- **Käsitsi väravad:** omaniku loal, mitte kell 02–07: (1) PR ühendada; (2) Macis koodi uuendus; (3) `pip install -r
+  requirements-audio-check.txt` transkriberi venv'i (~0,9 GB); (4) `audio_check.py --download` (~1,3 GB); (5) plist'is
+  `AUDIO_CHECK=on` + `launchctl unload/load`. Täpsed käsud: transkriberi README „Audio cross-check”.
+- **Lõpetamata:** õpetaja nupp „Valesti kuuldud” (makett enne), kuldkogum ~200 märgendit lävede kalibreerimiseks,
+  5–10 h kontrollitud kõnet peenhäälestuseks (vajab uut nõusolekuklauslit) — plaan `docs/LESSON_RECORDING.md`.
+- **Järgmine ohutu samm:** pärast väravaid 1–5 vaadata ühe öö logist `audio check …` ridu ja paari tunni `analysis.audioCheck`
+  numbreid.
 
 ## 2026-12-21 — Pilt täidab ploki, vaba pildi suurus (agent/image-fill-block)
 

@@ -91,6 +91,62 @@ storage rules before this worker version runs** (the old folder rule lets every 
 `GOOGLE_APPLICATION_CREDENTIALS=… node teacher-review-backfill.js <invitationId|recordingId> [--write] [--force] [--no-llm]`.
 Details: `docs/TEACHER_LESSON_REVIEW.md`.
 
+## Audio cross-check („heli kontroll”, 2026-12-20, off until deployed)
+
+**Why.** A benchmark of flagged learner errors (16 errors, 6 lessons, 20.12.2026) showed that many are Whisper
+mishearings, and Whisper's own word confidence does not show it (0.76–1.0 on misheard words). A second, independent
+Estonian recogniser listening to the same audio separated them on that sample.
+
+**What.** During the night analysis only (never live), after the level gate (`asrGate.js`) and before the GEC guard,
+`audioCheck.js` cuts the learner's audio around every checkable error (the sentence's word times ± 250 ms, 0.4–15 s, the
+learner's `student` file or the classroom `room` file; ffmpeg, as for the handover clip) and sends all pieces of the lesson
+in one batch to `audio_check.py`, which runs **TalTechNLP/xls-r-300m-et** (wav2vec2 XLS-R, CTC) on the CPU. Per error:
+
+- `heard` — how well the second recogniser hears the words the error is about (the changed words; difflib ratio, worst word);
+- `scoreAsr` / `scoreFix` — CTC log-likelihood of the sentence as transcribed / as corrected on that audio (higher = fits better).
+
+An error stays **counted** only if `heard ≥ 0.8` (`AUDIO_CHECK_MIN_HEARD`) **and** `scoreAsr − scoreFix ≥ 2`
+(`AUDIO_CHECK_MIN_MARGIN`, nats). Otherwise it becomes `unsure: true` + `asrGate: "heli: …"` („kontrolli” in the CRM,
+as before: not counted, not in homework, Harjuta, the pet or the profile). An error the level gate had marked
+„kontrolli” that the audio **confirms** is counted again (`asrGateWas` keeps the old reason). Every checked error gets
+`audioCheck: { heard, scoreAsr, scoreFix, margin, verdict: 'kinnitatud'|'kontrolli', why?, text, model }` (`text` = what
+xls-r heard); the analysis gets `analysis.audioCheck: { model, checked, confirmed, doubted, restored, failed, skipped?,
+minHeard, minMargin, seconds }`. Not checked: the teacher's recasts, lines the teacher corrected in the CRM, errors
+already unsure for another reason, deleted audio. Nothing is dropped. The thresholds are a first guess from 31 errors
+and must be calibrated on the gold set (`docs/LESSON_RECORDING.md` „Audio cross-check”).
+
+**Cost.** 0.1–0.8 s per piece on the CPU (dry run 20.12: 15 pieces of 1.3–7 s in 4.8 s total), ~1.3 GB RAM while
+loaded. The model is loaded once (1.8 s from the cache) by a long-lived `audio_check.py --serve` and stopped after
+`AUDIO_CHECK_IDLE_MINUTES` (20) without work, so it stays up for the night's lessons and is gone in the day. At most
+`AUDIO_CHECK_MAX_PIECES` (60) pieces per lesson. Audio pieces live in a temp folder that is deleted right away.
+
+**Fallback.** `AUDIO_CHECK=off` (the default) → nothing changes. `AUDIO_CHECK=on` but no torch / transformers / model
+(or a crash, a 10-min timeout) → one log line `audio check off: …`, the errors stay as the level gate left them; tried
+again after 6 h. The model is read from the local cache only (no network at night).
+
+**Licence / attribution.** Model: [TalTechNLP/xls-r-300m-et](https://huggingface.co/TalTechNLP/xls-r-300m-et) by
+TalTech's Laboratory of Language Technology, **CC-BY-4.0** (fine-tuned from Meta's XLS-R 300M). We only run it; nothing
+is redistributed in this repository. Code: `torch` (BSD-3), `transformers` (Apache-2.0).
+
+**Deploy on the Mac** (owner's yes; **not 02–07**, one heavy job at a time):
+
+```sh
+# 1. code: the transcriber folder updated as usual (repo pull / copy to ~/KeeleSeppTranscriber/app)
+# 2. Python packages into the transcriber's venv (~0.9 GB; versions tested with Python 3.14.8, no conflict with EstNLTK)
+~/KeeleSeppTranscriber/venv/bin/python -m pip install -r <transcriber folder>/requirements-audio-check.txt
+# 3. the model, once (~1.3 GB download into ~/KeeleSeppTranscriber/models/hf, ~25 s on a fast line)
+~/KeeleSeppTranscriber/venv/bin/python <transcriber folder>/audio_check.py --download
+# 4. switch on: in ~/Library/LaunchAgents/ee.keelesepp.transcriber.plist set <key>AUDIO_CHECK</key><string>on</string>
+#    (the env needs a reload, kickstart is not enough; install-mac.sh rewrites that file from the template, where it is off)
+launchctl unload ~/Library/LaunchAgents/ee.keelesepp.transcriber.plist && launchctl load ~/Library/LaunchAgents/ee.keelesepp.transcriber.plist
+# 5. after the next night: log lines `audio check ready …` and `audio check N checked, M kontrolli, K restored`
+```
+
+Other settings: `AUDIO_CHECK_PYTHON` (default `PROFILE_PYTHON`), `AUDIO_CHECK_MODEL` (repo id or a local folder),
+`AUDIO_CHECK_CACHE`, `AUDIO_CHECK_THREADS` (4). Rollback: `AUDIO_CHECK=off` + reload. Tests: `npm test` (mocked Python),
+`python3 -m pytest test_audio_check.py`; with the model: `AUDIO_CHECK_IT=1 AUDIO_CHECK_PYTHON=<venv python> node --test
+audioCheck.test.js`.
+
 ## What it does every minute
 
 - A recording left in `recording` for more than 3 hours (teacher closed the tab) is handed over as `uploaded`.
