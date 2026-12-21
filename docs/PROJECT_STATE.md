@@ -1,3 +1,31 @@
+## 2026-12-21 — Pilt täidab ploki, vaba pildi suurus (agent/image-fill-block)
+
+- **Main:** `4615eed` (21.12.2026). **Haru:** `agent/image-fill-block`, PR vt allpool; ühendamata, deploy'ta.
+- **Eesmärk:** omaniku kaebus (Rahulik, „Foto / illustratsioon”, täislaius, kuju „Originaal”): käepidemega kõrgemaks
+  tehtud pildiplokis oli pildi all / ümber valge tühi ala; käepidemega ei saanud plokki tagasi väiksemaks; suurus peab
+  muutuma sujuvalt ja jääma sinna, kus hiir lahti lastakse.
+- **Tehtud:** (1) lisakõrgusega pildiplokk (`minHeightMm`, `.is-tall`) — pilt täidab kogu ploki servast servani
+  (`object-fit: cover`, fookuspunkt `img.focus` jääb nähtavale), allkiri jääb alla, jutumull pildi nurka; ring / ovaal
+  jääb oma kujule; ilma lisakõrguseta ja telefonis muutust pole. (2) Raamiga pildikaardil sama ääris igal küljel.
+  (3) Pildiploki laius on vaba: parem serv / nurk salvestab `widthPct` (20–100 %, üks koma), rida joonistatakse
+  proportsionaalsete rajadega (`layout.js rowTemplate`); ¼…¾ eelseaded kustutavad selle, ribal näha „41,5 %”. Teised
+  plokitüübid jäävad eelseadetele. Kõrgus salvestub ühe komakohaga. (4) Kõrguse lohistamine üles ploki enda kõrguseni
+  kustutab lisakõrguse („Algne kõrgus”); topeltklõps alumisel serval / nurgal teeb sama. (5) Viga parandatud: nurk
+  salvestas ainult laiuse, kõrgus kadus (`WorksheetStudioPage.resizeBlock`).
+- **Failid:** `worksheet-studio/engine/sheet.css`, `engine/themeRahulik.css`, `engine/Sheet.jsx`, `engine/layout.js`,
+  `engine/imageFill.test.jsx` (uus), `WorksheetStudioPage.jsx`, `editor/BlockBar.jsx`, labor `src/test/sheetLab/`
+  (`?set=imagefill`), `docs/WORKSHEET_STUDIO_V1.md`. Andmed: uus valikuline `block.widthPct`; reegleid, teenuseid,
+  andmebaasi ei muudetud.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 115 faili, 957 testi läbi; `npm run lint` 0 viga (143
+  vana hoiatust); `npm run build` OK; `cd e2e && npx playwright test -c playwright.layout.config.cjs` — 46 läbi.
+  Päris lohistamine konstruktoris (Playwright): nurk üles → lisakõrgus kustus; alumine serv alla → 141,7 mm;
+  topeltklõps → algne; parem serv −60 px → 41,5 % → ~34,5 %, rea ülejäänud osa tühi. Enne / pärast (ekraan õpilane,
+  konstruktor, A4 png + pdf, telefon): `printimiseks/image-fill/` (repost väljas).
+- **Piirangud:** reas naabri tõttu venitatud pilt (ilma oma kõrguseta) ei täida plokki — muidu lõigataks kõigi
+  tekstikõrval olevate piltide servi; vabad märgised (mull, ring) on % kaardist ja jäävad ploki samasse kohta, aga kui
+  need osutasid valgete ribadega pildi detailile, võib vaja olla neid veidi nihutada. Alumise serva keskel on „+”
+  nupp; kõrgust saab haarata serva teisest kohast või nurgast.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/image-fill/` pildid ja ühendab PR-i.
 ## 2026-12-21 — Tahvel: teise poole tekst kirjutamise ajal ühel real ega kao (agent/board-text-wrap)
 
 - **Main:** `4615eed` (21.12.2026). **Haru:** `agent/board-text-wrap`, PR vt allpool (review'ks valmis); ühendamata, deploy'ta.
