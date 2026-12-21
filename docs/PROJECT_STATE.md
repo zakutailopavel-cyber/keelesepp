@@ -1,6 +1,6 @@
 ## 2026-12-22 — Kakskeelne tuvastus (et + ru) + tunni kaitse koolimacis (agent/asr-ru-et)
 
-- **Main:** `106902e` (21.12.2026). **Haru:** `agent/asr-ru-et`, PR (vt GitHub), ühendamata; Maci uuendus tegemata (juhis PR-is).
+- **Main:** `106902e` (21.12.2026). **Haru:** `agent/asr-ru-et`, PR #1913, ühendamata; Maci uuendus tegemata (juhis PR-is).
 - **Eesmärk:** omanik 21.12 „делай все 3”: vene kõne eraldi eesti kõnest (öö + otse), mõõtmine päris tundidel, Maci
   rasked tööd ootavad tunni ajal.
 - **Öö (`asrPipeline.js`):** keeletuvastus + vene marsruut olid juba olemas (õppija ru ≥ 0.8). Uus: vene real `langP`,
