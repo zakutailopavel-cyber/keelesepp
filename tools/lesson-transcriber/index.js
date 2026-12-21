@@ -10,7 +10,7 @@ const { promisify } = require('node:util');
 const admin = require('firebase-admin');
 const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
 const { applyCorrections } = require('./accuracy');
-const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes, parseWhisperJson, isEnglishNoise } = require('./lib');
+const { RU_SURE, RU_CONF, isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes, parseWhisperJson, isEnglishNoise } = require('./lib');
 const { transcribeChunks } = require('./asrPipeline');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
@@ -26,6 +26,9 @@ const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
 const { createLiveWorker, mergeLines, LINES_FILE, ARCHIVE_FILE, linesFiles, createSaver, chunkName } = require('./liveTranscript');
+const { liveTranscribe } = require('./liveAsr');
+const { createWhisperServer } = require('./whisperServer');
+const { activeLessons, createLessonGuard, fileFlag } = require('./lessonGuard');
 const teacherReview = require('./teacherReview');
 const { clipKeepDays, isKeptClip, retentionStep, keptFiles, strippedLines, analysisMarks, CLIP_KEEP_DAYS_DEFAULT } = require('./retention');
 
@@ -54,6 +57,9 @@ const STUDENT_GROUPING = env('ASR_STUDENT_GROUPING', 'on') !== 'off';
 const SECOND_PASS = env('ASR_SECOND_PASS', 'on') !== 'off';
 const MIXED = env('ASR_MIXED', 'on') !== 'off';
 const asrStats = {};
+// Kakskeelne tuvastus (2026-12-21, asrPipeline.js): the learner's Russian threshold at night and the optional reading check
+const NIGHT_RU_SURE = Number(env('NIGHT_RU_SURE', '0.8'));
+const NIGHT_RU_CONF = env('NIGHT_RU_CONF', '') === '' ? NaN : Number(env('NIGHT_RU_CONF', ''));
 // Estonian word forms (the level lists A1–C1, didactics): the dictionary for the Estonian part of a mixed phrase
 let etWords = null;
 async function estonianWords() {
@@ -179,6 +185,8 @@ async function transcribeSegment(seg, lessonLang, dir, { rec = null, notes = nul
   return transcribeChunks(wav, chunks, { speaker: seg.track, lessonLang, offsetMs: seg.startMs || 0, onChunk: progress }, {
     run, whisper: WHISPER, ffmpeg: FFMPEG, threads: THREADS, generalModel: MODEL, modelFor,
     secondPass: SECOND_PASS, mixed: MIXED, isKnownEt: await estonianWords(), stats: asrStats,
+    // the learner's Russian at night: the detector rule (0.8); NIGHT_RU_CONF switches on the live rule's reading check
+    ruSure: NIGHT_RU_SURE, ...(Number.isFinite(NIGHT_RU_CONF) ? { ruConf: NIGHT_RU_CONF } : {}),
   });
 }
 
@@ -220,6 +228,23 @@ async function transcribe(rec) {
     const skipped = [];
     const vad = [...(Array.isArray(rec.studentVad) ? rec.studentVad : [])];
     for (const [index, seg] of left.entries()) {
+      // „Tunni kaitse”: a lesson began while the night batch ran — what is done is saved and the rest waits (the
+      // recording goes back to „uploaded”; the next run starts after the saved segments, like liveWork's text)
+      if (lessonGuard.check()) {
+        lessonGuard.held('transcribe');
+        const voicesSoFar = notes.length ? diarize.diarizationSummary(rec.diarization, notes, diarize.embeddingModelName()) : null;
+        const fitted = fitWordTimes(lines, null, { log: (m) => log(m, rec.id) });
+        await rec.ref.update({
+          ...(voicesSoFar ? { diarization: voicesSoFar, speakerConfidence: voicesSoFar.speakerConfidence } : {}),
+          rawLines: fitted.rawLines,
+          ...(index ? { doneSegments: admin.firestore.FieldValue.arrayUnion(...left.slice(0, index).map((x) => x.path)) } : {}),
+          ...(vad.length ? { studentVad: vad } : {}),
+          ...(skipped.length ? { skippedSegments: admin.firestore.FieldValue.arrayUnion(...skipped) } : {}),
+          status: 'uploaded', pausedForLessonAt: new Date().toISOString(),
+        });
+        log('paused for a lesson', rec.id, `${index}/${left.length} segments done`);
+        return;
+      }
       current = { state: 'transcribing', recordingId: rec.id, progress: { done: total - left.length + index, total } };
       await beat();
       try {
@@ -247,7 +272,7 @@ async function transcribe(rec) {
       ...(skipped.length ? { skippedSegments: admin.firestore.FieldValue.arrayUnion(...skipped) } : {}),
       status: 'done', transcript, transcribedAt: new Date().toISOString(),
       // the learner's ASR checks (2026-12-18): chunks run twice, mixed phrases tried / with Estonian kept (numbers only)
-      asrChecks: { version: 1, grouping: STUDENT_GROUPING, secondPass: asrStats.secondPass || 0, secondPassCut: asrStats.secondPassCut || 0, mixedTried: asrStats.mixedTried || 0, mixedLines: asrStats.mixedLines || 0, mixedWords: asrStats.mixedWords || 0 },
+      asrChecks: { version: 1, grouping: STUDENT_GROUPING, secondPass: asrStats.secondPass || 0, secondPassCut: asrStats.secondPassCut || 0, mixedTried: asrStats.mixedTried || 0, mixedLines: asrStats.mixedLines || 0, mixedWords: asrStats.mixedWords || 0, chunks: asrStats.chunks || 0, ruChunks: asrStats.ruChunks || 0, langUnsure: asrStats.langUnsure || 0 },
       transcriptModel: path.basename(modelFor(rec.language || 'et')), transcribeSeconds: Math.round((Date.now() - started) / 1000), error: admin.firestore.FieldValue.delete(),
     });
     log('done', rec.id, `${transcript.length} lines`);
@@ -458,7 +483,41 @@ async function liveWork() {
 const LIVE_TRANSCRIPT = env('LIVE_TRANSCRIPT', 'on') !== 'off';
 // beam 5 measured as fast as 1 on 5-s files (≈1 s whisper on the M5 Pro, 2026-12-20) and reads better
 const LIVE_BEAM = env('LIVE_BEAM', '5');
+// Kakskeelne tuvastus (liveAsr.js): LIVE_LID=off → no language detection (the old Estonian-only live text);
+// LIVE_RU_SURE / LIVE_RU_CONF: the detector's and the Russian reading's certainty for a Russian line (lib.js
+// russianVerdict, measured on the kept files of 3 lessons of 21.12.2026, see the doc)
+const LIVE_LID = env('LIVE_LID', 'on') !== 'off';
+const LIVE_RU_SURE = Number(env('LIVE_RU_SURE', String(RU_SURE)));
+const LIVE_RU_CONF = Number(env('LIVE_RU_CONF', String(RU_CONF)));
+// warm models (whisperServer.js): LIVE_WHISPER_SERVER=off → whisper-cli per file as before (and no detection)
+const LIVE_SERVERS = env('LIVE_WHISPER_SERVER', 'on') !== 'off';
+const SERVER_BIN = env('WHISPER_SERVER_BIN', path.join(path.dirname(WHISPER), 'whisper-server'));
+const SERVER_IDLE_MS = Number(env('LIVE_SERVER_IDLE_MIN', '10')) * 60 * 1000;
+const liveServers = { et: null, lid: null };
+if (LIVE_TRANSCRIPT && LIVE_SERVERS && fs.existsSync(SERVER_BIN)) {
+  const vadArgs = fs.existsSync(VAD_MODEL) ? ['--vad', '-vm', VAD_MODEL] : [];
+  liveServers.et = createWhisperServer({ bin: SERVER_BIN, model: modelFor('et'), port: Number(env('LIVE_ET_PORT', '18431')), spawn, log,
+    args: ['-t', THREADS, '-l', 'et', '-mc', '0', '-sns', '-nlp', '-bs', LIVE_BEAM, '-bo', LIVE_BEAM, ...vadArgs] });
+  liveServers.lid = createWhisperServer({ bin: SERVER_BIN, model: MODEL, port: Number(env('LIVE_LID_PORT', '18432')), spawn, log,
+    args: ['-t', THREADS, '-mc', '0', '-sns'] });
+}
+const servers = () => [liveServers.et, liveServers.lid].filter(Boolean);
+// started when a web lesson starts recording (the first file does not wait for the model), stopped after
+// LIVE_SERVER_IDLE_MIN without one (the night's Ollama models need the memory); killed with the worker
+function warmServers() { for (const sv of servers()) sv.ensure().catch((err) => log('whisper-server start failed', err.message)); }
+function coolServers() { for (const sv of servers()) if (sv.running && Date.now() - sv.lastUsed > SERVER_IDLE_MS) sv.stop(); }
+for (const sig of ['exit', 'SIGTERM', 'SIGINT']) {
+  process.on(sig, () => { for (const sv of servers()) sv.stop(); if (sig !== 'exit') process.exit(0); });
+}
 let liveLessons = new Map();
+// every lesson being recorded (also classroom lessons and English): the lesson guard („Tunni kaitse”, lessonGuard.js)
+let recordingNow = [];
+const LESSON_GUARD = env('LESSON_GUARD', 'on') !== 'off';
+const lessonGuard = createLessonGuard({
+  enabled: LESSON_GUARD, log,
+  lessons: () => activeLessons(recordingNow),
+  flag: fileFlag(env('LESSON_GUARD_FLAG', path.join(os.homedir(), 'KeeleSeppTranscriber', 'lesson-active.json'))),
+});
 let liveStats = { lessons: 0, lastLagMs: 0 };
 const liveBeat = () => ({ on: LIVE_TRANSCRIPT, lessons: liveStats.lessons || 0, lagMs: Math.round(liveStats.lastLagMs || 0) });
 let liveGec = { at: 0, ok: false };
@@ -523,15 +582,25 @@ const liveIo = {
     const [files] = await bucket.getFiles({ prefix: `lessonRecordings/${recordingId}/live-`, startOffset: `lessonRecordings/${recordingId}/${chunkName(fromSeq, 0).replace(/-0\.webm$/, '-')}`, autoPaginate: false, maxResults: 100 });
     return files.map((f) => ({ name: path.basename(f.name), createdMs: Date.parse(f.metadata?.timeCreated || '') || Date.now() }));
   },
+  // Kakskeelne tuvastus (2026-12-21, liveAsr.js): language detection (large-v3-turbo) → Russian lines in Cyrillic
+  // (never checked), Estonian ones with TalTech's model; both models kept warm in whisper servers, whisper-cli when a
+  // server is not there
   transcribe: async (item) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-live-chunk-'));
     try {
       const wav = await toWav(`lessonRecordings/${item.recordingId}/${item.name}`, dir);
-      const out = path.join(dir, 'out');
-      const vad = fs.existsSync(VAD_MODEL) ? ['--vad', '-vm', VAD_MODEL] : [];
-      await run(WHISPER, ['-m', modelFor('et'), '-l', 'et', '-t', THREADS, '-f', wav, '-ojf', '-of', out, '-np', '-mc', '0', '-sns', '-bs', LIVE_BEAM, '-bo', LIVE_BEAM, ...vad], { maxBuffer: 16 * 1024 * 1024, timeout: 60 * 1000 });
-      const json = JSON.parse(fs.readFileSync(`${out}.json`, 'utf8'));
-      return parseWhisperJson(json, { speaker: 'student', offsetMs: item.startMs }).filter((l) => !isEnglishNoise(l.text, 'et'));
+      const cli = async (file) => {
+        const out = path.join(dir, 'out');
+        const vad = fs.existsSync(VAD_MODEL) ? ['--vad', '-vm', VAD_MODEL] : [];
+        await run(WHISPER, ['-m', modelFor('et'), '-l', 'et', '-t', THREADS, '-f', file, '-ojf', '-of', out, '-np', '-mc', '0', '-sns', '-bs', LIVE_BEAM, '-bo', LIVE_BEAM, ...vad], { maxBuffer: 16 * 1024 * 1024, timeout: 60 * 1000 });
+        const json = JSON.parse(fs.readFileSync(`${out}.json`, 'utf8'));
+        return parseWhisperJson(json, { speaker: 'student', offsetMs: item.startMs }).filter((l) => !isEnglishNoise(l.text, 'et'));
+      };
+      return await liveTranscribe(wav, {
+        startMs: item.startMs, cli, beam: LIVE_BEAM, ruSure: LIVE_RU_SURE, ruConf: LIVE_RU_CONF, log,
+        lid: LIVE_LID && liveServers.lid ? liveServers.lid : null,
+        et: liveServers.et,
+      });
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   },
   gec: async (sentence) => {
@@ -550,6 +619,7 @@ const liveWorker = createLiveWorker(liveIo);
 function watchLiveLessons() {
   db.collection('lessonRecordings').where('status', '==', 'recording').onSnapshot((snap) => {
     const next = new Map();
+    recordingNow = snap.docs.map((d) => ({ id: d.id, status: 'recording', updatedAt: d.data().updatedAt || '', startedAt: d.data().startedAt || '' }));
     for (const d of snap.docs) {
       const r = d.data();
       if (r.mode === 'classroom') continue;
@@ -560,11 +630,11 @@ function watchLiveLessons() {
       if (next.has(id)) continue;
       setTimeout(() => { if (!liveLessons.has(id)) { liveLineLists.delete(id); liveArchived.delete(id); liveSheets.delete(id); liveSaver.forget(id); } }, 10 * 1000);
     }
+    if (next.size && !liveLessons.size && LIVE_TRANSCRIPT) warmServers();
     liveLessons = next;
   }, (err) => { log('live watch error', err.message); setTimeout(watchLiveLessons, 60 * 1000); });
 }
 async function liveLoop() {
-  watchLiveLessons();
   // the EKI level vocabularies: a line of mostly unknown words is misheard / not Estonian (liveHints.js isForeign)
   liveKnown().then((known) => { liveIo.known = known; }).catch(() => {});
   for (;;) {
@@ -576,7 +646,7 @@ async function liveLoop() {
         busy = r.busy;
       } catch (err) { log('live loop error', err.message); }
       progress();
-    } else liveStats = { lessons: 0, lastLagMs: 0 };
+    } else { liveStats = { lessons: 0, lastLagMs: 0 }; coolServers(); }
     await new Promise((r) => setTimeout(r, busy ? 500 : liveLessons.size ? 1000 : 3000));
   }
 }
@@ -1067,10 +1137,15 @@ async function writingWork() {
 
 async function tick() {
   await handOverAbandoned();
+  // „Tunni kaitse”: a lesson that starts during the tick stops the rest of it (a claimed recording pauses itself)
+  const lesson = (job) => { const on = lessonGuard.check(); if (on) lessonGuard.held(job); return on; };
   for (const rec of await claim()) { await transcribe(rec); analysisScanAt = 0; clipScanDue = true; }
+  if (lesson('monologues')) return;
   try { await monologueWork(new Date().getMinutes() < 2); } catch (err) { log('monologue tick error', err.message); }
   // only when no lesson waits for its text: one analysis per tick
+  if (lesson('analysis')) return;
   try { await analyzeNext(); } catch (err) { log('analysis tick error', err.message); }
+  if (lesson('clips, pet stats, writing profiles')) return;
   const hourly = new Date().getMinutes() < 2;
   if (hourly || clipScanDue) {
     clipScanDue = false;
@@ -1092,6 +1167,8 @@ async function main() {
   await beat();
   setInterval(beat, 60 * 1000).unref?.();
   setInterval(watchdog, 60 * 1000).unref?.();
+  // the lessons being recorded: the live text and the lesson guard („Tunni kaitse”)
+  if (LIVE_TRANSCRIPT || LESSON_GUARD) watchLiveLessons();
   // the live text runs beside everything else, at any hour (its whisper runs are short)
   if (LIVE_TRANSCRIPT) liveLoop().catch((err) => log('live loop stopped', err.message));
   let lastTick = 0;
@@ -1099,10 +1176,18 @@ async function main() {
   for (;;) {
     const open = inHoursWindow(new Date(), WORK_HOURS);
     if (open !== windowOpen) { windowOpen = open; log(open ? 'work window open' : `work window closed until ${String(WORK_HOURS.from).padStart(2, '0')}:00`); }
-    if (open) { try { await liveWork(); } catch (err) { log('live tick error', err.message); } }
+    // „Tunni kaitse”: while a lesson is recorded the heavy jobs wait (the site's AI text requests do not)
+    const guarded = lessonGuard.check();
+    if (open && !guarded) { try { await liveWork(); } catch (err) { log('live tick error', err.message); } }
     try { await answerAiRequests(); } catch (err) { log('ai requests error', err.message); }
     if (open && Date.now() - lastTick >= EVERY_MS) {
-      try { await tick(); } catch (err) { log('tick error', err.message); }
+      if (guarded) {
+        lessonGuard.held('night jobs');
+        // a tab closed mid-lesson must still be handed over (it would hold the guard)
+        try { await handOverAbandoned(); } catch (err) { log('tick error', err.message); }
+      } else {
+        try { await tick(); } catch (err) { log('tick error', err.message); }
+      }
       lastTick = Date.now();
     }
     progress();

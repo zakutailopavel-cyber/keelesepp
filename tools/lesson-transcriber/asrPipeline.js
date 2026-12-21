@@ -8,12 +8,13 @@
 //     Estonian model, and runs of real Estonian words are kept as an extra Estonian line `mixed: true` (estonianRuns);
 //   - a long English sentence in an Estonian lesson gets all its words `unsure` (lib.js markEnglish).
 const fs = require('node:fs');
-const { parseWhisperJson, isEnglishNoise, parseDetectedLanguage, chooseLanguage, markDisagreement, estonianRuns, markEnglish, mixedCandidate } = require('./lib');
+const { parseWhisperJson, isEnglishNoise, parseDetectedLanguage, chooseLanguage, languageNote, russianVerdict, meanWordP, RU_DOUBT, markDisagreement, estonianRuns, markEnglish, mixedCandidate } = require('./lib');
 
 const ALT_ARGS = ['-bs', '8', '-bo', '8'];
 const rawText = (json) => (Array.isArray(json?.transcription) ? json.transcription : []).map((x) => String(x?.text || '').trim()).filter(Boolean).join(' ');
 
-// cfg: { run, whisper, ffmpeg, threads, generalModel, modelFor(lang), isKnownEt(word)|null, secondPass, mixed, stats }
+// cfg: { run, whisper, ffmpeg, threads, generalModel, modelFor(lang), isKnownEt(word)|null, secondPass, mixed, stats,
+//        ruSure? (0.8), ruConf? (off) — the learner's Russian rule, lib.js russianVerdict }
 async function transcribeChunks(wav, chunks, { speaker: trackSpeaker, lessonLang = 'et', offsetMs = 0, onChunk = () => {} }, cfg) {
   const { run, whisper, ffmpeg, threads, generalModel, modelFor } = cfg;
   const stats = cfg.stats || {};
@@ -34,11 +35,31 @@ async function transcribeChunks(wav, chunks, { speaker: trackSpeaker, lessonLang
     await run(ffmpeg, ['-y', '-loglevel', 'error', '-ss', String(chunk.startMs / 1000), '-t', String((chunk.endMs - chunk.startMs) / 1000), '-i', wav, '-c', 'copy', piece]);
     const detect = await run(whisper, ['-m', generalModel, '-l', 'auto', '-dl', '-t', threads, '-f', piece], { maxBuffer: 16 * 1024 * 1024 }).catch((err) => err);
     const detected = parseDetectedLanguage(`${detect?.stderr || ''}${detect?.stdout || ''}`);
-    const lang = chooseLanguage(detected, lessonLang, { ruMin: speaker === 'student' ? 0.8 : 0.5 });
+    // „Kakskeelne tuvastus” (2026-12-21): the learner's chunk is Russian when the detector says so with p ≥ ruSure (0.8,
+    // as since the ASR audit); the teacher's from 0.5. Optional (cfg.ruConf, env NIGHT_RU_CONF, off by default): a
+    // learner chunk is Russian only when large-v3-turbo's Russian reading is also sure (lib.js russianVerdict, the live
+    // rule), else it is read in Estonian (`langUnsure` when half sure). Measured 22.12.2026 on 60 min of learner audio:
+    // on the night's long chunks this rule read 44 Russian chunks as Estonian and only ~10 of them were Estonian, so
+    // the night keeps the detector rule; the live text (short files) uses the full rule.
+    const ruSure = learner ? (cfg.ruSure ?? 0.8) : 0.5;
+    let lang = chooseLanguage(detected, lessonLang, { ruMin: ruSure });
     // -ojf: token probabilities, so words whisper was unsure of are marked in the transcript
-    const json = await decode(piece, lang);
+    let json = await decode(piece, lang);
+    let verdict = lang === 'ru' ? 'ru' : 'et';
+    if (learner && lang === 'ru' && Number.isFinite(cfg.ruConf)) {
+      verdict = russianVerdict(detected?.p, meanWordP(json), { sure: ruSure, conf: cfg.ruConf, doubt: cfg.ruDoubt ?? RU_DOUBT });
+      if (verdict !== 'ru') {
+        stats.ruToEt = (stats.ruToEt || 0) + 1;
+        lang = 'et';
+        json = await decode(piece, 'et');
+      }
+    }
+    const note = languageNote(verdict, detected?.lang === 'ru' ? detected.p : NaN);
+    if (note.langUnsure) stats.langUnsure = (stats.langUnsure || 0) + 1;
+    if (lang === 'ru') stats.ruChunks = (stats.ruChunks || 0) + 1;
+    stats.chunks = (stats.chunks || 0) + 1;
     // the learner's word times (MEASURES_SPEC F1–F5), not the teacher's: the document stays small
-    let got = parseWhisperJson(json, { speaker, offsetMs: offsetMs + chunk.startMs, wordTimes: speaker === 'student' }).filter((line) => !isEnglishNoise(line.text, lang)).map((line) => ({ ...line, lang }));
+    let got = parseWhisperJson(json, { speaker, offsetMs: offsetMs + chunk.startMs, wordTimes: speaker === 'student' }).filter((line) => !isEnglishNoise(line.text, lang)).map((line) => ({ ...line, lang, ...note }));
     if (learner && lang === 'et') {
       got = got.map(markEnglish);
       if (cfg.secondPass && got.length) {

@@ -12,7 +12,8 @@ import { confirmKey, errorKey as errorKeyOf } from '../../features/lesson-record
 const at = (i) => ({ startMs: i * 20000, endMs: i * 20000 + 18000 });
 const lesson = (id, day, lines, analysis) => ({
   id, studentId: 'st-lab', studentName: 'Mari Tamm', status: 'done', startedAt: `${day}T15:00:00Z`, title: 'Tervis 2', teacherName: 'Õpetaja',
-  transcript: lines.map(([speaker, text], i) => ({ speaker, text, ...at(i) })), analysis,
+  // every line knows its language like the Mac's transcript (2026-12-21: Russian lines grey with „RU”, a doubtful one „ET?”)
+  transcript: lines.map(([speaker, text, extra], i) => ({ speaker, text, lang: /[а-яё]/i.test(text) ? 'ru' : 'et', ...at(i), ...extra })), analysis,
 });
 const old1 = lesson('o1', '2026-12-01', [['teacher', 'Kuidas sul läheb? Räägi natuke.'], ['student', 'Hästi.'], ['teacher', 'Mida sa eile tegid?'], ['student', 'Kodus.'], ['teacher', 'Ja täna?']],
   { errors: [], focus: [{ key: 'inf', topic: 'pean + ma-vorm', count: 3, examples: [] }] });
@@ -33,6 +34,9 @@ const now = lesson('r1', '2026-12-07', [
   ['teacher', 'Jah, mõnda saab.'],
   ['student', 'Ma olin haige kaks päev ja siis läksin apteeki ja ostsin rohtu.'],
   ['student', 'Kuidas öelda, kui ma tahan aega broneerida perearsti juurde?'],
+  ['student', 'Подождите, а как сказать «записаться к врачу»?', { langP: 0.99 }],
+  ['teacher', 'Panna aeg kinni. Ma panin aja perearsti juurde kinni.'],
+  ['student', 'Ma panin aeg kinni perearsti juurde.', { langUnsure: true, langP: 0.98 }],
 ], {
   errors,
   focus: [

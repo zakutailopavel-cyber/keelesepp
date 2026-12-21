@@ -3,7 +3,7 @@ import { Check, ChevronDown, ChevronRight, ClipboardPlus, EarOff, X } from 'luci
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import { lessonMomentsService } from '../../services/firebase/lessonMoments.js';
 import { homeworkService } from '../../services/firebase/homework.js';
-import { FILTER_LABEL, STATUS_LABEL, agoLabel, correctedSentence, hintAsError, hintQueue, hintTokens, isLagging, lessonClock, lineTokens, liveStatus } from './liveSpeech.js';
+import { STATUS_LABEL, agoLabel, correctedSentence, filterLabel, hintAsError, hintQueue, hintTokens, isLagging, lessonClock, lineTokens, liveStatus } from './liveSpeech.js';
 import { liveErrorKey, useLiveErrorActions, useLiveLines } from './useLiveSpeech.js';
 import LiveAudioButton from './LiveAudioButton.jsx';
 import './liveSpeech.css';
@@ -156,7 +156,7 @@ export default function LiveSpeechCard({
       {lines.map((line) => <li key={line.key} className={`${line.checking ? 'is-checking' : ''}${line.filter ? ' is-filtered' : ''}`}>
         <time>{lessonClock(line.startMs)}</time>
         <span className="lr-live__text">
-          {line.filter ? <>{line.text} <span className="lr-chip is-small">{FILTER_LABEL[line.filter]}</span></>
+          {line.filter ? <>{line.text} <span className="lr-chip is-small" title={line.lang === 'ru' ? 'Vene keeles — ei kontrolli' : undefined}>{filterLabel(line)}</span></>
             : lineTokens(line).map((token, i) => {
               if (!token.error || token.error.unsure) return <span key={i}>{token.text ?? ''}{token.text ? ' ' : ''}</span>;
               const key = liveErrorKey(line, token.error);

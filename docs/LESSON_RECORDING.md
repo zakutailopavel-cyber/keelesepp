@@ -1054,6 +1054,105 @@ in the card ≈ 0.6 s pause + upload ≈ 0.5 s + Mac poll ≤ 1 s + 2–4 s work
 `~/KeeleSeppTranscriber/app` + `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`). Order does not matter: the
 browser cuts files only after the updated Mac announces `live.on`.
 
+## Kakskeelne tuvastus (et + ru) ja tunni kaitse (2026-12-21/22, PR „asr-ru-et”)
+
+Owner 2026-12-21 („делай все 3”): the learners switch to Russian to ask, think aloud or take a phone call; TalTech's
+Estonian-only model then writes Russian in Latin letters („Dvaza ja dva prouasija argumente”) or invents fluent
+Estonian („Et saab kogu aeg, kui ta on vaja” for „Вот когда берёшь ипотеку…”). 53 % of the bad live hints of 21.12 were
+such noise (`printimiseks/abiline-analuus/raport.md`). Three parts: night, measurement, live + lesson guard.
+
+**Night (`asrPipeline.js`) — what was already there and what changed.** The night pipeline has detected the language
+of every chunk since the ASR audit (large-v3-turbo `-dl`; learner Russian from p ≥ 0.8, teacher from 0.5; Russian
+chunks read by large-v3-turbo `-l ru`, Estonian by TalTech; lines carry `lang`; analysis, GEC and the speech profile
+already use only the lesson language's lines; the transcript already showed „RU”). New: Russian lines keep the
+detector's certainty `langP`; `asrChecks` counts `chunks`, `ruChunks` (and `ruToEt`, `langUnsure` with the optional
+reading check); `analysis.speech` gets the learner's speaking time per language `langMs: { et, ru, other }` (ms, a mixed
+phrase's Estonian part not counted twice; staff-only like the rest of the recording) and `langTimeShare` (% in the
+lesson language). The optional live rule (`NIGHT_RU_CONF`, below) is **off** at night: measured on 60 min of learner
+audio it turned 44 Russian chunks into Estonian and only about 10 of them were Estonian (long chunks: the Russian
+reading's word probabilities are lower than on clean short files). A line marked `langUnsure` (only with that switch)
+is „kontrolli” in the analysis and all its words are doubtful in the speech profile.
+
+**Transcript view (CRM).** The language chip is a small grey pill („ET”, „RU”, dashed „ET?” for `langUnsure`); a line
+in another language than the learned one is grey. The stats line adds „· kõneajast eesti keeles N %” (the learner's
+speaking time, counted in the browser from the transcript, `transcriptLanguage.js`). Lab: `tunni-lab.html` (open
+„Tunni tekst”).
+
+**Live (`liveAsr.js`, `whisperServer.js`, `liveTranscript.js`).** Each short file: large-v3-turbo's language detection
+(warm `whisper-server`, the plain answer + the probability from the server's own log line); if Russian p ≥ 0.95,
+large-v3-turbo also reads the file in Russian, and the line is
+- **Russian** when the reading is sure (mean word probability ≥ 0.85): the Cyrillic text, `lang: 'ru'`, `langP`, filter
+  `foreign` → no GEC, never a hint, never glued; the card shows it grey with „RU” in „Kõik read”;
+- **doubtful** at 0.75–0.85 (or the Russian reading failed): TalTech's Estonian text, `langUnsure`, also `foreign`;
+- otherwise **Estonian** with TalTech's model as before.
+Both models stay loaded (ports 18431 / 18432 on 127.0.0.1, ≈ 2 GB each) from the start of a recorded web lesson until
+10 min after the last one; no server → the old whisper-cli path (no detection). Switches (plist): `LIVE_LID=off`,
+`LIVE_WHISPER_SERVER=off`, `LIVE_RU_SURE` (0.95), `LIVE_RU_CONF` (0.85), `LIVE_SERVER_IDLE_MIN` (10). Old cards keep
+working (they show a Russian line with „teine keel”); the new card works with an old Mac.
+
+**Lesson guard („Tunni kaitse”, `lessonGuard.js`, `lesson-guard.sh`).** While any lesson is being recorded (a
+`recording` document updated in the last 20 min; classroom and English lessons too) the worker's heavy jobs wait: night
+transcription (a running one saves its finished segments — `rawLines`, `doneSegments` — and goes back to `uploaded`,
+`pausedForLessonAt`), the 5-min files (`liveWork`), analysis with the audio check and teacher review, monologues, clips,
+pet stats, writing profiles, audio deletion. Not paused: the site's AI text requests (a teacher waits for them), the
+heartbeat, handing over abandoned recordings. Log: `lesson guard on N lesson(s)`, `lesson guard: waits <job>`,
+`lesson guard off M min <job> ×n`; after 4 h of one guard the jobs run anyway. Outside the worker:
+`~/KeeleSeppTranscriber/lesson-active.json` is rewritten every ~15 s while guarded; `lesson-guard.sh <command>` waits
+while it is fresher than 2 min (max `LESSON_GUARD_MAX_WAIT` 4 h), then runs the command. Off: `LESSON_GUARD=off`.
+The 20–40-s whisper stalls of 21.12 happened while the worker's own window was closed, so their cause was outside the
+worker (not logged); the guard stops the worker's own jobs and gives other scripts a flag to wait on — it cannot stop
+programs that do not check it.
+
+### Measured 22.12.2026 (prod read only, the 3 lessons of 21.12, everything local, audio deleted after)
+
+Kept live files: 1 744, of which 1 336 had speech. Hand-checked: 246 lines (90 Estonian, 101 Russian, 11 mixed, 44 undecidable), read in both models' transcripts (TalTech
+Estonian + large-v3-turbo Russian); thresholds chosen on lessons 1–2, checked on lesson 3.
+
+| | lesson 1 | lesson 2 | lesson 3 | all |
+|---|---|---|---|---|
+| live lines Russian / doubtful / Estonian (new rule) | 8.5 / 3.5 / 88 % | 12.8 / 6.5 / 80.7 % | 5.5 / 2.0 / 92.5 % | 9.2 / 4.1 / 86.7 % |
+| detector alone ≥ 0.8 (the night's rule) on the same live files | 20.7 % ru | 27.0 % ru | 10.7 % ru | |
+| learner speaking time in Estonian (night pipeline, 4 × 5 min per lesson) | 63 % | 71 % | 91 % | |
+
+Language decision on the hand-checked lines (E = Estonian speech, R = Russian; mixed / unclear lines left out):
+
+| | Estonian kept Estonian | Russian kept out of the GEC (ru + doubtful) |
+|---|---|---|
+| lessons 1–2 (thresholds chosen here) | 69 / 72 (2 doubtful, 1 → ru) | 75 / 80 (58 ru, 17 doubtful) |
+| lesson 3 (check) | 18 / 18 | 20 / 21 (15 ru, 5 doubtful) |
+| before, live (TalTech only) | all | 0 |
+| detector alone ≥ 0.8 | 55 / 72 and 18 / 18 | 80 / 80 and 21 / 21 |
+
+The detector alone calls a Russian speaker's Estonian „Russian” far too often on short files („Reklaamid võivad
+rääkida.” ru 0.99, „Paljud inimesed töötavad.” 0.98; nearly every line between 0.5 and 0.95 was Estonian); the
+Russian reading's word probability separates most of them (Russian mostly 0.80–0.98, lower on a phone call or poor
+audio; Estonian 0.47–0.83, one Estonian line 0.90).
+
+**GEC replay** (the 1 336 lines through Abiline v2 exactly as on the Mac — filter, gluing, the local `llammas-gec`,
+hints; the lessons' worksheet texts not loaded, the same for both): lines kept out of the GEC 61 → 190; lines with a
+sure (red) error 212 → 187, errors 521 → 454. Of the 21 red lines that went because the line is now Russian or
+doubtful, the hand check had 8 Russian, 1 mixed, 1 Estonian („Paljud inimesed töötavad.”, ru 0.98 / reading 0.90), 3
+undecidable, 8 unlabelled; 4 more changed because a Russian line before them is no longer glued to them. **Hints: the
+same 7 in both** (Abiline v2's filters had already kept the Russian noise out of the hints); one count went down
+(„olen” 3× → 2×: one occurrence was in a Russian line). So the gain is in the running text („Kõik read”: Russian in
+Cyrillic with „RU” instead of red Latin noise), in correct counts, and in a safety margin for looser hint rules — not
+in more or fewer hints today.
+
+**Lag of the live ASR step** (10 Estonian learner files + 10 Russian clips of macOS „Milena”, 3 rounds, Mac otherwise
+idle; upload, polling and the GEC are the same before and after): Estonian file median 1 033 → 1 025 ms (p90 1 132 →
+1 077, max 1 643 → 1 158); Russian file 1 121 → 1 298 ms (it is read twice, never a hint). Warm start of both servers
+1.0 s (20 s on the first cold start). The detection with probabilities in the answer would cost 0.75 s (the server
+encodes twice for them), hence the log line. Before the change a cold whisper-cli load took 21 s once in the test.
+
+**Night cost:** unchanged (the detection and Russian routing were already there); with `NIGHT_RU_CONF` on: +11 % on
+the 60-min sample (Russian chunks decoded twice).
+
+**Limits.** Labels are one reader's judgement of two transcripts, not listening; short replies („Aitäh”, „Nii”, „Da”)
+are often undecidable and were left out. A Russian line with an unsure reading becomes „doubtful” Estonian (no
+hints, but Latin-letter text in the card). The live detection is skipped when the servers are down. Recall of Russian
+under 0.95 is not measured beyond the samples (some short Russian replies stay „Estonian”; Abiline v2's filters still
+treat most of them as fragments or foreign).
+
 ## Kõnevigade märgistus: human labels of flagged errors (2026-12-21, PR „speech-labels”)
 
 Gold set (Astra review 2026-12-21: precision of flagged errors can only be set by human labels; target 200–500). Without it

@@ -131,7 +131,8 @@ function rawLearnerSentences(transcript = [], lang = 'et', forms = null, isRead 
       if (isRead && isRead(text)) continue;
       // the Estonian part of a mixed phrase (lib.js estonianRuns, 2026-12-18) is a second model's reading: always „kontrolli”
       // a teacher-corrected line (transcriptCorrections, accuracy.js applyCorrections) is ground truth: never „kontrolli”
-      out.push({ startMs: line.startMs, text, unsure: line.corrected === true ? false : (unsure > 0 || line.mixed === true || vocab === 'unsure') });
+      // a chunk the language detector leaned to Russian on but kept in Estonian (`langUnsure`, 2026-12-21): „kontrolli”
+      out.push({ startMs: line.startMs, text, unsure: line.corrected === true ? false : (unsure > 0 || line.mixed === true || line.langUnsure === true || vocab === 'unsure') });
       if (out.length >= MAX_SENTENCES * 2) return out;
     }
   }
@@ -394,7 +395,7 @@ const partsFinished = (parts) => parts.every((p) => p.status === 'done' || p.sta
 // The CRM's ES modules are loaded once (dynamic import); in the installed copy they sit in ./didactics, in the
 // repository in crm-v2/src/features/worksheet-studio/didactics.
 const fs = require('node:fs');
-const { cleanText, isEnglishNoise } = require('./lib');
+const { cleanText, isEnglishNoise, speakingTime } = require('./lib');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const DIDACTICS_DIRS = [process.env.DIDACTICS_DIR, path.join(__dirname, 'didactics'), path.join(__dirname, '../../crm-v2/src/features/worksheet-studio/didactics')].filter(Boolean);
@@ -580,7 +581,11 @@ function learnerSpeech(transcript = [], lang = 'et') {
   // a mixed phrase's Estonian part (2026-12-18) is a second reading of a Russian line's audio: in the Estonian words,
   // not again in all words
   const all = count(said.filter((l) => !l.mixed));
-  return { words: all, langWords: Math.min(all, count(inLang)) };
+  // „Kakskeelne tuvastus” (2026-12-21): the learner's speaking time per language (ms) and the share in the lesson's
+  // language — staff-only (analysis.speech), the transcript view shows it
+  const time = speakingTime(transcript, lang);
+  const timed = Object.values(time.ms).some((v) => v > 0);
+  return { words: all, langWords: Math.min(all, count(inLang)), ...(timed ? { langMs: time.ms, langTimeShare: time.share } : {}) };
 }
 
 function petLessonStats({ parts = [], transcript = [], errors = [], lang = 'et' }) {

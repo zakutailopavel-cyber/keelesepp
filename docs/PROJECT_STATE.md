@@ -1,3 +1,40 @@
+## 2026-12-22 — Kakskeelne tuvastus (et + ru) + tunni kaitse koolimacis (agent/asr-ru-et)
+
+- **Main:** `106902e` (21.12.2026). **Haru:** `agent/asr-ru-et`, PR #1913, ühendamata; Maci uuendus tegemata (juhis PR-is).
+- **Eesmärk:** omanik 21.12 „делай все 3”: vene kõne eraldi eesti kõnest (öö + otse), mõõtmine päris tundidel, Maci
+  rasked tööd ootavad tunni ajal.
+- **Öö (`asrPipeline.js`):** keeletuvastus + vene marsruut olid juba olemas (õppija ru ≥ 0.8). Uus: vene real `langP`,
+  `asrChecks.chunks/ruChunks`, `analysis.speech.langMs {et, ru, other}` + `langTimeShare` (õppija kõneaeg keelte kaupa,
+  ainult töötajad). Live'i lugemiskontroll öösel **väljas** (`NIGHT_RU_CONF`): pikkadel tükkidel tegi 44 vene tükki
+  eestikeelseks, neist ~10 olid eesti keel.
+- **Otse (`liveAsr.js`, `whisperServer.js`):** iga lühifail → large-v3-turbo keeletuvastus; ru ≥ 0.95 ja vene lugemise
+  sõnatõenäosus ≥ 0.85 → kirillitsas rida `lang: 'ru'`, 0.75–0.85 → `langUnsure`; mõlemad `foreign` (GEC-i ega vihjet
+  pole). Mudelid soojad kahes `whisper-server`is (18431/18432, ainult 127.0.0.1), tunni algusest kuni 10 min pärast viimast.
+- **Tunni kaitse (`lessonGuard.js`, `lesson-guard.sh`):** salvestuse ajal ootavad öine transkribeerimine (pooleli olev
+  salvestab tehtu, tagasi `uploaded`), 5-min failid, analüüs, monoloogid, klipid, lemmiku statistika, kirjutamisprofiilid,
+  heli kustutamine; lipufail `~/KeeleSeppTranscriber/lesson-active.json` välistele skriptidele.
+- **CRM:** „Tunni tekst” — keelekiip (ET / RU / ET?), teise keele rida hall, „kõneajast eesti keeles N %”; otse-kaardi
+  „Kõik read” — vene rida „RU”.
+- **Mõõdetud (prod ainult lugemine, 21.12 kolm tundi, 1 744 lühifaili, 246 käsitsi kontrollitud rida):** otse ridadest
+  9.2 % vene, 4.1 % kahtlane, 86.7 % eesti; kontrolltunnis (3) eesti read 18/18 eestiks, vene read 20/21 GEC-ist välja;
+  ainult tuvastaja (≥ 0.8) oleks arendustundides 17/72 eesti rida vene keeleks teinud. Viivitus eesti failil 1 033 → 1 025 ms
+  (mediaan), vene failil 1 121 → 1 298 ms.
+  GEC-kordus: punase veaga ridu 212 → 187, GEC-ist väljas 61 → 190; **vihjed samad 7** (Abiline v2 filtrid püüdsid
+  vene müra juba kinni), üks loendur parandatud („olen” 3× → 2×). Öö kulu sama (tuvastus oli juba olemas).
+- **Failid:** `tools/lesson-transcriber/{whisperServer,liveAsr,lessonGuard}.js`, `lesson-guard.sh`, `bilingual.test.js`,
+  `lib.js`, `asrPipeline.js` (+test), `liveTranscript.js`, `analysis.js`, `speechProfile.js`, `index.js`, `README.md`,
+  `package.json`; `crm-v2/.../lesson-recording/{TranscriptView.jsx, transcriptLanguage.js, transcriptLanguage.test.jsx,
+  lessonRecording.css}`, `live-classroom/{liveSpeech.js, LiveSpeechCard.jsx, liveBilingual.test.jsx}`, `test/tunniLab/main.jsx`;
+  CI `financial-core-emulator.yml`; `docs/LESSON_RECORDING.md` („Kakskeelne tuvastus (et + ru) ja tunni kaitse”).
+- **Reeglid / Firestore:** muudatusi pole; uued väljad ainult adminiga kirjutatud `lessonRecordings` dokis (`langP`,
+  `langUnsure`, `analysis.speech.langMs/langTimeShare`, `asrChecks.*`, `pausedForLessonAt`) ja `live-lines.json`-is.
+- **Kontroll:** `cd tools/lesson-transcriber && npm test` → 245 testi, 244 läbi, 0 viga (1 vahele jäetud nagu enne);
+  `npx vitest run src/features/live-classroom src/features/lesson-recording` → läbi; eslint muudetud failid 0 viga; `npm run build` OK.
+- **Riskid:** märgendid on ühe lugeja otsus kahe mudeli teksti põhjal (mitte kuulamine); kahtlane vene rida jääb
+  ladina tähtedega; serverid ≈ 4 GB mälu tunni ajal; AI tekstipäringud jooksevad edasi ka tunni ajal.
+- **Järgmine ohutu samm:** omanik ühendab PR-i; Maci uuendus PR-i juhise järgi (failid → `~/KeeleSeppTranscriber/app`,
+  `kickstart`), siis esimese tunni logist `live line … lid … ru/et` ja `lesson guard on/off`.
+
 ## 2026-12-21 — „Asenda lihtsamaga”: sünonüümid Eesti Wordnetist (agent/sona-tase-synonyms)
 
 - **Main:** `5ebb7b9` (21.12.2026, pärast #1909–#1911). **Haru:** `agent/sona-tase-synonyms`, PR (vt GitHub), ühendamata, deploy'ta.

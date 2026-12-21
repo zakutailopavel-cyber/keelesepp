@@ -77,6 +77,22 @@ Firestore rules, so no extra fields are written there). The heartbeat says
 `live.on`; the browser cuts files only then. Off: `LIVE_TRANSCRIPT=off`. Details: `docs/LESSON_RECORDING.md` „Otse
 transkriptsioon (live)”.
 
+**Two languages + warm models (2026-12-21, `liveAsr.js`, `whisperServer.js`).** Each live file first goes to
+large-v3-turbo's language detection; when it says Russian with p ≥ 0.95, turbo also reads the file in Russian and the
+line is Russian (Cyrillic, `lang: 'ru'`, never checked, „RU” in the card) only when that reading is sure (mean word
+probability ≥ 0.85; 0.75–0.85 → Estonian but `langUnsure`, not checked) — lib.js `russianVerdict`. Both models stay
+loaded in two `whisper-server` processes (ports `LIVE_ET_PORT` 18431 / `LIVE_LID_PORT` 18432, 127.0.0.1 only, ≈ 2 GB
+each) from the start of a recorded web lesson until `LIVE_SERVER_IDLE_MIN` (10) minutes after the last one; without
+them the old whisper-cli path runs. Switches: `LIVE_LID=off` (no detection), `LIVE_WHISPER_SERVER=off` (whisper-cli per
+file as before), `LIVE_RU_SURE` / `LIVE_RU_CONF` (0.95 / 0.85). The night uses the same rule for the learner's chunks.
+
+**Lesson guard („Tunni kaitse”, `lessonGuard.js`).** While a lesson is being recorded (a `recording` document updated in
+the last 20 min) the worker's heavy jobs wait: the night batch (a running one saves what it did and goes back to
+„uploaded”), the 5-min files, analysis + audio check + teacher review, monologues, clips, pet stats, writing profiles,
+audio deletion. The site's AI text requests still run. Logged as `lesson guard on/off …` and `lesson guard: waits <job>`.
+Jobs outside the worker: `lesson-guard.sh <command>` waits while `~/KeeleSeppTranscriber/lesson-active.json` is fresh
+(rewritten every ~15 s during a lesson, max wait `LESSON_GUARD_MAX_WAIT` = 4 h). Off: `LESSON_GUARD=off`.
+
 ## Teacher's lesson review („Tunni tagasiside õpetajale”, 2026-12-20)
 
 Right after a lesson's analysis (fresh lessons only, `REVIEW_MAX_AGE_DAYS`=3, once per lesson) `teacherReview.js` writes a

@@ -26,6 +26,7 @@ import OwnPracticeBlock from './OwnPracticeBlock.jsx';
 import PlanCheck from './PlanCheck.jsx';
 import './lessonRecording.css';
 import { countableErrors, isUnsureError } from './countableErrors.js';
+import { studentLanguageTime } from './transcriptLanguage.js';
 
 const clock = (ms) => { const s = Math.floor((ms || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const dateLabel = (iso) => (iso ? new Date(iso).toLocaleString('et-EE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
@@ -48,6 +49,15 @@ export function studentLanguageShare(transcript = [], lang = 'et') {
   return { all, inLang, share: all ? Math.round((inLang / all) * 100) : 0, known: said.some((l) => l.lang) };
 }
 
+// the line's language as a small grey chip; a line in another language than the one being learned (Russian) is shown
+// grey (`is-foreign`), a line the Mac kept in Estonian although it sounded Russian gets „ET?” (`langUnsure`)
+export function LangTag({ line, learned = 'et' }) {
+  if (line.langUnsure) return <small className="transcript__lang is-doubt" title="Keel ebakindel: võis olla ka vene keel. Vead sellelt realt on „kontrolli”.">ET?</small>;
+  if (!line.lang || !LANGUAGE[line.lang]) return null;
+  return <small className={`transcript__lang${line.lang !== learned ? ' is-other' : ''}`} title={LANGUAGE[line.lang]}>{line.lang.toUpperCase()}</small>;
+}
+const lineClass = (line, learned) => `is-${line.speaker}${line.lang && line.lang !== learned ? ' is-foreign' : ''}`;
+
 // a word the transcriber was unsure of (`line.unsure` = word indexes) is underlined: a guess, not what was surely said
 export function LineText({ line }) {
   if (!line.unsure?.length) return line.text;
@@ -61,7 +71,7 @@ const LINE_HINT = 'Kirjuta nii, nagu õpilane päriselt ütles — ka vigadega.'
 
 // One line of „Tunni tekst” with ▶ (that line from the recording, −1 s … +1 s) and ✎ (the teacher's correction:
 // ground truth for the transcriber's accuracy, transcriptCorrection.js; owner OK of the mockup 2026-12-20)
-function CorrectableLine({ line, correction, canEdit, onSave, playing, onPlay, canPlay }) {
+function CorrectableLine({ line, correction, canEdit, onSave, playing, onPlay, canPlay, learned = 'et' }) {
   const [draft, setDraft] = useState(null);
   const [busy, setBusy] = useState('');
   const [failure, setFailure] = useState('');
@@ -71,9 +81,9 @@ function CorrectableLine({ line, correction, canEdit, onSave, playing, onPlay, c
     try { await onSave(text); setDraft(null); } catch (err) { setFailure(err?.message || 'Salvestamine ei õnnestunud.'); } finally { setBusy(''); }
   };
   const editing = draft !== null;
-  return <li className={`is-${line.speaker}${fixed ? ' is-corrected' : ''}${editing ? ' is-editing' : ''}`}>
+  return <li className={`${lineClass(line, learned)}${fixed ? ' is-corrected' : ''}${editing ? ' is-editing' : ''}`}>
     <time>{clock(line.startMs)}</time>
-    <b>{SPEAKER[line.speaker] || line.speaker}{line.lang && LANGUAGE[line.lang] ? <small className="transcript__lang"> · {line.lang.toUpperCase()}</small> : null}</b>
+    <b>{SPEAKER[line.speaker] || line.speaker} <LangTag line={line} learned={learned} /></b>
     <p>{fixed ? <>{correction.corrected ? correction.corrected : <em className="transcript__noise">rida oli müra</em>} <span className="transcript__fixed">parandatud</span>
       {correction.corrected !== correction.original ? <small className="transcript__was">oli: <s>{correction.original}</s></small> : null}</> : <LineText line={line} />}</p>
     {canPlay || canEdit ? <span className="transcript__acts">
@@ -132,6 +142,7 @@ export function Transcript({ recording, newestFirst = false, editable = false, i
   const studentWords = wordsIn(recording.transcript.filter((l) => l.speaker === 'student'));
   const learned = recording.language === 'en' ? 'en' : 'et';
   const share = studentLanguageShare(recording.transcript, learned);
+  const time = studentLanguageTime(recording.transcript, learned);
   const fixedCount = showFixes ? recording.transcript.filter((line, i) => lineCorrection(fixes, recording, line, i)).length : 0;
   const saveLine = (line, index) => async (text) => {
     const source = sourceRecording(recording, line, index);
@@ -157,14 +168,14 @@ export function Transcript({ recording, newestFirst = false, editable = false, i
         {langs.length > 1 ? <div className="transcript__who" role="group" aria-label="Keel">
           {[['all', 'Kõik keeled'], ...langs.map((key) => [key, LANGUAGE[key]])].map(([k, l]) => <button type="button" key={k} aria-pressed={lang === k} onClick={() => setLang(k)}>{l}</button>)}
         </div> : null}
-        <span className="transcript__stat">Õpilane ütles {studentWords} sõna{share.known ? `, neist ${IN_LANGUAGE[learned]} ${share.inLang} (${share.share}%)` : ''}</span>
+        <span className="transcript__stat">Õpilane ütles {studentWords} sõna{share.known ? `, neist ${IN_LANGUAGE[learned]} ${share.inLang} (${share.share}%)` : ''}{time.known && time.all ? ` · kõneajast ${IN_LANGUAGE[learned]} ${time.share}%` : ''}</span>
       </div>
       {lines.length ? <ol className={`transcript__lines${editable && (canEdit || canPlay) ? ' is-editable' : ''}`}>{lines.map(({ line: l, index }) => {
-        if (!editable) return <li key={`${l.startMs}-${index}`} className={`is-${l.speaker}`}><time>{clock(l.startMs)}</time><b>{SPEAKER[l.speaker] || l.speaker}{l.lang && LANGUAGE[l.lang] ? <small className="transcript__lang"> · {l.lang.toUpperCase()}</small> : null}</b><p><LineText line={l} /></p></li>;
+        if (!editable) return <li key={`${l.startMs}-${index}`} className={lineClass(l, learned)}><time>{clock(l.startMs)}</time><b>{SPEAKER[l.speaker] || l.speaker} <LangTag line={l} learned={learned} /></b><p><LineText line={l} /></p></li>;
         const at = lineSource(recording, l, index);
         const key = `line-${at.id}-${at.idx}`;
         return <CorrectableLine key={key} line={l} correction={showFixes ? lineCorrection(fixes, recording, l, index) : null} canEdit={canEdit} onSave={saveLine(l, index)}
-          canPlay={canPlay && canPlayAt(l.startMs, segments)} playing={player.playingId === key} onPlay={() => playLine(key, index)} />;
+          canPlay={canPlay && canPlayAt(l.startMs, segments)} playing={player.playingId === key} onPlay={() => playLine(key, index)} learned={learned} />;
       })}</ol> : <EmptyState title="Midagi ei leitud" />}
       {editable && canPlay ? <audio ref={audioRef} preload="none" hidden aria-hidden="true" /> : null}
       {editable && player.failure ? <p className="form-error" role="alert">{player.failure}</p> : null}

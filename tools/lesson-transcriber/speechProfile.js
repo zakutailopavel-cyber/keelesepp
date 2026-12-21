@@ -31,7 +31,8 @@ function profileLines(transcript = [], lang = 'et') {
     // words the recogniser was not sure of (token probability or the second pass disagreed, 2026-12-18): an error found
     // on them is not counted in the profile (profile.py `asrDoubt`); a mixed phrase's Estonian part is all doubtful
     const said = String(l.text).split(' ');
-    const doubt = l.mixed === true ? said : (Array.isArray(l.unsure) ? l.unsure : []).map((i) => said[i]).filter(Boolean);
+    // a line the language detector leaned to Russian on (`langUnsure`, 2026-12-21) is all doubtful too
+    const doubt = l.mixed === true || l.langUnsure === true ? said : (Array.isArray(l.unsure) ? l.unsure : []).map((i) => said[i]).filter(Boolean);
     out.push({ text: String(l.text).trim(), startMs: Number.isFinite(l.startMs) ? l.startMs : null, ...(prev ? { prev } : {}), turn, ...(doubt.length ? { doubt } : {}),
       // fluency (profile.py → fluency.py): the word times of the line, flat [start, end, …] in ms from its startMs
       ...(Array.isArray(l.wordMs) && l.wordMs.length ? { wordMs: l.wordMs } : {}) });
