@@ -9,6 +9,8 @@ The older PDF lists (A1–B1, 2018) can still be parsed with `parse`.
     .venv/bin/python tools/lexicon/build_level_forms.py build     # → levelForms.<level>.json
     .venv/bin/python tools/lexicon/build_level_forms.py grammar   # → grammarProfile.json (EKI grammar profile A1–C1)
     .venv/bin/python tools/lexicon/build_level_forms.py usecases  # → useCases.json (EKI use situations by level)
+    .venv/bin/python tools/lexicon/build_level_forms.py base      # → levelBase.<level>.json (base form of every form)
+    .venv/bin/python tools/lexicon/build_level_forms.py phrasal   # → phrasalVerbs.json (ühend- ja väljendverbid)
 
 `parse` reads the PDFs (pypdf) into tools/lexicon/eki-levels-2018.json (lemma + part of speech per level).
 `build` generates every form with Vabamorf (EstNLTK 1.7.5) and writes, per level, only the forms that first appear on
@@ -188,6 +190,79 @@ def build():
         old.unlink()
 
 
+def base():
+    """The base form (lemma) of every form in levelForms.<level>.json, for the constructor's „Täpsemalt: sõnade tase”
+    panel: levelBase.<level>.json = { lemmas: "lemma\\n…", index: "i,i,…" } where index[k] (base 36) is the lemma of the
+    k-th form of levelForms.<level>.json (same order). A form made by two lemmas of the level keeps the first one."""
+    by_level = {level: [] for level in LEVELS}
+    for lemma, pos, level in json.loads(ETLEX.read_text())['lemmas']:
+        by_level[level].append((lemma, pos))
+    for level in LEVELS:
+        forms = json.loads((OUT_DIR / f'levelForms.{level}.json').read_text())['forms'].split('\n')
+        owner = {}
+        lemmas = []
+        for lemma, pos in by_level[level]:
+            idx = None
+            for f in sorted(forms_of(lemma, pos)):
+                if f in owner:
+                    continue
+                if idx is None:
+                    idx = len(lemmas)
+                    lemmas.append(lemma)
+                owner[f] = idx
+        def to36(n):
+            digits = '0123456789abcdefghijklmnopqrstuvwxyz'
+            out = ''
+            while True:
+                n, r = divmod(n, 36)
+                out = digits[r] + out
+                if not n:
+                    return out
+        missing = [f for f in forms if f not in owner]
+        index = ','.join('' if f not in owner else to36(owner[f]) for f in forms)
+        (OUT_DIR / f'levelBase.{level}.json').write_text(json.dumps({'source': 'EKI etLex level vocabularies (CC BY), base forms by Vabamorf', 'level': level, 'lemmas': '\n'.join(lemmas), 'index': index}, ensure_ascii=False) + '\n')
+        print(level, len(forms), 'forms', len(lemmas), 'lemmas', len(missing), 'without base')
+
+
+PHRASAL_CURATED = ROOT / 'tools/lexicon/phrasal-curated.json'
+PHRASAL_OUT = OUT_DIR / 'phrasalVerbs.json'
+
+
+def phrasal():
+    """Multi-word verbs (ühendverbid „aru saama”, väljendverbid „proovile panema”) as units with their own level.
+    Source 1: every multi-word lemma of etLex (CC BY, level from EKI). Source 2: tools/lexicon/phrasal-curated.json — common
+    units etLex lacks (level set by us, marked `curated`) and short meanings (et + ru) for the frequent ones. Every form of
+    each unit's verb is generated with Vabamorf, so „saan … hakkama”, „sain hakkama”, „hakkama saanud” are recognised."""
+    curated = json.loads(PHRASAL_CURATED.read_text())
+    units = {}
+    for lemma, pos, level in json.loads(ETLEX.read_text())['lemmas']:
+        if ' ' in lemma:
+            units.setdefault(lemma, {'level': level, 'pos': pos, 'src': 'etlex'})
+    for row in curated['units']:
+        lemma = row['lemma']
+        if lemma in units:
+            units[lemma].update({k: v for k, v in row.items() if k in ('et', 'ru', 'simpler')})
+        else:
+            if row.get('level') not in LEVELS:
+                raise SystemExit(f'{lemma}: not in etLex, needs a level')
+            units[lemma] = {'level': row['level'], 'pos': 'V', 'src': 'curated', **{k: v for k, v in row.items() if k in ('et', 'ru', 'simpler')}}
+    verbs = {}
+    for lemma, u in units.items():
+        if u['pos'] != 'V':
+            continue
+        verb = lemma.split()[-1]
+        if verb not in verbs:
+            verbs[verb] = ' '.join(sorted(forms_of(verb, 'V')))
+    rows = []
+    for lemma in sorted(units):
+        u = units[lemma]
+        rows.append([lemma, u['level'], u['pos'], u['src'], u.get('et', ''), u.get('ru', ''), u.get('simpler', '')])
+    PHRASAL_OUT.write_text(json.dumps({
+        'source': 'EKI etLex multi-word lemmas (CC BY, https://sonaveeb.ee/teacher-tools) + KeeleSepp curated list (tools/lexicon/phrasal-curated.json); verb forms by Vabamorf',
+        'columns': ['lemma', 'level', 'pos', 'src', 'et', 'ru', 'simpler'], 'units': rows, 'verbs': verbs}, ensure_ascii=False) + '\n')
+    print(len(rows), 'units', sum(1 for r in rows if r[3] == 'etlex'), 'from etLex', len(verbs), 'verbs')
+
+
 if __name__ == '__main__':
     if len(sys.argv) > 2 and sys.argv[1] == 'parse':
         parse(sys.argv[2])
@@ -199,5 +274,9 @@ if __name__ == '__main__':
         fetch()
     elif len(sys.argv) > 1 and sys.argv[1] == 'build':
         build()
+    elif len(sys.argv) > 1 and sys.argv[1] == 'base':
+        base()
+    elif len(sys.argv) > 1 and sys.argv[1] == 'phrasal':
+        phrasal()
     else:
         print(__doc__)

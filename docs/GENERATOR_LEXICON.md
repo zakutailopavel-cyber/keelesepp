@@ -133,3 +133,27 @@ binaries or lexicon files.
   30 participle adjectives, 3 not inflected, 8 not analysed as a base form.
 - Generator lexicon (`lexicon/forms.json`, 314 words, 7088 forms): 7061 identical; 14 differ only where `source.json`
   pins `variants` (minema, pidama, jooksma, tee); 13 unknown (Daria, written regularly). Report only, no edits.
+
+## Level checker data: base forms and multi-word verbs (2026-12-21)
+
+For the constructor's „Sõnade tase” (`worksheet-studio/didactics/wordLevels.js`, `docs/WORKSHEET_STUDIO_V1.md`):
+
+| File | Built by | What |
+|---|---|---|
+| `didactics/levelBase.<L>.json` | `build_level_forms.py base` | `{ lemmas, index }`: `index[k]` (base 36) is the etLex lemma of the k-th form of `levelForms.<L>.json`. A form made by two lemmas of the level keeps the first. All 320k forms have a base. |
+| `didactics/phrasalVerbs.json` | `build_level_forms.py phrasal` | 300 multi-word units `[lemma, level, pos, src, et, ru, simpler]` + `verbs`: every Vabamorf form of their 109 verbs („saan”, „sain”, „saanud”, „pannakse” …). |
+| `tools/lexicon/phrasal-curated.json` | edited by hand | Meanings (et + ru) and a simpler wording for the frequent units, and 20 units etLex lacks. |
+
+**Sources.** 280 units are the multi-word lemmas of EKI etLex (CC BY, https://sonaveeb.ee/teacher-tools; 277 verbs + 3
+nouns: A1 2, A2 22, B1 205, B2 51), with etLex's level — e.g. „aru saama” A1, „ära minema” A2, „välja nägema” A2,
+„hakkama saama” B1, „läbi saama” B1, „kokku saama” B1. The 20 **curated** units (`src: "curated"`) are common ones etLex
+does not list — „proovile panema” B1, „selgeks saama” B1, „pähe tulema” B1, „ette tulema” B1, „vahele jätma” B1,
+„huvi tundma” B1, „läbi viima” B2, „pihta saama” B2, „kõrva taha panema” C1 … Their level is KeeleSepp's own judgement
+(Claude, 2026-12-21: the level of the harder part, one step up when the meaning is idiomatic), not EKI's. All meanings
+and simpler wordings are curated as well. etLex has no meanings and no synonyms; Ekilex (synonyms) needs the API key,
+which stays server-side, so nothing from Ekilex is cached yet.
+
+```
+.venv/bin/python tools/lexicon/build_level_forms.py base      # after build (same forms order)
+.venv/bin/python tools/lexicon/build_level_forms.py phrasal   # after editing phrasal-curated.json
+```

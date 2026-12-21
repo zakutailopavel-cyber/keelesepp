@@ -100,6 +100,19 @@ describe('vocabulary level (EKI lists)', () => {
     expect(didacticCheck(doc).issues.find((i) => i.code === 'did-vocabulary')).toBeUndefined();
   });
 
+  it('counts a separated multi-word verb as one word and lets the lesson words pass', () => {
+    const forms = { A1: new Set(['ma', 'saan', 'sellega', 'hästi', 'koolis', 'ta', 'käib', 'meie', 'klassis']), A2: new Set(['hakkama']), B1: new Set() };
+    const phrasal = { columns: ['lemma', 'level', 'pos', 'src', 'et', 'ru', 'simpler'], units: [['hakkama saama', 'A2', 'V', 'etlex', 'toime tulema', '', '']], verbs: { saama: 'saan saad saab saama' } };
+    const sentence = 'Ma saan sellega hästi hakkama, koolis käib tarbimine meie klassis.';
+    const doc = { meta: { level: 'A2' }, blocks: [task('gaps', { sentences: Array.from({ length: 3 }, () => sentence.replace('koolis', '[koolis]')).join('\n') })] };
+    // 3 × 8 items („ma” is too short, saan … hakkama = one), 3 × tarbimine above → 13 % → a tip naming only „tarbimine”
+    const issue = didacticCheck(doc, { forms, phrasal }).issues.find((i) => i.code === 'did-vocabulary');
+    expect(issue.text).toMatch(/13% sõnadest.*nt tarbimine\./);
+    const withWords = { ...doc, blocks: [task('vocab', { words: 'tarbimine — потребление' }), ...doc.blocks] };
+    expect(didacticCheck(withWords, { forms, phrasal }).issues.find((i) => i.code === 'did-vocabulary')).toBeUndefined();
+    expect(didacticCheck({ ...doc, meta: { ...doc.meta, allowedWords: ['tarbimine'] } }, { forms, phrasal }).issues.find((i) => i.code === 'did-vocabulary')).toBeUndefined();
+  });
+
   it('a B2-course check lesson may read the Harno B2 article (≤ 650 sheet words); a teaching sheet keeps 250–500', () => {
     const passage = Array.from({ length: 560 }, (_, n) => (n % 12 === 11 ? 'sõna.' : 'sõna')).join(' ');
     const read = task('reading', { passage, questions: 'Miks autor nii arvab?' });

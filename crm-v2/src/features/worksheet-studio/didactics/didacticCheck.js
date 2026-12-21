@@ -7,7 +7,8 @@ import { groupItems } from '../engine/schema.js';
 import { BLOCKS } from '../engine/registry.js';
 import { isExamSheet } from '../engine/examMode.js';
 import { HARNO, LEVELS, LEVEL_ORDER, PHASE_TASKS, harnoFor, levelKey } from './levels.js';
-import { VOCABULARY_FOR, wordLevel } from './levelVocabulary.js';
+import { VOCABULARY_FOR } from './levelVocabulary.js';
+import { analyzeText } from './wordLevels.js';
 import { dialogueGaps, isExitCheck, isListeningRow, isStationSheet, isTaskDesign } from './stations.js';
 
 const lines = (value) => String(value || '').split('\n').map((x) => x.trim()).filter(Boolean);
@@ -105,6 +106,15 @@ function solvabilityChecks(tasks, { key, norm: level, name, add, english = false
   });
 }
 
+// words that never count as above the level on this sheet: the „Tunni sõnad” boxes (vocab blocks, „sõna — tõlge”)
+// and the words the teacher left allowed („Jäta lubatuks”, meta.allowedWords)
+export function sheetFreeWords(doc) {
+  const fromBoxes = (doc?.blocks || []).filter((b) => b.type === 'vocab')
+    .flatMap((b) => [...String(b.data?.words || '').split(/[,\n]/), ...(Array.isArray(b.data?.review) ? b.data.review : [])])
+    .map((x) => String(x).split(/\s+[—–-]\s+/)[0].trim()).filter(Boolean);
+  return [...fromBoxes, ...(Array.isArray(doc?.meta?.allowedWords) ? doc.meta.allowedWords : [])];
+}
+
 // the learner-facing sentences of a task (solved) and how many answers it asks
 export function measureBlock(block) {
   const d = block?.data || {};
@@ -165,8 +175,9 @@ export const v5B2Level = (doc) => {
   return LEVEL_ORDER.indexOf(levelKey(level)) < LEVEL_ORDER.indexOf('B2-') ? 'B2-' : level;
 };
 
-// `forms`: the EKI level vocabularies (levelVocabulary.js loadLevelForms); without them the vocabulary is not checked
-export function didacticCheck(doc, { level = v5B2Level(doc), phase = sheetPhase(doc), forms = null } = {}) {
+// `forms`: the EKI level vocabularies (levelVocabulary.js loadLevelForms); without them the vocabulary is not checked;
+// `phrasal`: the multi-word verbs (loadPhrasal), optional
+export function didacticCheck(doc, { level = v5B2Level(doc), phase = sheetPhase(doc), forms = null, phrasal = null } = {}) {
   const key = levelKey(level);
   const norm = LEVELS[key];
   const tasks = (doc?.blocks || []).filter((b) => BLOCKS[b.type]?.task);
@@ -295,18 +306,19 @@ export function didacticCheck(doc, { level = v5B2Level(doc), phase = sheetPhase(
   }
 
   // vocabulary above the level (EKI etLex A1–C1 lists, every form): names (a capital inside a sentence) and numbers
-  // are skipped; on C1 only words outside all lists are counted
+  // are skipped; on C1 only words outside all lists are counted. A multi-word verb („hakkama saama”, „proovile panema”,
+  // also separated: „saan … hakkama”) is one word with its own level (wordLevels.js); the lesson's „Tunni sõnad” and the
+  // words the teacher left allowed (meta.allowedWords) do not count.
   // the EKI word lists are Estonian: an English (or other) course sheet is not checked against them
   const allowed = (doc?.meta?.language || 'et') === 'et' ? VOCABULARY_FOR[key] : null;
   if (forms && allowed && allowed.every((level) => forms[level])) {
     const texts = [...all, ...tasks.filter((b) => b.type === 'reading').flatMap((b) => [b.data?.passageTitle || ''])];
-    const tokens = texts.flatMap((sentence) => String(sentence).split(/\s+/).map((raw, i) => ({ raw, i })))
-      .map(({ raw, i }) => ({ w: raw.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''), i, raw }))
-      .filter(({ w, i }) => w.length > 2 && !/\d/.test(w) && !(i > 0 && /^\p{Lu}/u.test(w)) && !w.includes('-'));
-    if (tokens.length >= 15) {
-      const above = tokens.filter(({ w }) => { const lv = wordLevel(w, forms); return !lv || !allowed.includes(lv); });
-      const share = above.length / tokens.length;
-      const examples = [...new Set(above.map(({ w }) => w.toLocaleLowerCase('et')))].slice(0, 6);
+    const free = sheetFreeWords(doc);
+    const items = texts.flatMap((sentence) => analyzeText(sentence, { forms, phrasal }, { level: key, free }).items);
+    if (items.length >= 15) {
+      const above = items.filter((x) => !x.free && (!x.level || !allowed.includes(x.level)));
+      const share = above.length / items.length;
+      const examples = [...new Set(above.map((x) => x.base.toLocaleLowerCase('et')))].slice(0, 6);
       add('vocabulary', 'Sõnavara vastab tasemele', share <= 0.1,
         { detail: `${Math.round(share * 100)}% sõnadest pole tasemel ${norm.label} õpitavas sõnavaras (EKI etLex), nt ${examples.join(', ')}. Selgita need sõnad või asenda lihtsamatega.`, severity: share > 0.2 ? 'warning' : 'tip' });
     }

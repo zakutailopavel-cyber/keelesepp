@@ -1,3 +1,28 @@
+## 2026-12-21 — „Sõnade tase” 1/3: mootor — sõna ja ühendverbi tase, algvorm, asukoht, LIX (agent/sona-tase-engine)
+
+- **Main:** `69323d8` (21.12.2026). **Haru:** `agent/sona-tase-engine`, PR (vt GitHub), ühendamata, deploy'ta.
+  Virn: 2/3 `agent/sona-tase-editor` ja 3/3 `agent/sona-tase-warning` põhinevad sellel.
+- **Eesmärk:** omaniku soov 21.12 (makett `printimiseks/sona-tase-makett/`): konstruktoris sõnade taseme kontroll; A2→B1
+  kursuses ei tohi olla C1 sõnu; ühendverbid (`hakkama saama`, `proovile panema`, ka lahus ja käändes) on üks üksus oma
+  taseme ja tähendusega. **Ainult märk, mitte kunagi blokk** — ei takista Salvesta/Avalda.
+- **Tehtud:** `didactics/wordLevels.js` (`analyzeText`, `levelPolicy`, `findUnits`, `sentenceStats`/LIX, `markRanges`,
+  `freeWordsMatcher`); andmed `levelBase.<L>.json` (iga vormi algvorm) ja `phrasalVerbs.json` (300 üksust: 280 etLex-ist
+  CC BY + 20 kureeritud, tähendused et/ru); `tools/lexicon/build_level_forms.py base|phrasal`,
+  `tools/lexicon/phrasal-curated.json`; `levelVocabulary.js loadLevelLexicon/loadPhrasal`; `didacticCheck.js`
+  sõnavara-kontroll loeb ühendverbi üheks sõnaks, „Tunni sõnad” ja `meta.allowedWords` ei loe (`sheetFreeWords`).
+- **Reeglid (vaikimisi, omanik võib muuta):** üle kursuse lae (B1 lehel B2, C1) = hoiatus; A1/A2 lehel üks tase üles =
+  nõuanne; C1 lehel lage pole; EKI loendis puuduv = „loendis pole”.
+- **Avalik leping:** uus doc-väli `meta.allowedWords` (string[] algvorme; kasutusele 2/3–3/3).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` → 116 faili / 966 testi läbi (uued `wordLevels.test.js` 8,
+  `didacticCheck.test.js` +1); eslint muudetud failid 0 viga (3 vana hoiatust `WorksheetStudioPage.jsx`); `npm run build` OK.
+- **Täpsus:** Martini näidis (B1 leht): hajameelne C1, kohusetundlik/uudishimulik/toimima B2, perfektsionist „loendis pole”,
+  „proovile panna” üks üksus — sama mis makett. Teadaolevad möödalaskmised: komaga lahutatud ühendverb, `end kokku võtma`,
+  homonüümi algvorm (`matkata` → `matk`), postpositsioon „läbi” + „saama” samas osalauses.
+- **Riskid:** konstruktor laeb nüüd `phrasalVerbs.json` (≈ 15 kB gz); kõik tasemed (≈ 750 kB gz) alles 2/3-s paneeli avamisel.
+- **Docs:** `docs/WORKSHEET_STUDIO_V1.md` „Sõnade tase”, `docs/GENERATOR_LEXICON.md` „Level checker data”.
+- **Lõpetamata:** 2/3 parema klõpsu menüü + „Täpsemalt” paneel, 3/3 lehe hoiatus + allajoonimine.
+- **Järgmine ohutu samm:** vaata üle ja ühenda 1/3, siis 2/3.
+
 ## 2026-12-21 — „Kõnevigade märgistus” (/margistus): inimese märgised ASR/GEC kuldvalimiks (agent/speech-labels, PR #1880)
 
 - **Main:** `899101e` (21.12.2026). **Haru:** `agent/speech-labels` **#1877 haru `agent/rules-compact` peal** (reeglite ruum);

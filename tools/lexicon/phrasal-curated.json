@@ -1,0 +1,379 @@
+{
+  "about": "KeeleSepp curated list of multi-word verbs (ühendverbid, väljendverbid). Rows whose lemma is in EKI etLex keep etLex's level (only the meaning is added here); rows etLex lacks get a level set by KeeleSepp (Claude, 2026-12-21: the level of the harder part, one step higher when the meaning is idiomatic) and are marked src=curated in phrasalVerbs.json. et = a short explanation in simple Estonian, ru = Russian, simpler = a simpler way to say it (empty = none). Edit this file, then run build_level_forms.py phrasal.",
+  "units": [
+    {
+      "lemma": "aru saama",
+      "et": "mõistma",
+      "ru": "понимать",
+      "simpler": ""
+    },
+    {
+      "lemma": "hakkama saama",
+      "et": "toime tulema, suutma midagi teha",
+      "ru": "справляться",
+      "simpler": "suudan seda teha"
+    },
+    {
+      "lemma": "läbi saama",
+      "et": "omavahel hästi suhtlema",
+      "ru": "ладить",
+      "simpler": "olema sõbrad"
+    },
+    {
+      "lemma": "kokku saama",
+      "et": "kohtuma",
+      "ru": "встречаться",
+      "simpler": "kohtuma"
+    },
+    {
+      "lemma": "välja nägema",
+      "et": "paistma mingisugusena",
+      "ru": "выглядеть",
+      "simpler": ""
+    },
+    {
+      "lemma": "ära minema",
+      "et": "lahkuma",
+      "ru": "уходить",
+      "simpler": "lahkuma"
+    },
+    {
+      "lemma": "proovile panema",
+      "level": "B1",
+      "et": "katsetama, kui palju keegi suudab",
+      "ru": "испытывать (себя, кого-то)",
+      "simpler": "proovima"
+    },
+    {
+      "lemma": "teada saama",
+      "et": "kuulda, õppida midagi uut",
+      "ru": "узнавать",
+      "simpler": ""
+    },
+    {
+      "lemma": "kätte saama",
+      "et": "saama, kätte jõudma",
+      "ru": "получать",
+      "simpler": "saama"
+    },
+    {
+      "lemma": "meelde jääma",
+      "et": "mitte ununema",
+      "ru": "запоминаться",
+      "simpler": "mäletama"
+    },
+    {
+      "lemma": "meelde tuletama",
+      "et": "aitama mäletada",
+      "ru": "напоминать",
+      "simpler": "ütlema uuesti"
+    },
+    {
+      "lemma": "tähele panema",
+      "et": "märkama",
+      "ru": "замечать",
+      "simpler": "nägema"
+    },
+    {
+      "lemma": "silma paistma",
+      "et": "olema hästi näha, teistest erinev",
+      "ru": "выделяться",
+      "simpler": ""
+    },
+    {
+      "lemma": "silmas pidama",
+      "et": "mõtlema, arvestama",
+      "ru": "иметь в виду",
+      "simpler": "mõtlema"
+    },
+    {
+      "lemma": "arvesse võtma",
+      "et": "arvestama",
+      "ru": "учитывать",
+      "simpler": "mõtlema ka sellele"
+    },
+    {
+      "lemma": "aset leidma",
+      "et": "toimuma",
+      "ru": "происходить",
+      "simpler": "toimuma"
+    },
+    {
+      "lemma": "kokku leppima",
+      "et": "otsustama koos",
+      "ru": "договариваться",
+      "simpler": ""
+    },
+    {
+      "lemma": "ette kujutama",
+      "et": "mõtlema pildina",
+      "ru": "представлять себе",
+      "simpler": ""
+    },
+    {
+      "lemma": "ette valmistama",
+      "et": "valmis tegema",
+      "ru": "готовить, подготавливать",
+      "simpler": "valmistama"
+    },
+    {
+      "lemma": "ära tundma",
+      "et": "teadma, kes või mis see on",
+      "ru": "узнавать (кого-то)",
+      "simpler": ""
+    },
+    {
+      "lemma": "üles kasvama",
+      "et": "suureks saama",
+      "ru": "вырасти",
+      "simpler": "suureks kasvama"
+    },
+    {
+      "lemma": "üles tõusma",
+      "et": "voodist välja tulema",
+      "ru": "вставать",
+      "simpler": "tõusma"
+    },
+    {
+      "lemma": "üles ärkama",
+      "et": "ärkama",
+      "ru": "просыпаться",
+      "simpler": "ärkama"
+    },
+    {
+      "lemma": "maha jääma",
+      "et": "hiljaks jääma, teistest taha jääma",
+      "ru": "отставать, опаздывать",
+      "simpler": ""
+    },
+    {
+      "lemma": "läbi kukkuma",
+      "et": "eksamit mitte sooritama",
+      "ru": "провалиться",
+      "simpler": ""
+    },
+    {
+      "lemma": "läbi elama",
+      "et": "kogema midagi rasket",
+      "ru": "пережить",
+      "simpler": ""
+    },
+    {
+      "lemma": "välja mõtlema",
+      "et": "uut ideed looma",
+      "ru": "придумывать",
+      "simpler": ""
+    },
+    {
+      "lemma": "nõu andma",
+      "et": "soovitama",
+      "ru": "советовать",
+      "simpler": "soovitama"
+    },
+    {
+      "lemma": "otsa saama",
+      "et": "lõppema",
+      "ru": "заканчиваться",
+      "simpler": "lõppema"
+    },
+    {
+      "lemma": "andeks andma",
+      "et": "mitte enam vihane olema",
+      "ru": "прощать",
+      "simpler": ""
+    },
+    {
+      "lemma": "andeks paluma",
+      "et": "vabandama",
+      "ru": "просить прощения",
+      "simpler": "vabandama"
+    },
+    {
+      "lemma": "alla kirjutama",
+      "et": "oma nime paberile kirjutama",
+      "ru": "подписывать",
+      "simpler": ""
+    },
+    {
+      "lemma": "toime tulema",
+      "et": "hakkama saama",
+      "ru": "справляться",
+      "simpler": "suutma"
+    },
+    {
+      "lemma": "rahul olema",
+      "et": "olema õnnelik millegagi",
+      "ru": "быть довольным",
+      "simpler": ""
+    },
+    {
+      "lemma": "nõus olema",
+      "et": "arvama samamoodi",
+      "ru": "соглашаться",
+      "simpler": ""
+    },
+    {
+      "lemma": "pärit olema",
+      "et": "tulema mingist kohast",
+      "ru": "быть родом из",
+      "simpler": ""
+    },
+    {
+      "lemma": "puudu olema",
+      "et": "mitte kohal olema",
+      "ru": "отсутствовать, не хватать",
+      "simpler": ""
+    },
+    {
+      "lemma": "haigeks jääma",
+      "et": "haigeks saama",
+      "ru": "заболеть",
+      "simpler": ""
+    },
+    {
+      "lemma": "hiljaks jääma",
+      "et": "liiga hilja tulema",
+      "ru": "опаздывать",
+      "simpler": ""
+    },
+    {
+      "lemma": "katki minema",
+      "et": "lagunema",
+      "ru": "ломаться",
+      "simpler": ""
+    },
+    {
+      "lemma": "selgeks saama",
+      "level": "B1",
+      "et": "õppima ära, aru saama",
+      "ru": "усвоить, разобраться",
+      "simpler": "õppima"
+    },
+    {
+      "lemma": "selgeks tegema",
+      "level": "B1",
+      "et": "õppima ära; seletama",
+      "ru": "выучить; разъяснить",
+      "simpler": "õppima"
+    },
+    {
+      "lemma": "pähe tulema",
+      "level": "B1",
+      "et": "korraga meelde tulema (mõte)",
+      "ru": "прийти в голову",
+      "simpler": "mõtlema"
+    },
+    {
+      "lemma": "läbi viima",
+      "level": "B2",
+      "et": "korraldama, tegema",
+      "ru": "проводить (опрос, мероприятие)",
+      "simpler": "tegema"
+    },
+    {
+      "lemma": "ette tulema",
+      "level": "B1",
+      "et": "juhtuma",
+      "ru": "случаться",
+      "simpler": "juhtuma"
+    },
+    {
+      "lemma": "vahele jätma",
+      "level": "B1",
+      "et": "mitte tegema, mitte tulema",
+      "ru": "пропускать",
+      "simpler": ""
+    },
+    {
+      "lemma": "huvi tundma",
+      "level": "B1",
+      "et": "tahtma teada",
+      "ru": "интересоваться",
+      "simpler": "huvitab mind"
+    },
+    {
+      "lemma": "muret tegema",
+      "level": "B1",
+      "et": "muretsema",
+      "ru": "беспокоить, тревожить",
+      "simpler": "muretsema"
+    },
+    {
+      "lemma": "aega veetma",
+      "level": "B1",
+      "et": "olema kuskil, midagi tegema",
+      "ru": "проводить время",
+      "simpler": "olema"
+    },
+    {
+      "lemma": "valmis olema",
+      "level": "A2",
+      "et": "olema valmis tegema",
+      "ru": "быть готовым",
+      "simpler": ""
+    },
+    {
+      "lemma": "kõrva taha panema",
+      "level": "C1",
+      "et": "meelde jätma",
+      "ru": "зарубить себе на носу",
+      "simpler": "meelde jätma"
+    },
+    {
+      "lemma": "pihta saama",
+      "level": "B2",
+      "et": "aru saama (kõnekeel)",
+      "ru": "сообразить, понять",
+      "simpler": "aru saama"
+    },
+    {
+      "lemma": "ära väsima",
+      "level": "A2",
+      "et": "väga väsinuks jääma",
+      "ru": "устать",
+      "simpler": "väsima"
+    },
+    {
+      "lemma": "ära unustama",
+      "level": "A2",
+      "et": "unustama",
+      "ru": "забыть",
+      "simpler": "unustama"
+    },
+    {
+      "lemma": "tööle hakkama",
+      "level": "A2",
+      "et": "alustama tööd; hakkama töötama",
+      "ru": "начать работать; заработать",
+      "simpler": ""
+    },
+    {
+      "lemma": "jalga laskma",
+      "level": "C1",
+      "et": "ära jooksma (kõnekeel)",
+      "ru": "смыться",
+      "simpler": "ära minema"
+    },
+    {
+      "lemma": "nina püsti ajama",
+      "level": "C1",
+      "et": "uhkeldama",
+      "ru": "задирать нос",
+      "simpler": "uhke olema"
+    },
+    {
+      "lemma": "pead murdma",
+      "level": "B2",
+      "et": "kaua mõtlema",
+      "ru": "ломать голову",
+      "simpler": "kaua mõtlema"
+    },
+    {
+      "lemma": "silma jääma",
+      "level": "B2",
+      "et": "tähelepanu saama",
+      "ru": "бросаться в глаза",
+      "simpler": "märkama"
+    }
+  ]
+}

@@ -60,7 +60,7 @@ import TextToTasks from './editor/TextToTasks.jsx';
 import SheetViewMenu from './editor/SheetViewMenu.jsx';
 import { readEditorZoom, rememberEditorZoom, zoomScale } from './editor/editorZoom.js';
 import { textSizePatch, textSizeWorks } from './engine/textSize.js';
-import { VOCABULARY_FOR, loadLevelForms } from './didactics/levelVocabulary.js';
+import { VOCABULARY_FOR, loadLevelForms, loadPhrasal } from './didactics/levelVocabulary.js';
 import { levelKey } from './didactics/levels.js';
 import InsightsPanel from './InsightsPanel.jsx';
 // „Saada link” (functions/worksheet-link.js): the dialog loads only when the teacher opens it
@@ -260,6 +260,9 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   useKeyboardSafeArea(studioRef, doc !== null);
   // the EKI level vocabularies for the didactic check, loaded lazily (≈290 kB)
   const [levelForms, setLevelForms] = useState(null);
+  // the multi-word verbs („hakkama saama”), one word in the vocabulary check (didactics/wordLevels.js)
+  const [phrasal, setPhrasal] = useState(null);
+  useEffect(() => { let alive = true; loadPhrasal().then((data) => { if (alive) setPhrasal(data); }); return () => { alive = false; }; }, []);
   // only the vocabulary levels the sheet's level may use (A2: A1 + A2)
   const vocabularyLevels = (VOCABULARY_FOR[levelKey(doc?.meta?.level)] || []).join(',');
   useEffect(() => { let alive = true; loadLevelForms(vocabularyLevels ? vocabularyLevels.split(',') : []).then((forms) => { if (alive) setLevelForms(forms); }); return () => { alive = false; }; }, [vocabularyLevels]);
@@ -395,7 +398,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
 
   const palette = useMemo(() => { const all = paletteEntries(); return GROUPS.map((g) => [g, all.filter((b) => b.group === g)]); }, []);
   const filteredPalette = useMemo(() => palette.map(([group, defs]) => [group, defs.filter((def) => !paletteQuery.trim() || `${def.label} ${def.hint || ''} ${def.group}`.toLocaleLowerCase('et').includes(paletteQuery.trim().toLocaleLowerCase('et')))]).filter(([, defs]) => defs.length), [palette, paletteQuery]);
-  const quality = useMemo(() => analyzeWorksheet(doc || newDocument(), { forms: levelForms }), [doc, levelForms]);
+  const quality = useMemo(() => analyzeWorksheet(doc || newDocument(), { forms: levelForms, phrasal }), [doc, levelForms, phrasal]);
 
   useEffect(() => {
     if (!doc || !focusBlockId || focusedBlock.current === focusBlockId) return undefined;

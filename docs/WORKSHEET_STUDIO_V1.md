@@ -470,6 +470,43 @@ Owner (Rahulik, „Foto / illustratsioon”, full width, aspect `orig`): a pictu
 - Lab: `/sheet-lab.html?set=imagefill&theme=rahulik` (`&view=print` | `&view=studio`). Tests:
   `engine/imageFill.test.jsx`. Before / after: `printimiseks/image-fill/` (outside the repo).
 
+## Sõnade tase — level checker of words and multi-word verbs (2026-12-21)
+
+Owner request 2026-12-21 (mockup `printimiseks/sona-tase-makett/`, outside the repo). **A sign, never a block:** nothing
+here is an `error`; it never stops „Salvesta” or „Avalda” and stays out of every publish gate.
+
+**Engine** — `didactics/wordLevels.js` (pure, runs in the browser, sends nothing):
+- `analyzeText(text, lex, { level, free })` → `items[]` (each word or multi-word unit: `text`, `base`, `level` A1–C1 or
+  `null`, `start`/`end`, `parts[]` positions, `verdict` ok · target · advice · above · unknown · free, for units also
+  `meaning` (et), `ru`, `simpler`), `counts` per level, `sentences` (count, avg, max, long-word share 7+ letters, LIX
+  and band, the level norm from `levels.js`, `fits`), the lists `above` / `advice` / `target` / `unknown` / `free`
+  (unique by base form) and a `verdict` in Estonian. `markRanges(analysis)` gives the positions to underline.
+- **Policy** (`levelPolicy`, owner default 2026-12-21, may change): the allowed levels are `VOCABULARY_FOR` of the sheet
+  level (A2 → A1–A2, B1 → A1–B1, B2 → A1–B2, C1 → all). On A1 / A2 / A2+ sheets one level up (B1 on an A2 sheet) is
+  **advice**; anything beyond the course ceiling (B2 and C1 in the A2→B1 course) is **above** = a warning listing the
+  words. C1 sheets have no ceiling. Words not in etLex are **unknown** („loendis pole”): shown, the teacher decides.
+- **Free words:** the sheet's „Tunni sõnad” boxes (`vocab` blocks, `sõna — tõlge`, plus `data.review`) and the words the
+  teacher marked „Jäta lubatuks” (`meta.allowedWords`, an array of base forms) never count (`didacticCheck.js
+  sheetFreeWords`). A listed word of 5+ letters also frees unknown inflections that start with its stem.
+- **Names and numbers:** a capital inside a sentence, a capital word unknown to the lists, numbers, hyphenated words and
+  words of ≤ 2 letters are not counted (as before in the vocabulary check).
+- **Multi-word verbs** (ühendverbid „aru saama”, väljendverbid „proovile panema”) are one item with their own level and
+  meaning, also separated and inflected: „Ma saan sellega hakkama”, „Ta paneb ennast proovile”, „Nad said hästi läbi”.
+  Rule: the fixed part as written („hakkama”, „proovile”, „kõrva taha”), the verb in any Vabamorf form in the same
+  clause (split at . ! ? ; : , and brackets) at most 8 words away, the nearest verb wins, a token belongs to one unit.
+  A clause-initial „ära”/„ärge” right before its verb is the negative imperative („Ära mine!”), unless another „ära”
+  follows („Ära mine ära!”). Known misses: a unit split by a comma („Ma saan, kui tahan, hakkama”), a reflexive part
+  („end kokku võtma” is not in the list), postposition „läbi” with a „saama” in the same clause can be over-joined.
+- **Data** (`didactics/`, built by `tools/lexicon/build_level_forms.py`, see `docs/GENERATOR_LEXICON.md`):
+  `levelForms.<L>.json` (forms, unchanged), `levelBase.<L>.json` (base form of every form, ≈ 70 kB gz all levels),
+  `phrasalVerbs.json` (300 units: 280 from etLex, 20 curated; every form of their 109 verbs).
+  `levelVocabulary.js loadLevelLexicon()` loads all five levels + bases + units (≈ 750 kB gz once per session — a B1
+  sheet must know that a word is B2 or C1); `loadPhrasal()` alone ≈ 15 kB gz.
+- **Vocabulary check** (`didacticCheck.js`, „Sõnavara vastab tasemele”, tip > 10 %, warning > 20 %) now counts through
+  `analyzeText`: a multi-word verb is one word, „Tunni sõnad” and `meta.allowedWords` do not count. The constructor
+  passes the units (`WorksheetStudioPage` → `analyzeWorksheet(doc, { forms, phrasal })`).
+- Tests: `didactics/wordLevels.test.js` (real etLex data, Martin sample, separated units), `didacticCheck.test.js`.
+
 ## Not in this slice
 
 1. (done in slice 2)

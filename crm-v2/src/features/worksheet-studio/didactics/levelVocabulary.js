@@ -9,9 +9,21 @@ const LOADERS = {
   B2: () => import('./levelForms.B2.json'),
   C1: () => import('./levelForms.C1.json'),
 };
+const BASE_LOADERS = {
+  A1: () => import('./levelBase.A1.json'),
+  A2: () => import('./levelBase.A2.json'),
+  B1: () => import('./levelBase.B1.json'),
+  B2: () => import('./levelBase.B2.json'),
+  C1: () => import('./levelBase.C1.json'),
+};
 const cache = {};
+const rawCache = {};
+const loadRaw = (level) => {
+  if (!rawCache[level]) rawCache[level] = LOADERS[level]().then((mod) => String((mod.default || mod).forms || '')).catch(() => null);
+  return rawCache[level];
+};
 const loadOne = (level) => {
-  if (!cache[level]) cache[level] = LOADERS[level]().then((mod) => new Set(String((mod.default || mod).forms || '').split('\n'))).catch(() => null);
+  if (!cache[level]) cache[level] = loadRaw(level).then((text) => (text === null ? null : new Set(text.split('\n'))));
   return cache[level];
 };
 // the profile key of a sheet (levels.js levelKey) → the vocabulary levels it may use
@@ -41,4 +53,32 @@ export function wordLevel(word, forms) {
     if (a >= 0 && b >= 0) return order[Math.max(a, b)];
   }
   return null;
+}
+
+// ── the level checker's data (wordLevels.js) ──
+// base forms (levelBase.<level>.json, ≈70 kB gz for all levels) and the multi-word verbs (phrasalVerbs.json, ≈15 kB gz)
+const baseCache = {};
+const loadBase = (level) => {
+  if (!baseCache[level]) {
+    baseCache[level] = Promise.all([loadRaw(level), BASE_LOADERS[level]()])
+      .then(([forms, mod]) => (forms === null ? null : import('./wordLevels.js').then(({ prepareBase }) => prepareBase(forms, mod.default || mod))))
+      .catch(() => null);
+  }
+  return baseCache[level];
+};
+let phrasalCache = null;
+export function loadPhrasal() {
+  if (!phrasalCache) phrasalCache = import('./phrasalVerbs.json').then((mod) => import('./wordLevels.js').then(({ preparePhrasal }) => preparePhrasal(mod.default || mod))).catch(() => null);
+  return phrasalCache;
+}
+
+// everything the level checker needs: { forms, bases, phrasal } over all five levels (a B1 sheet must still know
+// that a word is B2 or C1); `bases: false` skips the base forms. ≈ 750 kB gz once per session.
+export async function loadLevelLexicon({ levels = FORM_LEVELS, bases = true } = {}) {
+  const [forms, phrasal, baseList] = await Promise.all([
+    loadLevelForms(levels), loadPhrasal(), bases ? Promise.all(levels.map(loadBase)) : Promise.resolve([]),
+  ]);
+  if (!forms) return null;
+  const baseMaps = Object.fromEntries(levels.map((level, i) => [level, baseList[i]]).filter(([, map]) => map));
+  return { forms, phrasal, bases: baseMaps };
 }
