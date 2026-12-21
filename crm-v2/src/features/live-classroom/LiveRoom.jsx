@@ -44,7 +44,7 @@ import { lessonWordsOf } from '../vocabulary/wordsModel.js';
 import { homeworkService as firebaseHomework } from '../../services/firebase/homework.js';
 import { fileKind } from './roomMaterials.js';
 import LessonPlanPanel, { LessonPlanPill } from './LessonPlanPanel.jsx';
-import { useFollowFocus, useLessonPlan } from './useLessonPlan.js';
+import { useAdoptTeacherPlan, useFollowFocus, useLessonPlan } from './useLessonPlan.js';
 import { defaultPlanSteps } from './lessonPlan.js';
 import { roomTeacherPage, samePlan, teacherPlanSteps } from './teacherPlanSteps.js';
 import NowPanel from './NowPanel.jsx';
@@ -62,6 +62,8 @@ import { recordingAllowed } from '../lesson-recording/consentModel.js';
 // LessonHints (teacher only) builds warm-up sheets, i.e. needs every worksheet block
 const LessonHints = lazyComponent(loadHints);
 const RoomRecorder = lazyComponent(loadRecorder);
+// „Tunni eesmärgid” of the sheet on the board (Kiht 1 and „Eesmärgid”): it checks the answers, i.e. needs every block
+const LessonGoalsCard = lazyComponent(() => import('./LessonGoalsCard.jsx'));
 const WarmupPanel = lazyComponent(loadWarmup);
 // the learner's goals tab (review 2026-12-17): its own chunk, loaded when the teacher opens the tab
 const RoomGoals = lazyComponent(() => import('../learner/RoomGoals.jsx'));
@@ -347,7 +349,10 @@ export default function LiveRoom({
     plannedStart: plannedMs ? new Date(plannedMs).toISOString() : '', studentHere: Boolean(call.peerOnline), ...(planService ? { service: planService } : {}),
   });
   // „Praegu” follows the task the teacher highlights on the board (liveFocus) to its step of the minute plan
-  const { pickByHand } = useFollowFocus({ planState, teacherPlan, page: roomPage, sheets: sheetList, same: Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps), enabled: teacher });
+  const samePlanNow = Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps);
+  const { pickByHand } = useFollowFocus({ planState, teacherPlan, page: roomPage, sheets: sheetList, same: samePlanNow, enabled: teacher });
+  // one plan: a room still on its own default plan takes the lesson's minute plan (the 5 vs 6 steps of LEIUD 1.4)
+  useAdoptTeacherPlan({ planState, teacherPlan, same: samePlanNow, enabled: teacher });
   const participants = useMemo(() => [{ studentId: invitation.studentId, name: invitation.studentName, joinedAt: invitation.respondedAt, online: call.peerOnline }],
     [invitation.studentId, invitation.studentName, invitation.respondedAt, call.peerOnline]);
   const attendanceStart = plannedMs || timestampMillis(invitation.createdAt) || startedAt;
@@ -576,6 +581,13 @@ export default function LiveRoom({
   const fold = useMemo(() => (phone || layered ? new Set(foldSteps) : fitFold), [phone, layered, foldSteps, fitFold]);
   const folded = (name) => fold.has(name);
   const fromMenu = (action) => () => { setMenu(''); action(); };
+  // an open menu („⋯ Rohkem”, „Tunni info”) closes on Esc (2026-12-20, LEIUD §4)
+  useEffect(() => {
+    if (!menu) return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') setMenu(''); };
+    globalThis.addEventListener?.('keydown', onKey);
+    return () => globalThis.removeEventListener?.('keydown', onKey);
+  }, [menu]);
   // „Lõpeta tund”: the drawer (phone / narrow) and Kiht 3 (layered, `columns`) show the same LessonEndPanel
   const renderEnd = (columns = null) => <LessonEndPanel invitation={invitation} user={user} subject={subject} startedAt={new Date(startedAt).toISOString()} pages={pagesSeen} sheets={sheetList.map((item) => ({ id: item.id, title: sheetBoardTitle(item), status: item.status, completedAt: item.completedAt, lessonId: item.lessonId || '' }))} ending={ending} attendance={studentMark} onEnd={(info = {}) => onEndLesson({ confirmed: true, ...info })}
     {...(summaryService ? { summaryService } : {})} {...(wordsService ? { wordsService } : {})} {...(homeworkService ? { homeworkService } : {})} {...(boardCopies ? { boardCopies } : {})} {...(columns ? { columns } : {})} />;
@@ -783,7 +795,7 @@ export default function LiveRoom({
 
         {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }}
           lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText} live={liveFeed.lines} liveActions={liveActions} liveAudio={liveFeed.audioUrl}
-            invitation={invitation} user={user} {...(homeworkService ? { homework: homeworkService } : {})} onMore={showMore} onEnd={openEnd} />}
+            invitation={invitation} user={user} {...(homeworkService ? { homework: homeworkService } : {})} goals={sheet ? <LessonGoalsCard sheet={sheet} /> : null} onMore={showMore} onEnd={openEnd} />}
           top={liveCard ? <LiveSpeechCard invitation={invitation} user={user} recording={momentRecording} consent={consent} transcriber={transcriber} feed={liveFeed} actions={liveActions}
             {...(recordingService ? { service: recordingService } : {})} {...(momentsService ? { moments: momentsService } : {})} {...(homeworkService ? { homework: homeworkService } : {})} /> : null}
           tabs={{
@@ -796,7 +808,7 @@ export default function LiveRoom({
             {/* the open worksheet's teacher page, goals and tasks (LiveWorksheetView puts them here) */}
             <section className="lr-tpanel-sec lr-tpanel-sheet" ref={setPlanSlot} aria-label="Tööleht" />
           </>,
-          goals: <RoomGoals studentId={guest ? '' : invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} />,
+          goals: <>{sheet ? <LessonGoalsCard sheet={sheet} /> : null}<RoomGoals studentId={guest ? '' : invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} /></>,
           homework: <LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} />,
         }} /> : null}
         {panel === 'end' && layered ? <EndScreen planState={planState} participants={participants} startMs={attendanceStart} talk={talk} today={today}

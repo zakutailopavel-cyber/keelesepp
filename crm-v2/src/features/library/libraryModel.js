@@ -1,4 +1,5 @@
 import { courseForLevel, courseNameForCurriculum } from '../curriculum/courseNames.js';
+import { isCourseDoc } from '../course-builder/courseModel.js';
 
 export const LIBRARY_TYPES = Object.freeze({
   lesson: { label: 'Tunnikava', tone: 'success' },
@@ -310,9 +311,15 @@ export function subjectOfLevel(level = '') {
   if (value.includes('emakeel') || value.includes('klass')) return 'ek';
   return 'et';
 }
+// a course made on the website names its subject itself (courseSubject, docs/COURSE_BUILDER.md): „Inglise keel B1 · …”
+// would otherwise be read from its title
+export function subjectOfItem(item) {
+  const own = item?.source?.courseSubject;
+  return own && SUBJECTS.some((subject) => subject.key === own) ? own : subjectOfLevel(item?.level);
+}
 export function subjectFacets(items) {
   const counts = new Map();
-  for (const item of items) { const key = subjectOfLevel(item.level); if (key) counts.set(key, (counts.get(key) || 0) + 1); }
+  for (const item of items) { const key = subjectOfItem(item); if (key) counts.set(key, (counts.get(key) || 0) + 1); }
   return SUBJECTS.filter((s) => counts.has(s.key)).map((s) => ({ ...s, count: counts.get(s.key) }));
 }
 
@@ -385,7 +392,8 @@ export function moduleChange(results = []) {
 
 export function buildLibraryItems(curriculumLessons = [], exercises = []) {
   return [
-    ...curriculumLessons.filter((item) => item && !item.__placeholder).map((item) => libraryItem('curriculum', item)),
+    // a course's own document (type 'course', course-builder/courseModel.js) is not a lesson
+    ...curriculumLessons.filter((item) => item && !item.__placeholder && !isCourseDoc(item)).map((item) => libraryItem('curriculum', item)),
     ...exercises.filter(Boolean).map((item) => libraryItem('exercise', item)),
   ];
 }
