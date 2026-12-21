@@ -57,10 +57,10 @@ const SHEET = [
   ]),
 
   // (2) sentence variety: open answers, model answers in the teacher's key only
-  note(B.transformation(`${P}-2`, 'Ära alusta iga lauset ühtemoodi.', 'Iga lause on kirjutatud nagu „Internet … siis, kui …”. Kirjuta lause ümber noole järel antud sõnaga ja lisa oma mõte: miks? mis siis juhtub?', [
+  note(B.transformation(`${P}-2`, 'Ära alusta iga lauset ühtemoodi.', 'Kirjuta lause ümber noole järel oleva sõnaga ja lisa oma mõte (miks? mis juhtub?).', [
     ['Internet saab aidata siis, kui ma ei saa ülesandest aru.  → sest', '', ''],
     ['Internet takistab siis, kui telefon on laual.  → kuigi', '', ''],
-    ['Internet saab aidata siis, kui on vaja kiiresti midagi leida.  → näiteks', '', ''],
+    ['Internet saab aidata siis, kui on vaja kiiresti infot leida.  → näiteks', '', ''],
     ['Internet takistab siis, kui ma vaatan õhtul videoid.  → mistõttu', '', ''],
     ['Internet saab aidata siis, kui ma õpin võõrkeelt.  → teisalt', '', ''],
     ['Internet takistab siis, kui ma kopeerin vastuse.  → seega', '', ''],
@@ -76,10 +76,10 @@ const SHEET = [
   ]),
 
   // (3) paragraph builder: one claim → explanation, own example, conclusion
-  note(plan(`${P}-3`, 'Ehita üks lõik: väide → selgitus → näide → järeldus.', 'Väide: **„Internet aitab mul kodutöid teha.”** Kirjuta selle järele kolm osa, igaüks 1–2 lauset. Koos on see üks hea sisulõik.', [
-    'Selgitus: miks see nii on? (sest …, kuna …)',
-    'Näide oma elust: millal see juhtus? (Näiteks eelmisel nädalal …)',
-    'Järeldus: mida see näitab? (Seega … / Seepärast …)',
+  note(plan(`${P}-3`, 'Ehita üks lõik: väide → selgitus → näide → järeldus.', 'Väide: **„Internet aitab mul kodutöid teha.”** Igasse lahtrisse 1–2 lauset — koos on see üks sisulõik.', [
+    'Selgitus (sest …, kuna …)',
+    'Näide oma elust (Näiteks eelmisel nädalal …)',
+    'Järeldus (Seega … / Seepärast …)',
   ], 2), [
     'Näidislõik: Internet aitab mul kodutöid teha. Kui ma tunnis ülesandest aru ei saanud, saan kodus vaadata õppevideot, kus teema seletatakse samm-sammult lahti. Näiteks eelmisel nädalal ei osanud ma lahendada protsendiülesandeid, aga pärast kümneminutilist videot sain kõik kodused ülesanded õigesti tehtud. Seega võib internet olla nagu teine õpetaja, kui kasutada seda targalt.',
     'Kontrolli: kas näide on päriselt tema elust (aeg, koht, aine)? Kas järeldus ütleb midagi enamat kui väide?',
@@ -104,20 +104,19 @@ const SHEET = [
   ]),
 
   // (5) the timed essay on its own page + self-check
-  newPage(note(essay(B.writing(`${P}-5`, 'Kirjuta kirjand (40 minutit): vähemalt 200 sõna.', '**Vähemalt 200 sõna (alla 150 sõna = 0 punkti).** Esimesele reale pealkiri. 4–5 lõiku: sissejuhatus, 2–3 sisulõiku, lõpetus — iga lõik uuelt realt. Algus kell ______  Lõpp kell ______  **Vahekontroll 20 minuti pärast: vähemalt 80 sõna** (sõnu: ______). Lõpus: sõnu kokku ______.', [12, 40], [], 0, 'g_kirjand'), 30, 40), [
+  newPage(note(essay(B.writing(`${P}-5`, 'Kirjuta kirjand (40 minutit): vähemalt 200 sõna.', '**Vähemalt 200 sõna (alla 150 sõna = 0 punkti).** 1. reale pealkiri; 4–5 lõiku, iga lõik uuelt realt. Algus ____ Lõpp ____ · **20 min pärast vähemalt 80 sõna** (sõnu: ____) · lõpus sõnu kokku: ____', [12, 40], [], 0, 'g_kirjand'), 30, 40), [
     'Hinda kirjandit õpetaja lehe tabeli järgi (sisu 20, õigekiri 10, sõnavara ja stiil 5, ülesehitus 5 = 40 p).',
     'Alla 150 sõna või teemast mööda → eksamil 0 punkti. Loe sõnad kokku koos õpilasega.',
   ])),
   // the essay page holds ≈ 20 handwritten lines; the rest of 200+ words goes here (paper only needs it, a screen grows)
-  essay(B.writing(`${P}-5b`, 'Kirjandi järg.', 'Kui eelmine leht sai täis, jätka siin.', [0, 40], [], 0, 'g_kirjand'), 10, 0),
-  B.rubric(`${P}-kontroll`, 'Kontrolli enne äraandmist (viimased 5 minutit).', 'Märgi linnuke, kui see on tehtud.', [
-    'Sõnu on vähemalt 200 (alla 150 = 0 punkti). Loe kokku: ______ sõna.',
-    'Kirjandis on 4–5 lõiku, iga lõik algab uuelt realt.',
-    'Igas sisulõigus on väide + selgitus + näide.',
-    'Kasutasin vähemalt 3 eri lausetüüpi (nt sest …, kuigi …, näiteks …, seega …).',
-    'Lõpetus ei korda sissejuhatust: seal on minu vastus ja uus mõte.',
-    'saama + da: saab aidata, saab leida (mitte „saab aitama”).',
-    'Osastav: otsin mingit infot, palju olukordi, mitu sõpra; eitus: ma ei saa. Pärast kui-lauset tegusõna: Kui …, läks ta …; koma enne et, kes, mis, kui.',
+  essay(B.writing(`${P}-5b`, 'Kirjandi järg.', 'Jätka siin.', [0, 40], [], 0, 'g_kirjand'), 20, 0),
+  B.rubric(`${P}-kontroll`, 'Kontrolli enne äraandmist (5 min).', '', [
+    'Sõnu ≥ 200 (alla 150 = 0 p): ______',
+    '4–5 lõiku, pealkiri olemas.',
+    'Igas sisulõigus väide + selgitus + näide.',
+    'Laused algavad eri moodi (sest, kuigi, näiteks, seega).',
+    'Lõpetus ei korda sissejuhatust.',
+    'saab aidata · mingit infot · palju olukordi · mitu sõpra · ma ei saa · Kui …, läks ta · koma enne et/kes/mis/kui.',
   ]),
 ];
 
