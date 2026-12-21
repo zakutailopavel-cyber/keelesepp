@@ -23,7 +23,7 @@ export function submitAnswer(s, response) {
   const item = s.items[index];
   if (!item) return { session: s, feedback: null };
   const feedback = checkItem(item, response);
-  const entry = { index, id: item.id, phase: s.phase, verdict: feedback.verdict };
+  const entry = { index, id: item.id, phase: s.phase, verdict: feedback.verdict, ...(feedback.voice ? { voice: feedback.voice } : {}) };
   const retry = s.phase === 'main' && feedback.verdict === 'wrong' && !s.noRetry ? [...s.retry, index] : s.retry;
   return { session: { ...s, retry, log: [...s.log, entry] }, feedback };
 }
@@ -48,7 +48,7 @@ export function summaryOf(s, { minutes = 0 } = {}) {
   return {
     kind: sentenceShare > 0.5 ? 'sentences' : 'grammar',
     total: s.items.length,
-    correct: first.filter((e) => e.verdict === 'correct').length,
+    correct: first.filter((e) => e.verdict === 'correct' || e.verdict === 'said').length,
     almost: first.filter((e) => e.verdict === 'almost').length,
     wrong: first.filter((e) => e.verdict === 'wrong').length,
     retried: again.length,

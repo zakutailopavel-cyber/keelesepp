@@ -314,3 +314,22 @@
 .pr-own__rule-local{color:var(--muted);font-size:.92rem}
 .pr-own__when{margin:0;color:var(--muted);font-size:.92rem;font-weight:700}
 .pr-feedback.has-aside>.pr-own__rule,.pr-feedback.has-aside>.pr-own__when{grid-column:1 / -1}
+
+/* „Vea ring” (engine/errorLoop.js): „Ütle valjusti” — the right sentence, a big mic, the take to listen to */
+.pr-say{display:grid;gap:var(--space-3)}
+.pr-say__sentence{display:flex;align-items:center;gap:10px;padding:14px 16px;border:2px solid var(--border);border-radius:16px;background:var(--surface)}
+.pr-say__sentence p{margin:0;flex:1;font-size:1.25rem;font-weight:700;line-height:1.4}
+.pr-say__hear{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--hj-soft);color:var(--pr-accent);cursor:pointer}
+.pr-say__row{display:flex;align-items:center;gap:14px}
+.pr-say__mic{display:grid;place-items:center;width:72px;height:72px;border:0;border-radius:50%;background:var(--hj);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--hj) 66%,#000);cursor:pointer}
+.pr-say__mic.is-on{background:var(--danger,#c62828);animation:pr-pop .9s var(--ease-out) infinite alternate}
+.pr-say__mic:disabled{opacity:.5;cursor:default}
+.pr-say__time{color:var(--muted);font-weight:700}
+.pr-say audio{width:100%}
+.pr-say__skip{justify-self:start;margin-top:var(--space-2);padding:0;border:0;background:none;color:var(--muted);font-weight:700;text-decoration:underline;cursor:pointer}
+.pr-say__skip span{font-weight:400}
+.pr-foot.is-said{background:var(--pr-ok-soft);border-top-color:color-mix(in srgb,var(--pr-ok) 22%,transparent)}
+.is-said .pr-feedback__head{color:var(--pr-ok)}
+.is-said .pr-feedback__head svg{background:var(--hj-ok)}
+.is-said .pr-cta{background:var(--hj-ok);box-shadow:0 4px 0 var(--hj-ok-dark)}
+.pr-lesson--bare .pr-foot.is-said,.pr-lesson--bare .pr-foot.is-skipped{border-radius:24px 24px 0 0;box-shadow:0 -8px 24px rgba(16,35,57,.06)}

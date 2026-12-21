@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
 import { ItemPrompt, WordReveal } from './PracticeItem.jsx';
 import SentenceBuilder from './SentenceBuilder.jsx';
+import SayAloud from './SayAloud.jsx';
 import WhySheet from './WhySheet.jsx';
 import { OptionChoice, PictureChoice, TypedAnswer } from './AnswerInputs.jsx';
 import { fullSentence, inputOf, tileSet } from './engine/items.js';
@@ -16,9 +17,11 @@ const VERDICT = {
   correct: { et: 'Õige!', ru: 'Верно!', en: 'Correct!' },
   almost: { et: 'Peaaegu!', ru: 'Почти!', en: 'Almost!' },
   wrong: { et: 'Õige vastus:', ru: 'Правильный ответ:', en: 'Right answer:' },
+  said: { et: 'Salvestatud!', ru: 'Записано!', en: 'Recorded!' },
+  skipped: { et: 'Järgmine kord ütled', ru: 'Скажешь в следующий раз', en: 'Next time you say it' },
 };
 
-const emptyDraft = () => ({ tiles: [], option: '', text: '' });
+const emptyDraft = () => ({ tiles: [], option: '', text: '', voice: null });
 
 // One practice lesson: item after item with immediate feedback, then one round of the items answered wrong, then the
 // result. Announces the result once (events.js) — nothing is stored here. `onFinish(summary, results)` gets the first
@@ -32,7 +35,9 @@ const emptyDraft = () => ({ tiles: [], option: '', text: '' });
 // answer, no „Märka” line, no grammar term — and no „Kordame vigu” round (the first answers are the result).
 // `ruleCard(item, feedback)` → a node under a wrong answer's feedback: the place for the „Miks?” rule card by grammar
 // point (harjuta-miks-maket.png screen 1, a later task); nothing is drawn while it is not given.
-export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = onExit, onRestart, onFinish, doneLabel = 'Valmis', now = () => Date.now(), bare = false, onStep, aside = null, gain = false, test = false, ruleCard }) {
+// `onVoice(item, blob)` → Promise<storage path> stores the take of a „Vea ring” „Ütle valjusti” card (engine/errorLoop.js);
+// without it (the staff preview) the take stays in this browser and the card still goes on.
+export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = onExit, onRestart, onFinish, doneLabel = 'Valmis', now = () => Date.now(), bare = false, onStep, aside = null, gain = false, test = false, ruleCard, onVoice }) {
   const [session, setSession] = useState(() => createSession(items, { retry: !test }));
   const [draft, setDraft] = useState(emptyDraft);
   const [feedback, setFeedback] = useState(null);
@@ -40,6 +45,7 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
   const [why, setWhy] = useState(null);
   const [startedAt] = useState(() => now());
   const [endedAt, setEndedAt] = useState(0);
+  const [sending, setSending] = useState(false);
   const announced = useRef(false);
   const cta = useRef(null);
   const item = currentItem(session);
@@ -52,12 +58,27 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     if (!summary || announced.current) return;
     announced.current = true;
     announcePractice({ kind: summary.kind, items: summary.total, correct: summary.correct, minutes: summary.minutes, grammarPoints: summary.grammarPoints });
-    onFinish?.(summary, session.log.filter((entry) => entry.phase === 'main').map((entry) => ({ item: session.items[entry.index], verdict: entry.verdict })));
+    onFinish?.(summary, session.log.filter((entry) => entry.phase === 'main').map((entry) => ({ item: session.items[entry.index], verdict: entry.verdict, ...(entry.voice ? { voice: entry.voice } : {}) })));
   }, [summary]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const ready = input === 'tiles' ? draft.tiles.length > 0 : input === 'options' ? Boolean(draft.option) : draft.text.trim().length > 0;
+  const ready = input === 'voice' ? Boolean(draft.voice) && !sending : input === 'tiles' ? draft.tiles.length > 0 : input === 'options' ? Boolean(draft.option) : draft.text.trim().length > 0;
+  // „Ütle valjusti”: the take is stored first (a failed upload does not stop the practice: the card counts as said)
+  const sendVoice = useCallback(async (skip = false) => {
+    if (!item || feedback || sending) return;
+    let voice = '';
+    if (!skip && draft.voice?.blob && onVoice) {
+      setSending(true);
+      try { voice = String(await onVoice(item, draft.voice.blob) || ''); } catch { voice = ''; }
+      setSending(false);
+    }
+    const result = submitAnswer(session, skip ? { skip: true } : { voice });
+    setSession(result.session);
+    setFeedback(result.feedback);
+    onStep?.({ progress: progressOf(result.session), verdict: result.feedback?.verdict || '', retry: isRetry(result.session) });
+  }, [item, feedback, sending, draft, onVoice, session, onStep]);
   const check = useCallback(() => {
     if (!item || feedback || !ready) return;
+    if (input === 'voice') { sendVoice(false); return; }
     const response = input === 'tiles' ? { tiles: draft.tiles.map((i) => tiles[i]) } : input === 'options' ? { option: draft.option } : { text: draft.text };
     const result = submitAnswer(session, response);
     setSession(result.session);
@@ -65,7 +86,7 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     // his own lesson sentence shows its rule in the feedback itself (mockup harjuta-own 01), no sheet over it
     if (!test && result.feedback?.verdict === 'wrong' && !item.ownKey) setWhy({ given: response.tiles ? response.tiles.join(' ') : response.option || response.text || '' });
     onStep?.({ progress: progressOf(result.session), verdict: result.feedback?.verdict || '', retry: isRetry(result.session) });
-  }, [item, feedback, ready, input, draft, tiles, session, onStep]);
+  }, [item, feedback, ready, input, draft, tiles, session, onStep, sendVoice]);
   // after a check the button („Edasi”) takes the focus: Enter / Space goes on
   useEffect(() => { if (feedback) cta.current?.focus({ preventScroll: true }); }, [feedback]);
   const next = useCallback(() => {
@@ -116,7 +137,12 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
 
       <div className="pr-card" key={`${session.phase}-${session.pos}`}>
         <ItemPrompt item={item} lang={lang} filled={feedback ? '' : filled} />
-        {input === 'tiles' ? (
+        {input === 'voice' ? (
+          <>
+            <SayAloud key={item.id} sentence={fullSentence(item)} onTake={(take) => setDraft((d) => ({ ...d, voice: take }))} disabled={Boolean(feedback) || sending} />
+            {!feedback ? <button type="button" className="pr-say__skip" onClick={() => sendVoice(true)} disabled={sending}>Ei saa praegu rääkida<span lang={lang}> · {lang === 'en' ? "Can't speak now" : 'Не могу сейчас говорить'}</span></button> : null}
+          </>
+        ) : input === 'tiles' ? (
           <SentenceBuilder tiles={tiles} value={draft.tiles} onChange={(t) => setDraft((d) => ({ ...d, tiles: t }))} disabled={Boolean(feedback)} />
         ) : input === 'options' && item.type === 'hear' ? (
           <PictureChoice choices={item.choices} value={draft.option} onChange={(option) => setDraft((d) => ({ ...d, option }))} disabled={Boolean(feedback)} verdict={feedback?.verdict} expected={feedback?.expected} />
@@ -130,7 +156,7 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
       <footer className={`pr-foot${feedback ? ` is-${feedback.verdict}` : ''}`}>
         {feedback ? <Feedback feedback={feedback} item={item} lang={lang} aside={aside} gain={gain && !isRetry(session)} hints={!test} extra={!test && feedback.verdict !== 'correct' ? ruleCard?.(item, feedback) : null} /> : null}
         <button ref={cta} type="button" className="pr-cta" onClick={feedback ? next : check} disabled={(!feedback && !ready) || Boolean(why)}>
-          {feedback ? 'Edasi' : 'Kontrolli'}
+          {feedback ? 'Edasi' : input === 'voice' ? (sending ? 'Saadan…' : 'Saada') : 'Kontrolli'}
         </button>
       </footer>
       {why && feedback ? <WhySheet item={item} given={why.given} lang={lang} onDone={next} /> : null}
@@ -147,6 +173,7 @@ const translationOf = (item, lang) => {
 
 function Feedback({ feedback, item, lang, aside = null, gain = false, hints = true, extra = null }) {
   // his own lesson sentence (mockup harjuta-own 01): „Veel mitte”, then „Õige: <the whole sentence>”
+  if (item.type === 'say') return <SayFeedback feedback={feedback} lang={lang} aside={aside} />;
   const v = item.ownKey && feedback.verdict === 'wrong' ? OWN_WRONG : VERDICT[feedback.verdict];
   const point = item.grammar?.[0];
   const picture = item.type === 'picture' || item.type === 'hear';
@@ -177,6 +204,20 @@ function Feedback({ feedback, item, lang, aside = null, gain = false, hints = tr
 }
 
 const OWN_WRONG = { et: 'Veel mitte', ru: 'Пока нет', en: 'Not yet' };
+const SAY_NOTE = { et: 'Õpetaja kuulab su salvestuse üle.', ru: 'Учитель прослушает твою запись.', en: 'Your teacher will listen to it.' };
+
+// „Ütle valjusti” (engine/errorLoop.js): no right / wrong — the take is kept for the teacher (or later the school Mac)
+function SayFeedback({ feedback, lang, aside = null }) {
+  const v = VERDICT[feedback.verdict] || VERDICT.said;
+  return (
+    <div className={`pr-feedback${aside ? ' has-aside' : ''}`} role="status" aria-live="polite">
+      {aside ? <div className="pr-feedback__aside" aria-hidden="true">{aside}</div> : null}
+      <p className="pr-feedback__head">{feedback.verdict === 'said' ? <Check size={20} strokeWidth={3} aria-hidden="true" /> : null}<strong>{v.et}</strong>{lang !== 'et' && v[lang] ? <span lang={lang}> {v[lang]}</span> : null}</p>
+      <p className="pr-feedback__answer" lang="et">{feedback.expected}</p>
+      {feedback.verdict === 'said' ? <p className="pr-own__when">{SAY_NOTE.et}{lang !== 'et' ? <span lang={lang}> · {SAY_NOTE[lang] || SAY_NOTE.ru}</span> : null}</p> : null}
+    </div>
+  );
+}
 const OWN_AGAIN = { et: 'See lause tuleb täna veel kord', ru: 'Повторим сегодня ещё раз', en: 'This sentence comes again today' };
 // after his own lesson sentence (mockup harjuta-own 01): the rule card of its topic (none → only the right sentence) and
 // when it comes back (ownSchedule.js: wrong → again in this practice and tomorrow; right → in 3, then 7 days, then learned)
