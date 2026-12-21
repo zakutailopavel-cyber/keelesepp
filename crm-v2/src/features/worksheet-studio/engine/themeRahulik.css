@@ -54,11 +54,11 @@
 /* header: a pale-blue level pill · the can-do line · a small logo; the title under it, left, sentence case */
 .ws-root.theme-rahulik .ws-hdr { grid-template-columns: auto 1fr auto; align-items: center; gap: 4mm; }
 .ws-root.theme-rahulik .ws-lvl { grid-column: 1; grid-row: 1; background: var(--rh-blue-soft); color: var(--rh-blue); border-radius: 999px; padding: 1mm 3.6mm; display: flex; align-items: baseline; gap: 1.6mm; text-align: left; }
-.ws-root.theme-rahulik .ws-lvl .ws-big { font: 600 calc(var(--rh-fs) * .82)/1.2 var(--font-head); }
+.ws-root.theme-rahulik .ws-lvl .ws-big { font: 600 max(14px, calc(var(--rh-fs) * .82))/1.2 var(--font-head); }
 .ws-root.theme-rahulik .ws-lvl .ws-t { display: none; }
 .ws-root.theme-rahulik .ws-hbox { grid-column: 2; grid-row: 1; background: transparent; padding: 0; border-radius: 0; }
 .ws-root.theme-rahulik .ws-hbox > b, .ws-root.theme-rahulik .ws-mod { display: none; }
-.ws-root.theme-rahulik .ws-cando { color: var(--rh-muted); font-size: calc(var(--rh-fs) * .82); line-height: 1.4; gap: 2mm; }
+.ws-root.theme-rahulik .ws-cando { color: var(--rh-muted); font-size: max(14px, calc(var(--rh-fs) * .82)); line-height: 1.4; gap: 2mm; }
 .ws-root.theme-rahulik .ws-target { display: none; }
 .ws-root.theme-rahulik .ws-brand { grid-column: 3; grid-row: 1; justify-content: flex-end; gap: 0; }
 .ws-root.theme-rahulik .ws-logo { font: 600 calc(var(--rh-fs) * .9)/1 var(--font-head); color: var(--rh-ink); letter-spacing: -.01em; text-align: right; }
@@ -67,10 +67,10 @@
 .ws-root.theme-rahulik .ws-title { text-align: left; padding: 1mm 0 1.5mm; border: 0; }
 .ws-root.theme-rahulik .ws-title h2 { font: 600 calc(var(--rh-fs) * 1.95)/1.12 var(--font-head); color: var(--rh-ink); letter-spacing: -.025em; text-transform: none; }
 .ws-root.theme-rahulik .ws-title p { color: var(--rh-muted); font: 400 calc(var(--rh-fs) * 1.02)/1.4 var(--font-body); margin-top: 1.6mm; }
-.ws-root.theme-rahulik .ws-when { justify-content: flex-start; gap: 3mm; font: 500 calc(var(--rh-fs) * .8) var(--font-body); color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-when { justify-content: flex-start; gap: 3mm; font: 500 max(14px, calc(var(--rh-fs) * .8)) var(--font-body); color: var(--rh-muted); }
 .ws-root.theme-rahulik .ws-when-lesson { background: var(--rh-chip); color: var(--rh-ink); border-radius: 999px; padding: .4mm 3mm; text-transform: none; }
 .ws-root.theme-rahulik .ws-when-points, .ws-root.theme-rahulik .ws-points { color: var(--rh-ink); }
-.ws-root.theme-rahulik .ws-points { font: 600 calc(var(--rh-fs) * .8) var(--font-body); border: 1px solid var(--rh-border-2); }
+.ws-root.theme-rahulik .ws-points { font: 600 max(14px, calc(var(--rh-fs) * .8)) var(--font-body); border: 1px solid var(--rh-border-2); }
 
 /* ---- cards: one level only. A task, a text, a vocabulary list = a white card; a „Märka!” box / tip = a tinted card.
    Inside a card nothing draws a second card: spacing, thin rules and type do the grouping. ---- */
@@ -91,7 +91,7 @@
 
 /* task head: a small black rounded square, the title in sentence case, the instruction grey under the title */
 .ws-root.theme-rahulik .ws-ch { grid-template-columns: 7.6mm 1fr; gap: 0 3mm; align-items: start; margin-bottom: 2.6mm; }
-.ws-root.theme-rahulik .ws-num { width: 7.6mm; height: 7.6mm; border-radius: 2.4mm; background: var(--rh-ink) !important; color: #fff; font: 600 calc(var(--rh-fs) * .82)/1 var(--font-head); margin-top: calc((var(--rh-fs) * 1.2 * 1.3 - 7.6mm) / 2); }
+.ws-root.theme-rahulik .ws-num { width: 7.6mm; height: 7.6mm; border-radius: 2.4mm; background: var(--rh-ink) !important; color: #fff; font: 600 max(14px, calc(var(--rh-fs) * .82))/1 var(--font-head); margin-top: calc((var(--rh-fs) * 1.2 * 1.3 - 7.6mm) / 2); }
 .ws-root.theme-rahulik .ws-ch h3 { font: 600 calc(var(--rh-fs) * 1.2)/1.3 var(--font-head); color: var(--rh-ink); letter-spacing: -.012em; text-transform: none; }
 .ws-root.theme-rahulik .ws-ch h3 span { font-weight: 500; font-size: 1em; color: var(--rh-muted); }
 .ws-root.theme-rahulik .ws-card[style*="--ws-accent"] .ws-ch h3 { color: var(--rh-ink); }
@@ -125,7 +125,7 @@
 .ws-root.theme-rahulik .ws-passage h4 { font: 600 calc(var(--rh-fs) * 1.08)/1.3 var(--font-head); color: var(--rh-ink); text-transform: none; letter-spacing: 0; }
 .ws-root.theme-rahulik .ws-reading { gap: 6mm; }
 .ws-root.theme-rahulik :is(.ws-vocab-cols, .ws-self-items, .ws-q, .ws-hint, .ws-table, .ws-cat-g, .ws-who) { font-size: var(--rh-fs); }
-.ws-root.theme-rahulik :is(.ws-hint, .ws-cap, .ws-figure figcaption) { color: var(--rh-muted); font-size: calc(var(--rh-fs) * .875); }
+.ws-root.theme-rahulik :is(.ws-hint, .ws-cap, .ws-figure figcaption) { color: var(--rh-muted); font-size: max(14px, calc(var(--rh-fs) * .875)); }
 .ws-root.theme-rahulik .ws-q { font-weight: 500; color: var(--rh-ink); }
 
 /* ---- word bank, draggable words, answer fields: three different things ----
@@ -164,7 +164,7 @@
 .ws-root.theme-rahulik.mode-interactive .ws-opt:hover { background: var(--rh-chip); }
 .ws-root.theme-rahulik .ws-opt.on :is(.ws-dot, .ws-box) { background: var(--rh-blue); border-color: var(--rh-blue); box-shadow: inset 0 0 0 1mm #fff; }
 .ws-root.theme-rahulik :is(.ws-opt, .ws-tfbox, .ws-bank-w, .ws-chip, .ws-circ):focus-visible { outline: 2px solid var(--rh-blue); outline-offset: 2px; }
-.ws-root.theme-rahulik .ws-tf-head b { font: 600 calc(var(--rh-fs) * .85) var(--font-head); color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-tf-head b { font: 600 max(14px, calc(var(--rh-fs) * .85)) var(--font-head); color: var(--rh-muted); }
 .ws-root.theme-rahulik .ws-tf-row { border-bottom: 1px solid var(--rh-border); padding: 1.6mm 0; }
 .ws-root.theme-rahulik .ws-tfbox { width: 6.4mm; height: 6.4mm; border: 1.5px solid var(--rh-line); border-radius: 1.6mm; }
 .ws-root.theme-rahulik .ws-tfbox.on { background: var(--rh-blue); border-color: var(--rh-blue); }
@@ -177,7 +177,7 @@
 .ws-root.theme-rahulik .ws-table td { border-top: 1px solid var(--rh-border); padding: 2mm 3mm; }
 
 /* dialogue: speech bubbles without borders (grey for A, pale blue for B) */
-.ws-root.theme-rahulik .ws-who { font: 600 calc(var(--rh-fs) * .82) var(--font-head); color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-who { font: 600 max(14px, calc(var(--rh-fs) * .82)) var(--font-head); color: var(--rh-muted); }
 .ws-root.theme-rahulik .ws-sayb { background: var(--rh-chip); border: 0; border-radius: 3.6mm; padding: 2mm 3.4mm; }
 .ws-root.theme-rahulik .ws-say.b .ws-sayb { background: var(--rh-tint); }
 .ws-root.theme-rahulik .ws-bubble { border: 1px solid var(--rh-border-2); font-family: var(--font-body); font-weight: 500; font-size: calc(var(--rh-fs) * .9); transform: none; border-radius: 4mm; color: var(--rh-ink); }
@@ -193,13 +193,13 @@
 .ws-root.theme-rahulik .ws-cap { font-weight: 500; color: var(--rh-body); }
 .ws-root.theme-rahulik .ws-circ { border: 1.5px solid var(--rh-line); color: var(--rh-ink); font-family: var(--font-head); font-weight: 600; }
 .ws-root.theme-rahulik .ws-wordstrip .ws-photo { border: 1px solid var(--rh-border); border-radius: 3mm; background: #fff; }
-.ws-root.theme-rahulik .ws-wordstrip span { color: var(--rh-ink); font-weight: 500; font-size: calc(var(--rh-fs) * .82); }
+.ws-root.theme-rahulik .ws-wordstrip span { color: var(--rh-ink); font-weight: 500; font-size: max(14px, calc(var(--rh-fs) * .82)); }
 .ws-root.theme-rahulik :is(.ws-pic-letter, .ws-picrow::before) { background: var(--rh-ink); }
 
 /* the audio of a task, the self check, the stamp */
 .ws-root.theme-rahulik .ws-audio { border: 1px solid var(--rh-border); box-shadow: none; background: #fff; }
 .ws-root.theme-rahulik .ws-audio-ico { background: var(--rh-ink); }
-.ws-root.theme-rahulik .ws-audio b { color: var(--rh-ink); font-size: calc(var(--rh-fs) * .85); }
+.ws-root.theme-rahulik .ws-audio b { color: var(--rh-ink); font-size: max(14px, calc(var(--rh-fs) * .85)); }
 .ws-root.theme-rahulik .ws-recbtn { font-family: var(--font-body); font-weight: 600; }
 .ws-root.theme-rahulik .ws-self input { accent-color: var(--rh-blue); }
 .ws-root.theme-rahulik .ws-stamp { background: var(--rh-tint); transform: none; font: 600 calc(var(--rh-fs) * .95)/1.2 var(--font-body); color: var(--rh-ink); border-radius: var(--rh-r); }
@@ -218,7 +218,7 @@
 /* running head and footer: quiet */
 .ws-root.theme-rahulik .ws-runhead { border-bottom: 1px solid var(--rh-border); color: var(--rh-muted); font: 500 calc(var(--rh-fs) * .75) var(--font-body); text-transform: none; letter-spacing: 0; }
 .ws-root.theme-rahulik .ws-ftr { font-size: calc(var(--rh-fs) * .72); color: var(--rh-muted); }
-.ws-root.theme-rahulik .ws-fl { font: 600 calc(var(--rh-fs) * .8) var(--font-head); color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-fl { font: 600 max(14px, calc(var(--rh-fs) * .8)) var(--font-head); color: var(--rh-ink); }
 .ws-root.theme-rahulik .ws-fl small { font: 400 calc(var(--rh-fs) * .72) var(--font-head); color: var(--rh-muted); }
 .ws-root.theme-rahulik .ws-url { color: var(--rh-muted); }
 
@@ -260,7 +260,7 @@
   .ws-narrow .ws-root.theme-rahulik :is(.ws-flow, .ws-row) { gap: 12px; }
   .ws-narrow .ws-root.theme-rahulik .ws-hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .ws-narrow .ws-root.theme-rahulik .ws-lvl { display: inline-flex; padding: 3px 10px; order: -1; }
-  .ws-narrow .ws-root.theme-rahulik .ws-lvl .ws-big { font-size: 13px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-lvl .ws-big { font-size: 14px; }
   .ws-narrow .ws-root.theme-rahulik .ws-hbox { padding: 0; flex: 1 1 100%; }
   .ws-narrow .ws-root.theme-rahulik .ws-cando { font-size: 15px; color: var(--rh-muted); }
   .ws-narrow .ws-root.theme-rahulik .ws-title h2 { font: 600 clamp(26px, 8cqw, 30px)/1.15 var(--font-head); letter-spacing: -.02em; }
@@ -269,7 +269,7 @@
   .ws-narrow .ws-root.theme-rahulik .ws-card.plain:is([data-type="text"], [data-type="vocab"]) { padding: 16px 14px; border-radius: 14px; }
   .ws-narrow .ws-root.theme-rahulik .ws-card.plain > .ws-body > :is(.ws-notice, .ws-tip) { padding: 14px; border-radius: 14px; }
   .ws-narrow .ws-root.theme-rahulik .ws-ch { grid-template-columns: 26px minmax(0, 1fr); gap: 0 10px; margin-bottom: 12px; }
-  .ws-narrow .ws-root.theme-rahulik .ws-num { width: 26px; height: 26px; border-radius: 8px; font: 600 13px/1 var(--font-head); margin-top: 0; }
+  .ws-narrow .ws-root.theme-rahulik .ws-num { width: 26px; height: 26px; border-radius: 8px; font: 600 14px/1 var(--font-head); margin-top: 0; }
   .ws-narrow .ws-root.theme-rahulik .ws-ch h3 { font-size: 19px; line-height: 1.35; }
   .ws-narrow .ws-root.theme-rahulik .ws-ch p { font-size: 16px; font-weight: 500; }
   .ws-narrow .ws-root.theme-rahulik .ws-card.head-band .ws-ch { margin: -16px -14px 12px; padding: 12px 14px; border-radius: 14px 14px 0 0; }
