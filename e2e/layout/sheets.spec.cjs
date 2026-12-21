@@ -157,7 +157,7 @@ test.describe('filling in on a phone', () => {
   });
   test('a word bank fills the gap being typed in and keeps the keyboard', async ({ page }) => {
     await open(page, 'set=catalogue');
-    const card = page.locator('.ws-page [data-block^="b5_gaps"]');
+    const card = page.locator('.ws-page [data-block$="_gaps"]').first();
     const gaps = card.locator('.ws-gapline');
     await gaps.nth(1).focus();
     await card.locator('.ws-bank-w', { hasText: 'päeval' }).tap();
@@ -167,13 +167,13 @@ test.describe('filling in on a phone', () => {
   });
   test('word order and sorting work by tapping', async ({ page }) => {
     await open(page, 'set=catalogue');
-    const order = page.locator('.ws-page [data-block^="b30_wordorder"]');
+    const order = page.locator('.ws-page [data-block$="_wordorder"]').first();
     await order.locator('button.ws-chip', { hasText: 'Ma' }).first().tap();
     await order.locator('button.ws-chip', { hasText: 'iga' }).first().tap();
     await expect(order.locator('.ws-line').first()).toHaveValue('Ma iga');
     await order.locator('button.ws-chip', { hasText: 'Ma' }).first().tap();
     await expect(order.locator('.ws-line').first()).toHaveValue('iga');
-    const sort = page.locator('.ws-page [data-block^="b29_categorize"]');
+    const sort = page.locator('.ws-page [data-block$="_categorize"]').first();
     await sort.locator('.ws-bank-w', { hasText: 'magan' }).tap();
     await sort.locator('.ws-cat-g', { hasText: 'Öösel' }).tap();
     await expect(sort.locator('.ws-cat-g', { hasText: 'Öösel' }).locator('.ws-cat-item')).toHaveText('magan');
