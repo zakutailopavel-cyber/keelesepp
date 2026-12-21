@@ -1,6 +1,6 @@
 ## 2026-12-21 — Töölehe teksti suurus (S/M/L), konstruktori suurendus ja BDA-põhised väiksemad kirjad (agent/sheet-text-size)
 
-- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/sheet-text-size`, PR (vt GitHub); ühendamata, deploy'ta.
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/sheet-text-size`, PR #1898; ühendamata, deploy'ta.
 - **Probleem (omanik 21.12):** konstruktoris pole suurendust ja Rahuliku tekst on liiga suur; vaja kirjasuurust muuta.
   „Aa” nupp ülaribal lülitas ainult üheveerulise vaate („Suur tekst”) ja paistis teksti suuruse nupuna.
 - **Omaniku otsus (koordinaatori kaudu, 21.12):** „Tavaline” väiksemaks British Dyslexia Association'i stiilijuhise järgi
