@@ -55,6 +55,7 @@ import { VARIANTS, makeVariant } from './engine/variants.js';
 import { setPath } from './engine/inlineEdit.js';
 import { emptyHistory, isTextTarget, parseWorksheetFile, pushHistory, redoHistory, undoHistory, useUnsavedGuard } from './editorHistory.js';
 import { analyzeWorksheet } from './quality.js';
+import WordLevelTools from './editor/WordLevelTools.jsx';
 import { SHEET_MINUTES } from './didactics/timeEstimate.js';
 import TextToTasks from './editor/TextToTasks.jsx';
 import SheetViewMenu from './editor/SheetViewMenu.jsx';
@@ -260,6 +261,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   useKeyboardSafeArea(studioRef, doc !== null);
   // the EKI level vocabularies for the didactic check, loaded lazily (≈290 kB)
   const [levelForms, setLevelForms] = useState(null);
+  // „Täpsemalt: sõnade tase” (editor/WordLevelTools.jsx): { text, blockId, scope, focus } or null
+  const [levelPanel, setLevelPanel] = useState(null);
   // the multi-word verbs („hakkama saama”), one word in the vocabulary check (didactics/wordLevels.js)
   const [phrasal, setPhrasal] = useState(null);
   useEffect(() => { let alive = true; loadPhrasal().then((data) => { if (alive) setPhrasal(data); }); return () => { alive = false; }; }, []);
@@ -1387,6 +1390,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
           {dragging ? <div className="st-drag-ghost"><Icons.GripVertical size={16} aria-hidden="true" /><span>{dragLabel}</span></div> : null}
         </DragOverlay>
         </DndContext>
+        <WordLevelTools canvasRef={canvasRef} active={mode === 'edit'} doc={doc} onChange={change} speech={speech} notify={setNotice} panel={mode === 'edit' ? levelPanel : null} setPanel={setLevelPanel} />
         {copying ? <CopyMoveDialog block={copying} doc={doc} lessonId={isNew ? '' : lessonId} worksheetId={worksheetId || ''} reuse={reuse} user={user} onClose={() => setCopying(null)} onDone={copyDone} /> : null}
         {pickTemplate ? <TemplateDialog service={sheetTemplates} user={user} builtIns={BUILT_IN_TEMPLATES} lessonPage={isLessonPage} onClose={() => setPickTemplate(false)} onUseSheet={takeSheetTemplate} onUseLesson={takeLessonTemplate} /> : null}
         {notice && <div className="st-banner ok st-toast" role="status"><Icons.CircleCheck size={16} aria-hidden="true" />{notice}<button type="button" onClick={() => setNotice('')} aria-label="Sulge teade"><Icons.X size={14} aria-hidden="true" /></button></div>}
