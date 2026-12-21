@@ -37,7 +37,7 @@ import { originalFiles } from './conversion.js';
 import OriginalPanel from './OriginalPanel.jsx';
 import { sampleDocument } from './engine/sample.js';
 import { BlockInspector, SheetInspector } from './editor/Inspector.jsx';
-import { withHeight, withSpan } from './engine/layout.js';
+import { withHeight, withSpan, withWidthPct } from './engine/layout.js';
 import GoalEvidence from './GoalEvidence.jsx';
 import { applyPrintA4 } from './printPage.js';
 import { PrintLanguageDialog } from './PrintLanguageDialog.jsx';
@@ -653,7 +653,9 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const resizeBlock = (id, patch) => {
     const block = doc.blocks.find((b) => b.id === id);
     if (!block) return;
-    updateBlock('span' in patch ? withSpan(block, patch.span) : withHeight(block, patch.minHeightMm));
+    // the corner handle changes both: the width and the height (owner 2026-12-21: the corner's height was lost)
+    const wide = 'widthPct' in patch ? withWidthPct(block, patch.widthPct) : 'span' in patch ? withSpan(block, patch.span) : block;
+    updateBlock('minHeightMm' in patch ? withHeight(wide, patch.minHeightMm) : wide);
   };
   // the free layer of a block: arrows, callouts, free text, stickers, rings (engine/marksModel.js)
   const setMarks = (id, marks) => {

@@ -2,7 +2,7 @@ import { Icons } from '../icons.js';
 import BarMenu from './BarMenu.jsx';
 import { BLOCKS } from '../engine/registry.js';
 import { TONES, TONE_ORDER } from '../engine/schema.js';
-import { SPAN_PRESETS, spanOf, withHeight, withSpan } from '../engine/layout.js';
+import { SPAN_PRESETS, spanOf, widthPctOf, withHeight, withSpan } from '../engine/layout.js';
 import { FRAMES, HEADS, LOOK_ICONS, NUMS, PAPER, STYLE_PRESETS, cardBackground, withBackground, withLook, withStyle } from '../engine/look.js';
 
 const ICON_OF = { speak: 'MessageCircle', listen: 'Headphones', read: 'BookOpen', write: 'PenLine', idea: 'Lightbulb', star: 'Star', time: 'Clock3', check: 'CheckCircle2' };
@@ -84,12 +84,14 @@ export default function BlockLookMenus({ block, update, onOpen, copiedStyle, onC
       <BarMenu ariaLabel="Laius ja paigutus" title="Laius, kõrgus ja paigutus" icon={<Icons.Columns3 aria-hidden="true" />} onOpen={onOpen}>
         <div className="ws-bm-title">Laius lehel</div>
         <div className="ws-bm-chips" role="group" aria-label="Laius lehel">
-          {SPAN_PRESETS.map(({ span, label }) => <button type="button" key={span} aria-pressed={spanOf(block) === span} className={spanOf(block) === span ? 'on' : ''} onClick={() => update(withSpan(block, span))}>{label}</button>)}
+          {SPAN_PRESETS.map(({ span, label }) => { const on = !widthPctOf(block) && spanOf(block) === span; return <button type="button" key={span} aria-pressed={on} className={on ? 'on' : ''} onClick={() => update(withSpan(block, span))}>{label}</button>; })}
+          {/* a picture dragged to a free width (layout.js widthPct): shown as its per cent; a preset clears it */}
+          {widthPctOf(block) ? <span className="ws-bm-mm on" aria-label="Vaba laius">{String(widthPctOf(block)).replace('.', ',')} %</span> : null}
         </div>
         <div className="ws-bm-title">Kõrgus</div>
         <div className="ws-bm-chips">
           <button type="button" className={block.minHeightMm ? '' : 'on'} aria-pressed={!block.minHeightMm} onClick={() => update(withHeight(block, 0))}>Automaatne</button>
-          <label className="ws-bm-mm"><input type="number" min="20" max="330" step="5" aria-label="Kõrgus millimeetrites" value={block.minHeightMm || ''} placeholder="—" onChange={(e) => update(withHeight(block, Number(e.target.value) || 0))} /> mm</label>
+          <label className="ws-bm-mm"><input type="number" min="20" max="330" step="any" aria-label="Kõrgus millimeetrites" value={block.minHeightMm || ''} placeholder="—" onChange={(e) => update(withHeight(block, Number(e.target.value) || 0))} /> mm</label>
         </div>
         <div className="ws-bm-sep" />
         <label className="ws-bm-check"><input type="checkbox" checked={Boolean(block.joined)} onChange={(e) => toggle('joined', e.target.checked)} /> Seo eelmise plokiga</label>

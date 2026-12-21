@@ -84,6 +84,8 @@
 .ws-root.theme-rahulik .ws-card.plain:is([data-type="text"], [data-type="vocab"]) {
   background: var(--rh-paper); border: 1px solid var(--rh-border); border-radius: var(--rh-r); padding: var(--rh-pad); box-shadow: none;
 }
+/* a picture alone in a framed card: the side frame on all four sides, no taller white band on top or bottom */
+.ws-root.theme-rahulik .ws-card:not(.plain)[data-type="image"] { padding: 4.6mm; }
 /* the teacher's own background (look.bg → .has-bg, inline background): a tinted card with a matching edge */
 .ws-root.theme-rahulik .ws-card.has-bg { border-color: color-mix(in srgb, var(--ws-bg, var(--rh-tint)) 70%, #1b1b1f 8%); }
 /* „Pealkiri ja raam” on a plain block without a frame (.has-edge), or an accent on a task: a 3 px brand edge on the left */

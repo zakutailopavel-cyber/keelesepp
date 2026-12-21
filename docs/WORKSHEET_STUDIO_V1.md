@@ -438,6 +438,38 @@ in `sheet.css` — every printed writing area sits on white paper. A new ruled g
 screen-only „Ajakiri” style are untouched. Proof (line counts per writing area at 110/200/300/600 dpi):
 `printimiseks/ruled-lines/` (`proof.mjs` + `regions.swift`).
 
+## Picture fills its block, free picture size (2026-12-21, agent/image-fill-block)
+
+Owner (Rahulik, „Foto / illustratsioon”, full width, aspect `orig`): a picture block made taller with the resize handle
+(`block.minHeightMm`) showed white bands under / around the picture. Contract now:
+
+- **Fill.** A picture block with extra height (`.ws-card.is-tall[data-type="image"]`, i.e. `minHeightMm` and not the
+  phone flow) draws its `.ws-figure` as a flex column; the `.ws-photo` grows (`flex: 1 0 auto`, its aspect stays the
+  minimum height) and the `img` is absolutely placed with `object-fit: cover` and `object-position` from `img.focus`
+  (`image.js objectPosition`) — the author's chosen point stays visible, the caption stays under the picture, the
+  bubble (`data.bubble`) stays in the picture's top-right corner. A circle / oval picture keeps its shape (no fill).
+  Without extra height nothing changes. Editor, student view, print / PDF share it (`sheet.css`). Phone flow: no
+  `.is-tall`, no min height (unchanged rule) — the picture stays full width at its own aspect.
+- **Row stretch is not fill.** A picture that is only stretched by a taller neighbour in its row keeps its aspect
+  (filling would crop every picture beside a text on existing course sheets); give the picture a height to fill.
+- **Free marks** (`block.marks`, callouts / rings / stickers) are stored in % of the card. The card keeps its size, so
+  they stay where they were on the block; a mark that pointed at a detail of a picture *that had white bands* may need
+  a nudge, because the picture now covers the bands.
+- **Framed picture card** (a frame or background, not `.plain`): the same padding on all four sides (base 4.6 mm,
+  Rahulik 4.6 mm, Moodne 3.8 mm, Selge 1 mm, compact 3.2 mm) — no taller white band on top or bottom.
+- **Free size while dragging** (owner: smooth, stops where released). Picture blocks only: the right edge / corner
+  stores `block.widthPct` (20–100 %, one decimal; `layout.js withWidthPct`, ≥ 99.5 % = plain full width). `span` /
+  `width` are kept in step for older readers. Rows are packed by the exact width (`unitsOf`) and a row holding a free
+  width is drawn with proportional tracks plus an empty rest track (`rowTemplate`; cards `grid-column: auto`). The ¼ ⅓ ½
+  ⅔ ¾ presets (block bar) clear `widthPct`; the bar shows „41,5 %”. Other block types keep the snapped presets. Height:
+  bottom edge / corner store `minHeightMm` with one decimal (`withHeight`). The corner now saves width **and** height
+  (before only the width was saved — `WorksheetStudioPage.resizeBlock`).
+- **Shrink / reset.** Dragging the height up to the block's own height (`Sheet.jsx naturalHeightMm`: measured without
+  min height, row stretch and `.is-tall`; `isNaturalHeight` ±1 mm) shows „Algne kõrgus” and clears `minHeightMm`.
+  A double click on the bottom edge or the corner does the same. The fill look is shown live while dragging.
+- Lab: `/sheet-lab.html?set=imagefill&theme=rahulik` (`&view=print` | `&view=studio`). Tests:
+  `engine/imageFill.test.jsx`. Before / after: `printimiseks/image-fill/` (outside the repo).
+
 ## Not in this slice
 
 1. (done in slice 2)
