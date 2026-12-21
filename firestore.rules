@@ -1539,8 +1539,8 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Lesson recordings from the Live Classroom room. The teacher of an accepted invitation starts one only when
-    // the student card has recordingConsent == true; the browser appends audio segments; the transcription worker
+    // Lesson recordings from the Live Classroom room. The teacher of an accepted invitation starts one unless
+    // the student card has recordingConsent == false (consent is in the service contract); the browser appends audio segments; the transcription worker
     // (Admin SDK on the school Mac) writes the text. Teacher, student and admin may read; nobody else.
     // The school's picture, sound, video and text bank for the worksheet constructor (staff only).
     match /mediaAssets/{assetId} {
@@ -1638,7 +1638,7 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/liveLessonInvitations/$(nd().invitationId)).data.studentUid == nd().studentUid)
         )
         && exists(studentPath(nd().studentId))
-        && studentDoc(nd().studentId).get('recordingConsent', false) == true;
+        && studentDoc(nd().studentId).get('recordingConsent', null) != false;
       allow update: if (isStaff()
         && od().teacherUid == uid()
         && od().status == 'recording'

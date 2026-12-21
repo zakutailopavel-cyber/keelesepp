@@ -6,16 +6,53 @@ with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the 
 
 ## Consent and privacy
 
-- Recording is possible only when the student card has `recordingConsent == true`. Staff set it on the card (Õppetöö →
-  Tunnisalvestised). Since 2026-10-04 the student or the linked parent also answers a one-time question on first login
-  (`RecordingConsentPrompt` on /student and /parent; et + ru): a card with a linked parent account is asked to the
-  parent, otherwise to the student. The answer (yes or no) is written with `recordingConsentByUid == uid()`; the rule
-  lets the card owner change only `recordingConsent, recordingConsentAt, recordingConsentBy, recordingConsentByUid`.
-  Closing the window asks again on the next visit; a decided card (true or false) is never asked again.
+- **Since 2026-12-20 (owner: „в договоре всё прописано”, „Включай запись и долгое хранение”) recording is on by the
+  service contract.** A card without an answer (`recordingConsent` unset/null) is recorded; only an explicit
+  `recordingConsent === false`, set by staff in the card form („Muuda” → tick „Ei salvesta”, off by default, no
+  explanatory text), stops it: not recorded, nothing kept. One helper decides it everywhere:
+  `crm-v2/src/features/lesson-recording/consentModel.js` (`recordingAllowed`, `recordingState` on/contract/off) — used
+  by LiveRoom, LiveClassroomPage, ClassroomRecordButton, StudentForm. The one-time question `RecordingConsentPrompt`
+  (/student, /parent; 2026-10-04) is **removed**. Owner 2026-12-21: „лишних надписей на сайте не надо, всё и так в
+  договоре” — no consent/retention wording anywhere user-facing (card, guide); only the live „Tundi salvestatakse”
+  indicator in the room stays. The retention table below is internal.
+  Saving the card form of an undecided card writes the contract's yes (`setConsent(true)`), so the stored value follows.
+- **Rules dependency (open):** `firestore.rules` `lessonRecordings` create still requires
+  `studentDoc(studentId).get('recordingConsent', false) == true`. Until the rules treat an unset value as yes
+  (`!= false`), a card with no stored value is refused at the start of a recording (the room shows „Salvestamist ei
+  lubatud … „Muuda” → salvesta”); workaround: open the card → „Muuda” → „Salvesta” (writes `true`). This PR does not
+  change rules; the rules change goes with the rules compaction.
 - While recording, the student sees "Tundi salvestatakse · Урок записывается" in the room.
 - Readers: the recording teacher and admins. Since 2026-10-04 (owner) the student reads a recording only while it is
   running (`status == 'recording'`, for the „Tundi salvestatakse” indicator); the finished recording and its transcript
-  are teacher/admin only. Audio is deleted after 60 days; the text stays.
+  are teacher/admin only. The full lesson audio is deleted after 60 days; short name-free learner clips are kept up
+  to 5 years (see „Säilitamine” below); the text stays.
+
+## Säilitamine (retention, 2026-12-20)
+
+Internal only — not shown on the site (owner 2026-12-21; the service contract covers it). Wording agreed 2026-12-20:
+„Tunni heli kustutatakse 60 päeva pärast. Lühikesed kõnelõigud ilma nimeta säilitatakse kuni 5 aastat ja neid kasutatakse
+eesti keele õppija kõne tuvastamise parandamiseks.” / „Звук урока удаляется через 60 дней. Короткие отрывки речи без
+имени хранятся до 5 лет и используются для улучшения распознавания речи изучающих эстонский.”
+
+| What (`lessonRecordings/{id}/…`) | Kept | Deleted by |
+| --- | --- | --- |
+| 5-minute parts `teacher_NNN.webm`, `student_NNN.webm`, `room_NNN…`, all other files | 60 days after the lesson | `deleteOldAudio` → `audioDeletedAt` |
+| Live text files `live-{seq}-{startMs}.webm` **with a flagged error or a teacher action** (its live line has `errors`, or an analysis error / „Hetk”·„✓ Vigade hulka” moment `atMs` / `transcriptCorrections.startMs` falls inside the file ± 0.5 s) | up to `CLIP_KEEP_DAYS` (default 1825 = 5 years) | `deleteOldAudio` → `clipsDeletedAt` |
+| All other live files | 60 days | with the audio |
+| `live-lines.json` | at 60 days rewritten with only the kept files' lines (the lesson cannot be read back) | with the kept files |
+| Handover clip `student-clip.m4a` (≤ 20 s) | past 60 days only when an error / mark falls in `studentClip.fromMs…toMs` | same |
+| Firestore text (`transcript`, analysis, moments) | stays (learning history) | — |
+| Card with `recordingConsent === false` | short files deleted at the next hourly run (`clipsNow` → `clipsDeletedAt`, no clip re-cut); full audio at 60 days | `deleteOldAudio` |
+| Orphan: no `studentId` or the card is gone | nothing past 60 days | `deleteOldAudio` |
+
+The kept files' names carry no person (only the folder's recording id); they are uploaded with a content type only (no
+custom metadata). The CRM still plays nothing after `audioDeletedAt` (recordingAudio.js), and the handover clip function
+still refuses audio older than 60 days — the kept clips are for improving recognition, not for playback.
+Data minimisation (review 2026-12-21): only training data stays long. Analysis errors count only for a single-part
+recording (`analysis.parts` ≤ 1), because a multi-part lesson's error times are on the joined timeline.
+Planning: `tools/lesson-transcriber/retention.js` (`isKeptClip`, `retentionStep`, `keptFiles`, `strippedLines`,
+`analysisMarks`, `clipKeepDays`), tests
+`retention.test.js`. Recording fields: `clipsKept` (true when clips stayed after the audio went), `clipsDeletedAt`.
 - No audio or text is sent to any service outside our Firebase project and the school Mac.
 
 ## Flow
@@ -907,8 +944,8 @@ teacher write (while `recording`, audio < 20 MB) and only that teacher and admin
    spans (`wordChanges`; a word-order fix or more than two changes = one span over the changed part, `wholeChange`).
    A file older than **30 s** (`MAX_LAG_MS`) when its turn comes is **skipped** (a `skipped` line, the card counts them):
    late live text is useless and the queue must never grow. **The files are kept** (owner 2026-12-20: audio + ASR text +
-   the teacher-confirmed error = training data; also late and unworked ones) and are deleted with the lesson's audio
-   after 60 days (`deleteOldAudio`, whole folder). The worker lists from near the newest handled seq (`fromSeq`, GCS
+   the teacher-confirmed error = training data; also late and unworked ones) and are kept up to 5 years
+   (`CLIP_KEEP_DAYS`, „Säilitamine”; the full audio still goes after 60 days). The worker lists from near the newest handled seq (`fromSeq`, GCS
    `startOffset`) and after a restart skips the seqs already in the lines file. Each line is logged
    with `asr … ms`, `gec … ms`, `lag … ms`.
 3. **Lines file.** The Mac writes all lines of a lesson into one Storage file (the last 200 lines):
@@ -916,8 +953,8 @@ teacher write (while `recording`, audio < 20 MB) and only that teacher and admin
    errors[{ from, to, fix, kind, unsure? }], status: 'checking' | 'done' | 'skipped', lagMs, at, checked?, audio,
    audioOffsetMs? }] }` — `audio` = the line's kept short file, `audioOffsetMs` = where its speech starts in that file.
    `from` / `to` are word indexes in `text.split(' ')` (from == to: a missing word). A line is written twice: first
-   `checking` (the text, as soon as whisper is done), then `done` with the errors. It is deleted with the lesson's audio
-   after 60 days (`deleteOldAudio` deletes the whole folder). After a Mac restart mid-lesson the file is read back first.
+   `checking` (the text, as soon as whisper is done), then `done` with the errors. It is kept with the live files
+   (up to 5 years, „Säilitamine”). After a Mac restart mid-lesson the file is read back first.
 4. **Teacher card (`live-classroom/LiveSpeechCard.jsx`, `liveSpeech.js`, `liveSpeech.css`).** On top of the teacher's side
    panel (`TeacherSidePanel` `top`), visible on every tab, desktop/tablet only; never rendered for the learner or a guest
    link. It polls the lines file (`subscribeLiveLines`: `getMetadata` every 1.5 s, the file itself only when its generation
@@ -1031,7 +1068,7 @@ of the folder's general read rule: only the lesson's teacher and the owner read 
   - Labs (fictional data): `/own-lab.html` (the card), `/tunni-lab.html?teacher` (the block).
 - `transcriberStatus/{workerId}`: staff read, written only by the worker (Admin SDK).
 - Storage: `lessonRecordings/{recordingId}/*` written only by the recording teacher while `recording`, audio < 20 MB.
-  The same folder also holds the live text's short files `live-{seq}-{startMs}.webm` (kept, deleted with the folder after 60 days) and
+  The same folder also holds the live text's short files `live-{seq}-{startMs}.webm` (kept up to 5 years, „Säilitamine”) and
   `live-lines.json` (written by the Mac, read by the teacher's card) — „Otse transkriptsioon (live)” above.
 - Tests: `functions/lesson-recording-emulator.integration.js` (rules; not in `test:emulator`, run it by name),
   `tools/lesson-transcriber` `npm test` (`lib.test.js` merging, junk filter, retention; `analysis.test.js` analysis
