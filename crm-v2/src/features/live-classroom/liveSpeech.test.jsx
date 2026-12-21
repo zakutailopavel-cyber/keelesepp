@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LiveSpeechCard from './LiveSpeechCard.jsx';
-import { correctedSentence, errorMomentLabel, homeworkTask, lessonClock, lineTokens, liveLines, liveStatus, sentenceAt } from './liveSpeech.js';
+import { agoLabel, correctedSentence, errorMomentLabel, hintAsError, hintQueue, hintTokens, homeworkTask, isLagging, lessonClock, lineTokens, liveHintsOf, liveLines, liveStatus, liveSummary, sentenceAt } from './liveSpeech.js';
 
 const docs = [
   { id: '000002', seq: 2, startMs: 72000, text: 'Treener ütles, et mul on vaja rohkem jooksma.', errors: [{ from: 7, to: 8, fix: 'joosta', kind: 'vorm' }], status: 'done' },
@@ -44,32 +44,95 @@ describe('liveSpeech helpers', () => {
   });
 });
 
-describe('LiveSpeechCard', () => {
+const hint = (over = {}) => ({ id: 'h-eitus', lineSeq: 2, startMs: 72000, atMs: 72000, sentence: 'Nad ei tahavad töötada.', from: 2, to: 3, said: 'tahavad', fix: 'taha', context: 'ei', kind: 'eitus', label: 'Eitus', prompt: '„Nad tahavad töötada”. Aga eitavalt?', count: 3, ...over });
+
+describe('Abiline v2 helpers', () => {
+  it('reads hints and summary; an old file without them gives none', () => {
+    expect(liveHintsOf({})).toEqual([]);
+    expect(liveHintsOf({ hints: [hint(), { id: 'x', kind: 'nonsense', sentence: 'a', from: 0, to: 0 }, null] }).map((h) => h.id)).toEqual(['h-eitus']);
+    expect(liveSummary({}, docs)).toEqual({ total: 3, selfCorrected: 0, reading: false, lagMs: 0, waiting: 0 });
+    expect(liveSummary({ summary: { total: 42, selfCorrected: 4, reading: true, lagMs: 25000, waiting: 6 } })).toEqual({ total: 42, selfCorrected: 4, reading: true, lagMs: 25000, waiting: 6 });
+    expect(isLagging({ lagMs: 25000 })).toBe(true);
+    expect(isLagging({ lagMs: 4000, waiting: 1 })).toBe(false);
+  });
+
+  it('queue: handled out, a stale hint gives way to a newer one, the last one stays', () => {
+    const a = hint({ id: 'a', atMs: 0 }); const b = hint({ id: 'b', atMs: 200000 }); const c = hint({ id: 'c', atMs: 400000 });
+    expect(hintQueue([a, b, c], {}, 410000).map((h) => h.id)).toEqual(['b', 'c']);
+    expect(hintQueue([a, b, c], { b: 'said' }, 410000).map((h) => h.id)).toEqual(['c']);
+    expect(hintQueue([a], {}, 900000).map((h) => h.id)).toEqual(['a']);
+  });
+
+  it('sentence pieces: struck word with its comma outside, a missing word as a gap; time ago; the action shape', () => {
+    expect(hintTokens(hint())).toEqual([{ text: 'Nad ei' }, { said: 'tahavad' }, { text: 'töötada.' }]);
+    expect(hintTokens(hint({ sentence: 'Palju korda, aga sõpradega.', from: 1, to: 2 }))).toEqual([{ text: 'Palju' }, { said: 'korda' }, { text: ',', glue: true }, { text: 'aga sõpradega.' }]);
+    expect(hintTokens(hint({ sentence: 'Ja see väga raske.', from: 2, to: 2 }))).toEqual([{ text: 'Ja see' }, { gap: true }, { text: 'väga raske.' }]);
+    expect(agoLabel(72000, 100000)).toBe('praegu');
+    expect(agoLabel(0, 130000)).toBe('2 min tagasi');
+    const { line, error } = hintAsError(hint());
+    expect(errorMomentLabel(error)).toBe('Viga: tahavad → taha');
+    expect(line.startMs).toBe(72000);
+  });
+});
+
+describe('LiveSpeechCard (Abiline v2)', () => {
   const invitation = { id: 'inv-1', studentId: 'st-1', teacherUid: 't1', studentName: 'Õpilane' };
   const user = { uid: 't1', displayName: 'Õpetaja' };
   const recording = { id: 'inv-1_1000', t0: 1000 };
   const transcriber = { known: true, online: true, live: true };
+  const file = (over = {}) => ({ hints: [hint(), hint({ id: 'h-olema', kind: 'olema', label: 'Verb „on”', sentence: 'Ja see väga raske.', from: 2, to: 2, said: '', fix: 'on', context: '', count: 1, atMs: 80000, prompt: '„Ja see … väga raske.” — mis sõna puudub?' })], summary: { total: 42, selfCorrected: 4, reading: false, lagMs: 3000, waiting: 0 }, ...over });
+  const serviceWith = (data) => ({ subscribeLiveLines: vi.fn((id, onData) => { onData(docs, data); return () => {}; }), dismissError: vi.fn(async () => ({})) });
+  beforeEach(() => { globalThis.localStorage?.clear(); });
 
-  it('shows the lines with errors and lets the teacher mark one and give it as homework', async () => {
-    const service = { subscribeLiveLines: vi.fn((id, onData) => { onData(docs); return () => {}; }) };
+  it('shows one hint with the question; „✓ Ütlesin” saves a Hetk and shows the next; „Pole viga” marks it', async () => {
+    const service = serviceWith(file());
     const moments = { add: vi.fn(async (r) => r) };
     const homework = { createFromLesson: vi.fn(async () => ({ id: 'h1' })) };
     render(<LiveSpeechCard invitation={invitation} user={user} recording={recording} consent transcriber={transcriber} service={service} moments={moments} homework={homework} />);
-    expect(service.subscribeLiveLines).toHaveBeenCalledWith('inv-1_1000', expect.any(Function), expect.any(Function));
     expect(screen.getByRole('status').textContent).toContain('kuulab');
-    expect(screen.getByText('Ma tahan järgmisel aastal osaleda.', { exact: false })).toBeTruthy();
-    expect(screen.getByText(/1 lõiku jäi vahele/)).toBeTruthy();
+    expect(screen.getByText('1 / 2')).toBeTruthy();
+    expect(screen.getByText('tahavad').tagName).toBe('S');
+    expect(screen.getByText('3× tunnis')).toBeTruthy();
+    expect(screen.getByText('„Nad tahavad töötada”. Aga eitavalt?')).toBeTruthy();
+    expect(screen.getByText('Kõik read (42)', { exact: false })).toBeTruthy();
+    expect(screen.getByText('Ise parandas 4×')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('jooksma.').closest('button'));
-    fireEvent.click(screen.getByRole('button', { name: /Vigade hulka/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Ütlesin/ }));
     await waitFor(() => expect(moments.add).toHaveBeenCalledTimes(1));
-    const mark = moments.add.mock.calls[0][0];
-    expect(mark).toMatchObject({ invitationId: 'inv-1', recordingId: 'inv-1_1000', atMs: 72000, label: 'Viga: jooksma. → joosta', studentId: 'st-1' });
-    expect(await screen.findByRole('button', { name: /Vigade hulgas/ })).toBeTruthy();
+    expect(moments.add.mock.calls[0][0]).toMatchObject({ recordingId: 'inv-1_1000', atMs: 72000, label: 'Viga: tahavad → taha' });
+    expect(await screen.findByText('„Ja see … väga raske.” — mis sõna puudub?')).toBeTruthy();
+    expect(screen.queryByText('1 / 2')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Lisa kodutöösse/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pole viga' }));
+    await waitFor(() => expect(service.dismissError).toHaveBeenCalledTimes(1));
+    expect(service.dismissError.mock.calls[0][0]).toMatchObject({ recording, reason: 'Otse tunnis (Abiline)', error: { said: 'Ja see väga raske.', corrected: 'Ja see on väga raske.', startMs: 72000 } });
+    expect(await screen.findByText('Kõik korras.')).toBeTruthy();
+    // remembered in this browser: a reload does not bring them back
+    expect(JSON.parse(globalThis.localStorage.getItem('ks-abiline:inv-1_1000'))).toEqual({ 'h-eitus': 'said', 'h-olema': 'dismissed' });
+  });
+
+  it('„Kodutöösse” gives the learner\'s sentence as homework', async () => {
+    const homework = { createFromLesson: vi.fn(async () => ({ id: 'h1' })) };
+    render(<LiveSpeechCard invitation={invitation} user={user} recording={recording} consent transcriber={transcriber} service={serviceWith(file())} moments={{ add: vi.fn() }} homework={homework} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Kodutöösse' }));
     await waitFor(() => expect(homework.createFromLesson).toHaveBeenCalledTimes(1));
-    expect(homework.createFromLesson.mock.calls[0][0]).toMatchObject({ invitation, task: 'Paranda oma lause tunnist: „Treener ütles, et mul on vaja rohkem jooksma.”' });
+    expect(homework.createFromLesson.mock.calls[0][0]).toMatchObject({ task: 'Paranda oma lause tunnist: „Nad ei tahavad töötada.”' });
+  });
+
+  it('states: reading, Mac behind, all fine; an old file without hints; „Kõik read” folds open in grey', () => {
+    const { unmount } = render(<LiveSpeechCard invitation={invitation} user={user} recording={recording} consent transcriber={transcriber} service={serviceWith(file({ hints: [], summary: { total: 5, reading: true } }))} />);
+    expect(screen.getByText('Loeb lehelt — ei kontrolli')).toBeTruthy();
+    unmount();
+    const lag = render(<LiveSpeechCard invitation={invitation} user={user} recording={recording} consent transcriber={transcriber} service={serviceWith(file({ hints: [], summary: { total: 31, lagMs: 25000, waiting: 6 } }))} />);
+    expect(screen.getByText('Mac jääb maha')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('~25 s hiljem');
+    expect(screen.getByText('6 lõiku ootab')).toBeTruthy();
+    lag.unmount();
+    render(<LiveSpeechCard invitation={invitation} user={user} recording={recording} consent transcriber={transcriber} service={serviceWith({ v: 1, lines: docs })} />);
+    expect(screen.getByText('Kõik korras.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Kõik read \(3\)/ }));
+    expect(screen.getByText('Ma tahan järgmisel aastal osaleda.', { exact: false })).toBeTruthy();
+    expect(screen.getByText('→ joosta')).toBeTruthy();
   });
 
   it('says when the Mac is not there and subscribes to nothing without a recording', () => {

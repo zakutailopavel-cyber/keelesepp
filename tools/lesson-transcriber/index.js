@@ -25,7 +25,7 @@ const audioCheck = require('./audioCheck');
 const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
-const { createLiveWorker, mergeLines, LINES_FILE, chunkName } = require('./liveTranscript');
+const { createLiveWorker, mergeLines, LINES_FILE, ARCHIVE_FILE, linesFiles, createSaver, chunkName } = require('./liveTranscript');
 const teacherReview = require('./teacherReview');
 const { clipKeepDays, isKeptClip, retentionStep, keptFiles, strippedLines, analysisMarks, CLIP_KEEP_DAYS_DEFAULT } = require('./retention');
 
@@ -310,9 +310,14 @@ async function deleteOldAudio() {
       if (step === 'audio') {
         const [files] = await bucket.getFiles({ prefix: folder(d.id) });
         const full = (await d.ref.get()).data() || {};
-        const [buf] = await bucket.file(`${folder(d.id)}${LINES_FILE}`).download().catch(() => [null]);
+        // Abiline v2: a long lesson's older live lines sit in live-lines-archive.json; both are read, one is written back
         let lines = [];
-        try { lines = buf ? JSON.parse(buf.toString('utf8')).lines || [] : []; } catch { lines = []; }
+        for (const name of [ARCHIVE_FILE, LINES_FILE]) {
+          const [buf] = await bucket.file(`${folder(d.id)}${name}`).download().catch(() => [null]);
+          let more = [];
+          try { more = buf ? JSON.parse(buf.toString('utf8')).lines || [] : []; } catch { more = []; }
+          for (const l of more) lines = mergeLines(lines, l);
+        }
         const marksMs = [...analysisMarks(full)];
         const moments = await db.collection('lessonMoments').where('recordingId', '==', d.id).get();
         for (const m of moments.docs) marksMs.push(m.get('atMs'));
@@ -321,7 +326,7 @@ async function deleteOldAudio() {
         const keep = keptFiles({ files: files.map((f) => f.name), lines, marksMs, clip: full.studentClip });
         for (const f of files) {
           const name = path.basename(f.name);
-          if (name !== LINES_FILE && keep.has(name)) continue;
+          if (name !== LINES_FILE && name !== ARCHIVE_FILE && keep.has(name)) continue;
           await f.delete({ ignoreNotFound: true });
         }
         const kept = strippedLines(lines, keep);
@@ -462,22 +467,56 @@ async function liveKnown() {
   if (liveForms === undefined) liveForms = (await loadDidactics().catch(() => null))?.forms || null;
   return liveForms ? (w) => Boolean(wordLevel(w, liveForms)) : null;
 }
-const liveLineLists = new Map(); // recordingId → its lines (the live-lines.json content)
+const liveLineLists = new Map(); // recordingId → ALL its lines (live-lines.json + live-lines-archive.json)
+const liveArchived = new Map(); // recordingId → the newest seq already in live-lines-archive.json
 // The short files are kept (owner 2026-12-20: audio + ASR text + the teacher's confirmed error = training data); they
 // outlive the lesson's audio only when they hold an error or a teacher's mark (retention.js keptFiles), up to
 // CLIP_KEEP_DAYS; the rest goes at 60 days.
+async function readLinesFile(name) {
+  const [buf] = await bucket.file(name).download().catch(() => [null]);
+  try { return buf ? JSON.parse(buf.toString('utf8')) : null; } catch { return null; }
+}
 async function liveLinesOf(recordingId) {
   if (!liveLineLists.has(recordingId)) {
-    // the Mac restarted mid-lesson: carry on with the lines already there
-    const [buf] = await bucket.file(`lessonRecordings/${recordingId}/${LINES_FILE}`).download().catch(() => [null]);
-    let old = [];
-    try { old = buf ? JSON.parse(buf.toString('utf8')).lines || [] : []; } catch { old = []; }
-    liveLineLists.set(recordingId, old);
+    // the Mac restarted mid-lesson: carry on with the lines already there (both files, Abiline v2)
+    const live = await readLinesFile(`lessonRecordings/${recordingId}/${LINES_FILE}`);
+    const archive = await readLinesFile(`lessonRecordings/${recordingId}/${ARCHIVE_FILE}`);
+    let lines = [];
+    for (const l of [...(archive?.lines || []), ...(live?.lines || [])]) lines = mergeLines(lines, l);
+    liveLineLists.set(recordingId, lines);
+    liveArchived.set(recordingId, Number.isFinite(live?.archivedUpTo) ? live.archivedUpTo : Math.max(-1, ...(archive?.lines || []).map((l) => Number(l.seq)).filter(Number.isFinite)));
   }
   return liveLineLists.get(recordingId);
 }
-const liveWorker = createLiveWorker({
+const saveJson = (name, data) => bucket.file(name).save(JSON.stringify(data), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store' } });
+// one save of a lesson's files with its newest lines (createSaver: at most one per 1.5 s, the rest coalesced)
+const liveSaver = createSaver(async (recordingId) => {
+  if (!liveLineLists.has(recordingId)) return; // the lesson ended and was forgotten: never save an empty list
+  const files = linesFiles(liveLineLists.get(recordingId) || [], { archivedUpTo: liveArchived.get(recordingId) ?? -1, lagMs: liveWorker.stats.lastLagMs, waiting: liveWorker.stats.waiting });
+  // the archive first: a line is always in one of the two files (a reader merges them by seq)
+  if (files.archive) await saveJson(`lessonRecordings/${recordingId}/${ARCHIVE_FILE}`, { v: 2, updatedAt: files.live.updatedAt, lines: files.archive });
+  liveArchived.set(recordingId, files.archivedUpTo);
+  await saveJson(`lessonRecordings/${recordingId}/${LINES_FILE}`, files.live);
+}, { log });
+// Abiline v2: the lesson's worksheet texts (lessonSources.js, the same as the night analysis) → a line read aloud from
+// them is not checked. Read in the background, again every 3 min (a sheet may be opened mid-lesson); until then null.
+const liveSheets = new Map(); // recordingId → { at, isRead, loading }
+function liveIsRead(recordingId) {
+  const lesson = liveLessons.get(recordingId);
+  const have = liveSheets.get(recordingId) || { at: 0, isRead: null, loading: false };
+  if (lesson && !have.loading && Date.now() - have.at > 3 * 60 * 1000) {
+    have.loading = true;
+    liveSheets.set(recordingId, have);
+    lessonSources(db, lesson, { log }).then((sources) => {
+      liveSheets.set(recordingId, { at: Date.now(), isRead: sources.length ? readMatcher(sources) : null, loading: false });
+    }).catch(() => liveSheets.set(recordingId, { ...have, at: Date.now(), loading: false }));
+  }
+  return have.isRead;
+}
+const liveIo = {
   log,
+  load: () => os.loadavg()[0],
+  isRead: liveIsRead,
   listLessons: async () => [...liveLessons.values()],
   // the kept files stay in the folder: list from near the newest handled one (names sort by their 6-digit seq)
   listFiles: async (recordingId, { fromSeq = 0 } = {}) => {
@@ -500,30 +539,34 @@ const liveWorker = createLiveWorker({
     if (!liveGec.ok) return '';
     return ollama({ model: GEC_MODEL, prompt: GEC_PROMPT(sentence), raw: true, keep_alive: '15m', options: { temperature: 0, num_predict: 200, stop: ['\n', '###'] } }, 15 * 1000);
   },
-  // all lines of a lesson in one Storage file the recording's teacher reads (storage.rules, lessonRecordings/{id}/*)
+  // all lines of a lesson in Storage files the recording's teacher reads (storage.rules, lessonRecordings/{id}/*)
   handledSeqs: async (recordingId) => (await liveLinesOf(recordingId)).map((l) => Number(l.seq)).filter(Number.isFinite),
   writeLine: async (recordingId, seq, data) => {
-    const file = bucket.file(`lessonRecordings/${recordingId}/${LINES_FILE}`);
-    const lines = mergeLines(await liveLinesOf(recordingId), data);
-    liveLineLists.set(recordingId, lines);
-    await file.save(JSON.stringify({ v: 1, updatedAt: new Date().toISOString(), lines }), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store' } });
+    liveLineLists.set(recordingId, mergeLines(await liveLinesOf(recordingId), data));
+    liveSaver.schedule(recordingId);
   },
-});
+};
+const liveWorker = createLiveWorker(liveIo);
 function watchLiveLessons() {
   db.collection('lessonRecordings').where('status', '==', 'recording').onSnapshot((snap) => {
     const next = new Map();
     for (const d of snap.docs) {
       const r = d.data();
       if (r.mode === 'classroom') continue;
-      next.set(d.id, { id: d.id, teacherUid: r.teacherUid || '', language: r.language || 'et', startedAt: r.startedAt || '' });
+      next.set(d.id, { id: d.id, teacherUid: r.teacherUid || '', language: r.language || 'et', startedAt: r.startedAt || '', studentId: r.studentId || '', invitationId: r.invitationId || '' });
     }
-    // a lesson that stopped recording: its lines are forgotten here; its short files stay (retention.js)
-    for (const id of liveLessons.keys()) if (!next.has(id)) liveLineLists.delete(id);
+    // a lesson that stopped recording: its lines are forgotten here once the last save ran; its short files stay (retention.js)
+    for (const id of liveLessons.keys()) {
+      if (next.has(id)) continue;
+      setTimeout(() => { if (!liveLessons.has(id)) { liveLineLists.delete(id); liveArchived.delete(id); liveSheets.delete(id); liveSaver.forget(id); } }, 10 * 1000);
+    }
     liveLessons = next;
   }, (err) => { log('live watch error', err.message); setTimeout(watchLiveLessons, 60 * 1000); });
 }
 async function liveLoop() {
   watchLiveLessons();
+  // the EKI level vocabularies: a line of mostly unknown words is misheard / not Estonian (liveHints.js isForeign)
+  liveKnown().then((known) => { liveIo.known = known; }).catch(() => {});
   for (;;) {
     let busy = false;
     if (liveLessons.size) {

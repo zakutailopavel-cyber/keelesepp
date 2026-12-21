@@ -295,8 +295,8 @@ export default function LiveRoom({
   // cut only while the school Mac says its live loop runs (heartbeat `live.on`)
   const liveCard = teacher && !guest && recordingLanguage(subject) === 'et';
   const liveText = liveCard && transcriber.online && transcriber.live;
-  // the live lines are read once and shared: the live text card shows them, „Abiline” takes hints from their errors;
-  // one set of „✓ Vigade hulka” / „Lisa kodutöösse” actions serves both cards
+  // the live lines are read once (Abiline v2, 2026-12-21): the top card „Abiline” alone turns them into hints — one at a
+  // time, from the Mac's filtered hint queue — so Kiht 1's assistant no longer shows the raw live errors (no doubles)
   const liveFeed = useLiveLines(liveCard ? momentRecording?.id || '' : '', recordingService || undefined);
   const liveActions = useLiveErrorActions({ invitation, user, recording: momentRecording, moments: momentsService || undefined, homework: homeworkService || undefined });
 
@@ -801,7 +801,7 @@ export default function LiveRoom({
         </FloatingLayer>
 
         {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }}
-          lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText} live={liveFeed.lines} liveActions={liveActions} liveAudio={liveFeed.audioUrl}
+          lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText} assistTitle={liveCard ? 'Abiline · leht' : 'Abiline'}
             invitation={invitation} user={user} {...(homeworkService ? { homework: homeworkService } : {})} goals={sheet ? <LessonGoalsCard sheet={sheet} /> : null} onMore={showMore} onEnd={openEnd} />}
           top={liveCard ? <LiveSpeechCard invitation={invitation} user={user} recording={momentRecording} consent={consent} transcriber={transcriber} feed={liveFeed} actions={liveActions}
             {...(recordingService ? { service: recordingService } : {})} {...(momentsService ? { moments: momentsService } : {})} {...(homeworkService ? { homework: homeworkService } : {})} /> : null}

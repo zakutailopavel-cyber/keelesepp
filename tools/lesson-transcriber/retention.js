@@ -12,7 +12,7 @@
 //   a recording without a learner or whose card is gone (orphan) gets no long retention.
 // Pure planning here; index.js lists, reads and deletes the files.
 
-const { LIVE_FILE, LINES_FILE } = require('./liveTranscript');
+const { LIVE_FILE, LINES_FILE, ARCHIVE_FILE } = require('./liveTranscript');
 const { CLIP_PATH } = require('./studentClip');
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -28,7 +28,7 @@ function clipKeepDays(value) {
 /** a short learner file that may outlive the lesson's audio (by its name only; the folder is the recording id) */
 function isKeptClip(name) {
   const base = String(name || '').split('/').pop();
-  return LIVE_FILE.test(base) || base === LINES_FILE || base === CLIP_PATH;
+  return LIVE_FILE.test(base) || base === LINES_FILE || base === ARCHIVE_FILE || base === CLIP_PATH;
 }
 
 const endOf = (recording) => Date.parse(recording?.endedAt || recording?.startedAt || '');

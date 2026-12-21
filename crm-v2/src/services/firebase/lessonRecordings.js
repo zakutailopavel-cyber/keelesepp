@@ -146,7 +146,8 @@ export const lessonRecordingsService = {
         if (version !== seen) {
           const data = JSON.parse(new globalThis.TextDecoder().decode(await getBytes(fileRef)));
           seen = version;
-          if (!stopped) onData(Array.isArray(data?.lines) ? data.lines : []);
+          // Abiline v2 (2026-12-21): the second argument is the whole file (hints, summary); old files have only lines
+          if (!stopped) onData(Array.isArray(data?.lines) ? data.lines : [], data && typeof data === 'object' ? data : {});
         }
       } catch (error) {
         // not there yet (the learner has not spoken): wait longer; anything else is told once and polling goes on

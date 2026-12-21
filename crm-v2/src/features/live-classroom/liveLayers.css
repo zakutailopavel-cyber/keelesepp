@@ -3,9 +3,9 @@
 
 /* Kiht 1 in the side panel */
 .lr-tpanel__live[hidden] { display: none; }
-/* Kiht 1: the live text is one card of three — lower so „Praegu” and „Abiline” fit on a 900 px screen; the lesson part
-   under it scrolls on its own, and the shadow shows where it goes under the live card's edge */
-.lr-tpanel__live.is-layered { max-height: min(28%, 200px); position: relative; z-index: 1; box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .28); background: var(--surface); }
+/* Kiht 1: Abiline v2 (2026-12-21) is one hint card, not a running text: it takes its own height (at most 62 %, then
+   it scrolls); the lesson part under it scrolls on its own, and the shadow shows where it goes under the card's edge */
+.lr-tpanel__live.is-layered { max-height: 62%; position: relative; z-index: 1; box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .28); background: var(--surface); }
 .lr-tpanel__head--lesson { gap: 6px; padding: 8px 6px 8px 14px; }
 .lr-tpanel__title { flex: 1; margin: 0; font-size: .95rem; font-weight: 800; color: var(--ink); }
 .lr-tpanel__more { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
