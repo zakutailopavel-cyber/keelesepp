@@ -46,6 +46,14 @@ async function loadDoc(set) {
       { ...createBlock('writing'), id: 'kirjuta', data: { ...createBlock('writing').data, title: 'Kirjuta endast', instruction: 'Kirjuta 4–5 lauset: milline sa oled?' } },
     ] };
   }
+  // „Asenda lihtsamaga” with synonyms in inflected forms (Eesti Wordnet, didactics/synonyms.js), a B1 sheet
+  if (set === 'sonatase-vormid') {
+    const base = sampleDocument();
+    const read = createBlock('reading');
+    return { ...base, id: 'lab-sonatase-vormid', meta: { ...base.meta, title: 'Uus õpilane', level: 'B1' }, blocks: [
+      { ...read, id: 'vormid', data: { ...read.data, title: 'Loe teksti', instruction: 'Loe tekst läbi.', passageTitle: '', passage: 'Õpetaja kiitis hoolikat õpilast. Uus õpilane omandas keele kiiresti. Alguses ta soostus kõigega, mida õpetaja ütles. Hiljem nägi ta hajameelsemaid klassikaaslasi.', questions: 'Kes kiitis õpilast?' } },
+    ] };
+  }
   // the e-exam's interactions (docs/E_EXAM_ENGINE.md): eexam-w | eexam-l | eexam-r
   if (examSheets[set]) return examSheets[set]();
   // Ajaarvestus (docs/AJAARVESTUS.md): a C1 writing sheet; &review=1 opens the teacher's review of it

@@ -65,3 +65,17 @@ export function selectionSize(text) {
   const sentences = String(text).split(/(?<=[.!?…])\s+|\n+/).filter((s) => /\p{L}/u.test(s)).length;
   return { words, sentences };
 }
+
+// the first whole-word `word` in the text of `scope` (case ignored) as a DOM Range, or null
+export function findWordRange(scope, word) {
+  const page = scope?.ownerDocument;
+  if (!page || !word) return null;
+  const esc = String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?<![\\p{L}\\p{M}])${esc}(?![\\p{L}\\p{M}])`, 'iu');
+  const walker = page.createTreeWalker(scope, 4); // text nodes
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const m = re.exec(node.textContent);
+    if (m) { const range = page.createRange(); range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length); return range; }
+  }
+  return null;
+}

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef, useState } from 'react';
 import WordLevelTools, { WordLevelPanel } from './WordLevelTools.jsx';
-import { addLessonWords, allowWords, replaceWord, selectionSize } from './wordLevelEdit.js';
+import { addLessonWords, allowWords, findWordRange, replaceWord, selectionSize } from './wordLevelEdit.js';
 
 vi.mock('../didactics/levelVocabulary.js', async (orig) => {
   const real = await orig();
@@ -54,10 +54,46 @@ describe('„Täpsemalt: sõnade tase” panel', () => {
     expect(screen.getByText('B1 — kursuse sihttase · 2')).toBeTruthy();
     expect(screen.getByText('saan … hakkama')).toBeTruthy();
     expect(screen.getByText('LIX')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Asenda lihtsamaga' }).every((b) => b.disabled)).toBe(true);
-    expect(screen.getAllByText('sünonüüme pole').length).toBe(2);
+    // synonyms (Eesti Wordnet) load in the background: „uudishimulik” has none simpler, „hajameelne” C1 gets up to three ≤ B1
+    expect(await screen.findByRole('button', { name: 'Asenda: segane (B1, lähedane tähendus)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Asenda lihtsamaga' }).disabled).toBe(true);
+    expect(screen.getAllByText('sünonüüme pole').length).toBe(1);
+    expect(screen.getByText(/Eesti Wordnet 2\.7, Tartu Ülikool \(CC BY-SA 4\.0\)/)).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Jäta lubatuks' })[0]);
     expect(onChange.mock.calls[0][0].meta.allowedWords).toHaveLength(1);
+  });
+
+  it('„Asenda lihtsamaga” replaces only on a click, in the form of the word, and says when the form is not known', async () => {
+    const onChange = vi.fn();
+    const notify = vi.fn();
+    const onSelectWord = vi.fn();
+    const d = { ...doc(), blocks: [{ id: 'r1', type: 'reading', data: { passage: 'Ta on hajameelne. Hajameelne poiss unustab asju.' } }] };
+    const { unmount } = render(<WordLevelPanel panel={{ text: 'Ta on hajameelne.', blockId: 'r1', scope: 'selection' }} lex={LEX} doc={d} onChange={onChange} notify={notify} onAddWords={() => {}} onSelectWord={onSelectWord} onClose={() => {}} />);
+    const button = await screen.findByRole('button', { name: 'Asenda: unine (B1, lähedane tähendus)' });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(onChange.mock.calls[0][0].blocks[0].data.passage).toBe('Ta on unine. Unine poiss unustab asju.');
+    expect(notify.mock.calls[0][0]).toBe('„hajameelne” → „unine” (2×).');
+    expect(onSelectWord).not.toHaveBeenCalled();
+    expect(screen.getByRole('status').textContent).toMatch(/Asendatud: unine/);
+    unmount();
+    // a form the lists do not know („hajameelsem”, a comparative): the base form goes in, is selected, the teacher is told
+    const LEX2 = { ...LEX, forms: { ...LEX.forms, C1: new Set(['hajameelne', 'hajameelsem']) }, bases: { ...LEX.bases, C1: new Map([['hajameelsem', 'hajameelne']]) } };
+    const d2 = { ...doc(), blocks: [{ id: 'r1', type: 'reading', data: { passage: 'Ta on hajameelsem.' } }] };
+    render(<WordLevelPanel panel={{ text: 'Ta on hajameelsem.', blockId: 'r1', scope: 'selection' }} lex={LEX2} doc={d2} onChange={onChange} notify={notify} onAddWords={() => {}} onSelectWord={onSelectWord} onClose={() => {}} />);
+    expect(await screen.findByText(/Vormi ei leitud: sõna läheb teksti algvormis/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Asenda: segane (B1, lähedane tähendus)' }));
+    expect(onChange.mock.calls[1][0].blocks[0].data.passage).toBe('Ta on segane.');
+    expect(onSelectWord).toHaveBeenCalledWith('r1', 'segane');
+    expect(notify.mock.calls[1][0]).toMatch(/Vormi ei leitud/);
+  });
+
+  it('finds a whole word on the sheet to select it', () => {
+    const el = globalThis.document.createElement('div');
+    el.innerHTML = '<p>Ta on <b>unine</b> ja uninelik.</p>';
+    const range = findWordRange(el, 'Unine');
+    expect(range.toString()).toBe('unine');
+    expect(findWordRange(el, 'segane')).toBeNull();
   });
 
   it('does not count lesson words and words left allowed', () => {

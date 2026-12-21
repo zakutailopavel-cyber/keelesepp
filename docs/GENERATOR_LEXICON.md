@@ -151,9 +151,56 @@ does not list — „proovile panema” B1, „selgeks saama” B1, „pähe tul
 „huvi tundma” B1, „läbi viima” B2, „pihta saama” B2, „kõrva taha panema” C1 … Their level is KeeleSepp's own judgement
 (Claude, 2026-12-21: the level of the harder part, one step up when the meaning is idiomatic), not EKI's. All meanings
 and simpler wordings are curated as well. etLex has no meanings and no synonyms; Ekilex (synonyms) needs the API key,
-which stays server-side, so nothing from Ekilex is cached yet.
+which stays server-side, so nothing from Ekilex is cached. Single-word synonyms come from the Estonian Wordnet (next
+section).
 
 ```
 .venv/bin/python tools/lexicon/build_level_forms.py base      # after build (same forms order)
 .venv/bin/python tools/lexicon/build_level_forms.py phrasal   # after editing phrasal-curated.json
+```
+
+## Simpler synonyms from the Estonian Wordnet (2026-12-21)
+
+For the constructor's „Asenda lihtsamaga” (`docs/WORKSHEET_STUDIO_V1.md` „Sõnade tase”). Owner approved the source
+2026-12-21.
+
+**Source.** Eesti Wordnet (Estonian Wordnet, EstWN) **2.7.0**, © University of Tartu, licence **CC BY-SA 4.0**. Used
+through the database files the University of Tartu EstNLTK team publishes for its Wordnet API (the current official
+release in machine-readable form; META-SHARE has only 2.4.0 behind a licence form): resource `estwordnet_2026-02-13`,
+`https://s3.hpc.ut.ee/estnltk/estnltk_resources/wordnet_2026-02-13.zip`, md5 `677a7d89c2e9f6412d5fa5f487f97ff9`,
+listed with licence „CC BY-SA 4.0” in `github.com/estnltk/estnltk_resources` `resources_index.json`; downloaded once
+2026-12-21. Project page: https://cl.ut.ee/ressursid/teksaurus/. 149 045 entries, 92 492 synsets. The raw files are
+**not** in the repository (`build_synonyms.py fetch` puts them in `~/.cache/keelesepp-estwn`, checks the md5).
+
+| File | Built by | What |
+|---|---|---|
+| `didactics/synonyms/synonyms.json` | `build_synonyms.py build` | `rows: [lemma, level, pos, paradigm, synonyms]`. `synonyms` = row numbers of simpler synonyms („12”, „~” = near synonym, „^” = hypernym); `paradigm` = the lemma's Vabamorf forms in fixed slots (29 nominal / 46 verb, same codes as `build_level_forms.py`), each variant „<letters cut><suffix>” against the lemma, variants „/”, slots „,”. **CC BY-SA 4.0** (derived from EstWN). |
+| `didactics/synonyms/LICENSE.md` | by hand | Licence, attribution, changes made. Covers only `synonyms.json`; the app code keeps its own licence. |
+| `didactics/synonyms.js` | — | `loadSynonyms`, `prepareSynonyms`, `decodeParadigm`, `inflectLike`, `simplerSynonyms(item, data, policy, 3)`. |
+
+**Rules of the build.** Words: every single-word etLex lemma A2–C1 (noun, adjective, verb, adverb). Candidates: the
+single-word, lower-case members of its EstWN synsets (synonyms) and, for adjectives and adverbs, of the synsets linked
+`similar` (near synonyms) — same part of speech, an **etLex level strictly lower** than the word's, and only where that
+meaning is one of the synonym's first three EstWN senses (drops „võtma” #6 for „mõistma”). Order: synonyms before near
+synonyms, the word's more common sense first, lower level first, the synonym's own sense number; at most 6 per word.
+Hypernyms are off (`build --hypernyms` adds them, marked „^”; not shown as synonyms by default). The build is
+deterministic (same md5 on a rebuild).
+
+**Coverage** (words with ≥ 1 simpler synonym): A2 155 / 968 (16 %), B1 607 / 2 532 (24 %), **B2 1 690 / 5 015 (33,7 %)**,
+**C1 468 / 742 (63,1 %)** — B2+C1 together 2 158 / 5 757 (37,5 %). 4 326 rows (2 920 words with synonyms), 869 kB,
+≈ 92 kB gz. In the constructor a sheet's ceiling filters further (a B1 sheet shows only ≤ B1 synonyms).
+
+**Examples.** hajameelne C1 → uimane B2, segane B1~, unine B1~, väsinud B1~ · hoolikas B2 → ettevaatlik A2, puhas A1 ·
+soostuma C1 → leppima A2, nõustuma B1, aktsepteerima B2 · omandama B1 → õppima A1, saama A1 · vapustus B2 → šokk B1 ·
+autonoomne B2 → iseseisev B1, vaba A1~ · keedis B2 → moos A2. Martin's „uudishimulik” (only „uuriv”, not in etLex) and
+„kohusetundlik” („kohusetruu”, also B2) get **none** — no guess is shown.
+
+**Known limits.** EstWN lists the synonyms of every sense; the word's sense in the text is unknown (toimima → mõjuma,
+hoolikas → puhas). Near synonyms (`similar`) are looser. Multi-word synonyms („aru saama”, „otsust tegema”) are left
+out (their word order changes in the sentence). The text's base form comes from `levelBase` — a comparative or another
+form the lists lack gets no candidates.
+
+```
+.venv/bin/python tools/lexicon/build_synonyms.py fetch   # once, ≈ 10 MB download, md5 checked
+.venv/bin/python tools/lexicon/build_synonyms.py build   # → synonyms.json, prints the coverage
 ```

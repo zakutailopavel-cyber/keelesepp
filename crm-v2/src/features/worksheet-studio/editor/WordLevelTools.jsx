@@ -4,7 +4,8 @@ import * as Icons from 'lucide-react';
 import { analyzeText } from '../didactics/wordLevels.js';
 import { useLevelLexicon } from './useLevelLexicon.js';
 import { sheetFreeWords } from '../didactics/didacticCheck.js';
-import { addLessonWords, allowWords, replaceWord, selectionSize } from './wordLevelEdit.js';
+import { addLessonWords, allowWords, findWordRange, replaceWord, selectionSize } from './wordLevelEdit.js';
+import { loadSynonyms, simplerSynonyms } from '../didactics/synonyms.js';
 import './wordLevel.css';
 
 // „Sõnade tase” in the constructor (docs/WORKSHEET_STUDIO_V1.md, owner mockup 2026-12-21): a right click on selected
@@ -14,6 +15,19 @@ import './wordLevel.css';
 // A sign for the teacher, never a block. Edit mode only; inside an open text field the browser's own menu stays.
 
 const LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1'];
+
+// the simpler synonyms (didactics/synonyms.js, Eesti Wordnet, ≈ 90 kB gz), loaded once when the panel first lists a
+// word above the level: null while loading, false when it could not be loaded
+function useSynonyms(need) {
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    if (!need || data !== null) return undefined;
+    let alive = true;
+    loadSynonyms().then((value) => { if (alive) setData(value || false); });
+    return () => { alive = false; };
+  }, [need, data]);
+  return data;
+}
 
 // the selection inside the canvas (not in a field): { text, blockId } or null
 function canvasSelection(root) {
@@ -99,6 +113,21 @@ export default function WordLevelTools({ canvasRef, active, doc, onChange, speec
     try { await globalThis.navigator.clipboard.writeText(text); notify('Kopeeritud.'); } catch { notify('Kopeerimine ei õnnestunud.'); }
   };
 
+  // after a replacement whose form could not be made: select the inserted word on the sheet so the teacher fixes the form
+  const selectWord = (blockId, word) => {
+    globalThis.setTimeout(() => {
+      const root = canvasRef.current;
+      if (!root) return;
+      const block = blockId ? [...root.querySelectorAll('[data-block]')].find((el) => el.dataset.block === blockId) : null;
+      const range = findWordRange(block || root, word);
+      if (!range) return;
+      const sel = globalThis.getSelection?.();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      range.startContainer.parentElement?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    }, 120);
+  };
+
   const size = menu ? selectionSize(menu.text) : null;
   return (
     <>
@@ -114,15 +143,18 @@ export default function WordLevelTools({ canvasRef, active, doc, onChange, speec
           <div className="wl-menu-sep" />
           <button type="button" role="menuitem" onClick={copy}><Icons.Copy size={15} aria-hidden="true" /> Kopeeri <span className="wl-key">⌘C</span></button>
         </div>, globalThis.document.body) : null}
-      {panel ? <WordLevelPanel panel={panel} lex={lex} doc={doc} onChange={onChange} notify={notify} onAddWords={addWords} onClose={() => setPanel(null)} /> : null}
+      {panel ? <WordLevelPanel panel={panel} lex={lex} doc={doc} onChange={onChange} notify={notify} onAddWords={addWords} onSelectWord={selectWord} onClose={() => setPanel(null)} /> : null}
     </>
   );
 }
 
 const pct = (n, total) => (total ? `${(100 * n) / total}%` : '0');
 
-export function WordLevelPanel({ panel, lex, doc, onChange, notify, onAddWords, onClose }) {
+export function WordLevelPanel({ panel, lex, doc, onChange, notify, onAddWords, onSelectWord = () => {}, onClose }) {
   const analysis = useMemo(() => (lex ? analyzeText(panel.text, lex, { level: doc?.meta?.level, free: sheetFreeWords(doc) }) : null), [lex, panel.text, doc]);
+  const synonyms = useSynonyms(Boolean(analysis && analysis.above.length));
+  // base form → the word put in its place in this panel session („✓ asendatud”)
+  const [replaced, setReplaced] = useState({});
   const focusRef = useRef(null);
   useEffect(() => { focusRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [analysis, panel.focus]);
   const allow = (word) => { onChange(allowWords(doc, [word])); notify(`„${word}” on sellel lehel lubatud.`); };
@@ -131,6 +163,19 @@ export function WordLevelPanel({ panel, lex, doc, onChange, notify, onAddWords, 
     if (!count) { notify('Seda sõna ei leitud ploki tekstist — muuda see topeltklõpsuga.'); return; }
     onChange(next);
     notify(`„${item.text}” → „${item.simpler}” (${count}×).`);
+  };
+  // „Asenda lihtsamaga” with a synonym: only on the teacher's click, in the form of the word in the text when it is known;
+  // otherwise the base form goes in and is selected on the sheet so the teacher sets the form
+  const replaceWith = (item, syn) => {
+    const { doc: next, count } = replaceWord(doc, panel.blockId, item.text, syn.form);
+    if (!count) { notify('Seda sõna ei leitud ploki tekstist — muuda see topeltklõpsuga.'); return; }
+    onChange(next);
+    setReplaced((all) => ({ ...all, [item.base]: { form: syn.form, sure: syn.sure } }));
+    if (syn.sure) notify(`„${item.text}” → „${syn.form}” (${count}×).`);
+    else {
+      notify(`„${item.text}” → „${syn.form}” (${count}×). Vormi ei leitud — sõna on lehel valitud, muuda vorm topeltklõpsuga.`);
+      onSelectWord(panel.blockId, syn.form);
+    }
   };
   const p = analysis?.policy;
   const s = analysis?.sentences;
@@ -165,15 +210,35 @@ export function WordLevelPanel({ panel, lex, doc, onChange, notify, onAddWords, 
             {hard.map((item) => {
               const exact = item.simpler && item.text.toLocaleLowerCase('et') === item.base.toLocaleLowerCase('et');
               const isFocus = panel.focus && panel.focus === item.base;
+              const syns = item.simpler ? [] : simplerSynonyms(item, synonyms || null, p);
+              const done = replaced[item.base];
               return (
                 <div key={item.base} className={`wl-row ${isFocus ? 'is-focus' : ''}`} ref={isFocus ? focusRef : null}>
                   <div className="wl-w">{item.text}{item.base !== item.text.toLocaleLowerCase('et') ? <small>{item.base}</small> : null}{item.kind === 'unit' ? <small className="wl-tag">ühendverb</small> : null}</div>
                   <span className={`wl-lv lv-${(item.level || 'unk').toLowerCase()}`} title={item.level ? `EKI etLex: ${item.level}` : 'EKI etLex loendis pole'}>{item.level || 'loendis pole'}</span>
                   {item.meaning ? <div className="wl-mean">{item.meaning}{item.ru ? <span lang="ru"> · {item.ru}</span> : null}</div> : null}
                   <div className="wl-sugg">
-                    {item.simpler ? <><Icons.ArrowRight size={14} aria-hidden="true" /> <b>{item.simpler}</b></> : <span className="wl-muted">sünonüüme pole</span>}
-                    <button type="button" className="wl-btn" disabled={!exact} onClick={() => replace(item)} title={exact ? 'Asenda selle ploki tekstis' : item.simpler ? 'Sõna on käändes/pöördes — muuda see topeltklõpsuga, et vorm jääks õige' : 'Sünonüümide allikat veel pole (Ekilex ainult serveris)'}>Asenda lihtsamaga</button>
+                    {done ? <span className="wl-done" role="status">✓ Asendatud: <b>{done.form}</b>{done.sure ? '' : ' — kontrolli vormi'}</span> : null}
+                    {!done && item.simpler ? <><Icons.ArrowRight size={14} aria-hidden="true" /> <b>{item.simpler}</b></> : null}
+                    {!done && item.simpler ? <button type="button" className="wl-btn" disabled={!exact} onClick={() => replace(item)} title={exact ? 'Asenda selle ploki tekstis' : 'Sõna on käändes/pöördes — muuda see topeltklõpsuga, et vorm jääks õige'}>Asenda lihtsamaga</button> : null}
+                    {!done && !item.simpler && syns.length ? (
+                      <div className="wl-cands" role="group" aria-label={`Asenda lihtsamaga: ${item.text}`}>
+                        <span className="wl-cands-lbl">Asenda lihtsamaga:</span>
+                        {syns.map((syn) => (
+                          <button key={syn.word} type="button" className="wl-cand" onClick={() => replaceWith(item, syn)}
+                            aria-label={`Asenda: ${syn.form} (${syn.level}${syn.near ? ', lähedane tähendus' : ''})`}
+                            title={`${syn.near ? 'Lähedane tähendus (Eesti Wordnet „similar”)' : 'Sünonüüm (Eesti Wordnet)'} · ${syn.word}, EKI etLex ${syn.level}${syn.sure ? '' : ' · vorm tuleb muuta ise'}`}>
+                            {syn.form}{syn.sure ? null : <sup aria-hidden="true">*</sup>}
+                            <span className={`wl-lv lv-${syn.level.toLowerCase()}`}>{syn.level}</span>
+                            {syn.near ? <small>lähedane</small> : null}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                    {!done && !item.simpler && !syns.length ? <><span className="wl-muted">{synonyms === null && item.kind === 'word' && item.level ? 'otsin sünonüüme…' : 'sünonüüme pole'}</span>
+                      <button type="button" className="wl-btn" disabled title={item.level ? 'Eesti Wordnetis pole selle sõna jaoks lihtsamat sünonüümi sellel tasemel' : 'Sõna pole EKI loendis — taset ega sünonüüme ei tea'}>Asenda lihtsamaga</button></> : null}
                   </div>
+                  {!done && syns.some((syn) => !syn.sure) ? <p className="wl-hint">* Vormi ei leitud: sõna läheb teksti algvormis ja jääb lehel valituks — muuda vorm ise.</p> : null}
                   <div className="wl-acts">
                     <button type="button" className="wl-link" onClick={() => onAddWords([item.base])}>Lisa „Tunni sõnadesse”</button>
                     <button type="button" className="wl-link" onClick={() => allow(item.base)}>Jäta lubatuks</button>
@@ -216,6 +281,7 @@ export function WordLevelPanel({ panel, lex, doc, onChange, notify, onAddWords, 
             {analysis.verdict.unknown ? <p className="wl-muted">{analysis.verdict.unknown}</p> : null}
           </section>
           <p className="wl-source">Allikas: Eesti Keele Instituut, etLex keeleõppija sõnavara A1–C1 (CC BY); ühendverbid etLex + KeeleSepa loend. Tasemed kontrollitakse brauseris, internetti ei saadeta midagi. See on märk, mitte keeld — otsustab õpetaja.</p>
+          <p className="wl-source">Sünonüümid — allikas: Eesti Wordnet 2.7, Tartu Ülikool (CC BY-SA 4.0). Midagi ei asendata ise, ainult õpetaja klõpsuga.</p>
         </>
       ) : null}
     </aside>
