@@ -14942,5 +14942,5 @@ required corners — see below why module 18 cannot close it).
 - Uued hinnad: A1 1400 €, A2 1800 €, B1 2000 €, B2 2000 €, C1 2500 € (index, kursused, KKK, RU vasted, JSON-LD). Kalkulaator liidab nüüd kursuste hinnad (0→A2 3200 €, A2→B1 2000 €, B1→B2 2000 €, B2→C1 2500 €); tundide/kuude hinnang endine. Tunni hind (25/30/35 €) muutmata.
 - Kontroll: kalkulaatori skript `node --check` OK (ET+RU). Järgmine samm: omaniku „jah” → merge + vercel deploy.
 
-### 2026-12-21 — avalik sait: kalkulaatori hinna silt (omanik valis variandi 2)
+### 2026-12-21 — avalik sait: kalkulaatori hinna silt (omanik valis variandi 2; tekst tegelikult muudetud PR #1886, #1885 sisaldas ainult seda kirjet)
 - Kalkulaator näitab kursuste hinda (tasemekursuste summa); tunnihinna rida „25–35 € tund” ja sissejuhatuse tunnihinnad eemaldatud (ET+RU), et tundide arv ja kursuse hind ei annaks näilist tunnihinda. Tundide/kuude hinnang endine. Avaldatud 2026-12-21 Vercel CLI-ga.
