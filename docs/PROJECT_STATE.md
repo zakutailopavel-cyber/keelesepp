@@ -1,3 +1,35 @@
+## 2026-12-21 — Tunniplaan tahvli lehe järgi: suuline tund saab monoloogiplaani (agent/plan-from-sheet)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/plan-from-sheet`, draft-PR (vt PR-i loend); ühendamata, deploy'ta.
+- **Probleem (omanik, tänane tund):** tahvlil oli üks leht — „Suuline osa” b1b2-s08 „Majandus ja tarbimine”, Harjuta
+  (skeem, näidis, väited „Mõtle 1 minut, räägi 2–3 minutit”) —, aga „Tund” paneel näitas üldist plaani Soojendus 5 /
+  Avasta 15 / Harjuta 20 / Kasuta 15 / Kokkuvõte 5, „Ütle: Vaata veel kord. Mis vorm siia sobib?” ja Abiline
+  „…Mida sa eile tegid?”. Põhjus: `lessonPlan.js defaultPlanSteps` + `liveLayers.js DEFAULT_FLOW`; tuba võttis lehe
+  plaani ainult siis, kui lehel oli `meta.teacherPage` minutiplaan (V7 / jaamad), suulisel lehel seda pole; plaan
+  salvestati ja kell käivitus juba õpilase liitumisel, enne kui leht tahvlile tuli.
+- **Tehtud:** uus `live-classroom/sheetLessonPlan.js` — plaan tahvli lehtedest (suuline tund → Soojendus · Skeem ja
+  näidis · Monoloog 1…n · Tagasiside, monoloogi read; muu tund → ainult olemasolevad etapid lehtede ajahinnanguga;
+  muidu endine vaikeplaan). `LiveRoom.jsx`: `teacherPlan` = lehe minutiplaan või lehe järgi ehitatud plaan.
+  `useLessonPlan.js useAdoptTeacherPlan`: lehe plaan asendab ise ainult käivitamata toa plaani; `LessonLayer.jsx
+  NowCard`: käivas tunnis „Kohanda plaan lehe järgi” (üks klõps, kell jookseb edasi). `teacherPlanSteps.js
+  stepForFocus`: esile tõstetud väide → oma monoloogi samm. `liveLayers.js`: `nowStep().kind`, `MONOLOGUE_MOVES`
+  (otse-kõne vihjed monoloogi ajal). Doc: `docs/LIVE_CLASSROOM_SHEET.md` → „Plaan lehe järgi”.
+- **Failid:** uued `crm-v2/src/features/live-classroom/{sheetLessonPlan.js, sheetLessonPlan.test.js,
+  sheetLessonPlan.now.test.jsx}`; muudetud `LiveRoom.jsx`, `LessonLayer.jsx`, `liveLayers.js`, `useLessonPlan.js`,
+  `teacherPlanSteps.js`, `docs/LIVE_CLASSROOM_SHEET.md`, see kirje. `liveLessonPlans` skeem, `firestore.rules`,
+  `functions/` — muutmata (sammud on sama kujuga, id `ls_…`).
+- **Kontroll:** `npx vitest run src/features/live-classroom src/features/worksheet-studio` — 173 faili, 1341/1341 läbi
+  (uued 15); üks jooks enne seda: `freeStudio.test.jsx` 20 s ajalõpp koormuse all, eraldi 13/13 läbi. `npm run build`
+  OK; eslint muudetud failid 0 viga. Labor `sheet-lab.html?set=course:b1b2-s08:practice&live=1&liveRole=teacher&plan=1`:
+  `printimiseks/plan-from-sheet/before.png` (üldine plaan + „Kohanda” rida) ja `built.png` (Monoloog 1, 3/7).
+  Päris tunniruumi ega production'it EI kasutatud.
+- **Riskid / piirangud:** päris tunnis proovimata; tavalise kursusetunni (Avasta/Harjuta/Kasuta) leht teeb nüüd samuti
+  lehe plaani (tavaliselt samad sammud, minutid lehe ajahinnangust) ja avab „Tund praegu” vahekaardi; grupiruum jääb
+  vaikeplaanile; monoloogide arv tuleb tunni pikkusest (kalendri tund), mitte õpetaja valikust.
+- **Lõpetamata:** grupiruumi lehe plaan; õpetaja valik „mitu väidet täna”.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/plan-from-sheet/built.png` ja proovib järgmises suulises tunnis
+  „Kohanda plaan lehe järgi”.
+
 ## 2026-12-21 — PR #1883 (agent/group-room-layers): `main` ühendatud, CI test parandatud
 
 - **Main:** `af1dffd` (21.12.2026). **Haru:** `agent/group-room-layers`, draft-PR #1883; ühendamata, deploy'ta.

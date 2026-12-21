@@ -45,11 +45,28 @@ kodutöös. Kood: `crm-v2/src/features/worksheet-studio/engine/liveSheet.js` (+ 
   üle (`useAdoptTeacherPlan`, `adoptSteps`): käivitamata plaan algab 1. sammust, käiv plaan säilitab kella (kulunud aeg
   jaotub uutele sammudele, samm, kuhu aeg jõudis, jookseb edasi). Käsitsi kirjutatud või muudetud plaani ei asendata
   („Toas on teine plaan” jääb). Kirjutatakse olemasolevasse `liveLessonPlans/{roomKey}` dokumenti, skeem ei muutu.
+- Plaan lehe järgi (2026-12-21, `live-classroom/sheetLessonPlan.js`): kui lehel pole oma minutiplaani, aga tahvli
+  lehed on ühest tunnist (üks leht või kõigil sama `lessonId` / `ws_<tund>_<etapp>`), ehitab tuba plaani lehtedest:
+  - **suuline tund** (`meta.oral` — „Suuline osa” b1b2-s01…s10 jt —, või leht, mille ülesanded on kõik `speaking`
+    peale lõpu kirjaliku kodutöö): Soojendus 5 · Skeem ja näidis 5 · Monoloog 1…n (üks samm lehe väite kohta, 10 min;
+    nii mitu, kui tunni pikkusse mahub — 45 min → 3, 60 min → 4, ülejäänud jäävad „varuks”) · Tagasiside 5. Read:
+    „Ütle” = väide + „Mõtle 1 minut, siis räägi 2–3 minutit”; „Tee” = ära katkesta, märgi vead, pärast lehe
+    vastuküsimus (`data.teacher` „küsi: „…””); Tagasiside = 3 viga õigesti uuesti. Abiline: tunni tüüpviga = lehe NB
+    (verb teisele kohale), „Kui õpilane vaikib” = skeemi järgmine samm; otse-kõne vihjed monoloogi ajal
+    (`liveLayers.js MONOLOGUE_MOVES`) ei küsi „Mida sa eile tegid?”, vaid „ära katkesta, märgi, küsi pärast”.
+  - **muu tund**: Soojendus · ainult tahvlil olevad etapid (Avasta / Harjuta / Kasuta, minutid lehtede ajahinnangu
+    `timeEstimate.sheetMinutes` järgi) · Kokkuvõte, read nagu vaikeplaanil.
+  - Lehed mitmest tunnist või etapita → endine vaikeplaan.
+  - Minutid skaleeritakse kalendri tunni pikkusele. Lehe plaan võetakse ise üle ainult siis, kui toa plaan on toa enda
+    tehtud (vaikeplaan või varasem lehe plaan, id `ls_…`) ja kell **ei käi**; käivas tunnis näitab „Praegu” rida
+    „Plaan ei vasta lehele · **Kohanda plaan lehe järgi**” — üks klõps, kell jookseb edasi (`adoptSteps`). Lehe esile
+    tõstetud väide viib oma „Monoloog n” sammule (`blockSteps`). Grupiruum jääb vaikeplaanile.
 - „⋯ Rohkem” mahub 900 px ekraanile ja sulgub Esc-ga; paneeli vahekaardid murduvad teisele reale, mitte ei lõigu.
 
 ## Testid
 
 `engine/liveSheet.test.jsx` (live vs kodutöö vs trükk vs trükk tunniruumist), `live-classroom/lessonPlanAdopt.test.js`,
+`live-classroom/sheetLessonPlan.test.js` + `sheetLessonPlan.now.test.jsx` (plaan lehe järgi),
 `live-classroom/lessonGoals.test.js`, `TeacherPagePanel.test.jsx` (õpetaja leht läheb paneeli, mitte lehe alla).
 
 ## Grupitunnis (2026-12-21)

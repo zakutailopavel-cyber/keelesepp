@@ -48,6 +48,8 @@ export function nowStep(plan, clock, details = {}) {
     do: own.do || fallback.do || '',
     say: own.say || (own.do ? '' : fallback.say || ''),
     silent: own.silent || [],
+    // 'monologue': a speaking step of a sheet plan (sheetLessonPlan.js) — Abiline's live hints wait for the monologue's end
+    kind: own.kind || '',
     error: own.error || '',
     following,
     followingDo: (following && (details?.[following.id]?.do || defaultFlowFor(following)?.do)) || '',
@@ -75,6 +77,19 @@ export const SPEECH_TOPICS = Object.freeze({
   missing: { label: 'sõna puudu', move: 'Ära katkesta. Pärast küsi: „Mis sõna sellest lausest puudu jäi?”' },
   extra: { label: 'liigne sõna', move: 'Ära katkesta. Pärast loe lause ette ja küsi: „Mis sõna on siin liiast?”' },
   vocab: { label: 'sõnavalik', move: 'Ära katkesta. Pärast anna õige sõna ja küsi, et õpilane kasutaks seda oma lauses.' },
+});
+
+// During a monologue (a „Monoloog n” step of a speaking plan, sheetLessonPlan.js) the learner is not interrupted and the
+// lesson has no „same tense” question to ask: the error is noted and comes back after the monologue (the counter-question
+// and the 3 errors of „Tagasiside”).
+export const MONOLOGUE_MOVES = Object.freeze({
+  order: 'Ära katkesta monoloogi. Märgi lause üles; pärast palu see uuesti öelda, verb teisele kohale (Näiteks / Seega + verb).',
+  cases: 'Ära katkesta monoloogi. Märgi vorm üles; vastuküsimuses kasuta sama sõna, et õpilane ütleks selle uuesti.',
+  verb: 'Ära katkesta monoloogi. Märgi vorm üles; pärast vastuküsimust palu sama mõte uuesti öelda ja kuula, kas verb tuleb õigesti.',
+  form: 'Ära katkesta monoloogi. Märgi vorm üles — tagasisides ütleb õpilane selle lause ise õigesti.',
+  missing: 'Ära katkesta monoloogi. Märgi lause üles — tagasisides küsi: „Mis sõna sellest lausest puudu jäi?”',
+  extra: 'Ära katkesta monoloogi. Märgi lause üles — tagasisides loe see ette ja küsi: „Mis sõna on siin liiast?”',
+  vocab: 'Ära katkesta monoloogi. Märgi sõna üles — tagasisides anna õige sõna ja palu õpilasel see oma lauses öelda.',
 });
 
 /** The topic of one live error (kind from the Mac + the changed words) → a SPEECH_TOPICS key. */
@@ -130,12 +145,12 @@ export function speechErrorGroups(lines = []) {
 export const LIVE_AGAIN_MS = 3 * 60_000;
 // the words without the sentence's punctuation („poes,” → „poes”)
 const bare = (words) => String(words || '').replace(/[.,!?;:…]+$/u, '').trim();
-const liveHint = (group) => ({
+const liveHint = (group, monologue = false) => ({
   key: `live:${group.topic}:${group.count}`, pin: `live:${group.topic}`, kind: 'speech', source: 'speech', count: group.count,
   where: `võimalik viga${group.unsure ? ' · võib olla valesti kuuldud' : ''}`,
   title: `${group.count > 1 ? `${group.count}× ` : ''}${group.label}`,
   said: bare(group.error.said), fix: bare(group.error.fix), line: group.line, error: group.error, examples: group.examples,
-  text: group.move,
+  text: (monologue && MONOLOGUE_MOVES[group.topic]) || group.move,
 });
 function liveHidden(hint, dismissed, at) {
   return Object.entries(dismissed).some(([key, when]) => {
@@ -161,7 +176,8 @@ export function assistantHints({ today = { marks: [], tasks: [] }, now = {}, err
     key: `mark:${mark.key}`, kind: 'mark', source: 'sheet', where: `Lehel · ${mark.sheet}`, said: mark.said, fix: mark.corrected, why: mark.why,
     text: mark.corrected ? '' : 'Küsi õpilaselt, kuidas see õigesti on.',
   }));
-  const spoken = speechErrorGroups(live).map(liveHint).filter((hint) => !liveHidden(hint, dismissed, at));
+  const monologue = now?.kind === 'monologue';
+  const spoken = speechErrorGroups(live).map((group) => liveHint(group, monologue)).filter((hint) => !liveHidden(hint, dismissed, at));
   spoken.filter((hint) => hint.count > 1).forEach((hint) => hints.push(hint));
   (today.tasks || []).forEach((task) => hints.push({
     // a new wrong answer in the same task brings the hint back
