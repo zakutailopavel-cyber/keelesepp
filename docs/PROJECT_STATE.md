@@ -1,3 +1,37 @@
+## 2026-12-21 — Avalik sait www.epkoolitus.ee: audit + tehniline SEO + 8 uut lehte (agent/site-seo, PR #1882)
+
+- **Main:** `89a5abd` (21.12.2026). **Haru:** `agent/site-seo`, draft-PR #1882 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik):** leida saidi vead ja sisu, et tuleksime otsingus välja. Audit: `docs/review/site-seo-2026-12/AUDIT.md`,
+  ettepanekud tekstimustanditega: `docs/review/site-seo-2026-12/PROPOSALS.md`, ekraanipildid `printimiseks/site-seo/`.
+- **Leitud:** vigu peaaegu pole (0 katkist linki/pilti, 0 konsooli viga, aadress Laki 11b õige), aga Google'is on ~6 URL-i,
+  ühegi 9 põhipäringu (ET+RU) esikümnes me ei ole; 8 lehel vale hreflang (→ avaleht); RU-s ainult avaleht + lasteklubi;
+  crm.epkoolitus.ee on indeksis; väljaspool saiti (Facebook, kataloogid) vana aadress. Lighthouse mobiil avaleht: Perf 77,
+  SEO 100, A11y 95, BP 100, LCP 4,7 s.
+- **Tehtud (ainult tehniline, uusi turunduslehti ega fakte pole):** vale hreflang maha 8 lehel; canonical www (privaatsus,
+  tingimused); robots.txt Sitemap www; JSON-LD `BreadcrumbList` 10 lehel + `Course` 7 lehel + organisatsioonile `@id`,
+  `hasMap`, `areaServed`; õppematerjalidele favicon, OG, `Article`, parandatud lingid (`/#broneeri`, `/tasemetest`);
+  `kutse.html` noindex; /meist Google Mapsi link; `site.css` `.reveal` peidab ainult `@media (scripting: enabled)` korral;
+  `loading="lazy"` allpool olevatele piltidele; uus `404.html` (+ `.vercelignore` `!/404.html`); sitemap lastmod 2026-12-21.
+- **Failid:** `index.html`, `ru/index.html`, `kursused.html`, `kursus-b1.html`, `eksam-9.html`, `matemaatika.html`,
+  `inglise-keel.html`, `lasteklubi.html`, `ru/lasteklubi.html`, `iseope.html`, `meist.html`, `tasemetest.html`, `kutse.html`,
+  `privaatsus.html`, `tingimused.html`, `oppematerjalid/**/index.html`, `site.css`, `404.html` (uus), `robots.txt`,
+  `sitemap.xml`, `.vercelignore`, `docs/review/site-seo-2026-12/*`. CRM, reeglid, functions puutumata.
+- **Kontroll:** kõik JSON-LD plokid `JSON.parse` ✓; Playwright lokaalselt (390 px, JS sees/väljas): 0 konsooli viga,
+  ilma JS-ita 0 peidetud `.reveal` plokki, JS-iga avalehel/meist 0 (kursused: 3 tasemekaarti horisontaalses kerijas
+  ilmuvad kerimisel, nagu live'is); live-sait enne muudatusi: 0 katkist linki 55-st, 0 konsooli viga 16 lehel × 2 laiust.
+  PageSpeed API kvoot oli täis → Lighthouse 12 lokaalselt 1×.
+- **Riskid / käsitsi väravad:** `@media (scripting)` vanemates brauserites (< Safari 17 / Chrome 120) jätab plokid kohe
+  nähtavaks ilma animatsioonita — ohutu. Sait läheb üles ainult Vercel CLI-ga värskest `origin/main`-ist pärast ühendamist.
+  Omanik: Search Console + sitemap, Google Business Profile, registrite aadress, Facebooki vana postitus, lahtiolekuajad.
+- **Lisaks (omanik „Да” ettepanekutele 1–5, sama PR):** uued lehed `ru/kursused.html`, `ru/kursus-b1.html`, `ru/eksam-9.html`,
+  `tasemeeksam.html` + `ru/ekzamen-po-estonskomu.html`, `kkk.html` + `ru/voprosy.html`, `ru/chastnye-uroki.html` (hreflang paarid,
+  canonical, JSON-LD Course/FAQPage/BreadcrumbList, sitemap, `vercel.json` rewrite'id, `.vercelignore`); ET/RU jaluse ja menüü
+  lingid. Harno kuupäevad 2027 tabelis (harno.ee, seisuga 21.12.2026) — uuendada, kui Harno muudab. Lehed on tavaline HTML:
+  muuda alati mõlemat keeleversiooni. Kontroll: 0 katkist linki/ankrut (32), hreflang vastastikune, 0 konsooli viga 1366/390 px,
+  ekraanipildid `printimiseks/site-seo/new-*.png`. Detailid: AUDIT § 6a.
+- **Lõpetamata:** ettepanekud PROPOSALS 6–10 (tasemelehed, RU matemaatika/inglise, lasteleht, artiklid, uudised), CRM noindex,
+  piltide 800 px variandid. Kalkulaator (ET+RU) arvestab nüüd hinna taseme lõigu järgi: 0→A2 25 €, A2→B1/B1→B2 30 €, B2→C1 35 € (AUDIT § 6a).
+- **Järgmine samm:** omanik vaatab PR-i ja AUDIT § 6, kinnitab Search Console'i; pärast ühendamist avaldada Vercel CLI-ga.
 ## 2026-12-20 — firestore.rules kokku: 255 981 B → 218 438 B, käitumine sama (agent/rules-compact, PR #1877)
 
 - **Main:** `89a5abd` (21.12.2026; firestore.rules sama mis `51c7fa0`). **Haru:** `agent/rules-compact`, draft-PR #1877 `main` vastu; ühendamata, deploy'ta.
@@ -14902,3 +14936,8 @@ required corners — see below why module 18 cannot close it).
 - `StudentBoard.jsx`: ekraani muutus pärast kasutaja kerimist → `keepSheetInside`; õpetaja vaate jälgimine töölehel: õpilane sobitab lehe oma laiusele, õpetajalt tuleb ainult rida (ülaserv), mitte õpetaja suum ja külgnihe.
 - Kontroll: `npx vitest run src/features/board src/features/live-classroom` 65 faili, 482/482; uus `sheetFit.test.js` (iPhone 390, iPad 1180 + videoplaat, nihke parandus, suumi säilimine). Seadmel kontrollimata.
 - Järgmine samm: omaniku „да” → ühenda; järgmises tunnis iPadis ja telefonis üle vaadata.
+
+### 2026-12-21 — avalik sait: tasemekursuste hinnad Eesti keskmise järgi (PR #1882)
+- Omanik: kursuste hinnad liiga madalad, „võta Eesti keskmine”. Allikad (grupikursused, 12/2026): ABC Keeltekool A1 900 €, A2 1800 €, B1 2000 €; AE Keeltekool A2 1680 €, B1 1595 €; Vikool B1 2500 €; Tallinna Keeltekool moodul ~969 € (2 moodulit tasemel), C1.1 1246 €.
+- Uued hinnad: A1 1400 €, A2 1800 €, B1 2000 €, B2 2000 €, C1 2500 € (index, kursused, KKK, RU vasted, JSON-LD). Kalkulaator liidab nüüd kursuste hinnad (0→A2 3200 €, A2→B1 2000 €, B1→B2 2000 €, B2→C1 2500 €); tundide/kuude hinnang endine. Tunni hind (25/30/35 €) muutmata.
+- Kontroll: kalkulaatori skript `node --check` OK (ET+RU). Järgmine samm: omaniku „jah” → merge + vercel deploy.
