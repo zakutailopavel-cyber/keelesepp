@@ -1,3 +1,20 @@
+## 2026-12-21 — Trükitud kirjutusjooned ei kao enam (agent/ruled-lines-print)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/ruled-lines-print`, PR (vt allpool); ühendamata, deploy'ta.
+- **Eesmärk:** PDF-is/trükis kadus kirjutusaladel iga 4.–5. joon (nt kirjandikastis 13 joont 15-st).
+- **Põhjus:** Chromiumi PDF teeb läbipaistvate peatustega gradiendist ~72 dpi pildi; 0,31 mm joon on pikslist peenem.
+- **Tehtud:** joonte gradientide paberipeatus on `var(--ws-paper, transparent)`; trükis `.ws-root { --ws-paper: #fff }`
+  → gradient on vektor, iga joon trükitakse. Ekraan ja telefoni vastuseväljad muutmata. Klassika planeerimis-/kirjajooned
+  (nullpaksusega peatus, polnud kunagi nähtavad) parandatud. Uus test `engine/ruledLinesPrint.test.js`.
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/sheet.css`, `themeRahulik.css` (üks rida 150), `v7.css`,
+  uus `ruledLinesPrint.test.js`; `docs/WORKSHEET_STUDIO_V1.md` („Joonitud read”), see kirje.
+- **Kontroll:** jooni loetud igas kirjutusalas PDF-ist 110/200/300/600 dpi juures: kirjandi tund enne 6/10 alal puudu,
+  pärast 0/10; kataloog 6 teemas pärast 0 puudu (300/600 dpi). `npx vitest run src/features/worksheet-studio` 113 faili,
+  932 testi läbi; lint 0 viga; build OK; `playwright.layout.config.cjs` 46/46. Pildid: `printimiseks/ruled-lines/`.
+- **Kirjandi maht:** 9. kl kirjandis („vähemalt 200 sõna”, haru `agent/srt-kirjand-9kl`) on 15 + 5 = 20 joont à 9 mm
+  paberil ≈ 180–220 käsitsi sõna — napp; soovitus sisuagendile: 24–26 joont. Sisu ei muudetud.
+- **Järgmine ohutu samm:** omanik vaatab PR-i pildid üle ja ühendab.
+
 ## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
 
 - **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR #1892; ühendamata, deploy'ta.

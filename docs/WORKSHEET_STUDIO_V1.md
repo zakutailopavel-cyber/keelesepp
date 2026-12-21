@@ -412,6 +412,20 @@ with its unit „19 SÕNA · 2 / 6–8 LAUSET”. While the clock runs, the phon
 (off by default), the CSS is screen-only and scoped to `.ws-written-b … .is-written`, so print/PDF, the studio and every
 teacher view keep their look. The Ajaarvestus clock shows one segment per written task (written white, current blue).
 
+## Joonitud read — ruled writing lines in print (2026-12-21, agent/ruled-lines-print)
+
+Writing areas (`.ws-ruled`, planning / letter / e-mail textareas, `.v7-why`, `.v7-compose-text`, `.v7-twist-lines`) draw
+their lines with a `repeating-linear-gradient`. Chromium's PDF (browser „Prindi” and Playwright `page.pdf`) turns a
+gradient with **see-through stops** into a page-sized ~72 dpi picture; a 0.31 mm paper line (0.4 mm × .7776 zoom) is
+thinner than one of its pixels, so every 4th–5th line vanished (e.g. 13 of 15 lines in an essay box). With **opaque**
+stops it stays a vector shading and every line prints at any DPI. Contract: the paper stop is always
+`var(--ws-paper, transparent)` (screen: transparent, unchanged), and `@media print` sets `.ws-root { --ws-paper: #fff }`
+in `sheet.css` — every printed writing area sits on white paper. A new ruled gradient must use the same paper stop;
+`engine/ruledLinesPrint.test.js` guards it. Same PR: Klassika's planning/letter lines had a zero-width stop
+(`7mm, … 6.6mm`) and never showed — now `6.6mm → 7mm`. Phone answer fields (`sheetFlow.css`, screen only) and the
+screen-only „Ajakiri” style are untouched. Proof (line counts per writing area at 110/200/300/600 dpi):
+`printimiseks/ruled-lines/` (`proof.mjs` + `regions.swift`).
+
 ## Not in this slice
 
 1. (done in slice 2)
