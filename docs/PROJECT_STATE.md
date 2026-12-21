@@ -35,7 +35,6 @@
   mõõtmine).
 - **Järgmine ohutu samm:** pärast deploy'd omanik märgib ~50 viga ja vaatab päise jaotust „kinnitatud” vs „kontrolli”.
 
-
 ## 2026-12-21 — Tahvel: teise poole tekst kirjutamise ajal ühel real ega kao (agent/board-text-wrap)
 
 - **Main:** `4615eed` (21.12.2026). **Haru:** `agent/board-text-wrap`, PR vt allpool (review'ks valmis); ühendamata, deploy'ta.
