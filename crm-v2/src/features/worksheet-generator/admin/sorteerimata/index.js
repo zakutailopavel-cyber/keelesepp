@@ -10,6 +10,7 @@ import { MOTTEKAARDID } from './mottekaardid.js';
 import { KAANDED_5KL } from './kaanded5kl.js';
 import { SILBID_ALGUSTAHT_5KL } from './silbidAlgustaht5kl.js';
 import { GRAMMATIKA_B1_KOOND } from './grammatikaB1Koond.js';
+import { KIRJAND_PLAAN_AJAGA_9KL } from './kirjandPlaanAjaga9kl.js';
 
 export const SORTEERIMATA = [
   KONTROLLTOO_KOHAKAANDED,
@@ -22,6 +23,8 @@ export const SORTEERIMATA = [
   SILBID_ALGUSTAHT_5KL,
   // all 16 B1 grammar topics on one sheet (owner 2026-12-20)
   GRAMMATIKA_B1_KOOND,
+  // 9. klass emakeel: lõpueksami kirjand plaani järgi ja ajaga (owner 2026-12-21)
+  KIRJAND_PLAAN_AJAGA_9KL,
 ];
 
 export const SORTEERIMATA_RECORDS = sorteerimataRecords(SORTEERIMATA);
