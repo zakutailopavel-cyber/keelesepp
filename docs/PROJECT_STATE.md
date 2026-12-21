@@ -15,6 +15,69 @@
   paberil ≈ 180–220 käsitsi sõna — napp; soovitus sisuagendile: 24–26 joont. Sisu ei muudetud.
 - **Järgmine ohutu samm:** omanik vaatab PR-i pildid üle ja ühendab.
 
+## 2026-12-21 — Töölehe teksti suurus (S/M/L) ja konstruktori suurendus (agent/sheet-text-size)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/sheet-text-size`, PR #1898; ühendamata, deploy'ta.
+- **Probleem (omanik 21.12):** konstruktoris pole suurendust ja Rahuliku tekst on liiga suur; vaja kirjasuurust muuta.
+  „Aa” nupp ülaribal lülitas ainult üheveerulise vaate („Suur tekst”) ja paistis teksti suuruse nupuna.
+- **Omaniku otsus (koordinaatori kaudu, 21.12):** suurused paberil British Dyslexia Association'i stiilijuhise järgi
+  (sans-serif, 12–14 pt, reavahe ≈ 1,5). Senised Rahuliku suurused juba vastavad (lõuendil 15,4 pt ≈ 12 pt paberil;
+  A2 ≈ 13, A1 ≈ 14, lapsed ≈ 15, C1 ≈ 11,7), seega **„Tavaline” = senine suurus**, muutmata; vahepeal proovitud
+  väiksemad lõuendiväärtused (12,5–17 pt, alla BDA paberil) võeti tagasi, `lv-b2` klassi ei lisatud. Telefonil jäävad
+  `max(14px, …)` põrandad ja vastuseväljad ≥ 16 px.
+- **Tehtud:** `engine/textSize.js` (`meta.textSize` 'S' | 'L', Tavaline = välja pole; `.ts-s` × 0,88 / `.ts-l` × 1,12,
+  ainult Rahulik); `Sheet.jsx` paneb klassi `.ws-root`-ile (konstruktor, õpilase vaade, tund, trükk, PDF);
+  `themeRahulik.css` `--rh-fs = --rh-fs-base × --ws-text` (taseme baasid samad mis enne).
+  Uus „Aa” menüü `editor/SheetViewMenu.jsx`: Teksti suurus Väike/Tavaline/Suur (lehe osa, võetav tagasi, salvestub),
+  Suurendus − % + / „Mahuta laiusesse” (`editor/editorZoom.js`, ainult selles brauseris, `ks-studio-zoom`, 100 % = A4
+  päris suurus), Vaade A4 leht / Üks veerg (tahvel) (endine „Suur tekst”). Leht-paneelis ka „Teksti suurus” valik.
+  Sheet lab: `&textsize=S|L` ja `&view=studio` (terve konstruktor võltsrepoga).
+- **Failid:** uued `crm-v2/src/features/worksheet-studio/engine/textSize.js`, `editor/SheetViewMenu.jsx`,
+  `editor/editorZoom.js`, `textSize.test.jsx`; muudetud `engine/Sheet.jsx`, `engine/themeRahulik.css`, `WorksheetStudioPage.jsx`, `editor/Inspector.jsx`, `worksheetStudio.css`,
+  `touchEditing.test.jsx`, `src/test/sheetLab/main.jsx`, `src/test/sheetLab/studioLab.jsx`,
+  `docs/WORKSHEET_STUDIO_V1.md`, `docs/DESIGN_SYSTEM.md`, see kirje. Andmeskeem: uus valikuline väli `meta.textSize`
+  (vanad lehed = Tavaline). `firestore.rules`, `functions/` muutmata.
+- **Lehekülgi (s08 Harjuta / a2-012 Harjuta / a2-005 Avasta / kataloog):** Tavaline 3 / 3 / 6 / 27 (= enne),
+  Väike 3 / 2 / 5 / 23, Suur 3 / 3 / 6 / 29 (sheet lab, Playwright, trükivaade).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 113 faili, 941 testi läbi; `npx vitest run
+  src/features/worksheet-generator src/features/live-classroom src/test` — 166 faili läbi (1 vahele), 3182 testi läbi,
+  13 vahele; `npm run lint` 0 viga (143 hoiatust, eelnevad); `npm run build` OK; `cd e2e && npx playwright test -c
+  playwright.layout.config.cjs` — 46/46 läbi. Pildid: `printimiseks/teksti-suurus/` (konstruktor enne/pärast, menüü
+  avatud, S/M/L A4 lk 1 + PDF, telefon 320/390 Väike).
+- **Riskid / piirangud:** olemasolevad lehed ei muutu (Tavaline = senine). Grammatikaskeemi silt („Skeem”, „Puuduta — suurem”) on telefonil juba enne alla 14 px (`sheet.css`
+  `.ws-scheme__label` .64em), Väike teeb selle veel ~12 % väiksemaks — eelnev, eraldi parandus. Vanad teemad
+  (Moodne, Klassika, …) teksti suurust ei toeta (menüü ütleb seda).
+- **Lõpetamata:** midagi selle ülesande piires; skeemi sildi põrand on eraldi töö.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/teksti-suurus/` pildid üle ja annab PR-ile jah/ei.
+## 2026-12-21 — „Kirjandi areng”: emakeele õppija kirjandite tulemused profiilis ja pere kabinetis (agent/kirjandi-areng)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/kirjandi-areng`, PR (mitte-draft) `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk:** omaniku kinnitatud makett `printimiseks/kirjandi-areng/` — 9./12. klassi emakeele õppija kirjandi areng
+  (vead, sõnad, Harno kriteeriumid) õpetajale ja, kui admin avab, perele.
+- **Tehtud:** uus kogu `essayResults/{id}` (õpetaja kirjutab; Harno 9. kl: õigekiri vigade arvust 10/8/6/3/1, alla
+  150 sõna = 0; 12. kl: 0–5 × 5/4/2/1 = /60, alla 250 sõna = 0). Profiili („Profiil”) kaart `EssayGrowthBlock`
+  (KPI, vigade joon Harno ribadega, viimane kirjand kriteeriumite kaupa, eesmärkide foor learnerObservations'ist,
+  õpetaja sõnad, kõik kirjandid), vorm „Lisa kirjand” (~20 s) ja tunnikaardil „＋ Kirjandi tulemus”. Admin: „Näita
+  perele” (released + eesmärkide hetktõmmis uusimale). Pere kabinet: `ParentEssayCard`, ainult avatud tulemused, ET +
+  väike RU rida, ainult emakeele õppijale. Eridokument `docs/KIRJANDI_ARENG.md`.
+- **Failid:** uued `crm-v2/src/features/essay-growth/*` (essayScore, essayGrowthView, EssayGrowthCard, EssayEntryForm,
+  EssayGrowthBlock, ParentEssayCard, essayDemo, css, testid), `crm-v2/src/services/firebase/essayResults.js`,
+  `crm-v2/essay-lab.html`, `crm-v2/src/test/essayLab/main.jsx`, `functions/essay-results-rules-emulator.integration.js`,
+  `docs/KIRJANDI_ARENG.md`; muudetud `firestore.rules` (üks `match /essayResults`), `functions/package.json`
+  (test:emulator nimekiri), `StudentProfilePage.jsx`, `LessonDetailModal.jsx` (+ test), `ParentDashboardPage.jsx`.
+- **Kontroll:** `npx vitest run src/features/essay-growth src/features/students src/features/parents src/features/learner
+  src/services` — 157 faili, 1155/1155 läbi (uued 45, sh 2 tunnikaardi testi); eslint muudetud failides 0 viga;
+  `npm run build` OK; `functions npm test` 805/805; emulaator (openjdk 21) `essay-results-rules` + `handover-cards`
+  2/2 läbi; reeglid kompileeruvad proovi-projektis `rules-size-probe-c1939a` (`probe.sh`, compile OK; täpset suurust
+  ei mõõdetud, lisa ≈ 1,2 kB, varu enne ≈ 37 kB). Ekraanipildid Playwright'iga labist (väljamõeldud andmed):
+  `printimiseks/kirjandi-areng/built/` (staff/parent/form × telefon 390/arvuti 1280): tekst ≥ 14 px, puutealad
+  ≥ 44 px, horisontaalset kerimist pole, konsoolivigu pole. Päris andmebaasi ega production'it EI kasutatud.
+- **Käsitsi väravad:** **reeglite deploy enne release'i** (`firebase deploy --only firestore:rules` → „Deploy complete”
+  → rida `DEPLOY_LEDGER.md`); kuni selleni keelduvad reeglid kliendi päringutest (kaart näitab „pole veel hinnatud”).
+- **Piirangud:** eesmärkide tekstidel pole vene tõlget; õpetaja võib avatud tulemust muuta (jääb avatuks); õpilase
+  enda kabinetis kaarti veel pole; 12. klassi joonisel Harno vearibasid pole (Harno 12. kl skaala ei loe vigu).
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/kirjandi-areng/built/` pildid ja PR-i; jah korral ühendada →
+  reeglite deploy → ledger → release.
 ## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
 
 - **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR #1892; ühendamata, deploy'ta.

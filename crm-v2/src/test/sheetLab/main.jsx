@@ -174,17 +174,23 @@ async function start() {
       const [{ withTranslationLanguage, loadTranslationDictionary }, { withLabTranslations }] = await Promise.all([import('../../features/curriculum/translationLanguage.js'), import('./translationSample.js')]);
       return withTranslationLanguage(loaded, language, { dictionary: withLabTranslations(await loadTranslationDictionary()) });
     })() : loaded;
-    // the constructor's views of the same sheet (studioLab.jsx): ?view=edit | print
+    // the constructor's views of the same sheet (studioLab.jsx): ?view=edit | print | studio (the whole constructor)
     if (params.get('view')) {
-      const { StudioLab } = await import('./studioLab.jsx');
+      const { StudioLab, renderStudioPage } = await import('./studioLab.jsx');
       // &theme=moodne: the same view in another sheet theme (before / after pictures)
-      const viewDoc = params.get('theme') ? { ...doc, meta: { ...doc.meta, theme: params.get('theme') } } : doc;
+      // &textsize=S|L: the sheet's „Teksti suurus” (meta.textSize, engine/textSize.js)
+      const viewDoc = { ...doc, meta: { ...doc.meta, ...(params.get('theme') ? { theme: params.get('theme') } : {}), ...(params.get('textsize') ? { textSize: params.get('textsize') } : {}) } };
+      if (params.get('view') === 'studio') {
+        await renderStudioPage(createRoot(document.getElementById('root')), viewDoc, { uid: 'lab-teacher', displayName: 'Õpetaja Lab', roles: ['teacher'] });
+        return;
+      }
       createRoot(document.getElementById('root')).render(<StudioLab doc={viewDoc} view={params.get('view')} pick={params.get('pick') || 'notice'} />);
       return;
     }
     const theme = params.get('theme');
     const density = params.get('density');
-    assignment = { ...base, title: doc.meta?.title || base.title, worksheetDoc: { ...doc, meta: { ...doc.meta, ...(theme ? { theme } : {}), ...(density ? { density } : {}) } } };
+    const textSize = params.get('textsize');
+    assignment = { ...base, title: doc.meta?.title || base.title, worksheetDoc: { ...doc, meta: { ...doc.meta, ...(theme ? { theme } : {}), ...(density ? { density } : {}), ...(textSize ? { textSize } : {}) } } };
   }
   // &script=<blockId>: the teacher already shows the text of that listening task (assignment.liveTranscripts)
   if (params.get('script')) assignment.liveTranscripts = params.get('script').split(',');

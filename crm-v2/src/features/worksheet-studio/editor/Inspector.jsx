@@ -4,6 +4,7 @@ import { goalEntries } from '../engine/goals.js';
 import { TONES } from '../engine/schema.js';
 import { Text, Area, Select, Num } from './fields.jsx';
 import { DEFAULT_THEME, THEMES, sheetTheme } from '../engine/look.js';
+import { TEXT_SIZES, textSizeOf, textSizePatch, textSizeWorks } from '../engine/textSize.js';
 import AiSentences from './AiSentences.jsx';
 import AiReading from './AiReading.jsx';
 import SentenceFlags from './SentenceFlags.jsx';
@@ -87,6 +88,8 @@ export function SheetInspector({ doc, setMeta }) {
           ))}
         </div>
         <Select label="Tihedus" value={m.density || ''} onChange={(v) => setMeta({ density: v || undefined })} options={[['', 'Tavaline (õpik)'], ['compact', 'Kompaktne — rohkem ülesandeid lehel']]} />
+        {/* the same choice as „Aa” in the top bar (engine/textSize.js); Rahulik only */}
+        {textSizeWorks(m.theme) ? <Select label="Teksti suurus" value={textSizeOf(m)} onChange={(v) => setMeta(textSizePatch(v))} options={TEXT_SIZES.map((size) => [size.key, size.label])} /> : null}
         <Text label="Pealkiri" value={m.title} onChange={(v) => setMeta({ title: v })} />
         <Text label="Alapealkiri" value={m.subtitle} onChange={(v) => setMeta({ subtitle: v })} />
         <div className="ed-row">
