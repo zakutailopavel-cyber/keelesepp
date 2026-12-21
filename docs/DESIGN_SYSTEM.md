@@ -105,3 +105,28 @@ One column, 16 px side padding, no horizontal scroll (checked at 320, 390 and 76
 Ajakiri, Pastell, Lastele, Must-valge and Õpik (vana) stay selectable in the inspector; a sheet that stored one keeps
 it. The compiled Õpik book (`BookPage.jsx`, `BOOK_THEME`) still uses Klassika — its cover / contents / opener pages
 have their own lime design and need their own Rahulik pass.
+
+## 7. App screens in Rahulik
+
+The same tokens and components hold for staff and learner screens, not only sheets. An app screen defines the
+`--rh-*` tokens component-locally (DESIGN_TOKENS.md allows scoped variables), with the app's dark-theme values under
+`:root[data-theme="dark"]`, and maps its own older variables onto them.
+
+- **„Profiil” tab of the student card** (2026-12-21, `agent/profiil-rahulik`): tokens on `.kokkuvote` / `.pf-goals` in
+  `crm-v2/src/features/learner/profiil.css`; `students/kokkuvote.css` maps the app tokens the shared parts read
+  (`--green`, `--border`, `--surface-soft`, `--danger-*`, …) and restyles `Card` / `Button` inside the tab (white card,
+  1 px `#ECECF0`, 14 px radius, no shadow; primary = brand blue). Restyled: „Järgmine tund” (goals as rows in one card,
+  the goal due today with the 3 px blue edge, side notes as grey wells), level + skill tiles, „Kirjandi areng”
+  (already Rahulik), „Sõnavararatas” (`vocabWheel.css`, wheel tones on the brand-blue scale), „Kõne sujuvus”
+  (`fluency.css`), „Üleandmiskaart” (`handover.css`, also in the lesson room), „Rohkem” (`brain.css`,
+  `studentPicture.css`, `difficultyTrend.css`, `kokkuvote.css`), „Kõne areng” (`speechGrowth.css`).
+- **Status colours** only as text on a soft tint: correct / better `#1F7A4D` on `#E7F6EE`, watch `#8A5A00` on
+  `#FFF4DC`, wrong / worse `#B42318` on `#FDECEC` (the „Kirjandi areng” values), always with a word or sign.
+- **Folds** („Rohkem”, „Sõnavararatas”): closed = one white card row with a chevron; open, the fold draws nothing and
+  the cards inside are the cards (no nesting).
+- **Selected keys / segmented controls:** grey track, the chosen part a white key (period switch), or a blue tint with
+  a 1 px blue inner ring (a chosen mark) — never a saturated fill. The one filled blue button is the main action.
+- **Phone (≤ 560 px):** every text ≥ 14 px and every control ≥ 44 px, including the wheel panel, „Täpsemalt” and
+  „Rohkem”. The wheel's SVG labels stay chart labels (≈ 9–10 px on screen); on a phone the topics are also keys under
+  the wheel (`.vw-topics`, the same choice as a tap on a sector).
+
