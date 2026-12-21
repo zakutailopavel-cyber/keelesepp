@@ -21,7 +21,6 @@ import { holidaySpan } from '../calendar/schoolHolidays.js';
 import { isAbsenceOnly, requestFor } from '../calendar/rescheduleModel.js';
 import { taskCount, taskDueText } from '../homework/taskList.js';
 import { targetLevelOf } from '../progress-points/levelCurve.js';
-import RecordingConsentPrompt from '../lesson-recording/RecordingConsentPrompt.jsx';
 import OpenInvoicesCard from '../payments/OpenInvoicesCard.jsx';
 import RescheduleDialog from '../students/RescheduleDialog.jsx';
 import { invoiceBalanceCents, isInvoiceOverdue } from '../students/studentFinance.js';
@@ -35,6 +34,7 @@ import ChildSwitch, { childKeyOf } from './ChildSwitch.jsx';
 import ChildProgressCard from './ChildProgressCard.jsx';
 import { childSummary, isRealInvoice, moneyDue, upcomingLessons } from './parentHome.js';
 import NowLearningCard from './NowLearningCard.jsx';
+import ParentEssayCard from '../essay-growth/ParentEssayCard.jsx';
 import { WIDE_TABS_FROM, placeOf, scheduleRows, tabFromHash, timesAsk, visibleTabs } from './parentTabs.js';
 import InvoicePdfButton from './InvoicePdfButton.jsx';
 import UnpaidInvoicesNotice from './UnpaidInvoicesNotice.jsx';
@@ -197,7 +197,7 @@ function ScheduleCard({ rows, subjectTag, lessonRequest, onReschedule, readOnly 
   </section>;
 }
 
-export default function ParentDashboardPage({ studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService, invoiceRepository = invoicesService, lessonRepository = lessonsService, changeRequests = lessonChangeRequestsService, availabilityService = studentAvailabilityService, consentService, wordsService, summaryService, announcementService, boardCopiesService, pointsService, goalsLoader, speechService, paymentsApi, invoicePdfApi, paymentClaims }) {
+export default function ParentDashboardPage({ studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService, invoiceRepository = invoicesService, lessonRepository = lessonsService, changeRequests = lessonChangeRequestsService, availabilityService = studentAvailabilityService, wordsService, summaryService, announcementService, boardCopiesService, pointsService, goalsLoader, speechService, essayService, paymentsApi, invoicePdfApi, paymentClaims }) {
   const { user, preview } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -245,8 +245,8 @@ export default function ParentDashboardPage({ studentRepository = studentsServic
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
   const { students, studentRecords, invoices, lessons, homework, assignments, submissions } = state.data;
   const hello = <><h1 className="pd-hello">Tere, {user.displayName || 'lapsevanem'}!</h1><p className="pd-sub">{students.length > 1 ? 'Kuidas lastel läheb?' : 'Kuidas lapsel läheb?'}<Ru>{students.length > 1 ? 'как дела у детей?' : 'как дела у ребёнка?'}</Ru></p></>;
-  const consent = !preview ? <RecordingConsentPrompt students={studentRecords} user={user} role="parent" {...(consentService ? { service: consentService } : {})} /> : null;
-  if (!students.length) return <div className="page-content pd-page">{hello}{consent}<Card><EmptyState title="Õpilase kaarti ei ole kontoga seotud" description="Palu administraatoril siduda lapse olemasolev õpilase kaart sinu kontoga. · Попросите администратора привязать карточку ребёнка к вашему аккаунту." /></Card></div>;
+  // no recording question any more: recording is in the service contract (owner 2026-12-20, consentModel.js)
+  if (!students.length) return <div className="page-content pd-page">{hello}<Card><EmptyState title="Õpilase kaarti ei ole kontoga seotud" description="Palu administraatoril siduda lapse olemasolev õpilase kaart sinu kontoga. · Попросите администратора привязать карточку ребёнка к вашему аккаунту." /></Card></div>;
 
   const child = currentChild;
   const recordIds = (person) => person.recordIds || [person.id];
@@ -296,6 +296,8 @@ export default function ParentDashboardPage({ studentRepository = studentsServic
           {/* „Areng” (owner 2026-11-04): one curve of measured proficiency toward the level, mock exams marked; owner
               2026-12-09: one card with two tabs „Keeleoskus · Kõne” (the speech level from the last summary the admin sent) */}
           <ChildProgressCard key={`areng-${childKeyOf(child)}`} name={firstName} studentIds={childRecordIds} assignments={ofPerson(child, assignments)} targetLevel={targetLevelOf(child)} {...(pointsService ? { service: pointsService } : {})} {...(goalsLoader ? { loadGoals: goalsLoader } : {})} {...(wordsService ? { wordsService } : {})} {...(speechService ? { speechService } : {})} />
+          {/* „Kirjandi areng” (owner OK 2026-12-21): mother-tongue learners only, only what the admin released */}
+          <ParentEssayCard key={`kirjand-${childKeyOf(child)}`} records={childRecords} {...(essayService ? { service: essayService } : {})} />
           <NowLearningCard lessons={childLessons} assignments={childAssignments} today={today} />
         </div>
         <ChildCards child={child} summary={summary} upcoming={upcoming} subjects={subjects.length} onlyOneSubject={chosen} lessonRequest={lessonRequest} onReschedule={setRescheduling} readOnly={Boolean(preview)}
@@ -348,7 +350,6 @@ export default function ParentDashboardPage({ studentRepository = studentsServic
       nameOf={(invoice) => (students.length > 1 ? (studentOf(invoice)?.name || invoice.studentName || '').trim().split(/\s+/)[0] : '')}
       {...(paymentsApi ? { api: paymentsApi } : {})} />
     {/* the parent's own question: an administrator's preview cannot answer it (as in the student's view) */}
-    {consent}
     <ChildSwitch people={students} value={childKeyOf(child)} onChange={(key) => { setChildKey(key); setSubject(''); }} marks={switchMarks} />
     <SubjectSwitcher subjects={subjects} value={subject} onChange={setSubject} label="Näita õppeainet" />
 

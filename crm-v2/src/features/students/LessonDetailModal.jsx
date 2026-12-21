@@ -9,6 +9,10 @@ import { studentWordsService } from '../../services/firebase/studentWords.js';
 import LessonsCard from '../lesson-recording/TranscriptView.jsx';
 import { dayKey, lessonTimeline } from '../lesson-recording/lessonTimeline.js';
 import { displayDate } from '../finance/finance.js';
+import { ROLES } from '../../utils/roles.js';
+import { essayResultsService } from '../../services/firebase/essayResults.js';
+import EssayEntryForm from '../essay-growth/EssayEntryForm.jsx';
+import { nativeGrade } from '../essay-growth/essayScore.js';
 
 // One lesson of the student card („Tunnid”) opened on its own: the mark, topic and notes, and everything from that day —
 // homework given, the lesson summary, new words, the recording with its analysis and the board page.
@@ -20,7 +24,7 @@ const quiet = (subscribe) => {
 export default function LessonDetailModal({
   lesson, student, user, isAdmin = false, markLabel, onClose,
   homeworkApi = homeworkService, summaryApi = lessonSummariesService, wordsApi = studentWordsService,
-  recordingApi = lessonRecordingsService, boardApi = studentBoardService, momentsApi = lessonMomentsService,
+  recordingApi = lessonRecordingsService, boardApi = studentBoardService, momentsApi = lessonMomentsService, essayApi = essayResultsService,
 }) {
   const day = lesson.date;
   const [homework, setHomework] = useState([]);
@@ -31,6 +35,10 @@ export default function LessonDetailModal({
   const [moments, setMoments] = useState([]);
   // „Tunni analüüs”: the course lesson's sheets for the tiles „Töölehe ülesanded” and „Tunni eesmärk” (null = not read)
   const [sheets, setSheets] = useState(null);
+  // „Kirjandi areng” (owner OK 2026-12-21): staff mark this lesson's essay — mother-tongue learners (9. / 12. klass) only
+  const essayGrade = user?.roles?.some((role) => role === ROLES.ADMIN || role === ROLES.TEACHER) ? nativeGrade(student) : '';
+  const [essay, setEssay] = useState(false);
+  const [essaySaved, setEssaySaved] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -71,6 +79,12 @@ export default function LessonDetailModal({
           <div><dt>Kestus</dt><dd>{lesson.duration ? `${lesson.duration} min` : '—'}</dd></div>
           <div><dt>Teema</dt><dd>{[lesson.topic, lesson.topicLevel, lesson.topicModule].filter(Boolean).join(' · ') || '—'}</dd></div>
         </dl>
+        {essayGrade && lesson.id && !essay ? <section className="lesson-detail__essay">
+          <button type="button" className="ka-link" onClick={() => { setEssaySaved(false); setEssay(true); }}>＋ Kirjandi tulemus</button>
+          {essaySaved ? <small role="status"> Salvestatud — näha „Profiil” → „Kirjandi areng”.</small> : null}
+        </section> : null}
+        {essay ? <EssayEntryForm inline student={student} grade={essayGrade} lessons={[lesson]} lessonId={lesson.id} user={user}
+          onSave={async (record) => { await essayApi.add(record); setEssaySaved(true); }} onClose={() => setEssay(false)} /> : null}
         {lesson.notes ? <section><h3>Märkmed</h3><p className="lesson-detail__note">{lesson.notes}</p></section> : null}
         {daySummaries.map((summary) => (
           <section key={summary.id}>

@@ -17,7 +17,8 @@ function arc(r0, r1, a0, a1) {
 }
 function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function tone(t) {
-  const v = Math.max(0, Math.min(1, t)); const a = [238, 241, 255]; const b = [56, 89, 255]; const c = [20, 32, 138];
+  // the Rahulik blue scale (docs/DESIGN_SYSTEM.md): blue soft #EEF2FF → brand blue #2F55D4 → a deep blue
+  const v = Math.max(0, Math.min(1, t)); const a = [238, 242, 255]; const b = [47, 85, 212]; const c = [24, 40, 112];
   const [p, q, u] = v < 0.6 ? [a, b, v / 0.6] : [b, c, (v - 0.6) / 0.4];
   return `rgb(${p.map((x, i) => Math.round(x + (q[i] - x) * u)).join(',')})`;
 }
@@ -27,7 +28,7 @@ const narrow = () => typeof window !== 'undefined' && window.matchMedia?.('(max-
 export function VocabWheel({ view, selected, onSelect, compact = false, states = null, showLevels = false }) {
   const n = view.sectors.length; const A = (2 * Math.PI) / n;
   return (
-    <svg className="vw-svg" viewBox={compact ? '-392 -392 784 784' : '-480 -372 960 744'} role="img" aria-label="Sõnavararatas">
+    <svg className="vw-svg" viewBox={compact ? '-392 -392 784 784' : '-512 -372 1024 744'} role="img" aria-label="Sõnavararatas">
       <defs>
         <pattern id="vw-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#111" strokeWidth=".8" opacity=".5" /></pattern>
       </defs>
@@ -52,16 +53,16 @@ export function VocabWheel({ view, selected, onSelect, compact = false, states =
               if (!open.length) return null;
               if (compact) {   // phones: one badge with the count per topic (Astra review)
                 const [x, y] = pol(286, am);   // inside the sector, clear of the labels (Astra review 2)
-                return <g className="vw-badge"><circle cx={x} cy={y} r="17" fill="#e5332a" stroke="#fff" strokeWidth="2" /><text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize="19" fontWeight="700" fill="#fff">{open.length}</text></g>;
+                return <g className="vw-badge"><circle cx={x} cy={y} r="17" fill="#b42318" stroke="#fff" strokeWidth="2" /><text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize="19" fontWeight="700" fill="#fff">{open.length}</text></g>;
               }
               return open.map((it, j) => {
                 const [x, y] = pol(312, a0 + ((a1 - a0) * (j + 1)) / (open.length + 1)); const s = 9;
                 const sure = states?.[it.id]?.state === 'confirmed';
-                return <path key={`${it.id || it.date}-${j}`} className="vw-intent" d={`M${x} ${y - s} L${x + s * 0.9} ${y + s * 0.6} L${x - s * 0.9} ${y + s * 0.6} Z`} fill={sure ? '#e5332a' : '#fff'}><title>{`${it.ru} → ${it.et}`}</title></path>;
+                return <path key={`${it.id || it.date}-${j}`} className="vw-intent" d={`M${x} ${y - s} L${x + s * 0.9} ${y + s * 0.6} L${x - s * 0.9} ${y + s * 0.6} Z`} fill={sure ? '#b42318' : '#fff'}><title>{`${it.ru} → ${it.et}`}</title></path>;
               });
             })()}
-            <text x={lx} y={ly} textAnchor={anchor} dominantBaseline="middle" className="vw-label" fontSize={compact ? 22 : 12.5} fontWeight={sel ? 700 : 500}>{compact ? b.name.split(' ')[0] : b.name}</text>
-            <text x={lx} y={ly + (compact ? 22 : 14)} textAnchor={anchor} dominantBaseline="middle" className="vw-sub" fontSize={compact ? 19 : 11}>
+            <text x={lx} y={ly} textAnchor={anchor} dominantBaseline="middle" className="vw-label" fontSize={compact ? 22 : 17} fontWeight={sel ? 700 : 500}>{compact ? b.name.split(' ')[0] : b.name}</text>
+            <text x={lx} y={ly + (compact ? 22 : 18)} textAnchor={anchor} dominantBaseline="middle" className="vw-sub" fontSize={compact ? 19 : 14}>
               {b.state === 'none' ? 'puutumata' : compact ? String(b.words.length) : `${b.words.length} sõna${b.state === 'thin' ? ' · õhuke' : ''}`}
             </text>
           </g>
@@ -70,9 +71,9 @@ export function VocabWheel({ view, selected, onSelect, compact = false, states =
       {showLevels ? RINGS.map((lv) => <text key={lv} x="0" y={-(R[lv][0] + R[lv][1]) / 2 + 4} textAnchor="middle" className="vw-ring">{lv}</text>) : null}
       <circle r="58" fill="#fff" stroke="#111" strokeWidth="1.2" />
       <text y="-8" textAnchor="middle" fontSize="22" fontWeight="700">{view.activeTopic}</text>
-      <text y="9" textAnchor="middle" className="vw-sub" fontSize="10">aktiivset</text>
-      <text y="21" textAnchor="middle" className="vw-sub" fontSize="10">teemasõna</text>
-      {view.noTopicIntents ? <text y="38" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#e5332a">{view.noTopicIntents} ▲ teemata</text> : null}
+      <text y="10" textAnchor="middle" className="vw-sub" fontSize="12">aktiivset</text>
+      <text y="24" textAnchor="middle" className="vw-sub" fontSize="12">teemasõna</text>
+      {view.noTopicIntents ? <text y="40" textAnchor="middle" fontSize="12" fontWeight="700" fill="#b42318">{view.noTopicIntents} ▲ teemata</text> : null}
     </svg>
   );
 }
@@ -236,6 +237,11 @@ export default function VocabWheelBlock({ doc, level = '', now, observationsApi 
       <div className="vw-grid">
         <div className="vw-wheel">
           <VocabWheel view={view} selected={selected || recs[0]?.sector.key || view.next.key} onSelect={setSelected} compact={compact} states={states} />
+          {/* phones: the wheel's labels are too small to read and tap, so the topics are also keys under it (the same choice) */}
+          {compact ? <div className="vw-topics" role="group" aria-label="Teemad">{view.sectors.map((b) => {
+            const on = (selected || recs[0]?.sector.key || view.next.key) === b.key;
+            return <button key={b.key} type="button" className={on ? 'is-on' : ''} aria-pressed={on} onClick={() => setSelected(b.key)}>{b.name}<em>{b.state === 'none' ? 'puutumata' : b.words.length}</em></button>;
+          })}</div> : null}
           <p className="vw-legend">Toon = kui palju ja kui hiljuti ta teemast räägib · ● öeldud ≤ {RECENT_DAYS} p · ○ ammu · paks raam = aktiivne sõna (≥ 2 tunnis) · <span className="vw-red">▲ raskus ({compact ? 'arv' : 'täidetud = kinnitatud'})</span> · triibud = puutumata</p>
           <details className="vw-more"><summary>Täpsemalt: kasv nädalate kaupa, mõisted</summary>
             {view.weeks.length ? (

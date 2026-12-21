@@ -35,7 +35,7 @@ describe('vocabWheelView', () => {
     expect(nextSectorLine(v)).toBe('Õhuke teema: Mina ja isikuandmed — pole sellest rääkinud.');
     const sure = vocabWheelView({ ...DOC, intents: [{ ...DOC.intents[0], confirmed: true }] });
     expect(sure.next.key).toBe('TOIT');
-    expect(nextSectorLine(sure)).toBe('Õhuke teema: Söök ja jook — pole sellest rääkinud, 1× kontrolli: ei leidnud sõna?.');
+    expect(nextSectorLine(sure)).toBe('Õhuke teema: Söök ja jook — pole sellest rääkinud; 1× kontrolli: ei leidnud sõna?');
   });
   it('weights: more lessons and recent words weigh more', () => {
     expect(wordWeight({ n: 3, days: 1 })).toBe(1);

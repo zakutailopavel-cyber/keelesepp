@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Caveat:wght@600;700&family=Rubik:wght@400;500;600;700&family=Josefin+Sans:wght@500;600;700&family=Lora:ital,wght@0,500;0,600;1,500&display=swap');
 @import './examSheet.css';
+/* the house theme „Rahulik” (2026-12-21): its own file, every rule scoped by .theme-rahulik */
+@import './themeRahulik.css';
 /* ===== KeeleSepp worksheet design system — fixed house style (approved 2026-09-28) ===== */
 .ws-root {
   --ks-navy: #0b2a4f; --ks-navy-2: #173a63; --ks-green: #267743; --ks-green-2: #2f7d4c; --ks-brown: #7f582a;
@@ -80,6 +82,8 @@
 /* content blocks */
 .ws-textblock h4 { margin: 0 0 1.5mm; font: 900 14pt var(--font-head); color: var(--ks-navy); }
 .ws-textblock p { margin: 0 0 2mm; }
+/* the text block's instruction line („Juhis”, owner 2026-12-21): the same look as a task's instruction under its title */
+.ws-textblock p.ws-text-instr { margin: 0 0 2.4mm; font-size: 12pt; }
 .ws-notice { background: var(--notice); border-radius: 3.5mm; padding: 3mm 3.5mm; font-size: 11.5pt; height: 100%; }
 .ws-notice b { display: flex; gap: 1.8mm; align-items: center; font: 800 12.5pt var(--font-head); color: var(--ks-navy); margin-bottom: 1.4mm; }
 .ws-notice div { margin-bottom: 1mm; }
@@ -96,6 +100,11 @@
 .ws-vocab h4 { margin: 0 0 2mm; font: 900 14pt var(--font-head); color: var(--ks-navy); }
 .ws-vocab-cols { column-gap: 8mm; font-size: 12pt; }
 .ws-vocab-cols div { break-inside: avoid; padding: .5mm 0; overflow-wrap: anywhere; }
+.ws-vocab-rows { width: 100%; border-collapse: collapse; font-size: 12pt; }
+.ws-vocab-rows td { padding: 1.4mm 3mm 1.4mm 0; border-bottom: .25mm solid #ececf0; vertical-align: baseline; overflow-wrap: anywhere; }
+.ws-vocab-rows tr:last-child td { border-bottom: 0; }
+.ws-vocab-rows td.is-base { font-weight: 700; }
+.ws-vocab-rows td.ws-vocab-tr { color: #6b6b76; padding-right: 0; }
 
 /* gaps */
 .ws-bank { background: rgba(255,255,255,.7); border-radius: 3.5mm; padding: 2mm 4mm; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2mm 5mm; margin-bottom: 2.5mm; }
@@ -176,7 +185,7 @@
 /* writing */
 .ws-write { position: relative; }
 .ws-ruled { width: 100%; border: 0; resize: none; outline: none; font: var(--ans-weight) var(--ans-ruled)/7.4mm var(--ans-font); color: #1b4a8a; padding: 0 1mm; display: block;
-  background: transparent repeating-linear-gradient(to bottom, transparent 0, transparent 6.9mm, var(--ks-line) 6.9mm, var(--ks-line) 7.4mm); }
+  background: transparent repeating-linear-gradient(to bottom, var(--ws-paper, transparent) 0, var(--ws-paper, transparent) 6.9mm, var(--ks-line) 6.9mm, var(--ks-line) 7.4mm); }
 .ws-note-img { position: absolute; right: -1mm; bottom: -1mm; width: 36%; transform: rotate(3deg); border-radius: 2mm; pointer-events: none; }
 .ws-counters { display: flex; gap: 2mm; flex-wrap: wrap; margin-top: 2mm; }
 
@@ -284,7 +293,9 @@
 @page worksheet { size: A4; margin: 0; }
 .ws-page { page: worksheet; }
 @media print {
-  .ws-root { gap: 0; display: block; }
+  /* ruled writing lines: Chromium's PDF turns a gradient with see-through stops into a coarse ~72 dpi picture and drops
+     every 4th–5th thin line; with opaque paper stops it stays a vector shading and every line prints (WORKSHEET_STUDIO_V1.md) */
+  .ws-root { gap: 0; display: block; --ws-paper: #fff; }
   /* 381.86 mm × .7776 = 296.9 mm: a hair under A4 so rounding never pushes the footer onto a new sheet */
   .ws-page { zoom: .7776; box-shadow: none; break-after: page; }
   .ws-page:last-child { break-after: auto; }
@@ -367,7 +378,7 @@
 .ws-planning { display: grid; grid-template-columns: 1fr 1fr; border: .3mm solid var(--ks-line); }
 .ws-planning label { display: grid; gap: 2mm; padding: 3mm; border: .2mm solid var(--ks-line); }
 .ws-planning label:last-child:nth-child(odd) { grid-column: 1 / -1; } /* no empty fourth cell */
-.ws-planning textarea, .ws-guidedletter textarea { width: 100%; resize: none; border: 0; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: repeating-linear-gradient(to bottom, transparent 0, transparent 6.6mm, var(--ks-line) 6.6mm, var(--ks-line) 7mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
+.ws-planning textarea, .ws-guidedletter textarea { width: 100%; resize: none; border: 0; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: repeating-linear-gradient(to bottom, var(--ws-paper, transparent) 0, var(--ws-paper, transparent) 6.6mm, var(--ks-line) 6.6mm, var(--ks-line) 7mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
 .ws-phrasebank { display: grid; grid-template-columns: repeat(2, 1fr); border: .3mm solid var(--ks-line); }
 .ws-phrasebank section { display: grid; gap: 1.5mm; padding: 3mm; border: .2mm solid var(--ks-line); }
 .ws-phrasebank section b { color: var(--ks-navy); }
@@ -384,7 +395,7 @@
 .ws-mail-row > b { font-weight: 600; overflow-wrap: anywhere; }
 .ws-mail-body { padding: 2.5mm 3.5mm 0; }
 .ws-mail-greeting { margin: 0 0 1mm; }
-.ws-mail-body textarea { width: 100%; resize: none; border: 0; border-radius: 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, var(--ks-line) 7mm, var(--ks-line) 7.25mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
+.ws-mail-body textarea { width: 100%; resize: none; border: 0; border-radius: 0; background: repeating-linear-gradient(to bottom, var(--ws-paper, transparent) 0, var(--ws-paper, transparent) 7mm, var(--ks-line) 7mm, var(--ks-line) 7.25mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
 .ws-mail-foot { display: flex; justify-content: space-between; align-items: center; gap: 3mm; padding: 2.5mm 3.5mm; }
 .ws-mail-send { background: var(--ks-green); color: #fff; font-weight: 700; padding: 1.4mm 5mm; border-radius: 1.6mm; }
 .ws-ankeet { border: .3mm solid var(--ks-line); border-radius: 3mm; padding: 3mm 4mm; background: #fff; display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: end; gap: 1.5mm 3mm; }
@@ -668,7 +679,7 @@
 .ws-root.theme-selge .ws-ch { grid-template-columns: 12mm 1fr; gap: 2.5mm; }
 .ws-root.theme-selge .ws-num { background: none !important; color: var(--ws-badge); font: 700 31pt/0.9 var(--font-head); width: auto; height: auto; place-items: start; }
 .ws-root.theme-selge .ws-ch h3 { font: 600 15pt/1.2 var(--font-head); color: #111; }
-.ws-root.theme-selge .ws-ch p { color: #374151; }
+.ws-root.theme-selge :is(.ws-ch p, .ws-text-instr) { color: #374151; }
 .ws-root.theme-selge :is(.ws-passage, .ws-bank, .ws-textblock, .ws-notice, .ws-tip, .ws-vocab) { background: var(--sel-soft); border-radius: 3mm; border: 0; }
 .ws-root.theme-selge .ws-passage, .ws-root.theme-selge .ws-bank { padding: 3.5mm 4.5mm; }
 .ws-root.theme-selge :is(.ws-dot, .ws-box, .ws-tfbox) { border-color: var(--sel); border-radius: .6mm; }
@@ -700,6 +711,7 @@
 .ws-root.theme-klassika .ws-num { border-radius: 0; width: 8mm; height: 8mm; font: 700 12pt var(--font-head); background: #1d2b4a !important; }
 .ws-root.theme-klassika .ws-ch h3 { font: 600 13pt/1.15 var(--font-head); text-transform: uppercase; letter-spacing: .8pt; color: #1d2b4a; }
 .ws-root.theme-klassika .ws-ch p { font-style: italic; grid-column: 2; }
+.ws-root.theme-klassika .ws-textblock p.ws-text-instr { font-style: italic; color: var(--tb-muted); }
 .ws-root.theme-klassika .ws-hdr { grid-template-columns: 1fr 84mm 30mm; }
 .ws-root.theme-klassika .ws-hbox, .ws-root.theme-klassika .ws-lvl { background: transparent; border: .35mm solid #1d2b4a; }
 .ws-root.theme-klassika .ws-logo { color: #1d2b4a; font-family: var(--font-head); letter-spacing: 1pt; text-transform: uppercase; font-size: 22pt; }
@@ -746,6 +758,7 @@
 .ws-root.theme-moodne .ws-ch h3 { font: 700 13.5pt/1.2 var(--font-head); text-transform: uppercase; letter-spacing: .4pt; color: var(--ws-badge, var(--md-deep)); }
 .ws-root.theme-moodne .ws-ch h3 span { font-weight: 600; font-size: 12pt; text-transform: none; letter-spacing: 0; }
 .ws-root.theme-moodne .ws-ch p { color: var(--ks-muted); font-size: 11.5pt; margin-top: .6mm; }
+.ws-root.theme-moodne .ws-textblock p.ws-text-instr { color: var(--ks-muted); font-size: 11.5pt; }
 /* boxes and pills */
 .ws-root.theme-moodne .ws-passage { background: var(--md-cream); border-radius: 3mm; padding: 3.5mm 4.5mm; }
 .ws-root.theme-moodne .ws-passage h4 { color: #8a4b00; text-transform: uppercase; letter-spacing: .4pt; font-weight: 700; }
@@ -812,6 +825,7 @@
 .ws-root.density-compact .ws-ch h3 { font-size: 12.5pt; }
 .ws-root.density-compact .ws-ch h3 span { font-size: 11pt; }
 .ws-root.density-compact .ws-ch p { font-size: 10.4pt; margin-top: .4mm; }
+.ws-root.density-compact .ws-textblock p.ws-text-instr { font-size: 10.4pt; margin-bottom: 1.6mm; }
 .ws-root.density-compact .ws-title h2 { font-size: 26pt; }
 .ws-root.density-compact .ws-title p { font-size: 12pt; }
 .ws-root.density-compact .ws-bank { padding: 1.4mm 3mm; margin-bottom: 1.8mm; }
@@ -1157,8 +1171,8 @@ button.ws-pt { cursor: pointer; }
 .ws-root.theme-klassika .ws-taskcard { border: .35mm solid var(--tb-ink); border-left: 1.6mm solid var(--tb-lime); border-radius: 0; background: #fff; }
 .ws-root.theme-klassika .ws-taskcard-kind { display: inline-block; background: var(--tb-ink); color: #fff; padding: .6mm 2.2mm .4mm; letter-spacing: .8pt; font-family: var(--font-head); font-weight: 600; }
 .ws-root.theme-klassika .ws-speakcard-sit { font-family: var(--font-head); color: var(--tb-ink); }
-.ws-root.theme-klassika .ws-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 6.9mm, #a3adbb 6.9mm, #a3adbb 7.4mm); }
-.ws-root.theme-klassika :is(.ws-planning, .ws-guidedletter) textarea { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, #a3adbb 6.6mm, #a3adbb 7mm); }
+.ws-root.theme-klassika .ws-ruled { background-image: repeating-linear-gradient(to bottom, var(--ws-paper, transparent) 0, var(--ws-paper, transparent) 6.9mm, #a3adbb 6.9mm, #a3adbb 7.4mm); }
+.ws-root.theme-klassika :is(.ws-planning, .ws-guidedletter) textarea { background-image: repeating-linear-gradient(to bottom, var(--ws-paper, transparent) 0, var(--ws-paper, transparent) 6.6mm, #a3adbb 6.6mm, #a3adbb 7mm); }
 .ws-root.theme-klassika .ws-pill { border-color: var(--tb-rule); }
 
 /* role cards, phrase bank, planning, rubrics: a navy frame, light rules inside, labels in the head font */
@@ -1417,3 +1431,24 @@ button.ws-pt { cursor: pointer; }
 .ws-root.is-flow .ws-scheme__pic { grid-area: pic; }
 .ws-root.is-flow .ws-scheme__text { grid-area: text; align-self: start; }
 @media print { .ws-scheme { cursor: default; } .ws-scheme__zoom, .ws-scheme__text em { display: none; } }
+
+/* ── The live lesson sheet (engine/liveSheet.js, owner OK on the mockup 2026-12-20) ──────────────────────────────────
+   Sheet.jsx `live` in the lesson room only: one continuous page (no footer, page head, breaks or empty A4 bottom), no
+   logo; the learner's „Ma saan aru …” stays one short line. Print / PDF / homework never get .is-live. */
+.ws-root.is-live .ws-page.is-continuous { height: auto; min-height: 0; overflow: visible; }
+.ws-root.is-live:not(.theme-selge) .ws-hdr { grid-template-columns: minmax(0, 1fr) auto; }
+.ws-root.is-live-student .ws-cando { min-width: 0; }
+.ws-root.is-live-student .ws-cando span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* a rule with its scheme on a narrow screen (the teacher's phone, LEIUD 2.6): the scheme under the text, never a ~70 px
+   column of text beside it */
+.ws-narrow .ws-notice.has-scheme { grid-template-columns: minmax(0, 1fr); gap: 2mm; }
+.ws-narrow .ws-root:not(.is-flow) .ws-scheme { width: min(100%, 60mm); }
+/* the teacher's copy keeps the row's height (same place as the learner's sheet under the board's drawings) */
+.ws-root.is-live-teacher .ws-cando { visibility: hidden; }
+
+/* a background the teacher picked by hand (block.look.bg, Sheet.jsx .has-bg, owner bug 2026-12-21): it wins over a
+   theme that clears cards (Selge, Klassika boxes); „Pealkiri ja raam” on a non-task block without a frame colours its
+   heading (.has-accent) and draws a thin left edge (.has-edge) */
+.ws-root .ws-card.has-bg[data-block][style*='--ws-bg'] { background: var(--ws-bg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ws-root .ws-card.has-accent h4 { color: var(--ws-accent); }
+.ws-card.has-edge > .ws-body { border-left: .9mm solid var(--ws-accent); padding-left: 3.5mm; }

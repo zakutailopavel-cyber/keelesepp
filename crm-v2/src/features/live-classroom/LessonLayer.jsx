@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, ClipboardPlus, MoreHorizontal } from 'lucide-react';
 import { homeworkService as defaultHomework } from '../../services/firebase/homework.js';
 import { localDate } from '../../utils/localDate.js';
-import { clockLabel, goToStep, nextStep, startPlan } from './lessonPlan.js';
+import { adoptSteps, clockLabel, goToStep, nextStep, startPlan } from './lessonPlan.js';
 import { samePlan } from './teacherPlanSteps.js';
 import { percent, TALK_TARGET } from './talkMeter.js';
 import { assistantHints, markHomeworkTask, nowStep } from './liveLayers.js';
@@ -23,6 +23,10 @@ export function NowCard({ planState, teacherPlan = null, pickByHand = false, onM
   const now = nowStep(plan, clock, same ? teacherPlan.details : {});
   const back = () => save(goToStep(plan, now.index - 1, nowMs || Date.now()));
   const forward = () => save(clock.started ? nextStep(plan, Date.now()) : startPlan(plan, Date.now()));
+  // a plan built from the board's sheets (sheetLessonPlan.js) is never put over a running lesson by itself: one click
+  // takes it, the clock runs on (a finished plan starts over)
+  const fitToSheet = () => save(adoptSteps(plan, teacherPlan.steps, Date.now())
+    || { ...plan, steps: teacherPlan.steps.map((step) => ({ ...step, spentMs: 0 })), current: 0, startedAt: '', stepStartedAt: '' });
   if (now.done || !now.step) {
     return <section className="ll-card ll-now is-done" aria-label="Praegu: plaan tehtud">
       <p className="ll-kicker">Praegu · plaan tehtud</p>
@@ -43,7 +47,8 @@ export function NowCard({ planState, teacherPlan = null, pickByHand = false, onM
     {!now.say && !now.do ? <p className="ll-muted">Sellel sammul pole plaanis teksti.</p> : null}
     {pickByHand ? <p className="ll-muted" role="status">Esile tõstetud ülesandel pole plaanis kindlat sammu — vali samm noolega.</p> : null}
     {!clock.started && planState.waiting ? <p className="ll-muted" role="status">Kell käivitub, kui õpilane liitub.</p> : null}
-    {teacherPlan && !same ? <p className="ll-muted">Toas on teine plaan. <button type="button" className="ll-link" onClick={() => onMore?.('now')}>Tunni minutiplaan →</button></p> : null}
+    {teacherPlan?.fromSheet && !same ? <p className="ll-muted" role="status">Plaan ei vasta lehele ({teacherPlan.kind === 'speaking' ? 'suuline tund' : 'lehe etapid'}). <button type="button" className="ll-link" onClick={fitToSheet}>Kohanda plaan lehe järgi</button></p> : null}
+    {teacherPlan && !teacherPlan.fromSheet && !same ? <p className="ll-muted">Toas on teine plaan. <button type="button" className="ll-link" onClick={() => onMore?.('now')}>Tunni minutiplaan →</button></p> : null}
     <p className="ll-muted ll-now__next">{now.following ? <>Järgmine: <b>{now.following.label}</b> · {now.following.minutes} min</> : 'Järgmine: tunni lõpp'}</p>
     <div className="ll-now__nav">
       <button type="button" className="ll-btn ll-now__back" aria-label="Eelmine samm" disabled={!clock.started || now.index === 0} onClick={back}><ChevronLeft size={18} aria-hidden="true" /></button>
@@ -143,14 +148,16 @@ export function TalkCard({ talk, today }) {
 
 /**
  * Kiht 1 „Tund” in the teacher's side panel (under the live text card that TeacherSidePanel puts on top): „Praegu”,
- * „Abiline” and the talk share. `onMore(tab)` opens a tool of Kiht 2; `onEnd` opens Kiht 3.
+ * „Abiline”, `goals` („Tunni eesmärgid” of the sheet on the board, LessonGoalsCard — no longer under the sheet) and the
+ * talk share. `onMore(tab)` opens a tool of Kiht 2; `onEnd` opens Kiht 3.
  */
-export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, live = [], liveActions = null, liveAudio = null, listening, invitation, user, homework, onMore, onEnd }) {
+export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, live = [], liveActions = null, liveAudio = null, listening, invitation, user, homework, goals = null, onMore, onEnd }) {
   const same = Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps);
   const now = useMemo(() => nowStep(planState.plan, planState.clock, same ? teacherPlan.details : {}), [planState.plan, planState.clock, same, teacherPlan]);
   return <div className="ll-layer">
     <NowCard planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} onMore={onMore} onEnd={onEnd} />
     <AssistantCard invitation={invitation} user={user} today={today} now={now} errors={same ? teacherPlan.errors : []} talk={talk} live={live} liveActions={liveActions} liveAudio={liveAudio} listening={listening} onMore={onMore} {...(homework ? { homework } : {})} />
+    {goals ? <Suspense fallback={null}>{goals}</Suspense> : null}
     <TalkCard talk={talk} today={today} />
     <button type="button" className="ll-more" onClick={() => onMore?.('')}><MoreHorizontal size={16} aria-hidden="true" /> Sõnad, vead, plaan, kodutöö, eesmärgid</button>
   </div>;

@@ -10,7 +10,7 @@ import './lessonRecording.css';
 
 export { AUDIO_BITS };
 
-// Teacher control in the lesson room. Needs the student's consent on the student card.
+// Teacher control in the lesson room. Recording is on by the contract unless the card says „Ei salvesta” (consentModel.js).
 // `auto`: recording starts by itself as soon as the teacher's microphone is on and stops (files closed) when the call
 // ends or the room is left; a manual stop is respected until the next call. Only with consent on the student card.
 // `live` („Õpilane räägib · otse”, 2026-12-20): while recording, the learner's track is also cut into short files for
@@ -164,7 +164,7 @@ export default function RoomRecorder({
   };
 
   if (consent === false) {
-    return <div className="rec-panel is-off"><Circle size={14} aria-hidden="true" /><span>Salvestamiseks on vaja õpilase nõusolekut. Märgi see õpilase kaardil („Tunni salvestamine”).</span></div>;
+    return <div className="rec-panel is-off"><Circle size={14} aria-hidden="true" /><span>Ei salvesta.</span></div>;
   }
   return (
     <div className={`rec-panel ${recording ? 'is-on' : ''}`}>

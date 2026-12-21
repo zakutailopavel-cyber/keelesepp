@@ -1,5 +1,5 @@
 import { isInLesson } from './inLesson.js';
-import { text, notice, tip, image, vocab, wordstrip } from './blocks/content.jsx';
+import { text, pohitekst, notice, tip, image, vocab, wordstrip } from './blocks/content.jsx';
 import { taskBlocks } from './blocks/tasks.jsx';
 import { productiveBlocks } from './blocks/productive.jsx';
 import { extraBlocks } from './blocks/extra.jsx';
@@ -21,7 +21,7 @@ import { provideScoreChecker } from './storedScore.js';
 import { isMetaKey } from './metaKeys.js';
 
 // One registry = one source of truth for every host (Õppevara builder, homework player, Live Classroom, print).
-export const BLOCKS = { text, notice, tip, image, vocab, wordstrip, ...taskBlocks, ...examBlocks, ...harnoBlocks, ...pictureBlocks, ...extraBlocks, video, ...productiveBlocks, ...advancedBlocks, diagram, chart, ...kidsBlocks, ...clubBlocks, ...mathBlocks, geofigure, ...magazineBlocks, ...v7Blocks };
+export const BLOCKS = { text, pohitekst, notice, tip, image, vocab, wordstrip, ...taskBlocks, ...examBlocks, ...harnoBlocks, ...pictureBlocks, ...extraBlocks, video, ...productiveBlocks, ...advancedBlocks, diagram, chart, ...kidsBlocks, ...clubBlocks, ...mathBlocks, geofigure, ...magazineBlocks, ...v7Blocks };
 
 export const GROUPS = ['Grammatika ja sõnavara', 'Skeemid', 'Teemad', 'Tekst ja heli', 'Pildid', 'Kõne ja kirjutamine', 'Lastele', 'Matemaatika', 'Kujundus'];
 
@@ -43,7 +43,8 @@ export function paletteEntries() {
 export function createBlock(key) {
   const [type, variant] = splitKey(key);
   const def = BLOCKS[type];
-  return { id: newId(), type, width: def.width, span: def.width === 'full' ? 12 : 6, tone: def.tone, data: variant ? def.create(variant) : def.create() };
+  // a palette alias (`saveAs`, e.g. „Põhitekst”) is stored as the block it stands for
+  return { id: newId(), type: def.saveAs || type, width: def.width, span: def.width === 'full' ? 12 : 6, tone: def.tone, data: variant ? def.create(variant) : def.create() };
 }
 
 // Task modifications (spec §2): block.opts = { cols: 1|2|3, example: bool, shuffle: bool, keepOrder: bool (choice: options

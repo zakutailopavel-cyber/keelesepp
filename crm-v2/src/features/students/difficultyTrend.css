@@ -1,12 +1,12 @@
 /* „Raskused · viimased 8 tundi” (DifficultyTrendCard.jsx) */
 .dtrend { display: grid; gap: 10px; }
-.dtrend__title { margin: 0; font-size: 1.05rem; }
+.dtrend__title { margin: 0; font-size: 18px; font-weight: 600; }
 .dtrend__rows { list-style: none; margin: 0; padding: 0; display: grid; }
-.dtrend__rows li { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(80px, 2fr) auto; align-items: center; gap: 4px 12px; padding: 8px 0; border-top: 1px solid #edf0f4;border-top:1px solid light-dark(#edf0f4,#2c343d); }
+.dtrend__rows li { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(80px, 2fr) auto; align-items: center; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--rh-border, #ececf0); }
 .dtrend__rows li:first-child { border-top: 0; }
 .dtrend__name { font-weight: 600; }
-.dtrend__bar { height: 8px; border-radius: 99px; background: #edf0f7;background:light-dark(#edf0f7,#262d36); overflow: hidden; }
-.dtrend__bar i { display: block; height: 100%; border-radius: 99px; background: var(--green, #3859ff); }
+.dtrend__bar { height: 8px; border-radius: 99px; background: var(--rh-chip, #f4f4f6); overflow: hidden; }
+.dtrend__bar i { display: block; height: 100%; border-radius: 99px; background: var(--rh-blue, #2f55d4); }
 .dtrend__count { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
-.dtrend__rows small { grid-column: 1 / -1; color: var(--gray-500); font-size: .8rem; }
+.dtrend__rows small { grid-column: 1 / -1; color: var(--rh-muted, #6b6b76); font-size: 14px; }
 .dtrend__note { margin: 0; }

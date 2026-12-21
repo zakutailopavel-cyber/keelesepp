@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { liveLessonPlansService } from '../../services/firebase/liveLessonPlans.js';
-import { emptyPlan, goToStep, normalizeSteps, planClock, startPlan } from './lessonPlan.js';
+import { adoptSteps, emptyPlan, goToStep, isDefaultPlan, normalizeSteps, planClock, startPlan } from './lessonPlan.js';
 import { roomFocus, stepForFocus } from './teacherPlanSteps.js';
+import { isSheetPlan } from './sheetLessonPlan.js';
 
 /**
  * The teacher's lesson plan and attendance of a room (1:1 and group). The stored plan (`liveLessonPlans/{roomKey}`)
@@ -92,4 +93,33 @@ export function useFollowFocus({ planState, teacherPlan, page, sheets, same, ena
   }, [key, focus, sheets, enabled, same, teacherPlan, page]);
   const { clock } = planState;
   return { pickByHand: unmatchedAt >= 0 && clock.started && !clock.done && clock.index === unmatchedAt };
+}
+
+/**
+ * One plan per lesson (owner OK on the mockup 2026-12-20, LEIUD 1.4): when the open sheet has its own minute plan
+ * (`teacherPlan` from teacherPlanSteps) and the room's stored plan is still the room's own default one, the room takes
+ * the lesson's steps — written once per minute plan (lessonPlan.js adoptSteps keeps a running clock). A plan the teacher
+ * wrote or edited by hand is never replaced („Praegu” then says „Toas on teine plaan” as before).
+ * A plan built from the board's sheets (`teacherPlan.fromSheet`, sheetLessonPlan.js, owner 2026-12-21) replaces only a
+ * room-made plan whose clock has not started; a running lesson keeps its plan and „Praegu” offers „Kohanda plaan lehe
+ * järgi” (one click, the clock runs on).
+ */
+export function useAdoptTeacherPlan({ planState, teacherPlan, same, enabled = true }) {
+  const adopted = useRef('');
+  const stateRef = useRef(planState);
+  useEffect(() => { stateRef.current = planState; });
+  const key = teacherPlan ? teacherPlan.steps.map((step) => `${step.id}:${step.label}:${step.minutes}`).join('|') : '';
+  const { loaded, stored } = planState;
+  const storedSteps = planState.plan.steps;
+  const roomDefault = isDefaultPlan(storedSteps) || isSheetPlan(storedSteps);
+  const running = Boolean(planState.plan.startedAt);
+  const fromSheet = Boolean(teacherPlan?.fromSheet);
+  useEffect(() => {
+    if (!enabled || !key || same || !loaded || !stored || !roomDefault || adopted.current === key) return;
+    if (fromSheet && running) return;
+    adopted.current = key;
+    const { plan, save } = stateRef.current;
+    const next = adoptSteps(plan, teacherPlan.steps, Date.now());
+    if (next) save(next);
+  }, [enabled, key, same, loaded, stored, roomDefault, teacherPlan, fromSheet, running]);
 }

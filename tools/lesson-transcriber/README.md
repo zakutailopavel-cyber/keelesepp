@@ -2,8 +2,24 @@
 
 Live Classroom records a web lesson as two audio tracks (teacher, student; a classroom lesson as one track `room`, see „Kontaktitund” below) in 5-minute files in Firebase Storage
 `lessonRecordings/{recordingId}/`. This worker turns them into a dialogue with timestamps, for free, with
-whisper.cpp on the Mac. No audio goes to any other service. Audio is deleted after 60 days; the text stays on
+whisper.cpp on the Mac. No audio goes to any other service. The full lesson audio is deleted after 60 days; short name-free learner clips
+with a flagged error or a teacher action are kept up to `CLIP_KEEP_DAYS` (default 1825 = 5 years, see
+„Retention” below); the text stays on
 `lessonRecordings/{recordingId}.transcript = [{ speaker: teacher|student, startMs, endMs, text }]`.
+
+## Retention (owner 2026-12-20)
+
+| Files in `lessonRecordings/{id}/` | Kept |
+| --- | --- |
+| 5-minute parts and every other file | 60 days after the lesson (`audioDeletedAt`) |
+| `live-{seq}-{startMs}.webm` / `student-clip.m4a` holding a flagged error or a teacher action (live line `errors`, analysis error, `lessonMoments.atMs`, `transcriptCorrections.startMs`) | up to `CLIP_KEEP_DAYS` days (env, default 1825 = 5 years, never below 60) → `clipsDeletedAt` |
+| other `live-*` files | 60 days |
+| `live-lines.json` | at 60 days only the kept files' lines remain |
+
+Recording is on by the service contract. A card with `recordingConsent === false` loses its short files at the next
+hourly run (full audio at 60 days); an orphan (no `studentId`, card gone) keeps nothing past 60 days. Folders already
+deleted whole before 2026-12-20 are left alone. Code: `retention.js` (`retentionStep`, `keptFiles`, `strippedLines`,
+`analysisMarks`), tests `retention.test.js`; `isAudioExpired` in `lib.js` is no longer used by the worker.
 
 ## Quick setup (recommended)
 
@@ -52,9 +68,8 @@ model). At most 3 lessons, files older than 30 s are skipped (marked `skipped`, 
 **The short files are kept** (owner 2026-12-20): the learner's real audio next to each error is the only way to make the
 system more exact over time — (audio, ASR text, teacher-confirmed error) pairs. Each line names its file (`audio:
 'live-000012-63500.webm'`) and where the speech starts in it (`audioOffsetMs`); the teacher plays it with ▶ in the room.
-Late (skipped) files and files left when the lesson stops recording are kept too. Lifecycle = the lesson's other audio:
-`deleteOldAudio` removes the whole `lessonRecordings/{id}/` folder 60 days after the lesson (`isAudioExpired`), the
-`live-*` files included. Because the files stay in the folder, the worker lists from near the newest handled seq
+Late (skipped) files and files left when the lesson stops recording are kept too. Lifecycle: up to `CLIP_KEEP_DAYS`
+(5 years), the full audio goes at 60 days — see „Retention”. Because the files stay in the folder, the worker lists from near the newest handled seq
 (`listFiles(id, { fromSeq })` → GCS `startOffset`, `LIST_BACK` = 10) and, after a Mac restart, skips the seqs already in
 `live-lines.json` (`handledSeqs`). A teacher-confirmed error („✓ Vigade hulka” → `lessonMoments`, `atMs = line.startMs`)
 joins to its line and file by `recordingId` + `atMs` == the line's `startMs` (the moment's fields are fixed by the
@@ -82,10 +97,12 @@ Details: `docs/TEACHER_LESSON_REVIEW.md`.
 - `uploaded` recordings are claimed (`transcribing`), each segment is converted to 16 kHz WAV and transcribed in the
   lesson language (`et`, or `en` for English learners); both tracks are merged into one dialogue → `done`.
   Errors → `failed` with the message.
-- About once an hour: audio of `done`/`failed` recordings older than 60 days is deleted (`audioDeletedAt`).
+- About once an hour (`deleteOldAudio`, plan in `retention.js`): 60 days after a `done`/`failed` lesson its full audio
+  is deleted (`audioDeletedAt`), the short clips stay (`clipsKept: true`); after `CLIP_KEEP_DAYS` they go too
+  (`clipsDeletedAt`). See „Retention”.
 - After a transcription and about once an hour: the learner's last ~20 s of speech (learner's voice only) is cut into
   `lessonRecordings/{id}/student-clip.m4a` + `studentClip` on the recording, for the handover card
-  (`studentClip.js`, docs/HANDOVER_CARD.md „Heli asendajale”); deleted with the lesson's audio after 60 days.
+  (`studentClip.js`, docs/HANDOVER_CARD.md „Heli asendajale”); kept as a short clip up to `CLIP_KEEP_DAYS` (not played after 60 days).
 - Finished recordings are looked through for the lesson analysis at most every 5 minutes (`ANALYSIS_SCAN_SECONDS`,
   right away after a transcription or an analysis), and only a few short fields are read; a full document (with its
   transcript) is loaded only for a recording that still needs work. Pet numbers for old lessons are backfilled at start

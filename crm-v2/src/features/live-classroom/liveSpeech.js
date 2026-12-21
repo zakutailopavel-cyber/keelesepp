@@ -1,7 +1,7 @@
 // „Õpilane räägib · otse” (owner 2026-12-20): the learner's live text in the teacher's room. Pure helpers for the card
 // (LiveSpeechCard.jsx). The school Mac writes the lines into Storage `lessonRecordings/{recordingId}/live-lines.json`:
 //   { seq, startMs, endMs, text, unsure[], errors[{ from, to, fix, kind, unsure? }], status: checking|done|skipped, lagMs,
-//     audio: 'live-000012-63500.webm' (the learner's short file, kept with the lesson's audio for 60 days), audioOffsetMs }
+//     audio: 'live-000012-63500.webm' (the learner's short file, kept up to 5 years without a name, retention.js), audioOffsetMs }
 // `from` / `to`: word indexes in `text.split(' ')`; from == to = a missing word before word `from`.
 
 export const MAX_LINES = 60;
@@ -123,6 +123,6 @@ export const STATUS_LABEL = Object.freeze({
   listening: 'kuulab',
   offline: 'Mac pole kättesaadav',
   off: 'otse tekst on Macis välja lülitatud',
-  consent: 'nõusolekut pole',
+  consent: 'ei salvesta',
   waiting: 'ootab salvestust',
 });

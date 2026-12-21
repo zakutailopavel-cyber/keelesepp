@@ -102,6 +102,33 @@ describe('Sorteerimata materials', () => {
     expect(key['srt-sa5-6'].items.map((i) => i.answer)).toEqual(['jaanuaris', 'lätlane', 'Kadaka teel', '„Väike prints”', 'vabariigi aastapäeval', 'peaminister']);
   });
 
+  it('the 9th-grade essay lesson keeps a strict warm-up key, open tasks without a strict key and the teacher\'s grid', () => {
+    const doc = sheet('srt-kirjand-plaan-ajaga-9kl', 'discover');
+    const key = Object.fromEntries(answerKeyOf(doc).map((t) => [t.id, t]));
+    const fix = doc.blocks.find((b) => b.id === 'srt-kp9-1');
+    expect(fix.data.rows).toHaveLength(8);
+    expect(fix.data.rows[0].answer).toContain('saab aidata');
+    expect(key['srt-kp9-1'].note).toContain('mingit informatsiooni');
+    // the six rewrites are open: no row scores itself, the model answers stand in the teacher's note
+    const rewrite = doc.blocks.find((b) => b.id === 'srt-kp9-2');
+    expect(rewrite.data.rows.every((r) => r.answer === '')).toBe(true);
+    expect(rewrite.data.teacher).toContain('kuigi');
+    expect(key['srt-kp9-1b'].items.map((i) => i.answer)[0]).toBe('Kui levi kadus, läks Marten randa.');
+    const essay = doc.blocks.find((b) => b.id === 'srt-kp9-5');
+    expect(essay.data.instruction).toContain('alla 150 sõna = 0 punkti');
+    expect(essay.data.instruction).toContain('vähemalt 80 sõna');
+    expect(essay).toMatchObject({ type: 'writing', pageBreakBefore: true, data: { minWords: 200, minutes: 40 } });
+    const { perBlock } = scoreDocument(doc, { 'srt-kp9-1:6': 'Ma ei saa keskenduda, kui telefon on laual.' });
+    expect(perBlock['srt-kp9-1'].find((r) => r.key === '6').ok).toBe(true);
+    const copy = JSON.stringify(learnerSheet(doc, { seed: 'test' }));
+    expect(copy).not.toContain('Paljudel inimestel');
+    expect(copy).not.toContain('Näidislõik');
+    const teacher = JSON.stringify(sheet('srt-kirjand-plaan-ajaga-9kl', 'practice').blocks);
+    expect(teacher).toContain('**9–11 viga**');
+    expect(teacher).toContain('vigu 0–2 → 10 · 3–4 → 8 · 5–8 → 6 · 9–11 → 3 · 12+ → 1');
+    expect(sheet('srt-kirjand-plaan-ajaga-9kl', 'practice').meta.displayLabel).toMatch(/^2 Õpetajale/);
+  });
+
   it('Õppevara shows the records under one level „Sorteerimata”', () => {
     const lessons = SORTEERIMATA_RECORDS.map((r) => ({ ...r, worksheetPhases: { discover: { title: 'x', status: 'published', version: 1, publishedVersion: 1 } } }));
     const items = buildLibraryItems(lessons, []);

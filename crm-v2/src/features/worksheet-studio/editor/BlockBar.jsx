@@ -3,7 +3,7 @@ import BarMenu from './BarMenu.jsx';
 import { BLOCKS } from '../engine/registry.js';
 import { TONES, TONE_ORDER } from '../engine/schema.js';
 import { SPAN_PRESETS, spanOf, withHeight, withSpan } from '../engine/layout.js';
-import { FRAMES, HEADS, LOOK_ICONS, NUMS, STYLE_PRESETS, withLook, withStyle } from '../engine/look.js';
+import { FRAMES, HEADS, LOOK_ICONS, NUMS, PAPER, STYLE_PRESETS, cardBackground, withBackground, withLook, withStyle } from '../engine/look.js';
 
 const ICON_OF = { speak: 'MessageCircle', listen: 'Headphones', read: 'BookOpen', write: 'PenLine', idea: 'Lightbulb', star: 'Star', time: 'Clock3', check: 'CheckCircle2' };
 
@@ -22,6 +22,8 @@ function Chips({ items, value, onPick, label }) {
 export default function BlockLookMenus({ block, update, onOpen, copiedStyle, onCopyStyle, onStyleAll }) {
   const def = BLOCKS[block.type] || {};
   const look = block.look || {};
+  // the background the sheet draws (look.bg; none = the white card)
+  const bgKey = look.bg && TONES[look.bg] ? look.bg : 'white';
   const toggle = (key, on) => { const next = { ...block }; if (on) next[key] = true; else delete next[key]; update(next); };
   return (
     <>
@@ -33,9 +35,10 @@ export default function BlockLookMenus({ block, update, onOpen, copiedStyle, onC
               {STYLE_PRESETS.map((preset) => {
                 const tone = TONES[preset.tone] || TONES.white;
                 const accent = (TONES[preset.look?.accent] || tone).badge;
+                // the sample shows the card as the sheet draws it: white unless the preset sets its own background
                 return (
                   <button type="button" role="menuitem" key={preset.key} onClick={() => { update(withStyle(block, preset)); close(); }}>
-                    <span className={`ws-bm-sample frame-${preset.look?.frame || 'none'} head-${preset.look?.head || 'plain'}`} style={{ background: tone.card, '--sample': accent }} aria-hidden="true"><i /><b /><b /></span>
+                    <span className={`ws-bm-sample frame-${preset.look?.frame || 'none'} head-${preset.look?.head || 'plain'}`} style={{ background: cardBackground(preset.look) || PAPER, '--sample': accent }} aria-hidden="true"><i /><b /><b /></span>
                     {preset.label}
                   </button>
                 );
@@ -48,10 +51,10 @@ export default function BlockLookMenus({ block, update, onOpen, copiedStyle, onC
           </>
         )}
       </BarMenu>
-      <BarMenu ariaLabel="Värv" title="Taust ning pealkirja ja raami värv" icon={<span className="ws-bar-swatch" style={{ background: (TONES[block.tone] || TONES.white).card, borderColor: look.accent ? TONES[look.accent]?.badge : undefined }} aria-hidden="true" />} onOpen={onOpen}>
+      <BarMenu ariaLabel="Värv" title="Taust ning pealkirja ja raami värv" icon={<span className="ws-bar-swatch" style={{ background: cardBackground(look) || PAPER, borderColor: look.accent ? TONES[look.accent]?.badge : undefined }} aria-hidden="true" />} onOpen={onOpen}>
         <div className="ws-bm-title">Taust</div>
         <div className="ws-bm-swatches">
-          {TONE_ORDER.map((t) => <button type="button" key={t} aria-label={`Taust: ${TONES[t].label}`} title={TONES[t].label} className={block.tone === t ? 'on' : ''} style={{ background: TONES[t].card }} onClick={() => update({ ...block, tone: t })} />)}
+          {TONE_ORDER.map((t) => <button type="button" key={t} aria-label={`Taust: ${TONES[t].label}`} aria-pressed={bgKey === t} title={TONES[t].label} className={bgKey === t ? 'on' : ''} style={{ background: TONES[t].card }} onClick={() => update(withBackground(block, t))} />)}
         </div>
         <div className="ws-bm-title">Pealkiri ja raam</div>
         <div className="ws-bm-swatches">

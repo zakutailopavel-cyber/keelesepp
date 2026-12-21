@@ -55,9 +55,10 @@ exam form. Phases stay Avasta / Harjuta / Kasuta, as in the CEFR courses.
 3. Õigekiri II: compound vs separate writing, loanwords, abbreviations, numbers.
 4. Lauseõpetus ja kirjavahemärgid: simple and compound sentence, comma rules, direct speech.
 5. Sõnavara ja vormiõpetus: cases and verb forms, word classes, synonyms, idioms, style; media texts.
-6. Kirjutamine: the narrative-argumentative short essay (≥ 200 words: claim – reason – example, opening, ending); full mock exam.
+6. Kirjutamine: jutustav-arutlev lühikirjand (≥ 200 words: claim – reason – example – conclusion, opening, ending,
+   self-check with the Harno grid); lesson 5 = the exam's writing part on time (90 min essay + language tasks).
 
-Built: module 1 „Tekstimõistmine” (ek9-001…005), see „State” below.
+Built: module 1 „Tekstimõistmine” (ek9-001…005), module 4 „Lauseõpetus ja kirjavahemärgid” (ek9-016…020) and module 6 „Kirjutamine” (ek9-026…030), see „State” below.
 
 **12. klass (`ek12`)**
 
@@ -91,6 +92,7 @@ Built: module 1 „Tekstimõistmine” (ek9-001…005), see „State” below.
    writing and rubric.
    - New, small: a spelling block with a choice per word (kokku/lahku, suur/väike täht) can reuse `cloze`.
    - The essay rubric follows Harno's marking criteria (content, structure, language, spelling).
+     Essay results per lesson and their growth: `docs/KIRJANDI_ARENG.md` (2026-12-21).
 6. **Students.** A pupil's track gets `subject: 'Eesti keel'` and `level: '9. klass emakeel'`. The subject switcher and teacher
    scope already work by subject.
 
@@ -125,10 +127,42 @@ Built: module 1 „Tekstimõistmine” (ek9-001…005), see „State” below.
     - 003: an informative text with a chart, numbers and abbreviations;
     - 004: news vs opinion piece, fact and opinion, influence;
     - 005: the module check as a full mock exam (two readings, ten language tasks, short essay with the exam rubric).
+- **Course module `ek9/module06.js` + `module06b.js` + `module06Key.js` (2026-12-21, agent/ek9-m06).**
+  - „Kirjutamine: jutustav-arutlev lühikirjand”, built for the real gap: ideas only named, one sentence pattern
+    repeated, one paragraph, too short, too slow.
+    - 026 Teema mõistmine ja kava: key words, stance, plan with own-life examples (50 min essay).
+    - 027 Arutlev lõik: väide → selgitus → näide → järeldus (50 min essay).
+    - 028 Algus, lõpp ja sidusus: openings/endings that do not repeat, linking words, sentence variety, no „saab olema”.
+    - 029 Enesekontroll hindamisjuhendiga: the 2026/27 grid (sisu 20, õigekiri 10 by error count, sõnavara ja stiil 5,
+      ülesehitus 5), counting errors and words, grading model essays with a known number of errors.
+    - 030 Mooduli 6 kontroll (assessment): Avasta = three alustekstid and topic choice; Harjuta = eight language tasks
+      (30 p); Kasuta = 10 min plan + 80 min essay (90 min, ≥200 words) graded with the 40-point grid.
+  - Every lesson has „Raskem” tasks; every Kasuta essay has `data.minutes` (Ajaarvestus).
+  - Registered in `courseModules.ek9.js` and `strictModules.json`; passes every gate. `module06Key.test.js` checks the
+    teacher key, timings, the grid and the curriculum titles.
+  - `curriculum/ek9Curriculum.js` module 6 was rewritten to these five lessons: the old plan's lesson „Sõnavara ja
+    stiil” is gone and the old „Proovieksam” (whole exam) became the writing part only. `EK9_VERSION` not bumped.
 - **Not done.**
   - The installer for `curriculumLessons/ek9-NNN` (production write; owner's yes).
   - Publishing the sheets.
-  - Modules 2–6 of grade 9 and the whole grade 12 course.
+  - Modules 2–5 of grade 9 (module 4 in progress on agent/ek9-m04) and the whole grade 12 course.
+
+## State: module 4 (2026-12-21, branch `agent/ek9-m04`)
+
+- **Why first:** a pupil preparing for the 2027 exam is weakest in sentence structure, punctuation and spelling
+  (essays with 9–11 errors), so module 4 was built before modules 2–3.
+- **Files:** `ek9/module04.js` (016–018), `ek9/module04b.js` (019–020), `ek9/module04Key.js` + `module04KeyB.js`
+  (teacher key, one line per item, EKI „Koma” / „Otsekõne” rules), `ek9/module04Key.test.js`; registered in
+  `courseModules.ek9.js` and `strictModules.json`. Every gate is green.
+- **Lessons:** 016 lihtlause ja koondlause (laiendamine, korduvate lauseliikmete koma); 017 rindlause (sidesõnad, koma
+  ja-sõna ees, aga/vaid rõhusõnana); 018 põimlause (siduva asesõna kääne, nagu/kui võrdlus, lausete mitmekesisus
+  kirjandis); 019 kiil, lisand, üte, hüüdsõna, otsekõne (saatelause ees/järel/keskel); 020 check in exam form (two
+  readings 11+4+11+4 = 30 p, five language tasks = 30 p incl. punctuation in a text, essay 40 p with the exam scale).
+  Each teaching lesson has „Raskem” tasks; every closed task has ≥ 8 items; no RU→ET tasks; no pictures (as module 1).
+- **Curriculum order:** `curriculum/ek9Curriculum.js` had module 4 = word forms and module 5 = sentences, unlike the
+  outline above. Now module 4 = „Lauseõpetus ja kirjavahemärgid” (titles = code), the word-form module is 5;
+  `EK9_VERSION` 2026-12-21.1. If `curriculumLessons/ek9-016…025` already exist in production, their titles and
+  descriptions are the old ones until an update run (production write: owner's yes).
 
 ## Next safe step
 

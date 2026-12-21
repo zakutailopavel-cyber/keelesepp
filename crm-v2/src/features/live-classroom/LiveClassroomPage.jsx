@@ -22,6 +22,7 @@ import { loadLiveRoom } from './liveRoomPrefetch.js';
 import RoomPartBoundary from './RoomPartBoundary.jsx';
 import DeviceCheckNotice from '../device-check/DeviceCheckNotice.jsx';
 import './liveClassroom.css';
+import { recordingAllowed } from '../lesson-recording/consentModel.js';
 
 // each view downloads when it is shown: a student does not load the teacher's workspace, the group room or the
 // teacher's tools, and the 1:1 room starts downloading as soon as an invitation is in the address (see below)
@@ -348,7 +349,7 @@ export default function LiveClassroomPage({
     const accepted = acceptedInRoom[0];
     const groupRecordings = acceptedInRoom.map((invitation) => {
       const card = studentsState.items.find((item) => item.id === invitation.studentId);
-      return { invitation, consent: card ? card.recordingConsent === true : null, subject: card?.subject || '' };
+      return { invitation, consent: card ? recordingAllowed(card) : null, subject: card?.subject || '' };
     });
     return view(<GroupRoom key={groupRoomId} roomId={groupRoomId} role="teacher" turnInvitationId={accepted?.id || ''} recordings={groupRecordings} invitations={allInvitations.filter((item) => item.roomKey === groupRoomId)} recordingService={recordingService} onLeave={() => setSearchParams({}, { replace: true })} onEnd={() => setSearchParams({}, { replace: true })} {...groupProps} />);
   }
