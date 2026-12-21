@@ -38,7 +38,9 @@ const errorText = (err, fallback) => err?.message || fallback;
 // Puts one choice on the board: a curriculum sheet becomes the student's assignment first, then it gets the room key.
 // `repeats` (assignmentRepeats.js): the student still has this sheet open — 'continue' puts his open copy on the board,
 // 'new' gives a new try, 'ask' throws RepeatAssignmentError first.
-async function placeChoice({ choice, studentId, studentName, roomKey, note, user, homework, library, lessonWorksheets, repeats = REPEAT_CHOICE.CONTINUE }) {
+// `students` [{ id, name }] (a group room, 2026-12-21): the curriculum sheet becomes each member's own assignment and every
+// copy gets the group room's key (the same documents as a 1:1 room sheet, one per member).
+async function placeChoice({ choice, studentId, studentName, students = null, roomKey, note, user, homework, library, lessonWorksheets, repeats = REPEAT_CHOICE.CONTINUE }) {
   let assignmentId = choice.assignmentId || '';
   if (!assignmentId) {
     let source = choice.lesson;
@@ -49,7 +51,13 @@ async function placeChoice({ choice, studentId, studentName, roomKey, note, user
       source = { id: choice.lessonId, title: choice.title, subject: choice.subject, level: choice.level, topic: choice.topic, publishedWorksheetDoc: doc, worksheetDocStatus: 'published', files: [] };
     }
     const item = { kind: 'curriculum', type: 'worksheet', sourceId: choice.lessonId, title: choice.title, subject: source.subject || '', level: source.publishedWorksheetDoc?.meta?.level || source.level || '', topic: source.topic || '', source, ...(choice.kind === 'phase' ? { phase: choice.phase } : {}) };
-    const result = await library.assign({ item, students: [{ id: studentId, name: studentName }], note, user, repeats });
+    const result = await library.assign({ item, students: students?.length ? students : [{ id: studentId, name: studentName }], note, user, repeats });
+    if (students?.length) {
+      const ids = (result.assignments || []).map((assignment) => assignment?.id).filter(Boolean);
+      if (!ids.length) throw new Error('Töölehte ei saanud avada.');
+      for (const id of ids) await homework.openWorksheetInRoom({ assignmentId: id, roomKey });
+      return;
+    }
     assignmentId = result.assignments?.[0]?.id;
     if (!assignmentId) throw new Error('Töölehte ei saanud avada.');
   }
@@ -76,7 +84,7 @@ function LessonRow({ row, isNext, opening, onOpen, inModule = false }) {
   );
 }
 
-export function RoomWorksheetPicker({ studentId, studentName = '', studentLevel = '', roomKey, note = 'Live Classroom', user, homework = homeworkService, library = libraryService, lessonWorksheets = lessonWorksheetsService, lessons = lessonsService, onOpened }) {
+export function RoomWorksheetPicker({ studentId, studentName = '', studentLevel = '', students = null, roomKey, note = 'Live Classroom', user, homework = homeworkService, library = libraryService, lessonWorksheets = lessonWorksheetsService, lessons = lessonsService, onOpened }) {
   const [state, setState] = useState({ loading: true, error: '', lessons: [], assignments: [], records: [] });
   const [tab, setTab] = useState('curriculum');
   const [query, setQuery] = useState('');
@@ -121,7 +129,7 @@ export function RoomWorksheetPicker({ studentId, studentName = '', studentLevel 
     const target = box?.querySelector('details[data-next]');
     if (showModules && box && target) box.scrollTop = target.offsetTop;
   }, [showModules, nextModule, activeLevel]);
-  const context = { studentId, studentName, roomKey, note, user, homework, library, lessonWorksheets };
+  const context = { studentId, studentName, students, roomKey, note, user, homework, library, lessonWorksheets };
 
   // a curriculum sheet the student still has open asks first: „Jätka olemasolevat” (default) or „Loo uus katse”
   const open = async (choice, repeats = REPEAT_CHOICE.ASK) => {
@@ -158,7 +166,8 @@ export function RoomWorksheetPicker({ studentId, studentName = '', studentLevel 
     <div className="room-sheet-picker">
       <div className="ed-seg" role="tablist" aria-label="Töölehtede allikas">
         <button type="button" role="tab" aria-pressed={tab === 'curriculum'} className={tab === 'curriculum' ? 'is-active' : ''} onClick={() => setTab('curriculum')}>Õppekava ({rows.length} tundi)</button>
-        <button type="button" role="tab" aria-pressed={tab === 'own'} className={tab === 'own' ? 'is-active' : ''} onClick={() => setTab('own')}>Õpilase töölehed ({own.length})</button>
+        {/* a group gets curriculum sheets only: one member's own open sheet is not the group's */}
+        {students?.length ? null : <button type="button" role="tab" aria-pressed={tab === 'own'} className={tab === 'own' ? 'is-active' : ''} onClick={() => setTab('own')}>Õpilase töölehed ({own.length})</button>}
       </div>
       <input className="ed-input" type="search" aria-label="Otsi töölehte" placeholder={tab === 'own' ? 'Otsi: pealkiri, teema…' : 'Otsi: tunni nr, teema, grammatika, sõna…'} value={query} onChange={(event) => setQuery(event.target.value)} />
       {tab === 'curriculum' && levels.length > 1 ? (

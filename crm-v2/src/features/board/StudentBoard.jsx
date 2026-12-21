@@ -1,5 +1,5 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { ArrowLeftRight, ArrowUpRight, BookOpen, BookmarkPlus, ChevronDown, MessageSquareText, Spline, Circle, ClipboardList, Copy, Crosshair, Eraser, Highlighter, FilePlus2, FileText, Images, MoreHorizontal, Hand, ImagePlus, Maximize, Minus, MousePointer2, PenLine, Plus, Shapes, Square, StickyNote, Trash2, Type, X } from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalDistributeCenter, AlignStartHorizontal, AlignStartVertical, AlignVerticalDistributeCenter, ArrowLeftRight, ArrowUpRight, BookOpen, BookmarkPlus, ChevronDown, MessageSquareText, Spline, Circle, ClipboardList, Copy, Crosshair, Eraser, Highlighter, FilePlus2, FileText, Images, MoreHorizontal, Hand, ImagePlus, Maximize, Minus, MousePointer2, PenLine, Plus, Shapes, Square, StickyNote, Trash2, Type, X } from 'lucide-react';
 import { Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { createPortal } from 'react-dom';
@@ -29,6 +29,7 @@ import { selectionText } from './selectionText.js';
 import { isWorksheetPage } from './lessonBoards.js';
 import BlankFillText, { GapTextBox } from './BlankFillText.jsx';
 import { fillPatch, fillable } from './blankFill.js';
+import { HANDLES, alignPatches, createOrderKeeper, distributePatches, groupResizePatches, handleCursor, handlePoint, nudgeOf, pasteAt, resizeBox, selectableIds } from './selection.js';
 import './board.css';
 
 // „Pildid” (search pictures and drag them onto the board): its own chunk, loaded when the teacher opens it
@@ -57,12 +58,18 @@ const TOOLS = [
 ];
 // Live Classroom, teacher: a pointer the student sees on the same page (sent over the call, nothing is saved)
 const LASER_TOOL = ['laser', 'Osuti', Crosshair];
+// „Joonda” in the selection's toolbar (2 or more selected): edges and middles, as in Miro / tldraw
+const ALIGN_BUTTONS = [
+  ['left', 'Joonda vasakule', AlignStartVertical], ['center', 'Joonda keskele (rõhtsalt)', AlignCenterVertical], ['right', 'Joonda paremale', AlignEndVertical],
+  ['top', 'Joonda üles', AlignStartHorizontal], ['middle', 'Joonda keskele (püstiselt)', AlignCenterHorizontal], ['bottom', 'Joonda alla', AlignEndHorizontal],
+];
+const MOD_KEY = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform || globalThis.navigator?.userAgent || '') ? '⌘' : 'Ctrl+';
 const SHAPE_KEYS = ['rect', 'ellipse', 'arrow', 'curve', 'double', 'callout'];
 const SHAPES = TOOLS.filter(([key]) => SHAPE_KEYS.includes(key));
 // drawing tools: while one of them drags, the page's text must not get selected (owner 2026-11-04: blue selection)
 const DRAW_TOOLS = new Set(['pen', 'marker', 'eraser', 'select', 'hand', 'laser', ...SHAPE_KEYS]);
 // what „Vali ja täida” grabs on a worksheet page: the board's own parts, their handles and the selection's buttons
-const BOARD_PART = '[data-element-id], [data-handle], .sb-selbar';
+const BOARD_PART = '[data-element-id], [data-handle], .sb-selbar, .sb-ctx';
 const META = ['id', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'revision'];
 const plain = (element) => Object.fromEntries(Object.entries(element).filter(([key]) => !META.includes(key)));
 const HISTORY_LIMIT = 50;
@@ -214,6 +221,13 @@ export default function StudentBoard({
   const [overMedia, setOverMedia] = useState(false);
   const [marker, setMarker] = useState(MARKER_COLORS[0]);
   const clipboard = useRef([]);
+  // the board's right-click menu ({ x, y, world }); an arrow-key move not saved yet ({ ids, dx, dy, timer })
+  const [ctxMenu, setCtxMenu] = useState(null);
+  const nudgeRef = useRef(null);
+  const commitNudgeRef = useRef(null);
+  const rootRef = useRef(null);
+  // a finger: bigger handles on the selection (tahvel audit S12)
+  const coarse = useNarrowScreen('(pointer: coarse)');
   // the open bookmark sheet: { x, y } for a new one, or { element } to change one
   const [bookmark, setBookmark] = useState(null);
   const [bookmarkSaving, setBookmarkSaving] = useState(false);
@@ -273,12 +287,14 @@ export default function StudentBoard({
   useEffect(() => {
     // an element that did not change keeps its object, so its drawing is not built again (see `renderCached`)
     let previous = new Map();
+    // the stacking order stays as first seen: a move never brings an element to the top (selection.js, audit S7)
+    const keepOrder = createOrderKeeper();
     return service.subscribeElements(
     studentId,
     pageId,
     (incoming) => {
       const key = `${studentId}/${pageId || 'board'}`;
-      const items = incoming.map((item) => { const old = previous.get(item.id); return old && sameElement(old, item) ? old : item; });
+      const items = keepOrder(incoming).map((item) => { const old = previous.get(item.id); return old && sameElement(old, item) ? old : item; });
       previous = new Map(items.map((item) => [item.id, item]));
       setLoaded({ key, items });
       if (!fitted.current.has(key) && svgRef.current) {
@@ -533,6 +549,17 @@ export default function StudentBoard({
     const data = { type: kind === 'pdf' ? 'pdf' : 'image', x: Math.round(center.x - w / 2), y: Math.round(center.y - h / 2), w, h, url, locked: false, ...(storagePath ? { storagePath } : {}), ...(kind === 'pdf' ? { name: String(name).slice(0, 300) } : {}), ...(staff ? {} : { byStudent: true }) };
     return add(data, 'Materjali ei saanud tahvlile lisada.');
   }, [add, staff, view]);
+  // „Selgita kõigile” (group room Abiline, 2026-12-21): a sticky note in the upper left of what is on screen (a note, so
+  // it reads as the teacher's remark over the sheet and is moved away like any other note)
+  const insertNote = useCallback(async (text, { color = NOTE_COLORS[2] } = {}) => {
+    const value = String(text || '').trim();
+    if (!value) return null;
+    const rect = svgRef.current?.getBoundingClientRect();
+    const box = { w: rect?.width || 900, h: rect?.height || 600 };
+    const at = screenToWorld({ x: Math.max(16, box.w * 0.04), y: Math.max(16, box.h * 0.1) }, view);
+    const w = Math.round(Math.min(320, Math.max(220, box.w * 0.3) / view.scale));
+    return add({ type: 'note', x: Math.round(at.x), y: Math.round(at.y), ...noteBox({ w, h: 44 }, value), text: value, color }, 'Märget ei saanud tahvlile lisada.');
+  }, [add, view]);
   const newPage = useCallback(async (title) => {
     const id = await service.addPage(studentId, title || newPageTitle || `Leht ${pages.length + 1}`, pages.length + 1, user);
     choosePage(id);
@@ -646,7 +673,7 @@ export default function StudentBoard({
     if (target.id === worksheet?.id) { setWantWorksheet(target.id); return; }
     if (staff) (service.addWorksheetPage || service.addPage).call(service, studentId, worksheetPageTitle(target.title), pages.length + 1, user).then((id) => { choosePage(id); setTool(POINTER_TOOL); }).catch(fail('Töölehe lehte ei saanud luua.'));
   }, [allSheets, worksheet, sheetPageOf, staff, service, studentId, pages.length, user, setTool]);
-  useImperativeHandle(controllerRef, () => ({ undo, redo, insertFile, newPage, selectPage: choosePage, openWorksheet, selectedText: () => selectionText(selected.map((id) => byId.get(id))) }), [insertFile, newPage, openWorksheet, redo, undo, selected, byId]);
+  useImperativeHandle(controllerRef, () => ({ undo, redo, insertFile, insertNote, newPage, selectPage: choosePage, openWorksheet, selectedText: () => selectionText(selected.map((id) => byId.get(id))) }), [insertFile, insertNote, newPage, openWorksheet, redo, undo, selected, byId]);
 
   // rename a lesson page: double click its tab or „Nimeta ümber” in the ⋯ menu next to the open page
   const [renaming, setRenaming] = useState(null);
@@ -817,6 +844,8 @@ export default function StudentBoard({
     if (event.button !== undefined && event.button !== 0) return;
     setError('');
     setShapesOpen(false);
+    setCtxMenu(null);
+    commitNudgeRef.current?.();
     const screen = local(event);
     const raw = screenToWorld(screen, view);
     // drawing may go past the edge of the sheet: the sheet grows to hold it
@@ -832,7 +861,10 @@ export default function StudentBoard({
       return;
     } else if (tool === 'select') {
       const handle = event.target?.dataset?.handle;
-      if (handle && selectedElements.length === 1 && ['start', 'end', 'bend'].includes(handle)) {
+      if (handle?.startsWith('g-') && selectedElements.length > 1) {
+        // a handle of the group's frame: everything selected scales with it (selection.js)
+        gesture.current = { kind: 'group', handle: handle.slice(2), from: unionBounds(selectedElements), list: selectedElements, start: raw };
+      } else if (handle && selectedElements.length === 1 && ['start', 'end', 'bend'].includes(handle)) {
         gesture.current = { kind: 'endpoint', which: handle, element: selectedElements[0] };
       } else if (handle && selectedElements.length === 1) {
         gesture.current = { kind: 'resize', element: selectedElements[0], start: raw };
@@ -840,7 +872,8 @@ export default function StudentBoard({
         const has = selected.includes(target.id);
         const ids = event.shiftKey ? (has ? selected.filter((id) => id !== target.id) : [...selected, target.id]) : (has ? selected : [target.id]);
         setSelected(ids);
-        gesture.current = { kind: 'move', ids, start: raw, dx: 0, dy: 0 };
+        // Alt (Option) while dragging: the copies move, the originals stay (tahvel audit S4)
+        gesture.current = { kind: 'move', ids, start: raw, dx: 0, dy: 0, copy: event.altKey };
       } else if (filling) {
         // on a worksheet the empty place is the sheet (its clicks never reach the layer): nothing to frame there
         if (!event.shiftKey) setSelected([]);
@@ -946,8 +979,22 @@ export default function StudentBoard({
       setResizing({ id: current.element.id, patch: current.patch });
     } else if (current.kind === 'move') {
       current.dx = raw.x - current.start.x; current.dy = raw.y - current.start.y;
-      setMoving({ ids: new Set(current.ids), dx: current.dx, dy: current.dy });
-      push?.('move', moveMessage(livePage, current.ids, current.dx, current.dy));
+      // The drag itself never re-renders the board (tahvel audit P2): the moved parts get the class `sb-moving` once,
+      // then every frame only changes two CSS variables on the drawing layer (board.css translates them)
+      const layer = svgRef.current?.style;
+      if (!current.started) {
+        current.started = true;
+        layer?.setProperty('--sb-dx', '0px'); layer?.setProperty('--sb-dy', '0px');
+        setMoving({ ids: new Set(current.ids), dx: 0, dy: 0, copy: current.copy, live: true });
+      }
+      layer?.setProperty('--sb-dx', `${current.dx}px`);
+      layer?.setProperty('--sb-dy', `${current.dy}px`);
+      // the other side sees the copies when they are saved, not the originals sliding away
+      if (!current.copy) push?.('move', moveMessage(livePage, current.ids, current.dx, current.dy));
+    } else if (current.kind === 'group') {
+      const to = resizeBox(current.from, current.handle, raw.x - current.start.x, raw.y - current.start.y, { keepRatio: event.shiftKey });
+      current.pairs = groupResizePatches(current.list, current.from, to);
+      setResizing({ group: new Map(current.pairs.map(({ element, patch }) => [element.id, patch])) });
     } else if (current.kind === 'resize') {
       current.patch = resizePatch(current.element, raw.x - current.start.x, raw.y - current.start.y);
       setResizing({ id: current.element.id, patch: current.patch });
@@ -999,9 +1046,14 @@ export default function StudentBoard({
       } else endDraft();
     } else if (current.kind === 'move') {
       const list = current.ids.map((id) => byId.get(id)).filter((element) => element && movable(element) && canEdit(element));
-      if (list.length && (Math.abs(current.dx) > 1 || Math.abs(current.dy) > 1)) {
+      if (list.length && current.copy && (Math.abs(current.dx) > 1 || Math.abs(current.dy) > 1)) {
+        addMany(list.map((element) => ({ ...copyData(element, 0), ...movePatch(element, current.dx, current.dy) }))).finally(() => { setMoving(null); endMove(); });
+      } else if (list.length && (Math.abs(current.dx) > 1 || Math.abs(current.dy) > 1)) {
         changeMany(list.map((element) => ({ element, patch: movePatch(element, current.dx, current.dy) })), 'Elementi ei saanud liigutada.').finally(() => { setMoving(null); endMove(); });
       } else { setMoving(null); endMove(); }
+    } else if (current.kind === 'group') {
+      if (current.pairs?.length) changeMany(current.pairs, 'Suurust ei saanud muuta.').finally(() => setResizing(null));
+      else setResizing(null);
     } else if (current.kind === 'resize' || current.kind === 'endpoint') {
       if (current.patch && Object.keys(current.patch).length) changeMany([{ element: current.element, patch: current.patch }], 'Suurust ei saanud muuta.').finally(() => setResizing(null));
       else setResizing(null);
@@ -1021,6 +1073,37 @@ export default function StudentBoard({
     setSelected([]);
     if (list.length) eraseMany(list);
   };
+  const copySelection = () => { if (selectedElements.length) clipboard.current = selectedElements.map((element) => copyData(element, 0)); };
+  // the right-click menu's „Kleebi”: the copies' top-left corner where the menu was opened
+  const pasteHere = (world) => {
+    if (!clipboard.current.length) return;
+    addMany(world ? pasteAt(clipboard.current, world) : clipboard.current);
+    setTool('select');
+  };
+  const selectAll = () => { setTool('select'); setSelected(selectableIds(elements, canEdit)); };
+  // align / distribute the selection (2 or more; distribute 3 or more): one step for „Võta tagasi”
+  const arrange = (pairs) => { if (pairs.length) changeMany(pairs, 'Elemente ei saanud joondada.'); };
+  // arrow keys: the selection moves at once, the series is saved together after a short pause (one undo step)
+  const commitNudge = () => {
+    const pending = nudgeRef.current;
+    if (!pending) return;
+    nudgeRef.current = null;
+    globalThis.clearTimeout(pending.timer);
+    const endMove = () => { setMoving(null); push?.('move', moveMessage(livePage, [], 0, 0), { now: true }); };
+    const list = pending.ids.map((id) => byId.get(id)).filter((element) => element && movable(element) && canEdit(element));
+    if (!list.length || (!pending.dx && !pending.dy)) { endMove(); return; }
+    changeMany(list.map((element) => ({ element, patch: movePatch(element, pending.dx, pending.dy) })), 'Elementi ei saanud liigutada.').finally(endMove);
+  };
+  commitNudgeRef.current = commitNudge;
+  useEffect(() => () => globalThis.clearTimeout(nudgeRef.current?.timer), []);
+  const nudge = (step) => {
+    const before = nudgeRef.current || { ids: selectedElements.map((element) => element.id), dx: 0, dy: 0 };
+    globalThis.clearTimeout(before.timer);
+    const pending = { ids: before.ids, dx: before.dx + step.dx, dy: before.dy + step.dy, timer: globalThis.setTimeout(() => commitNudgeRef.current?.(), 450) };
+    nudgeRef.current = pending;
+    setMoving({ ids: new Set(pending.ids), dx: pending.dx, dy: pending.dy });
+    push?.('move', moveMessage(livePage, pending.ids, pending.dx, pending.dy));
+  };
   const onKey = useRef(null);
   onKey.current = (event) => {
     // a letter for a field (or an IME / dead-key composition) is never a board key (tahvel audit T1)
@@ -1028,10 +1111,20 @@ export default function StudentBoard({
     if (editing) return;
     const mod = event.ctrlKey || event.metaKey;
     const key = String(event.key || '').toLowerCase();
+    const step = nudgeOf(event);
+    if (nudgeRef.current && !step && !['shift', 'alt', 'meta', 'control'].includes(key)) commitNudge();
+    if (step && selectedElements.length && tool === 'select') { event.preventDefault(); nudge(step); return; }
     if (event.key === ' ') { event.preventDefault(); setSpaceHeld(true); return; }
+    // Cmd/Ctrl+A: all the board's parts this user may move — only when the key is meant for the board (nothing else
+    // on the page has the focus), else the browser selects the page's text as before
+    if (mod && key === 'a') {
+      const doc = globalThis.document;
+      if (event.target !== doc?.body && !rootRef.current?.contains(event.target)) return;
+      event.preventDefault(); setCtxMenu(null); selectAll(); return;
+    }
     if (mod && key === 'z') { event.preventDefault(); if (event.shiftKey) redo(); else undo(); return; }
     if (mod && key === 'y') { event.preventDefault(); redo(); return; }
-    if (mod && key === 'c' && selectedElements.length) { clipboard.current = selectedElements.map((element) => copyData(element, 0)); return; }
+    if (mod && key === 'c' && selectedElements.length) { copySelection(); return; }
     if (mod && key === 'v' && clipboard.current.length) {
       event.preventDefault();
       clipboard.current = clipboard.current.map((data) => ({ ...data, ...movePatch(data, 24, 24) }));
@@ -1041,7 +1134,7 @@ export default function StudentBoard({
     }
     if (mod && key === 'd') { event.preventDefault(); duplicate(); return; }
     if ((key === 'delete' || key === 'backspace') && selectedElements.length) { event.preventDefault(); deleteSelection(); return; }
-    if (key === 'escape') { setSelected([]); setShapesOpen(false); return; }
+    if (key === 'escape') { if (ctxMenu) { setCtxMenu(null); return; } setSelected([]); setShapesOpen(false); return; }
     if (mod || event.altKey) return;
     const tools = { v: 'select', p: 'pen', m: 'marker', t: 'text', n: 'note', e: 'eraser', h: 'hand' };
     if (tools[key]) { setTool(tools[key]); if (tools[key] !== 'select') setSelected([]); }
@@ -1336,6 +1429,34 @@ export default function StudentBoard({
     event.stopPropagation();
     card.dispatchEvent(new globalThis.CustomEvent('ws-block-menu', { bubbles: true, detail: { x: event.clientX, y: event.clientY } }));
   };
+  // The board's own right-click menu (tahvel audit S8): on a part one may move it selects that part (unless it is
+  // already selected) and offers copy, paste, duplicate, delete and select all; on an empty place paste and select all.
+  // Over a task of the worksheet the teacher's block menu keeps the right click (sheetMenu).
+  const boardMenu = (event) => {
+    const target = byId.get(event.target?.closest?.('[data-element-id]')?.dataset?.elementId);
+    const pickable = Boolean(target) && movable(target) && canEdit(target);
+    if (!pickable && (onWorksheet || target)) { sheetMenu(event); return; }
+    event.preventDefault();
+    event.stopPropagation();
+    commitNudge();
+    if (pickable) {
+      if (tool !== 'select') setTool('select');
+      if (!selected.includes(target.id)) setSelected([target.id]);
+    }
+    const width = globalThis.innerWidth || 1200;
+    const height = globalThis.innerHeight || 800;
+    setCtxMenu({ x: Math.max(8, Math.min(event.clientX, width - 236)), y: Math.max(8, Math.min(event.clientY, height - 240)), world: screenToWorld(local(event), view), canPaste: clipboard.current.length > 0 });
+  };
+  useEffect(() => {
+    if (!ctxMenu) return undefined;
+    const close = (event) => { if (!event.target?.closest?.('.sb-ctx')) setCtxMenu(null); };
+    const gone = () => setCtxMenu(null);
+    document.addEventListener('pointerdown', close, true);
+    globalThis.addEventListener?.('wheel', gone, { passive: true });
+    globalThis.addEventListener?.('blur', gone);
+    return () => { document.removeEventListener('pointerdown', close, true); globalThis.removeEventListener?.('wheel', gone); globalThis.removeEventListener?.('blur', gone); };
+  }, [ctxMenu]);
+  useEffect(() => { setCtxMenu(null); }, [pageId]);
   // a text selected in the sheet (a student, or where no popup of the sheet took it): a small „Järjehoidja” beside it
   const checkSelection = (event) => {
     const node = underlayNode;
@@ -1544,10 +1665,21 @@ export default function StudentBoard({
 
   const render = (element) => {
     const common = { 'data-element-id': element.id };
-    if (element.type === 'stroke') return <path {...common} d={element.live ? smoothPathFor(element.points) : pathFor(element.points)} fill="none" stroke={element.color || COLORS[0]} strokeWidth={element.strokeWidth || 4} strokeLinecap="round" strokeLinejoin="round" style={isMarker(element) ? { mixBlendMode: 'multiply' } : undefined} />;
+    if (element.type === 'stroke') {
+      const d = element.live ? smoothPathFor(element.points) : pathFor(element.points);
+      const line = <path {...common} d={d} fill="none" stroke={element.color || COLORS[0]} strokeWidth={element.strokeWidth || 4} strokeLinecap="round" strokeLinejoin="round" style={isMarker(element) ? { mixBlendMode: 'multiply' } : undefined} />;
+      // a thin line is caught within ~12 screen px of it, not only on its ink (tahvel audit S1)
+      const reach = 12 / (view.scale || 1);
+      if (element.live || (element.strokeWidth || 4) >= reach) return line;
+      return <>{line}<path {...common} className="sb-hit" d={d} fill="none" stroke="transparent" strokeWidth={reach} strokeLinecap="round" strokeLinejoin="round" /></>;
+    }
     if (element.type === 'shape') {
       const stroke = { stroke: element.color || COLORS[0], strokeWidth: element.strokeWidth || 3, fill: 'none' };
-      if (element.shape === 'ellipse') return <ellipse {...common} {...stroke} cx={element.x + element.w / 2} cy={element.y + element.h / 2} rx={Math.abs(element.w / 2)} ry={Math.abs(element.h / 2)} />;
+      // an empty rectangle or ellipse is caught inside too (tahvel audit S1: only the thin outline was 7–10 % of it);
+      // not on a worksheet, where the answer fields under it must keep their clicks; board.css keeps the inside for the
+      // pointer only („Vali ja täida”)
+      const hollow = onWorksheet ? stroke : { ...stroke, fill: 'transparent', className: 'sb-hollow' };
+      if (element.shape === 'ellipse') return <ellipse {...common} {...hollow} cx={element.x + element.w / 2} cy={element.y + element.h / 2} rx={Math.abs(element.w / 2)} ry={Math.abs(element.h / 2)} />;
       if (isArrowLike(element)) {
         const d = arrowPathD(element);
         const label = element.shape === 'callout' ? calloutBox(element) : null;
@@ -1561,7 +1693,7 @@ export default function StudentBoard({
           </g> : null}
         </g>;
       }
-      return <rect {...common} {...stroke} x={element.x} y={element.y} width={element.w} height={element.h} rx="4" />;
+      return <rect {...common} {...hollow} x={element.x} y={element.y} width={element.w} height={element.h} rx="4" />;
     }
     if (isAnchoredBookmark(element) && isRuleBookmark(element)) {
       // a rule bookmark (2026-12-06): the quote underlined in blue, a small blue rule marker that opens the rule card
@@ -1695,9 +1827,11 @@ export default function StudentBoard({
     <button type="button" aria-label="Sobita" title="Näita kõike" onClick={fit}><Maximize size={16} /></button>
   </>;
 
-  const shownSelection = selectedElements.map((element) => (resizing?.id === element.id ? { ...element, ...resizing.patch } : element));
+  // the live size of an element being resized: alone (`resizing.id`) or with its group (`resizing.group`)
+  const resizedPatch = (id) => (resizing?.id === id ? resizing.patch : resizing?.group?.get(id) || null);
+  const shownSelection = selectedElements.map((element) => { const patch = resizedPatch(element.id); return patch ? { ...element, ...patch } : element; });
   const selectionBounds = tool === 'select' ? unionBounds(shownSelection) : null;
-  const selectionBox = selectionBounds && moving ? { x1: selectionBounds.x1 + moving.dx, y1: selectionBounds.y1 + moving.dy, x2: selectionBounds.x2 + moving.dx, y2: selectionBounds.y2 + moving.dy } : selectionBounds;
+  const selectionBox = selectionBounds && moving && !moving.live ? { x1: selectionBounds.x1 + moving.dx, y1: selectionBounds.y1 + moving.dy, x2: selectionBounds.x2 + moving.dx, y2: selectionBounds.y2 + moving.dy } : selectionBounds;
   const mediaHover = (event) => {
     if (!onWorksheet || filling) { if (overMedia) setOverMedia(false); return; }
     const stack = globalThis.document?.elementsFromPoint?.(event.clientX, event.clientY) || [];
@@ -1755,7 +1889,7 @@ export default function StudentBoard({
     {onWorksheet ? <div ref={setUnderlayNode} id="sb-worksheet" className="sb-underlay" style={{ width: WORKSHEET_WIDTH, transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }} onMouseUp={checkSelection} onTouchEnd={checkSelection}>
       <BoardBookmarkContext.Provider value={sheetBookmarks}>{activeSheet.content}</BoardBookmarkContext.Provider>
     </div> : null}
-    <svg ref={svgRef} role="img" aria-label="Õpilase tahvel" style={(filling && !grabbing) || overMedia ? { pointerEvents: 'none' } : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={tool === 'laser' ? () => onPointer?.(null) : undefined} onWheel={filling ? undefined : wheel} onContextMenu={sheetMenu} onDoubleClick={(event) => {
+    <svg ref={svgRef} role="img" aria-label="Õpilase tahvel" style={(filling && !grabbing) || overMedia ? { pointerEvents: 'none' } : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={tool === 'laser' ? () => onPointer?.(null) : undefined} onWheel={filling ? undefined : wheel} onContextMenu={boardMenu} onDoubleClick={(event) => {
       const point = screenToWorld(local(event), view);
       const callout = byId.get(event.target?.closest?.('[data-element-id]')?.dataset?.elementId);
       const hit = editableText(callout) ? callout : textAt(elements, point);
@@ -1774,11 +1908,15 @@ export default function StudentBoard({
         {elements.map((element) => {
           // the other side dragging it or typing into it right now
           const remoteShift = here.move?.ids.includes(element.id) ? here.move : null;
-          const shift = moving?.ids.has(element.id) ? moving : remoteShift;
+          const own = moving?.ids.has(element.id) ? moving : null;
+          const shift = own && !own.live ? own : own ? null : remoteShift;
           const typed = here.typing?.id === element.id && editing?.id !== element.id ? { text: here.typing.text, ...(here.typing.spans ? { spans: here.typing.spans } : {}) } : null;
-          const shown = resizing?.id === element.id ? { ...element, ...resizing.patch } : typed ? { ...element, ...typed } : element;
-          return <g key={element.id} transform={shift ? `translate(${shift.dx} ${shift.dy})` : undefined} pointerEvents={pointerFor(element)}>{renderCached(shown)}</g>;
+          const patch = resizing ? resizedPatch(element.id) : null;
+          const shown = patch ? { ...element, ...patch } : typed ? { ...element, ...typed } : element;
+          return <g key={element.id} className={own?.live ? 'sb-moving' : undefined} transform={shift ? `translate(${shift.dx} ${shift.dy})` : undefined} pointerEvents={pointerFor(element)}>{renderCached(shown)}</g>;
         })}
+        {/* Alt-drag: the originals stay in their place while the copies move */}
+        {moving?.copy ? <g key="__copies" className="sb-copy-origin" pointerEvents="none">{[...moving.ids].map((id) => byId.get(id)).filter(Boolean).map((element) => <g key={element.id}>{renderCached(element)}</g>)}</g> : null}
         {here.draft ? <g key="__remote" className="sb-remote-draft" data-testid="remote-draft" pointerEvents="none">{render({ ...(remoteDraft || here.draft.draft), id: '__remote', live: true })}</g> : null}
         {draft ? <g key="__draft">{render({ ...draft, id: draft.id || '__draft', live: true })}</g> : null}
         {here.typing && byId.get(here.typing.id) ? (() => {
@@ -1794,7 +1932,7 @@ export default function StudentBoard({
             <text x="19" y="30">{name}</text>
           </g>;
         })() : null}
-        {selectionBox ? <g className="sb-selection" pointerEvents={filling ? 'auto' : undefined}>
+        {selectionBox ? <g className={moving?.live ? 'sb-selection sb-moving' : 'sb-selection'} pointerEvents={filling ? 'auto' : undefined}>
           <rect x={selectionBox.x1 - 6 / view.scale} y={selectionBox.y1 - 6 / view.scale} width={selectionBox.x2 - selectionBox.x1 + 12 / view.scale} height={selectionBox.y2 - selectionBox.y1 + 12 / view.scale} fill="none" stroke="#4f7cff" strokeWidth={1.5 / view.scale} strokeDasharray={`${6 / view.scale} ${4 / view.scale}`} pointerEvents="none" />
           {selectedElements.length === 1 && !moving && isArrowLike(shownSelection[0]) ? (() => {
             const shown = shownSelection[0];
@@ -1803,7 +1941,20 @@ export default function StudentBoard({
             const handle = (key, point, label) => <circle key={key} data-handle={key} aria-label={label} cx={point.x} cy={point.y} r={r} fill={key === 'bend' ? '#4f7cff' : '#fff'} stroke="#4f7cff" strokeWidth={2 / view.scale} className="sb-handle sb-handle--point" />;
             return <>{handle('start', { x: shown.x, y: shown.y }, 'Nihuta algust')}{handle('end', { x: shown.x + shown.w, y: shown.y + shown.h }, 'Nihuta otsa')}{shown.shape !== 'callout' ? handle('bend', mid, 'Kõverda') : null}</>;
           })() : null}
-          {selectedElements.length === 1 && !moving && !isArrowLike(shownSelection[0]) ? <rect data-handle="se" aria-label="Muuda suurust" x={selectionBox.x2 + 6 / view.scale - 8 / view.scale} y={selectionBox.y2 + 6 / view.scale - 8 / view.scale} width={16 / view.scale} height={16 / view.scale} rx={4 / view.scale} fill="#fff" stroke="#4f7cff" strokeWidth={2 / view.scale} className="sb-handle" /> : null}
+          {selectedElements.length === 1 && !moving && !isArrowLike(shownSelection[0]) ? (() => {
+            const size = (coarse ? 24 : 16) / view.scale;
+            return <rect data-handle="se" aria-label="Muuda suurust" x={selectionBox.x2 + 6 / view.scale - size / 2} y={selectionBox.y2 + 6 / view.scale - size / 2} width={size} height={size} rx={4 / view.scale} fill="#fff" stroke="#4f7cff" strokeWidth={2 / view.scale} className="sb-handle" />;
+          })() : null}
+          {/* a group: eight handles on its frame scale everything selected (tahvel audit S5); Shift keeps the proportions */}
+          {selectedElements.length > 1 && !moving ? (() => {
+            const pad = 6 / view.scale;
+            const frame = { x1: selectionBox.x1 - pad, y1: selectionBox.y1 - pad, x2: selectionBox.x2 + pad, y2: selectionBox.y2 + pad };
+            const size = (coarse ? 22 : 11) / view.scale;
+            return HANDLES.map((key) => {
+              const at = handlePoint(frame, key);
+              return <rect key={key} data-handle={`g-${key}`} aria-label="Muuda rühma suurust" x={at.x - size / 2} y={at.y - size / 2} width={size} height={size} rx={2.5 / view.scale} fill="#fff" stroke="#4f7cff" strokeWidth={1.5 / view.scale} className="sb-handle" style={{ cursor: `${handleCursor(key)}-resize` }} />;
+            });
+          })() : null}
         </g> : null}
         {marquee ? <rect className="sb-marquee" x={marquee.x1} y={marquee.y1} width={marquee.x2 - marquee.x1} height={marquee.y2 - marquee.y1} strokeWidth={1 / view.scale} pointerEvents="none" /> : null}
         {pointer && (pointer.pageId || '') === (pageId || '') ? <g className="sb-laser" data-testid="teacher-pointer" pointerEvents="none">
@@ -1835,10 +1986,26 @@ export default function StudentBoard({
     {selChip && !bookmark ? <button type="button" className="sb-anchor-chip" style={{ left: selChip.left, top: selChip.top }}
       onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); }} onMouseDown={(event) => event.preventDefault()}
       onClick={() => openAnchored(selChip.anchor)}><BookmarkPlus size={14} aria-hidden="true" /> Järjehoidja</button> : null}
-    {selectionBox && !moving && !resizing ? <div className="sb-selbar" role="toolbar" aria-label="Valitud" style={{ left: Math.max(8, view.x + selectionBox.x1 * view.scale), top: Math.max(8, view.y + selectionBox.y1 * view.scale - 52) }}>
-      <button type="button" aria-label="Kopeeri" title="Kopeeri (Ctrl+D)" onClick={duplicate}><Copy size={16} /></button>
+    {selectionBox && !moving && !resizing ? <div className="sb-selbar" role="toolbar" aria-label="Valitud" style={{ left: Math.max(8, view.x + selectionBox.x1 * view.scale), top: Math.max(8, view.y + selectionBox.y1 * view.scale - (selectedElements.length > 1 ? 60 : 52)) }}>
+      <button type="button" aria-label="Dubleeri" title="Dubleeri (Ctrl+D)" onClick={duplicate}><Copy size={16} /></button>
       <button type="button" aria-label="Kustuta valitud" title="Kustuta (Delete)" onClick={deleteSelection}><Trash2 size={16} /></button>
+      {selectedElements.length > 1 ? <>
+        <span className="sb-selbar__sep" aria-hidden="true" />
+        {ALIGN_BUTTONS.map(([mode, label, Icon]) => <button type="button" key={mode} aria-label={label} title={label} onClick={() => arrange(alignPatches(selectedElements, mode))}><Icon size={16} /></button>)}
+        <span className="sb-selbar__sep" aria-hidden="true" />
+        <button type="button" aria-label="Jaota rõhtsalt" title={selectedElements.length > 2 ? 'Jaota rõhtsalt: võrdsed vahed' : 'Jaota rõhtsalt: vali vähemalt 3'} disabled={selectedElements.length < 3} onClick={() => arrange(distributePatches(selectedElements, 'x'))}><AlignHorizontalDistributeCenter size={16} /></button>
+        <button type="button" aria-label="Jaota püstiselt" title={selectedElements.length > 2 ? 'Jaota püstiselt: võrdsed vahed' : 'Jaota püstiselt: vali vähemalt 3'} disabled={selectedElements.length < 3} onClick={() => arrange(distributePatches(selectedElements, 'y'))}><AlignVerticalDistributeCenter size={16} /></button>
+      </> : null}
     </div> : null}
+    {ctxMenu ? createPortal(<div className="sb-page-menu sb-ctx" role="menu" aria-label="Tahvli toimingud" style={{ left: ctxMenu.x, top: ctxMenu.y }} onContextMenu={(event) => event.preventDefault()}>
+      {selectedElements.length ? <>
+        <button type="button" role="menuitem" onClick={() => { setCtxMenu(null); copySelection(); }}>Kopeeri<kbd>{MOD_KEY}C</kbd></button>
+        <button type="button" role="menuitem" disabled={!ctxMenu.canPaste} onClick={() => { setCtxMenu(null); pasteHere(ctxMenu.world); }}>Kleebi<kbd>{MOD_KEY}V</kbd></button>
+        <button type="button" role="menuitem" onClick={() => { setCtxMenu(null); duplicate(); }}>Dubleeri<kbd>{MOD_KEY}D</kbd></button>
+        <button type="button" role="menuitem" className="is-danger" onClick={() => { setCtxMenu(null); deleteSelection(); }}>Kustuta<kbd>Del</kbd></button>
+      </> : <button type="button" role="menuitem" disabled={!ctxMenu.canPaste} onClick={() => { setCtxMenu(null); pasteHere(ctxMenu.world); }}>Kleebi<kbd>{MOD_KEY}V</kbd></button>}
+      <button type="button" role="menuitem" onClick={() => { setCtxMenu(null); selectAll(); }}>Vali kõik<kbd>{MOD_KEY}A</kbd></button>
+    </div>, document.body) : null}
     {ready && lostSheet ? <div className="sb-empty sb-empty--sheet">{lostSheet}</div> : null}
     {ready && !elements.length && !draft && !onWorksheet && !lostSheet ? <div className="sb-empty">{room ? (staff ? 'Tühi tahvel. Lisa materjal nupust „Materjalid” või joonista ja kirjuta — õpilane näeb kõike kohe.' : 'Tühi tahvel. Kui õpetaja lisab materjali, näed seda siin. Võid ka ise joonistada ja kirjutada.') : 'Tühi tahvel: joonista, lisa märkmepaber või tekst. Õpetaja ja õpilane näevad muudatusi kohe.'}</div> : null}
   </div>;
@@ -1852,7 +2019,7 @@ export default function StudentBoard({
     const shapeActive = SHAPES.find(([key]) => key === tool) || SHAPES[0];
     const ShapeIcon = SHAPES.some(([key]) => key === tool) ? shapeActive[2] : Shapes;
     return (
-      <div className="sb sb--room">
+      <div ref={rootRef} className="sb sb--room">
         {pageTabs('sb-room-pages')}
         <BoardLanguageTools dictionaryFor={notesStudentId} user={user} staff={staff} lessonId={lessonId} />
         {stage}
@@ -1894,7 +2061,7 @@ export default function StudentBoard({
   }
 
   return (
-    <div className="sb">
+    <div ref={rootRef} className="sb">
       {pageTabs('sb-pages')}
       <BoardLanguageTools dictionaryFor={notesStudentId} user={user} staff={staff} lessonId={lessonId} />
       <div className="sb-toolbar" role="toolbar" aria-label="Tahvli tööriistad">

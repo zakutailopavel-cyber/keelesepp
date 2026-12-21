@@ -51,3 +51,10 @@ kodutöös. Kood: `crm-v2/src/features/worksheet-studio/engine/liveSheet.js` (+ 
 
 `engine/liveSheet.test.jsx` (live vs kodutöö vs trükk vs trükk tunniruumist), `live-classroom/lessonPlanAdopt.test.js`,
 `live-classroom/lessonGoals.test.js`, `TeacherPagePanel.test.jsx` (õpetaja leht läheb paneeli, mitte lehe alla).
+
+## Grupitunnis (2026-12-21)
+
+- Grupiruumi leht on iga liikme oma koopia (`worksheetAssignments`, `liveRoomKey` = grupiruumi id; „⋯ Rohkem → Tööleht
+  kõigile”). Grupi tahvlil on üks leht pealkirja järgi; õpilane näeb ja täidab oma koopiat (`live="student"`), õpetaja
+  näeb maatriksis valitud õpilase koopiat (`live="teacher"`). Kõik live lehe reeglid ülal kehtivad samamoodi.
+- Õpetaja Kiht 1 grupis: rühma maatriks ja ühised vead (`groupMatrix.js`), vt `ARCHITECTURE.md` → „Layered GROUP lesson”.
