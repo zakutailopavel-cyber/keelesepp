@@ -1851,6 +1851,24 @@ service cloud.firestore {
       allow update: if staffCanAccessStudent(od().studentId) && obsValid(nd())
         && nd().studentId == od().studentId && nd().createdByUid == od().createdByUid;
     }
+    match /essayResults/{id} {
+      // „Kirjandi areng” (docs/KIRJANDI_ARENG.md): admin + the card's teachers; learner/family read only released, only admin releases
+      function erValid(d) {
+        return d.keys().hasOnly(['studentId', 'lessonId', 'date', 'title', 'words', 'errors', 'scores', 'total', 'note', 'grade',
+            'released', 'releasedAt', 'goals', 'createdByUid', 'createdAt', 'updatedAt'])
+          && d.grade in ['9', '12'] && d.released is bool && d.words is int && d.errors is int && d.total is int
+          && d.scores is map && d.scores.size() <= 4 && d.date is string && d.date.size() == 10
+          && d.title is string && d.title.size() <= 160 && d.note is string && d.note.size() <= 300
+          && d.lessonId is string && d.lessonId.size() <= 120 && d.get('goals', []) is list && d.get('goals', []).size() <= 4;
+      }
+      allow read: if staffCanAccessStudent(od().studentId) || (od().released == true && ownsStudent(od().studentId));
+      allow create: if staffCanAccessStudent(nd().studentId) && erValid(nd()) && nd().createdByUid == uid()
+        && (isAdmin() || nd().released == false);
+      allow update: if staffCanAccessStudent(od().studentId) && erValid(nd()) && nd().studentId == od().studentId
+        && nd().createdByUid == od().createdByUid
+        && (isAdmin() || !nd().diff(od()).affectedKeys().hasAny(['released', 'releasedAt', 'goals']));
+      allow delete: if staffCanAccessStudent(od().studentId) && (isAdmin() || od().released == false);
+    }
     match /handoverCards/{cardId} {
       // „Üleandmiskaart” (docs/HANDOVER_CARD.md): admin + the card's teachers; the substitute of that lesson reads a
       // confirmed card until expiresAt while the schedule entry is still theirs, and writes only the result. Never the

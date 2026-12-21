@@ -91,6 +91,7 @@ Built: module 1 „Tekstimõistmine” (ek9-001…005), see „State” below.
    writing and rubric.
    - New, small: a spelling block with a choice per word (kokku/lahku, suur/väike täht) can reuse `cloze`.
    - The essay rubric follows Harno's marking criteria (content, structure, language, spelling).
+     Essay results per lesson and their growth: `docs/KIRJANDI_ARENG.md` (2026-12-21).
 6. **Students.** A pupil's track gets `subject: 'Eesti keel'` and `level: '9. klass emakeel'`. The subject switcher and teacher
    scope already work by subject.
 
