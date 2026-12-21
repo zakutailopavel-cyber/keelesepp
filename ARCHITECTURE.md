@@ -144,6 +144,31 @@ scale, worksheet, staff, room, anchor spots, gap heights; handlers reach current
 elements keep their object across snapshots (`sameElement`), so a cursor, a remote letter or a selection does not
 rebuild 150 drawings. Lab: `sheet-lab.html?room=1&board=1&lat=250` delays `add` like a slow server.
 
+Board selection (2026-12-21 `agent/board-selection`, tahvel audit S1–S5, S7, S8, P2; no new Firestore fields, rules
+untouched): the pure parts are in `crm-v2/src/features/board/selection.js` (`selectableIds`, `nudgeOf`, `resizeBox`,
+`scaleElement` / `groupResizePatches`, `alignPatches`, `distributePatches`, `pasteAt`, `createOrderKeeper`), every
+multi-element change goes through `changeMany` / `addMany`, so it is one undo step. Cmd/Ctrl+A selects all movable
+parts (only when the key is meant for the board: target is `body` or inside the board root); Esc clears (first closes
+the menu); arrow keys move the selection 1 board unit (Shift 10), the series is written once after 450 ms idle (any
+other key or a press commits it first); Alt-drag leaves the originals (drawn as `.sb-copy-origin`) and adds the moved
+copies. Two or more selected: eight handles `data-handle="g-<nw…w>"` on the frame scale places and sizes (Shift keeps
+proportions; pictures keep their own ratio; a text's `fontSize` and run sizes `spans[].s` scale by √(kx·ky), clamped
+8–96 as in the rules; bookmarks and rule chips only move), and the selection toolbar `.sb-selbar` shows align
+(left/centre/right/top/middle/bottom) and distribute (3+, equal gaps, the outer ones stay). Right-click on a movable
+part → `.sb-ctx` menu (Kopeeri, Kleebi at the pointer, Dubleeri, Kustuta, Vali kõik); on a worksheet page over the sheet
+or on a part the user may not move the teacher's block menu (`sheetMenu`) keeps the right click. „Too ette / Saada
+taha” are **not** offered: there is no order field. Hit areas: an empty rect / ellipse has `fill="transparent"` +
+`.sb-hollow` (inside only for the pointer tool, board.css; not on worksheet pages, where answer fields under a frame must
+keep their clicks); a thin pen line gets a transparent 12-screen-px `.sb-hit` path (pointer and eraser only). Handles
+are 22–24 px on `(pointer: coarse)`. Stacking order: the service lists elements by `updatedAt`, so a moved element
+used to jump on top (and to the bottom while its server time was pending); `createOrderKeeper` (one per open page, in
+the `subscribeElements` callback) keeps the first-seen order and puts new ids on top. Limits: the order is per open
+session — after a reload it is `updatedAt` again, and two people who opened the page at different times can see
+different stacking of overlapping parts. A lasting order (and front/back, rotation, groups) needs a `z` field in
+`validWhiteboardElement` (rules at the size limit, separate rules PR + deploy). A drag never re-renders the board: the
+moved `<g>`s get `.sb-moving` once and each frame only sets `--sb-dx/--sb-dy` on the SVG (150 objects, CPU×4: group
+drag frame p95 42 → 10 ms).
+
 Room on small screens (2026-11-05 `agent/live-room-small-screens`, 1:1 and group, teacher and student): `.lr` is
 exactly the viewport (`100dvh`, page scroll locked with `body:has(.lr)`); the top bar is one row of fixed height
 (`--lr-top-h`, 52 px when the window is ≤ 820 px high; phones ≤ 760 px keep two rows). `topBarFit.js`

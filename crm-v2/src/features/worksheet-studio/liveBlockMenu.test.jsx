@@ -103,9 +103,11 @@ describe('the teacher\'s block menu in the lesson room', () => {
 
     fireEvent.contextMenu(card, { clientX: 40, clientY: 50 });
     fireEvent.click(await screen.findByRole('menuitem', { name: /Määra kodutööks/ }));
-    fireEvent.change(screen.getByLabelText('Kodutöö tähtaeg'), { target: { value: '2026-12-20' } });
+    // a due date a week ahead: the field does not accept past days (min = today), a fixed date went stale on 2026-12-21
+    const due = defaultDue();
+    fireEvent.change(screen.getByLabelText('Kodutöö tähtaeg'), { target: { value: due } });
     fireEvent.click(screen.getByRole('button', { name: 'Määra kodutööks' }));
-    await waitFor(() => expect(repository.copyWorksheetBlock).toHaveBeenLastCalledWith(expect.objectContaining({ blockId: 'tf', dueDate: '2026-12-20' })));
+    await waitFor(() => expect(repository.copyWorksheetBlock).toHaveBeenLastCalledWith(expect.objectContaining({ blockId: 'tf', dueDate: due })));
     expect(repository.copyWorksheetBlock.mock.lastCall[0].roomKey).toBeUndefined();
   });
 
