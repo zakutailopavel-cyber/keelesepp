@@ -59,6 +59,8 @@
 /* cards */
 .ws-card { border-radius: var(--radius); padding: 4mm 4.6mm 4.6mm; position: relative; min-width: 0; }
 .ws-card.plain { padding: 0; background: transparent; }
+/* a picture alone in a framed card: the same white frame on all four sides (owner 2026-12-21) */
+.ws-card:not(.plain)[data-type="image"] { padding: 4.6mm; }
 .ws-ch { display: grid; grid-template-columns: 11.5mm 1fr; gap: 3mm; align-items: start; margin-bottom: 3mm; }
 .ws-num { width: 11.5mm; height: 11.5mm; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 900 16pt var(--font-head); }
 .ws-ch h3 { margin: 0; font: 900 15.5pt/1.15 var(--font-head); color: var(--ks-navy); }
@@ -440,6 +442,13 @@
 .ws-card.is-tall .ws-many li, .ws-card.is-tall .ws-match:not(.is-legacy) ol li, .ws-card.is-tall .ws-match.is-legacy ul li { display: list-item; }
 .ws-card.is-tall .ws-write { display: flex; flex-direction: column; }
 .ws-card.is-tall .ws-ruled { flex: 1 1 auto; }
+/* a picture block made taller than its picture (owner 2026-12-21, the corner handle → minHeightMm): the picture fills the
+   whole block edge to edge, cropped around the author's focal point (img.focus → object-position, image.js), the caption
+   stays under it; no white bands above or below. A circle or an oval keeps its shape. Without extra height nothing
+   changes (the slot keeps the picture's aspect, which is also its minimum height here). The phone flow has no .is-tall. */
+.ws-card.is-tall[data-type="image"] > .ws-body > .ws-figure:not(.shape-circle, .shape-oval) { display: flex; flex-direction: column; }
+.ws-card.is-tall[data-type="image"] > .ws-body > .ws-figure:not(.shape-circle, .shape-oval) > .ws-photo { flex: 1 0 auto; }
+.ws-card.is-tall[data-type="image"] > .ws-body > .ws-figure:not(.shape-circle, .shape-oval) > .ws-photo > img { position: absolute; inset: 0; }
 .ws-add { justify-self: start; margin-top: 2mm; border: 1.5px dashed var(--ks-green-2); background: rgba(47,125,76,.06); color: var(--ks-green-2); font: 800 10pt var(--font-body); border-radius: 2mm; padding: 1.2mm 3mm; cursor: pointer; }
 .ws-add:hover { background: rgba(47,125,76,.14); }
 @media print { .ws-add { display: none; } }
@@ -676,6 +685,7 @@
 .ws-root.theme-selge .ws-mod { display: none; }
 .ws-root.theme-selge .ws-cando { font-size: 11.5pt; } .ws-root.theme-selge .ws-target { display: none; }
 .ws-root.theme-selge .ws-card:not(.plain) { padding: 1mm 1mm 2mm; background: transparent !important; }
+.ws-root.theme-selge .ws-card:not(.plain)[data-type="image"] { padding: 1mm; }
 .ws-root.theme-selge .ws-ch { grid-template-columns: 12mm 1fr; gap: 2.5mm; }
 .ws-root.theme-selge .ws-num { background: none !important; color: var(--ws-badge); font: 700 31pt/0.9 var(--font-head); width: auto; height: auto; place-items: start; }
 .ws-root.theme-selge .ws-ch h3 { font: 600 15pt/1.2 var(--font-head); color: #111; }
@@ -751,6 +761,7 @@
 .ws-points { float: right; margin: 0 0 1mm 3mm; white-space: nowrap; font: 700 10.5pt var(--font-head); color: var(--ks-green); border: .35mm solid currentColor; border-radius: 99mm; padding: .8mm 3mm; }
 /* tasks: a light page — white cards have no box, a tinted card is a soft panel */
 .ws-root.theme-moodne .ws-card:not(.plain) { border-radius: var(--radius); padding: 3.4mm 3.8mm 4mm; }
+.ws-root.theme-moodne .ws-card:not(.plain)[data-type="image"] { padding: 3.8mm; }
 /* a heading band (look.head band) bleeds to the card edge, so that card keeps the full padding (every card is white since 2026-12-13) */
 .ws-root.theme-moodne .ws-card:not(.plain):not(.head-band)[style*="background: rgb(255, 255, 255)"] { padding: 1.5mm .5mm 2mm; }
 .ws-root.theme-moodne .ws-ch { grid-template-columns: 8.5mm 1fr; gap: 2.6mm; align-items: center; margin-bottom: 2.6mm; }
@@ -820,6 +831,7 @@
 .ws-root.density-compact :is(.ws-page, .ws-page-measure) { font-size: 10.6pt; line-height: 1.28; gap: 3mm; padding-left: 7mm; padding-right: 7mm; }
 .ws-root.density-compact .ws-flow, .ws-root.density-compact .ws-row { gap: 3mm; }
 .ws-root.density-compact .ws-card { padding: 2.6mm 3.2mm 3mm; }
+.ws-root.density-compact .ws-card:not(.plain)[data-type="image"] { padding: 3.2mm; }
 .ws-root.density-compact .ws-ch { grid-template-columns: 8mm 1fr; gap: 2.2mm; margin-bottom: 1.8mm; }
 .ws-root.density-compact .ws-num { width: 8mm; height: 8mm; font-size: 12pt; }
 .ws-root.density-compact .ws-ch h3 { font-size: 12.5pt; }
