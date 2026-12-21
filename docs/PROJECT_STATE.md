@@ -1,6 +1,6 @@
 ## 2026-12-21 — Trükitud kirjutusjooned ei kao enam (agent/ruled-lines-print)
 
-- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/ruled-lines-print`, PR (vt allpool); ühendamata, deploy'ta.
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/ruled-lines-print`, PR #1899; ühendamata, deploy'ta.
 - **Eesmärk:** PDF-is/trükis kadus kirjutusaladel iga 4.–5. joon (nt kirjandikastis 13 joont 15-st).
 - **Põhjus:** Chromiumi PDF teeb läbipaistvate peatustega gradiendist ~72 dpi pildi; 0,31 mm joon on pikslist peenem.
 - **Tehtud:** joonte gradientide paberipeatus on `var(--ws-paper, transparent)`; trükis `.ws-root { --ws-paper: #fff }`
