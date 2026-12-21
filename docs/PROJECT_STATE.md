@@ -26,6 +26,33 @@
   need osutasid valgete ribadega pildi detailile, võib vaja olla neid veidi nihutada. Alumise serva keskel on „+”
   nupp; kõrgust saab haarata serva teisest kohast või nurgast.
 - **Järgmine ohutu samm:** omanik vaatab `printimiseks/image-fill/` pildid ja ühendab PR-i.
+## 2026-12-21 — Tahvel: teise poole tekst kirjutamise ajal ühel real ega kao (agent/board-text-wrap)
+
+- **Main:** `4615eed` (21.12.2026). **Haru:** `agent/board-text-wrap`, PR vt allpool (review'ks valmis); ühendamata, deploy'ta.
+- **Viga (omanik, live-tund 2026-12-21):** kui õpilane või õpetaja kirjutab tahvlile teksti, näeb teine pool seda
+  ~3 tähte real („naj / kdl / lso”), tekst jookseb alla; mõne aja pärast kaob tekst üldse ja tuleb tagasi alles siis,
+  kui keegi klõpsab tühjale kohale.
+- **Põhjus 1 (kitsas):** uus tekst luuakse `TEXT_MIN_WIDTH` (40 px) laiusena ja kirjutaja enda redaktor kasvab
+  `textBoxOf` järgi, aga teine pool joonistas live-tähed (`typing` sõnum) elemendi salvestatud laiusega 40 px —
+  õige laius tuli alles salvestamisel. **Põhjus 2 (kadumine):** teise poole `typing` olek aegub `DRAFT_STALE_MS`
+  (6 s) vaikuse järel (mõeldud suletud vahekaardi jaoks); kui kirjutaja mõtles üle 6 s, kadus tekst teiselt
+  ekraanilt kuni salvestamiseni (klõps tühjale kohale = blur = salvestus).
+- **Tehtud:** `boardModel.js` `withTypedText(element, typed)` — teise poole tekst saab sama suuruse kui kirjutaja
+  redaktoril (ühel real paremale, murrab alles `TEXT_MAX_WIDTH` 640 juures või kasutaja lohistatud laiuse juures;
+  märkmepaber hoiab oma suuruse). `liveDrafts.js` `TYPING_KEEPALIVE_MS` = 2 s: avatud redaktor kordab senist teksti
+  iga 2 s (`StudentBoard.jsx` efekt `editing.session` järgi; sulgemisel lõpeb, lõpusõnum `id: ''` jääb viimaseks).
+  Andmeid, reegleid ega sõnumi kuju ei muudetud (vana klient saab samu `typing` sõnumeid).
+- **Failid:** `crm-v2/src/features/board/{StudentBoard.jsx,boardModel.js,liveDrafts.js}`, uus test
+  `board/boardTextLive.test.jsx` (5: suurus, pikk tekst, lohistatud laius, rich/märge, teise ekraani laius + „kirjutab…”,
+  kordamine pausi ajal ja lõpp).
+- **Kontroll:** `npx vitest run src/features/board src/features/live-classroom` — 85 faili, 672 testi läbi;
+  `npx eslint src/features/board` 0 viga (18 vana hoiatust); `npm run build` OK. Labor
+  `sheet-lab.html?room=1&board=1&pair=1` (õpetaja vasakul, õpilane paremal): enne — teisel ekraanil laius 40,
+  8 s pausi järel „Tekst” (kirjutatu kadunud); pärast — laius 288–308 ühel real, 8 s pausi järel tekst ja
+  „… kirjutab…” alles. Pildid `printimiseks/board-text/{before,after}-*.png` (repost väljas), skript `e2e/zz_boardtext.mjs` (jälgimata).
+- **Piirangud:** laius on hinnang (`GLYPH` 0,56 × fondi suurus), sama mis kirjutaja redaktoril ja salvestusel;
+  rich-teksti suuremad tähed (A+) võivad murda veidi varem. Päris Firestore'i + WebRTC kahe seadmega pole kontrollitud.
+- **Järgmine ohutu samm:** omanik vaatab pildid, ühendab PR-i ja kontrollib järgmises live-tunnis kahe ekraaniga.
 
 ## 2026-12-21 — Profiil stiilis „Rahulik” (agent/profiil-rahulik)
 
