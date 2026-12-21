@@ -30,8 +30,8 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-20 17:42 UTC | `86f4555` (#1863: new `match /transcriptCorrections/{id}` — teacher's line corrections of lesson transcripts; read admin / doc teacherUid, write only the recording's own teacher, id = recordingId_lineIdx, byUid == uid, no delete; owner's „займись исправлениями” 2026-12-20). From fresh `origin/main`; compiled ≈255 981 B (limit 256 000). |
-| Firestore rules, previous deploy | 2026-12-20 11:59 UTC | `9b3f729` (#1859: `livePolls` quick question up to 8 participants — only the number 4 → 8; owner's „максимум 8 человек” 2026-12-20). From the PR branch merged with `origin/main`; compiled in rules-size-probe-c1939a; emulator tests green; „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules (`firestore.rules`) | 2026-12-21 00:05 UTC | `e201219` (#1877 rules compaction: `nd()`/`od()` shorthands for request.resource.data / resource.data, behaviour identical (reverse substitution gives the old file byte for byte), emulator 275/275 before and after; compiled 255 981 → 218 438 B; owner's „да” 2026-12-20). From fresh `origin/main`. |
+| Firestore rules, previous deploy | 2026-12-20 17:42 UTC | `86f4555` (#1863: new `match /transcriptCorrections/{id}` — teacher's line corrections of lesson transcripts; read admin / doc teacherUid, write only the recording's own teacher, id = recordingId_lineIdx, byUid == uid, no delete; owner's „займись исправлениями” 2026-12-20). From fresh `origin/main`; compiled ≈255 981 B (limit 256 000). |
 | Firestore rules, previous deploy | 2026-12-20 09:17 UTC | `fa2ac1b` (#1852 Rollimäng: new `liveGames/{roomId}` + `roles|actions|key` subdocs — public game doc only for the open room's teacher to write, no living role public; a player reads/writes only his own role/move; key and others' roles teacher only; nothing else changed; owner's „Да, делай” 2026-12-20). From the PR branch merged with `origin/main`; compiled in rules-size-probe-c1939a (≈255.3 KB of 256 KB); emulator test green; „Deploy complete” | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-18 UTC | `e571cbd` (#1821: new `studentCertificates/{certId}` admin only; nothing else changed; owner's „Делай” 2026-12-18). From the PR branch merged with `origin/main`; compiled in rules-size-probe-c1939a; CI green; „Deploy complete” | `firebase deploy --only firestore:rules,storage` |
 | Firestore rules, previous deploy | 2026-12-18 20:55 UTC | `7ca0c09` (#1819: a teacher reads student/parent `users` docs only when their uid is in the server-kept `staffUids`; staff and own doc as before; clients cannot write `staffUids`; owner's request to check the system 2026-12-18). After the triggers deploy and the `staffUids` backfill (126 docs, backup in ~/.keelesepp-helpers/backups; check: 729 teacher–family pairs, 0 missing). From the PR branch merged with `origin/main`; compiled in rules-size-probe-c1939a; emulator suite green in CI; „Deploy complete” | `firebase deploy --only firestore:rules` |
@@ -59,6 +59,24 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 | Storage rules, previous deploy | 2026-12-18 UTC | `e571cbd` (#1821: `student-certificates/{studentId}/{file}.pdf` admin only, PDF ≤ 10 MB, no overwrite). From the PR branch merged with `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules,storage` |
 | Firestore indexes (`firestore.indexes.json`) | not recorded | — | `firebase firestore:indexes` (read-only) |
 | Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-28 10:26 release commit | `89455c3` `[deploy] Release 2026-11-28 10:26 UTC` (#1387 calendar quick mark shows at once) | release commit on main; Vercel status success; site answers 200 |
+
+### Firestore rules size (limit 256 000 B compiled)
+
+- 2026-12-20, `agent/rules-compact` (draft PR #1877, **not deployed yet**): main `89a5abd` (rules identical to `51c7fa0`) compiled **255 981 B** (19 B free) →
+  **218 438 B** (**37 562 B free**). One mechanical change: every `request.resource.data` → `nd()` and `resource.data`
+  → `od()` (two top-level helpers returning exactly those values). Proof of equivalence: substituting back and removing
+  the helper block gives the old file byte for byte; full emulator suite 275/275 before and after, same test names.
+  Guard: `functions/firestore-rules-shorthand.test.js` (part of `npm test --prefix functions`) fails on a new
+  spelled-out `request.resource.data` / `resource.data`.
+- Measured in rules-size-probe-c1939a through the Rules API (the firebase CLI shows the refusal only as 409/503):
+  ruleset + `PATCH releases/cloud.firestore` with N padding matches, read „actual: N bytes”; compare with the old file at
+  the same N (base 300 → 307 833, new 300 → 270 290; base 1 → 256 150, base 2 → 256 319, so the base itself is
+  256 150 − 169). `tools/rules-compile-probe/probe.sh --size` pads 700/800, which now breaks the separate 256 KB
+  **source** limit — use the REST variant or ≤ 300 padding matches.
+- What costs bytes (probe 2026-12-20): every identifier and string literal by its length, every occurrence (literals
+  are not shared); a function body once + ~30 B per call; `let` / a parameter as cheap as a short name; comments and
+  whitespace nothing. `hasOnly(L) && hasAll(L)` costs ~2× the list; `keys().size() == N` instead of the `hasAll` half
+  is ~100 B cheaper (not applied yet).
 
 ## Cloud Functions
 

@@ -1,6 +1,7 @@
 import { collection, getDocs } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 import { lessonWorksheetsService } from './lessonWorksheets.js';
+import { withoutCourseDocs } from '../../features/course-builder/courseModel.js';
 import { copyBlocksToPhase } from '../../features/worksheet-studio/sheetReuse.js';
 
 // Constructor reuse (Kogu „Salvestatud lehed”, „Kopeeri / Teisalda…”): reads what the staff member can read under the
@@ -15,7 +16,7 @@ export const sheetReuseService = {
   async listLessons({ fresh = false } = {}) {
     if (!fresh && lessonsCache && Date.now() - lessonsCache.at < LESSONS_TTL) return lessonsCache.promise;
     const { db } = requireFirebaseClient();
-    const promise = getDocs(collection(db, 'curriculumLessons')).then((snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() })));
+    const promise = getDocs(collection(db, 'curriculumLessons')).then((snapshot) => withoutCourseDocs(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))));
     lessonsCache = { at: Date.now(), promise };
     promise.catch(() => { if (lessonsCache?.promise === promise) lessonsCache = null; });
     return promise;

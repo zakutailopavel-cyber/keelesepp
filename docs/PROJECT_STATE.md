@@ -1,3 +1,18 @@
+## 2026-12-21 — PR #1879 (agent/board-selection): `main` ühendatud, testid rohelised
+
+- **Main:** `af1dffd` (21.12.2026). **Haru:** `agent/board-selection`, draft-PR #1879; ühendamata, deploy'ta.
+- **Konflikt:** ainult `crm-v2/src/features/board/board.css` faili lõpus — haru valikuplokk (`.sb-hollow`, `.sb-hit`,
+  `.sb-selbar__sep`, `.sb-ctx`, `.sb-moving`) ja main'i #1874 tunnilehe plokk (`.sb-underlay:has(.ws-root.is-live)`,
+  `.ws-board-label` jne) on sõltumatud → mõlemad alles, kumbagi ei muudetud.
+- **Testi parandus:** `worksheet-studio/liveBlockMenu.test.jsx` kirjutas kodutöö tähtajaks fikseeritud `2026-12-20`;
+  väljal on `min = täna`, seega alates 21.12 blokeeris jsdom'i vormikontroll saatmise ja test kukkus (ka main'is — mitte
+  regressioon). Nüüd `defaultDue()` (täna + 7 päeva). Rakenduse koodi ei muudetud.
+- **Kontroll:** `npx vitest run src/features/board src/features/live-classroom src/features/worksheet-studio` —
+  189 faili, 1553/1553 läbi; `npm run build` OK.
+- **Risk:** `LiveBlockMenu.jsx` `min` arvutatakse UTC kuupäevast (`toISOString`), Eestis kell 00–02 on see eilne — väike,
+  eraldi parandus.
+- **Järgmine ohutu samm:** omanik vaatab PR #1879 üle ja ühendab.
+
 ## 2026-12-21 — Tahvel: mitme objekti valik, joondamine, grupi suurus, kontekstimenüü (agent/board-selection, PR #1879)
 
 - **Main:** `899101e` (21.12.2026, #1875 ühendatud). **Haru:** `agent/board-selection`, draft-PR #1879 `main` vastu; ühendamata,
@@ -24,6 +39,125 @@
   koopiat alles pärast salvestust. Päris Firestore'i ja iPadiga EI proovitud.
 - **Lõpetamata:** S6 (pööramine), S7 püsiv `z`, S9 süsteemne lõikelaud, S10, S11 (joondusjooned), lukustus menüüs; T6–T10.
 - **Järgmine ohutu samm:** omanik vaatab labori läbi ja ühendab PR-i; siis reeglite PR (ruumi vabastamine + `z`).
+## 2026-12-21 — Avalik sait www.epkoolitus.ee: audit + tehniline SEO + 8 uut lehte (agent/site-seo, PR #1882)
+
+- **Main:** `89a5abd` (21.12.2026). **Haru:** `agent/site-seo`, draft-PR #1882 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik):** leida saidi vead ja sisu, et tuleksime otsingus välja. Audit: `docs/review/site-seo-2026-12/AUDIT.md`,
+  ettepanekud tekstimustanditega: `docs/review/site-seo-2026-12/PROPOSALS.md`, ekraanipildid `printimiseks/site-seo/`.
+- **Leitud:** vigu peaaegu pole (0 katkist linki/pilti, 0 konsooli viga, aadress Laki 11b õige), aga Google'is on ~6 URL-i,
+  ühegi 9 põhipäringu (ET+RU) esikümnes me ei ole; 8 lehel vale hreflang (→ avaleht); RU-s ainult avaleht + lasteklubi;
+  crm.epkoolitus.ee on indeksis; väljaspool saiti (Facebook, kataloogid) vana aadress. Lighthouse mobiil avaleht: Perf 77,
+  SEO 100, A11y 95, BP 100, LCP 4,7 s.
+- **Tehtud (ainult tehniline, uusi turunduslehti ega fakte pole):** vale hreflang maha 8 lehel; canonical www (privaatsus,
+  tingimused); robots.txt Sitemap www; JSON-LD `BreadcrumbList` 10 lehel + `Course` 7 lehel + organisatsioonile `@id`,
+  `hasMap`, `areaServed`; õppematerjalidele favicon, OG, `Article`, parandatud lingid (`/#broneeri`, `/tasemetest`);
+  `kutse.html` noindex; /meist Google Mapsi link; `site.css` `.reveal` peidab ainult `@media (scripting: enabled)` korral;
+  `loading="lazy"` allpool olevatele piltidele; uus `404.html` (+ `.vercelignore` `!/404.html`); sitemap lastmod 2026-12-21.
+- **Failid:** `index.html`, `ru/index.html`, `kursused.html`, `kursus-b1.html`, `eksam-9.html`, `matemaatika.html`,
+  `inglise-keel.html`, `lasteklubi.html`, `ru/lasteklubi.html`, `iseope.html`, `meist.html`, `tasemetest.html`, `kutse.html`,
+  `privaatsus.html`, `tingimused.html`, `oppematerjalid/**/index.html`, `site.css`, `404.html` (uus), `robots.txt`,
+  `sitemap.xml`, `.vercelignore`, `docs/review/site-seo-2026-12/*`. CRM, reeglid, functions puutumata.
+- **Kontroll:** kõik JSON-LD plokid `JSON.parse` ✓; Playwright lokaalselt (390 px, JS sees/väljas): 0 konsooli viga,
+  ilma JS-ita 0 peidetud `.reveal` plokki, JS-iga avalehel/meist 0 (kursused: 3 tasemekaarti horisontaalses kerijas
+  ilmuvad kerimisel, nagu live'is); live-sait enne muudatusi: 0 katkist linki 55-st, 0 konsooli viga 16 lehel × 2 laiust.
+  PageSpeed API kvoot oli täis → Lighthouse 12 lokaalselt 1×.
+- **Riskid / käsitsi väravad:** `@media (scripting)` vanemates brauserites (< Safari 17 / Chrome 120) jätab plokid kohe
+  nähtavaks ilma animatsioonita — ohutu. Sait läheb üles ainult Vercel CLI-ga värskest `origin/main`-ist pärast ühendamist.
+  Omanik: Search Console + sitemap, Google Business Profile, registrite aadress, Facebooki vana postitus, lahtiolekuajad.
+- **Lisaks (omanik „Да” ettepanekutele 1–5, sama PR):** uued lehed `ru/kursused.html`, `ru/kursus-b1.html`, `ru/eksam-9.html`,
+  `tasemeeksam.html` + `ru/ekzamen-po-estonskomu.html`, `kkk.html` + `ru/voprosy.html`, `ru/chastnye-uroki.html` (hreflang paarid,
+  canonical, JSON-LD Course/FAQPage/BreadcrumbList, sitemap, `vercel.json` rewrite'id, `.vercelignore`); ET/RU jaluse ja menüü
+  lingid. Harno kuupäevad 2027 tabelis (harno.ee, seisuga 21.12.2026) — uuendada, kui Harno muudab. Lehed on tavaline HTML:
+  muuda alati mõlemat keeleversiooni. Kontroll: 0 katkist linki/ankrut (32), hreflang vastastikune, 0 konsooli viga 1366/390 px,
+  ekraanipildid `printimiseks/site-seo/new-*.png`. Detailid: AUDIT § 6a.
+- **Lõpetamata:** ettepanekud PROPOSALS 6–10 (tasemelehed, RU matemaatika/inglise, lasteleht, artiklid, uudised), CRM noindex,
+  piltide 800 px variandid. Kalkulaator (ET+RU) arvestab nüüd hinna taseme lõigu järgi: 0→A2 25 €, A2→B1/B1→B2 30 €, B2→C1 35 € (AUDIT § 6a).
+- **Järgmine samm:** omanik vaatab PR-i ja AUDIT § 6, kinnitab Search Console'i; pärast ühendamist avaldada Vercel CLI-ga.
+## 2026-12-20 — firestore.rules kokku: 255 981 B → 218 438 B, käitumine sama (agent/rules-compact, PR #1877)
+
+- **Main:** `89a5abd` (21.12.2026; firestore.rules sama mis `51c7fa0`). **Haru:** `agent/rules-compact`, draft-PR #1877 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omaniku „да” 20.12.2026):** kompileeritud reeglid olid 255 981 B 256 000 B piirist (19 B vaba) — ükski uus
+  väli/kollektsioon (tahvli pööre/z-järjekord/grupp, `lessonMoments` lisaväljad) ei mahtunud.
+- **Tehtud:** üks mehaaniline muudatus: kaks ülataseme abifunktsiooni `nd()` = `request.resource.data` ja `od()` =
+  `resource.data`; kõik 1 258 kasutust (970 + 288) asendatud (kommentaariread puutumata). Mõõdetud: iga `request.resource.data`
+  ~33 B, `resource.data` ~18 B kallim kui abifunktsiooni kutse. Tulemus **218 438 B, vaba 37 562 B**; allikas 214 628 →
+  196 021 B. Surnud reegleid EI kustutatud: `liveLessonInvitations` create/update on klientides kasutusel
+  (`services/firebase/liveLessonInvitations.js` create/respond/cancel/close).
+- **Samaväärsuse tõestus:** tagasiasendus `nd()`→`request.resource.data`, `od()`→`resource.data` + abiploki eemaldus annab
+  vana faili baithaaval (enne polnud failis `nd`/`od` nimesid).
+- **Failid:** `firestore.rules`, uus `functions/firestore-rules-shorthand.test.js` (valvur: uus väljakirjutatud
+  `request.resource.data`/`resource.data` kukutab `npm test --prefix functions`), `docs/DEPLOY_LEDGER.md` („Firestore rules
+  size”: mõõtmine, mis maksab baite), see kirje. Andmeskeem, avalikud lepingud ja ligipääsud EI muutunud.
+- **Kontroll:** kogu CI emulaatorikomplekt (`financial-core-emulator.yml` käsk, Java 21, kohalikult) enne 275/275, pärast
+  275/275, samad testinimed; `node --test functions/firestore-rules-shorthand.test.js` 3/3; `tools/deploy-status` testid
+  10/10; deviceCheck-testi regex leiab nimekirja endiselt. Suurus: rules-size-probe-c1939a Rules API kaudu (vt ledger).
+- **Riskid:** iga kasutus on üks funktsioonikutse rohkem (sügavus +1, avaldiste arv veidi suurem); emulaator piiride
+  vigu ei näidanud. `tools/rules-compile-probe/probe.sh --size` (700/800 täidist) ületab nüüd allika 256 KB piiri.
+- **Käsitsi väravad:** omanik ühendab → `firebase deploy --only firestore:rules` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md` → release.
+- **Lõpetamata:** järgmised võimalikud säästud (mitte vajalik): `hasAll` sama nimekirjaga → `keys().size() == N`.
+- **Järgmine ohutu samm:** pärast deploy'd `node tools/deploy-status/deploy-status.mjs` → Firestore rules „same”.
+## 2026-12-20 — Tunniruumi tööleht makett'i järgi: üks pidev leht, eesmärgid paneelis, üks plaan (agent/live-sheet-clean)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/live-sheet-clean`, draft-PR #1874 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026 „Делай по макету”, `printimiseks/tund-labikaik/makett.png`, leiud `LEIUD.md`):** tunniruumi
+  leht ilma A4 jäänusteta ja ilma õpetaja asjadeta lehel; skeemi z-index on eraldi PR #1873 (siin ei korrata).
+- **Tehtud:** `Sheet.jsx` prop `live` (`engine/liveSheet.js`): pidev leht, ilma jaluse / 2. lehe päise / logota, „Jaam N ·” ja
+  „(N min)” pealkirjadest ära, „Teeme tunnis koos õpetajaga” ja paarisülesande salvesti ära; õpetajal „Ma saan aru …” peidus
+  (koht jääb), õpilasel üks rida. Tahvlil üks paber 100 % laiuses + „Lisatud tunnis · <pealkiri>”; õpilase „Salvesta” riba
+  tööriistariba kohal; õpetaja telefonis sama veerg mis õpilasel, reegli skeem teksti all. Lehe alt kadusid „Tunni
+  eesmärgid praegu”, „Õpetaja leht”, „Otse tunnis”, ülesannete nimekiri (ka telefonis); paneeli Kiht 1 uus kaart „Tunni
+  eesmärgid” (3/8). Üks plaan: toa vaikeplaan → tunni minutiplaan automaatselt (kell säilib). „⋯ Rohkem” mahub 900 px ja
+  sulgub Esc-ga, paneeli vahekaardid ei lõigu, `StudentBoard` passiivse wheel-kuulaja hoiatus kadus.
+- **Failid:** `worksheet-studio/engine/{Sheet.jsx, liveSheet.js(+test), sheet.css, blocks/productive.jsx, advanced.jsx,
+  harno.jsx}`, `worksheet-studio/{LiveWorksheetView.jsx, DocWorksheetPlayer.jsx, BoardSheetLabel.jsx, useFitScale.js,
+  TeacherPagePanel.test.jsx}`, `live-classroom/{LiveRoom.jsx, LessonLayer.jsx, LessonGoalsCard.jsx, lessonGoals.js(+test),
+  lessonPlan.js, lessonPlanAdopt.test.js, useLessonPlan.js, liveLayers.css, liveRoom.css, teacherSidePanel.css}`,
+  `board/{StudentBoard.jsx, board.css}`, `docs/LIVE_CLASSROOM_SHEET.md` (uus), see kirje. Reeglid, functions, andmeskeem EI
+  muutunud (plaan kirjutatakse olemasolevasse `liveLessonPlans` dokumenti).
+- **Kontroll:** `npx vitest run src/features/live-classroom src/features/grammar-rules src/features/board` — 83 faili, 682 testi
+  läbi; `npx vitest run src/features/worksheet-studio src/features/homework` — 132 faili, 1067 testi läbi (uus `liveSheet.test.jsx`
+  tõestab: kodutöös ja trükis jalus, logo, „Jaam”, „(5 min)”, „Teeme tunnis” ja salvesti alles; trükk tunniruumist annab A4
+  lehed); eslint puudutatud failid 0 viga; `npm run build` OK. Lab `sheet-lab.html?set=course:a2b1-062:practice&live=1&plan=1&speech=1`
+  (õpetaja 1440×900, õpetaja telefon 390×844, õpilane 1024×768): `printimiseks/tund-labikaik/built-*.png`. Päris tuba EI vaadatud.
+- **Riskid:** varasemate tundide tahvlijoonistused vana A4 lehe peal võivad pideval lehel nihkuda (tekstimärked ei nihku);
+  automaatne plaanivahetus kirjutab toa plaani (ainult kui see on veel vaikeplaan).
+- **Lõpetamata:** tahvli kerimine lõpeb pärast lehte tühjas alas (LEIUD 2.4); „Edasi” ei keri tahvlit sammu ülesandeni;
+  V7 „Kontrolli end” õpetajal kokku tõmbamata (LEIUD 1.8); minutiplaani sammude nimed tulevad sisust („пункт 1”).
+- **Järgmine ohutu samm:** omanik vaatab draft-PR #1874 ekraanipildid ja proovib ühte tundi; seejärel ühendamine ja release.
+## 2026-12-20 — Kursuse koostaja: „Uus kursus” veebis (agent/course-builder)
+
+- **Main:** `d542f05` (20.12.2026). **Haru:** `agent/course-builder`, draft-PR `main` vastu (vt GitHub), ühendamata, deploy'ta.
+- **Eesmärk (omanik kinnitas maketi 20.12.2026, „да, начинай с создания курса”):** omanik ja õpetajad loovad uue kursuse
+  veebis, kirjutavad tunnid tavalises konstruktoris ja paluvad abilisel jätkata nende näidise järgi — mitte ainult koodis.
+- **Tehtud:** Õppevara → „Loo uus” → **🎓 Kursus** → dialoog „Uus kursus” (nimi, aine, tase → tase, kellele, tunni pikkus,
+  tunde kokku, tunni kuju) → kursuse leht **`/library/courses/:courseId`** (moodulid + loendur „3/5”, lisa/nimeta ümber/↑↓,
+  tunnid lehtede kiipidega Avasta/Harjuta/Kasuta → konstruktor, lisa/muuda tundi, kustuta lehtedeta tund, abilise mustandid
+  katkendliku raamiga + Vaata/Kinnita/Paranda, „✦ Jätka minu näidise järgi” = palve kursuse dokumendil). Õppevaras on kursus
+  oma tase-kiip (nimi) + riba „Ava kursuse leht →”; tühi kursus on riba „Veebis loodud kursused” lingina.
+  Tunni tühja lehe kaardil (`LessonWorksheetSet`) on nüüd „Loo tühi leht konstruktoris”.
+- **Andmed (ilma reegliteta):** kursus = `curriculumLessons/kursus-<slug>-<6>` `type: 'course'` (modules, continueRequests,
+  ilma `level/roadmapManaged/curriculumId`); tunnid = tavalised `curriculumLessons` tunnid (`curriculumId` = kursus, `level` =
+  kursuse nimi, `courseSubject`, `courseDraft`, `roadmapManaged: true`). **`type: 'course'` filter:** `library.list()` (eraldi
+  `courses`), `listCurriculum()`, `libraryModel.buildLibraryItems` (→ kalendri teema, sõnavara, õppeplaan, iseõpe),
+  `lessonWorksheets.listGeneratorLessons`, `sheetReuse.listLessons`. Uus `libraryModel.subjectOfItem` (kursuse aine).
+  Leping, rollid, piirangud ja AI-koordinaatori palvete leping: **`docs/COURSE_BUILDER.md`**.
+- **Failid:** uued `crm-v2/src/features/course-builder/{courseModel.js,NewCourseDialog.jsx,CoursePage.jsx,courseBuilder.css,
+  courseModel.test.js,CourseBuilder.test.jsx}`, `crm-v2/src/services/firebase/courseBuilder.js`, lab `crm-v2/kursus-lab.html` +
+  `src/test/kursusLab/main.jsx` (vite dev, väljamõeldud andmed); muudetud `library/{LibraryPage.jsx,libraryModel.js}`,
+  `services/firebase/{library.js,library.test.js,lessonWorksheets.js,sheetReuse.js}`, `worksheet-generator/ui/LessonWorksheetSet.jsx`,
+  `app/{routes.jsx,accessPolicy.js}`, `docs/COURSE_BUILDER.md`. `firestore.rules` ja `functions/` EI muutunud.
+- **Kontroll:** `npx vitest run` (kogu crm-v2) — 837 faili, 8118 testi läbi + 1 kukkus (`routeAccess`: uus marsruut puudus
+  `accessPolicy.js`-ist) → parandatud, `src/app` 62/62 läbi; `npx vitest run src/features/course-builder src/features/library
+  src/services/firebase/library.test.js src/app` — 23 faili, 172 testi läbi; eslint muudetud failidel 0 viga (2 vana hoiatust
+  `LibraryPage.jsx`-is); `npm run build` ✓. Visuaalne: `kursus-lab.html` 1034 px ja 375 px (vaadatud, sarnane maketiga).
+- **Riskid / käsitsi väravad:** kursuse dokumenti loevad ka `tools/course-audit/export.cjs` jt tööriistad, mis loevad kogu
+  kogu (audit, mitte avaldamine); kursuse nime/aine/taset pärast loomist muuta ei saa (v1); abiline töötab v1-s võrguühenduseta —
+  palved jäävad `pending`, kuni koordinaatori skript on tehtud. Emulaatoris ega production'is pole veel klõpsatud.
+- **Lõpetamata:** koordinaatori skript (loe palved → näidise lehed → kirjuta `courseDraft` tunnid, sulge palve), kursuse
+  nime muutmine, mooduli kustutamine, tundide järjestus moodulis.
+- **Järgmine samm:** omanik vaatab PR-i eelvaates läbi (Õppevara → Loo uus → Kursus, üks moodul, üks tund, üks leht);
+  pärast ühendamist kirjutada koordinaatori skript `docs/COURSE_BUILDER.md` § „Jätka minu näidise järgi” lepingu järgi.
 ## 2026-12-20 — Tahvel: tekst avaneb kohe, kiirklahvid ei võta tähti (agent/board-text-instant, PR #1875)
 
 - **Main:** `541aa66` (20.12.2026). **Haru:** `agent/board-text-instant`, draft-PR #1875 `main` vastu; ühendamata, deploy'ta.
@@ -14843,3 +14977,11 @@ required corners — see below why module 18 cannot close it).
 - `StudentBoard.jsx`: ekraani muutus pärast kasutaja kerimist → `keepSheetInside`; õpetaja vaate jälgimine töölehel: õpilane sobitab lehe oma laiusele, õpetajalt tuleb ainult rida (ülaserv), mitte õpetaja suum ja külgnihe.
 - Kontroll: `npx vitest run src/features/board src/features/live-classroom` 65 faili, 482/482; uus `sheetFit.test.js` (iPhone 390, iPad 1180 + videoplaat, nihke parandus, suumi säilimine). Seadmel kontrollimata.
 - Järgmine samm: omaniku „да” → ühenda; järgmises tunnis iPadis ja telefonis üle vaadata.
+
+### 2026-12-21 — avalik sait: tasemekursuste hinnad Eesti keskmise järgi (PR #1882)
+- Omanik: kursuste hinnad liiga madalad, „võta Eesti keskmine”. Allikad (grupikursused, 12/2026): ABC Keeltekool A1 900 €, A2 1800 €, B1 2000 €; AE Keeltekool A2 1680 €, B1 1595 €; Vikool B1 2500 €; Tallinna Keeltekool moodul ~969 € (2 moodulit tasemel), C1.1 1246 €.
+- Uued hinnad: A1 1400 €, A2 1800 €, B1 2000 €, B2 2000 €, C1 2500 € (index, kursused, KKK, RU vasted, JSON-LD). Kalkulaator liidab nüüd kursuste hinnad (0→A2 3200 €, A2→B1 2000 €, B1→B2 2000 €, B2→C1 2500 €); tundide/kuude hinnang endine. Tunni hind (25/30/35 €) muutmata.
+- Kontroll: kalkulaatori skript `node --check` OK (ET+RU). Järgmine samm: omaniku „jah” → merge + vercel deploy.
+
+### 2026-12-21 — avalik sait: kalkulaatori hinna silt (omanik valis variandi 2; tekst tegelikult muudetud PR #1886, #1885 sisaldas ainult seda kirjet)
+- Kalkulaator näitab kursuste hinda (tasemekursuste summa); tunnihinna rida „25–35 € tund” ja sissejuhatuse tunnihinnad eemaldatud (ET+RU), et tundide arv ja kursuse hind ei annaks näilist tunnihinda. Tundide/kuude hinnang endine. Avaldatud 2026-12-21 Vercel CLI-ga.

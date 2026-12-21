@@ -52,6 +52,7 @@ const GuestSheetPage = lazyComponent(() => import('../features/sheet-link/GuestS
 const WorksheetLinkPage = lazyComponent(() => import('../features/worksheet-link/WorksheetLinkPage.jsx'));
 const WorksheetLinkAttemptsPage = lazyComponent(() => import('../features/worksheet-link/WorksheetLinkAttemptsPage.jsx'));
 const AvailabilityPollPage = lazyComponent(() => import('../features/availability-poll/AvailabilityPollPage.jsx'));
+const CoursePage = lazyComponent(() => import('../features/course-builder/CoursePage.jsx'));
 const RaamatukoguPage = lazyComponent(() => import('../features/library/raamatukogu/RaamatukoguPage.jsx'));
 const AiConnectPage = lazyComponent(() => import('../features/settings/AiConnectPage.jsx'));
 const ConversionQueuePage = lazyComponent(() => import('../features/worksheet-studio/ConversionQueuePage.jsx'));
@@ -152,6 +153,8 @@ export default function AppRoutes() {
             <Route path="groups" element={staffPage(<GroupsPage />)} />
             <Route path="library" element={staffPage(<LibraryPage />)} />
             <Route path="library/raamatukogu" element={staffPage(<RaamatukoguPage />)} />
+            {/* „Uus kursus” (owner 2026-12-20, docs/COURSE_BUILDER.md): a course made on the website */}
+            <Route path="library/courses/:courseId" element={staffPage(<CoursePage />)} />
             <Route path="library/worksheets/convert" element={staffPage(<ConversionQueuePage />)} />
             <Route path="library/worksheets/book" element={staffPage(<BookPage />)} />
             <Route path="library/worksheets/live/:assignmentId" element={staffPage(<LiveWorksheetPage />)} />

@@ -387,8 +387,8 @@ export const speakcard = {
           {data.outcome ? <p className="ws-speakcard-goal"><b>{T(data).outcome}</b> <Md text={data.outcome} /></p> : null}
         </>
       )}
-      {ctx.interactive ? <Recorder ctx={ctx} target={[Number(data.minSec) || 180, Number(data.maxSec) || 300]} /> : null}
-      {ctx.review ? (ctx.get('audioUrl') ? <div className="ws-rec"><audio controls src={ctx.get('audioUrl')} /><span className="ws-pill">{ctx.get('seconds') || 0} s</span></div> : <div className="ws-hint">{T(data).noRecording}</div>) : null}
+      {ctx.interactive && !ctx.liveLesson ? <Recorder ctx={ctx} target={[Number(data.minSec) || 180, Number(data.maxSec) || 300]} /> : null}
+      {ctx.review && !ctx.liveLesson ? (ctx.get('audioUrl') ? <div className="ws-rec"><audio controls src={ctx.get('audioUrl')} /><span className="ws-pill">{ctx.get('seconds') || 0} s</span></div> : <div className="ws-hint">{T(data).noRecording}</div>) : null}
     </div>
   ),
   evidence: (data, get) => ({ recorded: !!get('audioUrl'), seconds: get('seconds') || 0 }),
