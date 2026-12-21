@@ -29,7 +29,7 @@
   reeglite deploy → ledger → release.
 ## 2026-12-21 — 9. klassi emakeel, moodul 6 „Kirjutamine: jutustav-arutlev lühikirjand” (agent/ek9-m06)
 
-- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/ek9-m06`, PR vt allpool; ühendamata, deploy'ta.
+- **Main:** `a7caea3` (21.12.2026). **Haru:** `agent/ek9-m06`, PR vt allpool; ühendamata, deploy'ta.
 - **Eesmärk:** õpilane nimetab mõtteid, kuid ei arenda neid, kordab sama lausemalli, kirjutab ühe lõigu, liiga lühidalt
   ja aeglaselt. Moodul õpetab kava, arutlevat lõiku, algust/lõppu ja sidusust, enesekontrolli Harno 2026/27
   hindamisjuhendiga ning lõpeb kirjutamisosaga eksami vormis (90 min, ≥200 sõna).
