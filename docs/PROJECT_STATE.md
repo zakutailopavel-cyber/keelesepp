@@ -1,6 +1,6 @@
 ## 2026-12-21 — Tunniplaan tahvli lehe järgi: suuline tund saab monoloogiplaani (agent/plan-from-sheet)
 
-- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/plan-from-sheet`, draft-PR (vt PR-i loend); ühendamata, deploy'ta.
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/plan-from-sheet`, draft-PR #1890; ühendamata, deploy'ta.
 - **Probleem (omanik, tänane tund):** tahvlil oli üks leht — „Suuline osa” b1b2-s08 „Majandus ja tarbimine”, Harjuta
   (skeem, näidis, väited „Mõtle 1 minut, räägi 2–3 minutit”) —, aga „Tund” paneel näitas üldist plaani Soojendus 5 /
   Avasta 15 / Harjuta 20 / Kasuta 15 / Kokkuvõte 5, „Ütle: Vaata veel kord. Mis vorm siia sobib?” ja Abiline
