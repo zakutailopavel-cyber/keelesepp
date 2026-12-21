@@ -69,7 +69,7 @@ export function NowCard({ planState, teacherPlan = null, pickByHand = false, onM
  * (`liveActions`, useLiveErrorActions) — nothing is added without the teacher's click. ▶ plays the learner's own short
  * file of the shown error (`liveAudio` = useLiveLines().audioUrl).
  */
-export function AssistantCard({ invitation, user, today, now, errors = [], talk, live = [], liveActions = null, liveAudio = null, listening = false, onMore, homework = defaultHomework }) {
+export function AssistantCard({ invitation, user, today, now, errors = [], talk, live = [], liveActions = null, liveAudio = null, listening = false, onMore, homework = defaultHomework, title = 'Abiline' }) {
   const [dismissed, setDismissed] = useState({});
   const [explain, setExplain] = useState('');
   const [busy, setBusy] = useState(false);
@@ -103,7 +103,7 @@ export function AssistantCard({ invitation, user, today, now, errors = [], talk,
   const canExplain = speech ? hint.examples?.length > 0 : hint?.kind === 'mark' && Boolean(hint.why);
   return <section className="ll-card ll-assist" aria-label="Abiline">
     <header className="ll-assist__head">
-      <p className="ll-kicker">Abiline</p>
+      <p className="ll-kicker">{title}</p>
       <span className={`ll-assist__status${listening ? ' is-on' : ''}`}><i aria-hidden="true" />{listening ? 'Kuulab' : 'Vaatab lehte'}</span>
     </header>
     {hint ? <div className={`ll-hint${speech ? ' is-speech' : ''}`} role="status">
@@ -152,12 +152,12 @@ export function TalkCard({ talk, today }) {
  * „Abiline”, `goals` („Tunni eesmärgid” of the sheet on the board, LessonGoalsCard — no longer under the sheet) and the
  * talk share. `onMore(tab)` opens a tool of Kiht 2; `onEnd` opens Kiht 3.
  */
-export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, live = [], liveActions = null, liveAudio = null, listening, invitation, user, homework, goals = null, onMore, onEnd }) {
+export default function LessonLayer({ planState, teacherPlan, pickByHand, today, talk, live = [], liveActions = null, liveAudio = null, listening, invitation, user, homework, goals = null, onMore, onEnd, assistTitle = 'Abiline' }) {
   const same = Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps);
   const now = useMemo(() => nowStep(planState.plan, planState.clock, same ? teacherPlan.details : {}), [planState.plan, planState.clock, same, teacherPlan]);
   return <div className="ll-layer">
     <NowCard planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} onMore={onMore} onEnd={onEnd} />
-    <AssistantCard invitation={invitation} user={user} today={today} now={now} errors={same ? teacherPlan.errors : []} talk={talk} live={live} liveActions={liveActions} liveAudio={liveAudio} listening={listening} onMore={onMore} {...(homework ? { homework } : {})} />
+    <AssistantCard invitation={invitation} user={user} today={today} now={now} errors={same ? teacherPlan.errors : []} talk={talk} live={live} liveActions={liveActions} liveAudio={liveAudio} listening={listening} onMore={onMore} title={assistTitle} {...(homework ? { homework } : {})} />
     {goals ? <Suspense fallback={null}>{goals}</Suspense> : null}
     <TalkCard talk={talk} today={today} />
     <button type="button" className="ll-more" onClick={() => onMore?.('')}><MoreHorizontal size={16} aria-hidden="true" /> Sõnad, vead, plaan, kodutöö, eesmärgid</button>

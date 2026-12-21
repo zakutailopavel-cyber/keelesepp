@@ -12,32 +12,36 @@ import { practiceErrorsService } from '../../services/firebase/practiceErrors.js
 import { loopRecord, newLoopId, nextMorning } from '../practice/engine/errorLoop.js';
 import { localDate } from '../../utils/localDate.js';
 import { momentRecord } from '../lesson-recording/lessonMoments.js';
-import { errorMomentLabel, homeworkTask, liveAudioPath, liveLines, loopFromLine, sentenceAt } from './liveSpeech.js';
+import { errorMomentLabel, homeworkTask, liveAudioPath, liveHintsOf, liveLines, liveSummary, loopFromLine, sentenceAt } from './liveSpeech.js';
 
 const inWeek = () => localDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
-const NONE = Object.freeze({ lines: [], skipped: 0, failed: false });
+const NONE = Object.freeze({ lines: [], skipped: 0, failed: false, hints: [], summary: liveSummary({}) });
 const NO_AUDIO = null;
 
 /**
  * The lines of one recording (lessonRecordings/{id}/live-lines.json, polled by the service) → { lines, skipped,
- * failed, audioUrl }. An empty `recordingId` reads nothing (a new call = a new recording = no lines). `audioUrl(line)`
+ * hints, summary, failed, audioUrl }. An empty `recordingId` reads nothing (a new call = a new recording = no lines). `audioUrl(line)`
  * → the download URL of the line's kept short file (the teacher's existing Storage read of the folder), asked only when
  * the teacher presses ▶; null when there is nothing to play.
  */
 export function useLiveLines(recordingId, service = lessonRecordingsService) {
-  const [got, setGot] = useState({ id: '', docs: [], failed: false });
+  const [got, setGot] = useState({ id: '', docs: [], file: {}, failed: false });
   useEffect(() => {
     if (!recordingId || typeof service?.subscribeLiveLines !== 'function') return undefined;
     try {
-      return service.subscribeLiveLines(recordingId, (list) => setGot({ id: recordingId, docs: list, failed: false }), () => setGot({ id: recordingId, docs: [], failed: true }));
+      return service.subscribeLiveLines(recordingId, (list, file = {}) => setGot({ id: recordingId, docs: list, file, failed: false }), () => setGot({ id: recordingId, docs: [], file: {}, failed: true }));
     } catch { return undefined; }
   }, [recordingId, service]);
   const docs = recordingId && got.id === recordingId ? got.docs : null;
+  const file = recordingId && got.id === recordingId ? got.file : null;
   const failed = Boolean(recordingId) && got.id === recordingId && got.failed;
   const audioUrl = useMemo(() => (recordingId && typeof service?.audioUrl === 'function'
     ? (line) => { const path = liveAudioPath(recordingId, line); return path ? service.audioUrl(path) : Promise.reject(new Error('Heli pole.')); }
     : NO_AUDIO), [recordingId, service]);
-  return useMemo(() => (docs ? { ...liveLines(docs), failed, audioUrl } : { ...NONE, failed, audioUrl }), [docs, failed, audioUrl]);
+  // Abiline v2: the Mac's hint queue and summary (hints[] / summary; an older file has neither → no hints, counts from the lines)
+  return useMemo(() => (docs
+    ? { ...liveLines(docs), hints: liveHintsOf(file), summary: liveSummary(file, docs), failed, audioUrl }
+    : { ...NONE, failed, audioUrl }), [docs, file, failed, audioUrl]);
 }
 
 // one error of one line: `error.index` is its place in lineTokens(line)

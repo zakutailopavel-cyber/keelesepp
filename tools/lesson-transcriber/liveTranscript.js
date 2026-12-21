@@ -8,7 +8,9 @@
 // the recording document while it records, so the lines must not go there):
 //   lessonRecordings/{recordingId}/live-lines.json = { v: 1, updatedAt, lines: [ { seq, startMs, endMs, text, unsure[],
 //     errors[{ from, to, fix, kind, unsure? }], status: 'checking' | 'done' | 'skipped', lagMs, at,
-//     audio: 'live-000012-63500.webm', audioOffsetMs } ] }  (last 200 lines)
+//     audio: 'live-000012-63500.webm', audioOffsetMs, filter?, glued? } ], hints[], summary, archivedUpTo }
+//   (v: 2 since Abiline v2, 2026-12-21: the newest 200–300 lines; older ones in live-lines-archive.json — linesFiles;
+//   hints + summary from liveHints.js buildHints)
 // The folder's Storage rule lets only the recording's teacher and admins read it. `from` / `to` are word indexes in
 // `text.split(' ')` ([from, to); from == to = a word is missing there).
 // A file is skipped when it is older than `maxLagMs` (live text that comes late is useless). The short files are KEPT
@@ -19,12 +21,19 @@
 // I/O is injected, so the whole loop is tested without Firebase.
 const { judgeCorrection, looksEstonian } = require('./analysis');
 const { gecNoise } = require('./gecNoise');
+const { lineFilter, glueWindow, danglingEnd, buildHints } = require('./liveHints');
 
 const LIVE_FILE = /^live-(\d{1,6})-(\d{1,9})\.(webm|m4a|ogg)$/;
 const MAX_LAG_MS = 30 * 1000;
 const MAX_LESSONS = 3;
 const LINES_FILE = 'live-lines.json';
-const MAX_LINES = 200;
+// Abiline v2 (2026-12-21): no line of a lesson is thrown away any more (the 200-line cap lost 60 % of a 112-minute
+// lesson). live-lines.json holds the newest 200–300 lines (what the teacher's card downloads every few seconds) +
+// the hint queue; older lines move in steps of 100 into live-lines-archive.json, written only when lines move.
+const ARCHIVE_FILE = 'live-lines-archive.json';
+const MAX_LINES = 200;      // lines that stay in live-lines.json after a move
+const MOVE_AT = 300;        // live-lines.json may grow to this before the oldest lines move to the archive
+const SAVE_GAP_MS = 1500;   // Storage allows one write per second per object: one save per file per 1.5 s, the rest coalesced
 const CYRILLIC = /[а-яё]/i;
 // the kept files stay in the folder: a listing starts this many seqs before the newest handled one (an upload that
 // finished a little out of order is still found; anything older would be late anyway)
@@ -131,12 +140,100 @@ function joinLines(lines = [], chunkStartMs = 0) {
   return { text: words.join(' '), unsure, endMs };
 }
 
-// the lines file's list with one line put in (replacing the same seq), sorted, the last `max` kept
-function mergeLines(lines = [], line, max = MAX_LINES) {
+/**
+ * Abiline v2 (2026-12-21): one new line → its filter and errors, with the previous line of the lesson as context.
+ *   line: { seq, startMs, endMs, text, unsure[] }; prev: the lesson's previous text line (or null)
+ *   → { line: { ...line, filter, errors, checked, glued? }, prev: the previous line with its errors redone, or null }
+ * Not Estonian / read aloud from the lesson's sheets → no GEC. Otherwise, when the previous short file is part of the
+ * same utterance (glueWindow: next seq, < 1.5 s apart), the GEC sees both together: errors in this line's words go to
+ * this line, errors in the previous line's words to the previous line (that line's own end-of-file errors — „liigne
+ * sõna või” at a cut — are dropped when the glued check does not repeat them). A lone fragment (< 3 real words) is not
+ * checked: it gets its chance when the next file is glued to it.
+ */
+async function checkLine(line, prev, { gec, known = null, isRead = null } = {}) {
+  const filter = lineFilter(line.text, { isRead, known });
+  const base = { ...line, filter, errors: [], checked: 0 };
+  if (filter === 'foreign' || filter === 'reading') return { line: base, prev: null };
+  const glued = glueWindow(prev, line);
+  if (!glued) {
+    if (filter === 'fragment') return { line: base, prev: null };
+    const { errors, checked } = await lineErrors(line.text, { unsure: line.unsure || [], gec, known });
+    return { line: { ...base, errors, checked }, prev: null };
+  }
+  const prevUnsure = (prev.unsure || []).filter((i) => i < glued.offset);
+  const unsure = [...prevUnsure, ...(line.unsure || []).map((i) => i + glued.offset)];
+  const { errors, checked } = await lineErrors(glued.text, { unsure, gec, known });
+  // whisper's leading „.” on a file was taken out by glueWindow: word indexes of this line shift by what was dropped
+  const lead = String(line.text).split(' ').filter(Boolean).findIndex((w) => !/^[.…,]+$/.test(w));
+  const shift = Math.max(0, lead);
+  const mine = []; const theirs = [];
+  for (const e of errors) {
+    if (e.from >= glued.offset) mine.push({ ...e, from: e.from - glued.offset + shift, to: e.to - glued.offset + shift });
+    else if (e.to > glued.offset) mine.push({ ...e, from: shift, to: e.to - glued.offset + shift }); // across the cut: shown on this line
+    else theirs.push(e);
+  }
+  const nPrev = String(prev.text).split(' ').filter(Boolean).length;
+  // the previous line keeps its errors that the glued check repeats or that are not at its cut, plus the new ones
+  const same = (a, b) => a.from === b.from && a.to === b.to && String(a.fix) === String(b.fix);
+  const kept = (prev.errors || []).filter((e) => !danglingEnd(e, nPrev) || theirs.some((t) => same(t, e)));
+  const added = theirs.filter((t) => !kept.some((e) => same(e, t)));
+  const changed = kept.length !== (prev.errors || []).length || added.length > 0;
+  return {
+    line: { ...base, filter: '', errors: mine.slice(0, 20), checked, glued: true },
+    prev: changed ? { ...prev, errors: [...kept, ...added].sort((a, b) => a.from - b.from).slice(0, 20) } : null,
+  };
+}
+
+// the lesson's list with one line put in (replacing the same seq), sorted; `max` only for callers that want a cut
+function mergeLines(lines = [], line, max = Infinity) {
   const out = (Array.isArray(lines) ? lines : []).filter((l) => l && l.seq !== line.seq);
   out.push(line);
   out.sort((a, b) => a.seq - b.seq);
   return out.slice(-max);
+}
+
+/**
+ * What to save for one lesson: all its lines → { live: the live-lines.json content, archive: the archive's lines when
+ * they changed (else null), archivedUpTo }. Lines with seq ≤ archivedUpTo live in the archive; when live-lines.json
+ * would hold more than MOVE_AT lines, the oldest move there so that MAX_LINES stay. The hint queue (liveHints.js) is
+ * built from ALL lines, so a long lesson's early repeats still count.
+ */
+function linesFiles(all = [], { archivedUpTo = -1, lagMs = 0, waiting = 0, keep = MAX_LINES, moveAt = MOVE_AT, now = new Date() } = {}) {
+  const lines = (Array.isArray(all) ? all : []).filter((l) => l && Number.isFinite(Number(l.seq))).sort((a, b) => a.seq - b.seq);
+  let upTo = archivedUpTo;
+  let live = lines.filter((l) => l.seq > upTo);
+  let archive = null;
+  if (live.length > moveAt) {
+    upTo = live[live.length - keep - 1].seq;
+    live = live.slice(-keep);
+    archive = lines.filter((l) => l.seq <= upTo);
+  }
+  const { hints, summary } = buildHints(lines, { lagMs, waiting });
+  return { live: { v: 2, updatedAt: now.toISOString(), lines: live, hints, summary, archivedUpTo: upTo }, archive, archivedUpTo: upTo };
+}
+
+/**
+ * One save per key at a time and at most one per `gapMs` (Storage: 1 write / s / object; 21.12.2026 a lesson lost a
+ * line to „rate limit”): `schedule(key)` saves soon with the newest state (`save(key)` reads it when it runs).
+ */
+function createSaver(save, { gapMs = SAVE_GAP_MS, log = () => {}, setTimer = setTimeout, now = Date.now } = {}) {
+  const state = new Map(); // key → { last, timer, again, running }
+  const run = async (key) => {
+    const s = state.get(key);
+    s.timer = null; s.running = true; s.again = false;
+    try { await save(key); } catch (err) { log('live save error', key, err.message); }
+    s.last = now(); s.running = false;
+    if (s.again) schedule(key);
+  };
+  function schedule(key) {
+    const s = state.get(key) || { last: 0, timer: null, again: false, running: false };
+    state.set(key, s);
+    if (s.running) { s.again = true; return; }
+    if (s.timer) return;
+    s.timer = setTimer(() => { run(key); }, Math.max(0, s.last + gapMs - now()));
+  }
+  const forget = (key) => { const s = state.get(key); if (s && !s.timer && !s.running) state.delete(key); };
+  return { schedule, forget };
 }
 
 // which files to work on: the newest lessons first (at most `maxLessons`), files in the order they were made; a file
@@ -177,7 +274,8 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
   const handledSeqs = new Set(); // `${recordingId}/${seq}` already in live-lines.json when the Mac started
   const lastFileAt = new Map(); // recordingId → when a file was last seen (lessons without the new browser are listed rarely)
   const listedAt = new Map();
-  const stats = { lessons: 0, lastLagMs: 0, lines: 0, skipped: 0 };
+  const stats = { lessons: 0, lastLagMs: 0, lines: 0, skipped: 0, waiting: 0 };
+  const lastLine = new Map(); // recordingId → the lesson's previous text line (Abiline v2 glues short files)
   const topSeq = new Map(); // recordingId → the newest handled seq (the listing starts a little before it)
   const handled = (item) => {
     done.add(doneKey(item.recordingId, item.name));
@@ -197,14 +295,22 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
       const audioOffsetMs = Number.isFinite(firstMs) ? Math.max(0, Math.round(firstMs - item.startMs)) : 0;
       const base = { seq: item.seq, startMs: item.startMs, endMs, text: text.slice(0, 2000), unsure: unsure.slice(0, 200), errors: [], status: 'checking', at: new Date(heardMs).toISOString(), audio: item.name, audioOffsetMs };
       await io.writeLine(item.recordingId, item.seq, { ...base, lagMs: heardMs - item.createdMs }, { teacherUid: item.teacherUid });
-      const { errors, checked } = await lineErrors(text, { unsure, gec: io.gec, known: io.known || null });
+      // Abiline v2: not Estonian / read from the sheet → no GEC; a short file glued to the previous one (checkLine)
+      const isRead = typeof io.isRead === 'function' ? io.isRead(item.recordingId) : null;
+      const checked = await checkLine(base, lastLine.get(item.recordingId) || null, { gec: io.gec, known: io.known || null, isRead });
       const end = now();
-      await io.writeLine(item.recordingId, item.seq, { ...base, errors, checked, status: 'done', lagMs: end - item.createdMs, at: new Date(end).toISOString() }, { teacherUid: item.teacherUid });
+      if (checked.prev) await io.writeLine(item.recordingId, checked.prev.seq, checked.prev, { teacherUid: item.teacherUid });
+      const line = { ...checked.line, status: 'done', lagMs: end - item.createdMs, at: new Date(end).toISOString() };
+      await io.writeLine(item.recordingId, item.seq, line, { teacherUid: item.teacherUid });
+      lastLine.set(item.recordingId, line);
       stats.lines += 1;
       stats.lastLagMs = end - item.createdMs;
-      log('live line', item.recordingId, item.seq, `asr ${heardMs - started} ms`, `gec ${end - heardMs} ms`, `lag ${end - item.createdMs} ms`, `${errors.length} errors`);
+      const load = typeof io.load === 'function' ? io.load() : null;
+      log('live line', item.recordingId, item.seq, `asr ${heardMs - started} ms`, `gec ${end - heardMs} ms`, `lag ${end - item.createdMs} ms`, `${line.errors.length} errors`,
+        ...(line.filter ? [line.filter] : []), ...(line.glued ? ['glued'] : []), ...(Number.isFinite(load) ? [`load ${load.toFixed(1)}`] : []));
     } else {
-      log('live silence', item.recordingId, item.seq, `asr ${heardMs - started} ms`);
+      const load = typeof io.load === 'function' ? io.load() : null;
+      log('live silence', item.recordingId, item.seq, `asr ${heardMs - started} ms`, ...(Number.isFinite(load) ? [`load ${load.toFixed(1)}`] : []));
     }
     handled(item);
   }
@@ -241,7 +347,9 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
     }
     const p = plan(listed, { now: t, maxLagMs, maxLessons, done });
     for (const item of p.skip) await skipItem(item);
+    stats.waiting = p.work.length;
     for (const item of p.work) {
+      stats.waiting = Math.max(0, stats.waiting - 1);
       try { await handle(item); } catch (err) {
         handled(item);
         log('live error', item.recordingId, item.seq, err.message);
@@ -250,7 +358,7 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
     stats.lessons = p.lessons.length;
     // forget lessons that ended
     const ids = new Set(lessons.map((l) => l.id));
-    for (const id of [...listedAt.keys()]) if (!ids.has(id)) { listedAt.delete(id); lastFileAt.delete(id); topSeq.delete(id); }
+    for (const id of [...listedAt.keys()]) if (!ids.has(id)) { listedAt.delete(id); lastFileAt.delete(id); topSeq.delete(id); lastLine.delete(id); }
     // forget the handled files of lessons that ended (never a running lesson's: its kept files would be redone)
     for (const set of [handledSeqs, done]) for (const key of [...set]) if (!ids.has(key.slice(0, key.lastIndexOf('/')))) set.delete(key);
     return { ...stats, worked: p.work.length, busy: [...lastFileAt.values()].some((at) => t - at < 60000) };
@@ -259,4 +367,4 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
   return { step, stats };
 }
 
-module.exports = { LIST_BACK, LINES_FILE, MAX_LINES, mergeLines, parseChunkName, chunkName, wordChanges, wholeChange, sentencesWithOffsets, lineErrors, joinLines, plan, createLiveWorker, MAX_LAG_MS, MAX_LESSONS, LIVE_FILE };
+module.exports = { LIST_BACK, LINES_FILE, ARCHIVE_FILE, MAX_LINES, MOVE_AT, SAVE_GAP_MS, linesFiles, createSaver, mergeLines, checkLine, parseChunkName, chunkName, wordChanges, wholeChange, sentencesWithOffsets, lineErrors, joinLines, plan, createLiveWorker, MAX_LAG_MS, MAX_LESSONS, LIVE_FILE };
