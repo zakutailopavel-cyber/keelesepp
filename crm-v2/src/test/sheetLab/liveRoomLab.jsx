@@ -17,7 +17,8 @@ import { defaultPlanSteps } from '../../features/live-classroom/lessonPlan.js';
 // &sharing=1 the teacher shares the screen (the „Juhi vaadet” hint).
 // The layered lesson (2026-12-20, teacher): &plan=1 the lesson plan runs at its third step (10 min in); &marks=1 the
 // teacher's „Viga” marks on the sheet (Abiline shows them); &speech=1 a running recording with the learner's live text
-// („Õpilane räägib · otse”) whose possible errors Abiline turns into hints.
+// („Õpilane räägib · otse”) whose possible errors Abiline turns into hints. Abiline v2 (2026-12-21) with &speech=1:
+// &abiline=hint (default: the Mac's hint queue, 2 hints), =ok (no hint yet), =reading (reads from the sheet), =lag (Mac behind).
 // With &liveRole=teacher a right-click on a task opens the teacher's block menu (its actions change the in-memory sheet).
 const noop = () => {};
 const params = new globalThis.URLSearchParams(globalThis.location?.search || '');
@@ -35,6 +36,24 @@ const labLiveLines = [
   { seq: 3, startMs: 455000, text: 'Homme ma lähen jälle poes, sest seal on head saiad.', errors: [{ from: 4, to: 5, fix: 'poodi,', kind: 'vorm' }], status: 'done', audio: 'live-000003-455000.webm', audioOffsetMs: 400 },
   { seq: 4, startMs: 470000, text: 'Mulle meeldib seal käia.', errors: [], status: 'checking' },
 ];
+// Abiline v2: what the Mac writes next to the lines (tools/lesson-transcriber/liveHints.js) — invented sentences
+const labMode = params.get('abiline') || 'hint';
+const labHints = [
+  { id: 'h-eitus', lineSeq: 6, startMs: 488000, atMs: 488000, sentence: 'Nad ei tahavad töötada.', from: 2, to: 3, said: 'tahavad', fix: 'taha', context: 'ei', kind: 'eitus', label: 'Eitus', prompt: '„Nad tahavad töötada”. Aga eitavalt?', count: 3 },
+  { id: 'h-palju-kord', lineSeq: 8, startMs: 520000, atMs: 640000, sentence: 'Ma käisin seal palju korda.', from: 4, to: 5, said: 'korda.', fix: 'kordi', context: 'palju', kind: 'palju', label: 'Osastav · arv', prompt: '„Ma käisin seal palju ….” — palju + mitmuse osastav. Kuidas ütled?', count: 2 },
+];
+const labMoreLines = [
+  { seq: 5, startMs: 478000, endMs: 480000, text: 'Nu kak skazat…', errors: [], status: 'done', filter: 'foreign' },
+  { seq: 6, startMs: 488000, endMs: 491000, text: 'Nad ei tahavad töötada.', errors: [{ from: 2, to: 3, fix: 'taha', kind: 'vorm' }], status: 'done', audio: 'live-000006-488000.webm', audioOffsetMs: 200 },
+  { seq: 7, startMs: 500000, endMs: 502000, text: 'Ja see…', errors: [], status: 'done', filter: 'fragment' },
+  { seq: 8, startMs: 520000, endMs: 523000, text: 'Ma käisin seal palju korda.', errors: [{ from: 4, to: 5, fix: 'kordi', kind: 'vorm' }], status: 'done', audio: 'live-000008-520000.webm', audioOffsetMs: 100 },
+  { seq: 9, startMs: 526000, endMs: 528000, text: 'Palju kordi.', errors: [], status: 'done', glued: true },
+];
+const labFile = () => ({
+  v: 2,
+  hints: labMode === 'hint' ? labHints : [],
+  summary: { total: 42, selfCorrected: 4, reading: labMode === 'reading', lagMs: labMode === 'lag' ? 25000 : 2800, waiting: labMode === 'lag' ? 6 : 0 },
+});
 const labRecording = flag('speech') ? { id: 'lab-rec', t0: Date.now() - 8 * 60_000 } : null;
 
 function services(assignment) {
@@ -115,7 +134,8 @@ function services(assignment) {
     recording: {
       subscribeForStudent: (_q, onChange) => { onChange(flag('rec') ? [{ id: 'rec-1', status: 'recording' }] : []); return noop; },
       subscribeTranscribers: (onChange) => { onChange(flag('speech') ? [{ host: 'lab-mac', state: 'idle', lastSeenAt: new Date().toISOString(), live: { on: true } }] : []); return noop; },
-      subscribeLiveLines: (_id, onData) => { onData(flag('speech') ? labLiveLines : []); return noop; },
+      subscribeLiveLines: (_id, onData) => { onData(flag('speech') ? [...labLiveLines, ...labMoreLines] : [], flag('speech') ? labFile() : {}); return noop; },
+      dismissError: async () => ({}),
       // ▶ in the lab: no real file (the button shows; pressing it says the sound cannot be played)
       audioUrl: async () => { throw new Error('lab: no audio'); },
       listForStudent: async () => (flag('hints') ? [{ id: 'r1', invitationId: 'inv-old', startedAt: '2026-11-01T10:00:00Z', analysis: { errors: [
