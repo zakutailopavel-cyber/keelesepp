@@ -189,13 +189,12 @@ export function themedTone(themeKey, tone, base) {
 }
 
 // The sheet's type size follows the learner's level (docs/DESIGN_SYSTEM.md, Rahulik): children's programmes (an age or a
-// school class in the level, kids/*.js), A1, A2, B2, C1; B1 (and a sheet without a level) is the base size. B2 and C1
-// share one size (owner 2026-12-21, BDA-based sizes in themeRahulik.css).
+// school class in the level, kids/*.js), A1, A2, C1; B1–B2 (and a sheet without a level) is the base size.
 export function levelClass(level) {
   const value = String(level || '').trim();
   if (!value) return '';
   if (/\d\s*a\b|klass|klubi|eelkool|lastele/i.test(value)) return 'lv-kids';
   const cefr = value.toUpperCase().match(/\b([ABC][12])/);
   if (!cefr) return '';
-  return { A1: 'lv-a1', A2: 'lv-a2', B2: 'lv-b2', C1: 'lv-c1', C2: 'lv-c1' }[cefr[1]] || '';
+  return { A1: 'lv-a1', A2: 'lv-a2', C1: 'lv-c1', C2: 'lv-c1' }[cefr[1]] || '';
 }
