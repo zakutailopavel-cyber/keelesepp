@@ -20,12 +20,12 @@ import './liveSpeech.css';
  */
 export default function LiveSpeechCard({
   invitation, user, recording = null, consent = null, transcriber = {}, feed = null, actions = null,
-  service = lessonRecordingsService, moments = lessonMomentsService, homework = homeworkService,
+  service = lessonRecordingsService, moments = lessonMomentsService, homework = homeworkService, loops,
 }) {
   const recordingId = recording?.id || '';
   const own = useLiveLines(feed ? '' : recordingId, service);
   const { lines, skipped, failed, audioUrl } = feed || own;
-  const ownActions = useLiveErrorActions({ invitation, user, recording, moments, homework });
+  const ownActions = useLiveErrorActions({ invitation, user, recording, moments, homework, ...(loops ? { loops } : {}) });
   const { done, busy, note, act: run } = actions || ownActions;
   const status = liveStatus({ recording: Boolean(recordingId), consent, transcriber });
 
@@ -78,6 +78,7 @@ export default function LiveSpeechCard({
         <button type="button" className="lr-live__btn is-primary" disabled={Boolean(busy) || pickedDone.mark} onClick={() => act('mark')}><Check size={14} /> {pickedDone.mark ? 'Vigade hulgas' : 'Vigade hulka'}</button>
         <button type="button" className="lr-live__btn" disabled={Boolean(busy) || pickedDone.homework} onClick={() => act('homework')}><ClipboardPlus size={14} /> {pickedDone.homework ? 'Kodutöös' : 'Lisa kodutöösse'}</button>
       </div>
+      {pickedDone.mark ? <p className="lr-live__note">Homme hommikul Harjutuses: vali õige · ütle valjusti · uus lause (kordus 7 ja 21 päeva pärast).</p> : null}
       {note ? <p className="lr-live__note" role="alert">{note}</p> : null}
     </div> : null}
     <p className="lr-live__foot">Ainult õpilase hääl · punane = võimalik viga, klõps → vigade hulka{skipped ? ` · ${skipped} lõiku jäi vahele (Mac jõudis maha)` : ''} · terve tekst jääb tunni analüüsi</p>

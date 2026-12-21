@@ -396,3 +396,7 @@
 .lesson-plan h3 { margin: 0; }
 .lesson-plan__line, .lesson-plan__sentence, .lesson-plan__fix { margin: 0; }
 .lesson-plan__sentence { font-weight: 600; }
+/* „＋ Vea ringi” (practice/engine/errorLoop.js): the teacher puts one sentence's error into its 3-card set */
+.own-practice__loop { display: block; margin-top: 4px; padding: 2px 8px; border: 1px solid var(--op-line); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.own-practice__loop:disabled { opacity: .5; cursor: default; }
+.own-practice__loop.is-on { border-color: transparent; color: var(--op-ok); cursor: default; }

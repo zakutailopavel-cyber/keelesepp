@@ -31,6 +31,7 @@ import PracticeFlow, { TeacherTaskCard, WeekCard } from './PracticeFlow.jsx';
 import WordTaskCard from './WordTaskCard.jsx';
 import { GrammarOverview, GrammarTopic } from './GrammarPanel.jsx';
 import GrammarRun from './GrammarRun.jsx';
+import { practiceErrorsService } from '../../services/firebase/practiceErrors.js';
 
 const mainCard = (students = []) => students.find((student) => !student.isSelfStudent) || students[0];
 
@@ -59,7 +60,7 @@ function useNearScreen(ref, ready) {
 export default function StudentPracticePage({
   studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService,
   lessonRepository = lessonsService, petRepository = petsService, monologueRepository = studentMonologuesService,
-  wordsService = studentWordsService, practiceService, courseLoaders = COURSE_LOADERS, focusRepository = lessonStaffMarksService,
+  wordsService = studentWordsService, practiceService, courseLoaders = COURSE_LOADERS, focusRepository = lessonStaffMarksService, loopRepository = practiceErrorsService,
 }) {
   const { user, preview } = useAuth();
   const state = useAsyncData(async () => {
@@ -68,7 +69,7 @@ export default function StudentPracticePage({
       : await studentRepository.listSelf(user.uid);
     const ids = students.map((student) => student.id);
     const monologueCard = students.find((student) => monologueLevel(student)) || null;
-    const [pet, sheets, homework, submissions, scheduleLists, lessonLists, monologues] = await Promise.all([
+    const [pet, sheets, homework, submissions, scheduleLists, lessonLists, monologues, loops] = await Promise.all([
       Promise.resolve().then(() => petRepository.get?.(user.uid)).catch(() => null),
       Promise.resolve().then(() => homeworkRepository.listWorksheetAssignmentsByStudentIds?.(ids) || []).catch(() => []),
       homeworkRepository.listByStudentIds(ids),
@@ -76,10 +77,12 @@ export default function StudentPracticePage({
       Promise.all(ids.map((id) => scheduleRepository.listByStudent(id))),
       Promise.all(ids.map((id) => lessonRepository.listByStudent(id))),
       monologueCard && !preview ? Promise.resolve().then(() => monologueRepository?.listByStudent?.(monologueCard.id)).catch(() => null) : null,
+      // „Vea ring” (practice/engine/errorLoop.js): the errors his teacher confirmed in a lesson → his own cards
+      Promise.resolve().then(() => loopRepository?.listForStudents?.(ids) || []).catch(() => []),
     ]);
     const monologue = monologueCard && Array.isArray(monologues) ? monologueTask({ student: monologueCard, monologues }) : null;
-    return { students, pet: pet || null, sheets, homework, submissions, schedule: scheduleLists.flat(), lessons: lessonLists.flat(), tasks: monologue ? [{ ...monologue, to: '/student/monoloog' }] : [] };
-  }, [homeworkRepository, lessonRepository, preview?.studentId, scheduleRepository, studentRepository, user.uid]);
+    return { students, pet: pet || null, sheets, homework, submissions, schedule: scheduleLists.flat(), lessons: lessonLists.flat(), tasks: monologue ? [{ ...monologue, to: '/student/monoloog' }] : [], loops: loops || [] };
+  }, [homeworkRepository, lessonRepository, loopRepository, preview?.studentId, scheduleRepository, studentRepository, user.uid]);
   const { words, loaded: wordsLoaded } = useStudentWordsState((state.data?.students || []).map((student) => student.id), wordsService);
   const progress = usePracticeProgress(user, { readOnly: Boolean(preview), ...(practiceService ? { service: practiceService } : {}) });
   const [reaction, setReaction] = useState('');
@@ -123,7 +126,7 @@ export default function StudentPracticePage({
   const lang = langOf(main?.subject || '');
   const occurrences = occurrencesForDates(state.data.schedule, [today, shiftDate(today, 1)]);
   const plan = todaySteps({
-    occurrences, homework, assignments: sheets, submissions, tasks, words, sentences: sentencesAvailable({ student: main, lessons, words }),
+    occurrences, homework, assignments: sheets, submissions, tasks, words, sentences: sentencesAvailable({ student: main, lessons, words, loops: state.data.loops }),
     selfStudent: students.some((student) => student.isSelfStudent), done: progress.today.done, today,
   });
   // when the sentences step starts: his recorded lessons' corrected sentences (the second source of „my mistakes”) and the
@@ -135,7 +138,12 @@ export default function StudentPracticePage({
       // the grammar topics his teacher marked as hard: weights only (practiceFocus), never the teacher's marks themselves
       Promise.resolve().then(() => focusRepository?.focusFor?.(main?.id)).catch(() => null),
     ]);
-    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], focusTopics, loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today, ownSchedule: progress.practice.own || null });
+    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loops: state.data.loops, focusTopics, loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today, ownSchedule: progress.practice.own || null });
+  };
+  // „Ütle valjusti” of a „Vea ring” set: the take goes to his card's homework folder (never in the staff preview)
+  const onVoice = preview || !loopRepository?.uploadVoice ? undefined : (item, blob) => {
+    const loop = state.data.loops.find((entry) => entry.id === item.ownKey);
+    return loopRepository.uploadVoice({ studentId: loop?.studentId || main?.id, key: item.ownKey, blob });
   };
   // a grammar practice from the card: „Harjuta seda teemat”, „Kontrolltöö”, „Minu vead”
   const topic = topicId ? overview?.path?.find((entry) => entry.id === topicId && entry.state !== 'locked') || null : null;
@@ -196,7 +204,7 @@ export default function StudentPracticePage({
         <PracticeFlow plan={plan} today={progress.today} streak={progress.streak} totalXp={progress.xp} pet={pet} petStage={petStage} lang={lang} language={main?.preferredLanguage || ''}
           words={words} wordsService={wordsService} readOnly={Boolean(preview)} loadPractice={loadPractice} petSlot={petCard}
           autoStart={autoStart && !wordTask && wordsLoaded} onLeave={autoStart ? () => navigate('/student') : undefined}
-          learnDays={progress.practice.learnDays || []} reward={reward} tomorrow={tomorrow} thanks={fedLine}
+          learnDays={progress.practice.learnDays || []} reward={reward} tomorrow={tomorrow} thanks={fedLine} onVoice={onVoice}
           onTick={(key) => progress.save({ done: [key] })} onReact={setReaction} onGrammar={(results, options) => progress.saveGrammar(results, options)} />
       </div>
       <div className="pf-column rada-side">

@@ -31,7 +31,7 @@ export function practiceRows(stats, analysis) {
     const key = /^[a-z0-9]{1,40}$/.test(String(p.key || '')) ? p.key : '';
     const span = spanOf(p);
     return {
-      key, said: p.said, corrected: p.corrected, startMs: p.startMs, span,
+      key, said: p.said, corrected: p.corrected, startMs: p.startMs, span, rule: String(p.rule || ''),
       topic: p.rule ? grammarLabel(p.rule, 'et') : SHORT_TOPIC[p.topic] || '',
       task: TASK[ownTaskKind(p)] || '', on: !key || !hidden[key], switchable: Boolean(key), why: '',
     };

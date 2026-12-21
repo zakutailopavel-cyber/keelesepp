@@ -13,12 +13,15 @@
 //   - the changed place is framed in his sentence; one word changed → pick the right form of 3 (a short sentence) or
 //     type the word (a longer one); more words → tiles / typed as before
 //   - after the answer the whole right sentence and the rule card of `rule` (ruleCards.js; no card → no rule)
+// „Vea ring” (errorLoop.js, 2026-12-21): a sentence of a teacher-confirmed error (`loop`) comes as up to three cards —
+// the choice above, „Ütle valjusti” (type 'say') and the same form in a new sentence — on the +1 → +7 → +21 schedule.
 // Old documents ({ said, corrected } only, no visibleFrom) work as before.
 import { createSeededRandom } from '../../worksheet-generator/engine/seed.js';
 import { normalizeAnswer } from './compare.js';
 import { tilesOf } from './items.js';
 import { RULE_CARDS } from './ruleCards.js';
 import { nextGap, ownDue } from './ownSchedule.js';
+import { LOOP_GAPS, LOOP_MAX, transferPair } from './errorLoop.js';
 
 export const OWN_PREFIX = 'Sinu lause:';
 export const OWN_MAX = 3;
@@ -89,6 +92,7 @@ export function ownSentencePairs({ words = [], stats = [], now = Date.now(), sch
       add({
         ...base, key, span: spanOf(pair), rule: RULE_CARDS[pair.rule] ? pair.rule : '', topic: String(pair.topic || ''),
         date: String(stat.date || ''), lessonId: String(stat.id || ''), step: schedule?.[key]?.step || 0,
+        ...(stat.loop || pair.loop ? { loop: true } : {}),
       });
     });
   });
@@ -155,35 +159,65 @@ function gapOf(pair, span, { formsOf, random }) {
  * Practice items („Paranda viga”) from ownSentencePairs: at most `max`, deterministic for a seed. `formsOf(word)` →
  * other forms of a word (formsFinder), for the third option of a one-word choice; without it the choice has two.
  */
-export function ownSentenceItems(pairs = [], { max = OWN_MAX, seed = 'own', formsOf = null } = {}) {
+export function ownSentenceItems(pairs = [], { max = OWN_MAX, seed = 'own', formsOf = null, sentences = [] } = {}) {
   const random = createSeededRandom(`own|${seed}`);
-  return pairs.slice(0, max).map((pair, index) => {
-    const tiles = tilesOf(pair.corrected);
-    const byTiles = tiles.length >= 2 && tiles.length <= TILE_MAX;
-    const base = {
-      id: `own/${pair.wordId || pair.key || index}`,
-      type: 'transform', fix: true, own: true, source: pair.source, wordId: pair.wordId || '',
-      from: pair.said, cue: '', answers: [pair.corrected], sentence: pair.corrected,
-      orders: byTiles ? [tiles] : [], input: byTiles ? 'tiles' : 'type', shown: byTiles ? mixed(tiles, random) : undefined,
-      grammar: [], level: '', moduleId: '', phase: '',
-      explain: { et: 'See on sinu lause tunnist. Nii on õige.', ru: 'Это твоя фраза с урока. Так правильно.', en: 'This is your sentence from the lesson. This is how to say it.' },
-    };
-    if (!pair.key) return base;
-    // a sentence of the new lesson analysis: his own sentence with the place of the error, the rule, the schedule
-    const own = {
-      ...base, explain: undefined, ownKey: pair.key, rule: pair.rule || '', lessonDate: pair.date || '',
-      saidSpan: pair.span?.said || null, nextDays: nextGap({ step: pair.step || 0 }),
-    };
-    const kind = ownTaskKind(pair);
-    if (kind !== 'choice' && kind !== 'word') return own;
-    const gap = gapOf(pair, pair.span, { formsOf: kind === 'choice' ? formsOf : null, random });
-    if (!gap) return own;
-    const options = kind === 'choice' ? mixed([gap.word, gap.wrong, gap.third].filter(Boolean), random) : null;
-    return {
-      ...own, type: 'form', before: gap.before, after: gap.after, base: '', answers: [gap.word],
-      options, orders: [], input: kind === 'choice' ? 'options' : 'type', shown: undefined,
-    };
+  // at most LOOP_MAX „Vea ring” sets a day; a set beyond that waits for the next practice
+  let loops = 0;
+  const chosen = pairs.filter((pair) => !pair.loop || (loops += 1) <= LOOP_MAX).slice(0, max);
+  return chosen.flatMap((pair, index) => {
+    const item = ownItem(pair, index, { random, formsOf });
+    return pair.loop && pair.key ? loopCards(pair, item, { random, formsOf, sentences, seed }) : [item];
   });
+}
+
+// „Vea ring”: the choice card (gaps 7 → 21), „Ütle valjusti” and the transfer card (when a sentence was found)
+function loopCards(pair, first, { random, formsOf, sentences, seed }) {
+  const step = pair.step || 0;
+  const shared = { ownKey: pair.key, ownGaps: [...LOOP_GAPS], loop: true, rule: pair.rule || '', lessonDate: pair.date || '', nextDays: nextGap({ step }, LOOP_GAPS) };
+  const choose = { ...first, ...shared, loopStep: 'vali' };
+  const say = {
+    id: `own/${pair.key}/say`, type: 'say', own: true, ...shared, loopStep: 'ütle', from: pair.said, saidSpan: pair.span?.said || null,
+    sentence: pair.corrected, answers: [pair.corrected], grammar: [], level: '', moduleId: '', phase: '', source: pair.source,
+  };
+  const moved = transferPair(pair, sentences, seed);
+  const gap = moved ? gapOf({ ...moved, key: pair.key }, moved.span, { formsOf, random }) : null;
+  if (!gap) return [choose, say];
+  const transfer = {
+    id: `own/${pair.key}/uus`, type: 'form', fix: true, own: true, ...shared, loopStep: 'uus', source: pair.source, wordId: '',
+    from: moved.said, saidSpan: null, before: gap.before, after: gap.after, base: '', answers: [gap.word],
+    options: mixed([gap.word, gap.wrong, gap.third].filter(Boolean), random), orders: [], input: 'options', shown: undefined,
+    cue: '', sentence: moved.corrected, grammar: [], level: '', moduleId: '', phase: '',
+  };
+  return [choose, say, transfer];
+}
+
+// one „Paranda viga” / „Paranda oma lause” item of a pair
+function ownItem(pair, index, { random, formsOf }) {
+  const tiles = tilesOf(pair.corrected);
+  const byTiles = tiles.length >= 2 && tiles.length <= TILE_MAX;
+  const base = {
+    id: `own/${pair.wordId || pair.key || index}`,
+    type: 'transform', fix: true, own: true, source: pair.source, wordId: pair.wordId || '',
+    from: pair.said, cue: '', answers: [pair.corrected], sentence: pair.corrected,
+    orders: byTiles ? [tiles] : [], input: byTiles ? 'tiles' : 'type', shown: byTiles ? mixed(tiles, random) : undefined,
+    grammar: [], level: '', moduleId: '', phase: '',
+    explain: { et: 'See on sinu lause tunnist. Nii on õige.', ru: 'Это твоя фраза с урока. Так правильно.', en: 'This is your sentence from the lesson. This is how to say it.' },
+  };
+  if (!pair.key) return base;
+  // a sentence of the new lesson analysis: his own sentence with the place of the error, the rule, the schedule
+  const own = {
+    ...base, explain: undefined, ownKey: pair.key, rule: pair.rule || '', lessonDate: pair.date || '',
+    saidSpan: pair.span?.said || null, nextDays: nextGap({ step: pair.step || 0 }),
+  };
+  const kind = ownTaskKind(pair);
+  if (kind !== 'choice' && kind !== 'word') return own;
+  const gap = gapOf(pair, pair.span, { formsOf: kind === 'choice' ? formsOf : null, random });
+  if (!gap) return own;
+  const options = kind === 'choice' ? mixed([gap.word, gap.wrong, gap.third].filter(Boolean), random) : null;
+  return {
+    ...own, type: 'form', before: gap.before, after: gap.after, base: '', answers: [gap.word],
+    options, orders: [], input: kind === 'choice' ? 'options' : 'type', shown: undefined,
+  };
 }
 
 // whether any pair needs the lexicon (a one-word choice): only then is it loaded

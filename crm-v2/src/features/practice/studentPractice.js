@@ -9,6 +9,7 @@ import { COURSE_LEVELS, extractCourseItems } from './engine/extract.js';
 import { buildLesson, LESSON_MIN } from './engine/lesson.js';
 import { formsFinder, needsForms, OWN_MAX, ownSentenceItems, ownSentencePairs } from './engine/ownSentences.js';
 import { pictureWordsFor } from './engine/pictures.js';
+import { loopStats } from './engine/errorLoop.js';
 import { loadWordsForLessons } from '../vocabulary/lessonWords.js';
 import { DIFFICULTY_BY_KEY, focusFromTopics } from '../calendar/lessonDifficulty.js';
 import { historyFor, mistakeItems, openItems, TEST_SIZE, testPool, TOPIC_PRACTICE, topicPath, topicsOf } from './grammarStats.js';
@@ -67,8 +68,8 @@ export function coveredPool(items = [], lessons = []) {
 }
 
 // whether the step has something to do, without loading the course: a course for his level, or own sentences
-export function sentencesAvailable({ student, lessons = [], words = [], stats = [] }) {
-  return { available: Boolean(practiceCourseFor(student, lessons)), own: ownSentencePairs({ words, stats }).length };
+export function sentencesAvailable({ student, lessons = [], words = [], stats = [], loops = [] }) {
+  return { available: Boolean(practiceCourseFor(student, lessons)), own: ownSentencePairs({ words, stats: [...loopStats(loops), ...stats] }).length };
 }
 
 // the Russian meaning of each picture word from the course lesson vocabulary (vocabulary/lessonWords) → { word: 'имя' }
@@ -193,11 +194,12 @@ export function practicePlan(items = [], { lessonId = '', hardKeys = [] } = {}) 
  * repeats learned topics (weak first); locked topics never come in; a sentence seen in the last 7 days is left out while
  * the lesson can still be full; the item types of his last lesson come last.
  */
-export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '', ownSchedule = null, now = Date.now(), loadForms = loadLexiconForms, focusTopics = null }) {
-  const pairs = ownSentencePairs({ words, stats, schedule: ownSchedule || {}, today, now });
+export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loops = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '', ownSchedule = null, now = Date.now(), loadForms = loadLexiconForms, focusTopics = null }) {
+  // „Vea ring” (engine/errorLoop.js): the teacher's confirmed errors first, then the lesson sentences of the school Mac
+  const pairs = ownSentencePairs({ words, stats: [...loopStats(loops), ...stats], schedule: ownSchedule || {}, today, now });
   const formsOf = needsForms(pairs, OWN_MAX) ? await loadForms() : null;
-  const own = ownSentenceItems(pairs, { max: OWN_MAX, seed, formsOf });
   const course = practiceCourseFor(student, lessons);
+  const own = ownSentenceItems(pairs, { max: OWN_MAX, seed, formsOf, sentences: pairs.some((p) => p.loop) ? await transferSentences({ student, lessons, loaders, stats }) : [] });
   let lessonItems = [];
   let moduleId = '';
   let focus = '';
@@ -273,6 +275,15 @@ export async function loadGrammarPractice({ student, lessons = [], loaders, gram
 
 // the generator's form lexicon (Vabamorf forms, no network) for the third option of „Paranda oma lause”; loaded only
 // when a one-word choice is in the lesson; without it the choice has two options
+// the sentences a „Vea ring” transfer card may come from: course sentences of lessons he has HAD (coveredPool — never
+// ahead, owner 2026-12-01) and his other corrected lesson sentences; none when the course does not load
+async function transferSentences({ student, lessons, loaders, stats = [] }) {
+  const own = stats.flatMap((stat) => (Array.isArray(stat?.practice) ? stat.practice.map((p) => p?.corrected) : []));
+  let course = [];
+  try { course = (await loadCoursePool({ student, lessons, loaders })).pool.map((item) => item.sentence); } catch { course = []; }
+  return [...course, ...own].map((text) => String(text || '').split('|').join(' ')).filter((text) => text && !text.includes('→'));
+}
+
 async function loadLexiconForms() {
   try {
     const { lexemes } = await import('../worksheet-generator/lexicon/index.js');
