@@ -47,6 +47,7 @@ import LessonPlanPanel, { LessonPlanPill } from './LessonPlanPanel.jsx';
 import { useAdoptTeacherPlan, useFollowFocus, useLessonPlan } from './useLessonPlan.js';
 import { defaultPlanSteps } from './lessonPlan.js';
 import { roomTeacherPage, samePlan, teacherPlanSteps } from './teacherPlanSteps.js';
+import { sheetLessonPlan } from './sheetLessonPlan.js';
 import NowPanel from './NowPanel.jsx';
 import { lessonTimingFor } from './lessonLink.js';
 import { attendanceMarks, plannedStartMs } from './roomAttendance.js';
@@ -339,9 +340,15 @@ export default function LiveRoom({
   const timing = useMemo(() => (teacher ? lessonTimingFor(invitation.id) : null), [teacher, invitation.id]);
   const phaseKey = [...new Set(sheetList.map((item) => item.phase || item.worksheetDoc?.meta?.phase || '').filter(Boolean))].sort().join(',');
   // „Tund praegu”: a lesson with its own minute plan (meta.teacherPage of a V7 / stations sheet) gets those steps and
-  // minutes (scaled to the booked lesson); any other lesson keeps the general plan, exactly as before
+  // minutes (scaled to the booked lesson); a lesson without one gets its plan from the sheets on the board
+  // (sheetLessonPlan.js: a speaking lesson → Soojendus · Skeem ja näidis · Monoloog 1…n · Tagasiside; else only the
+  // phases on the board); sheets of several lessons or none keep the general plan
   const roomPage = useMemo(() => (teacher ? roomTeacherPage(sheet, sheetList) : null), [teacher, sheet, sheetList]);
-  const teacherPlan = useMemo(() => (roomPage ? teacherPlanSteps(roomPage, { lessonMinutes: timing?.duration || 0 }) : null), [roomPage, timing]);
+  const teacherPlan = useMemo(() => {
+    if (!teacher) return null;
+    if (roomPage) return teacherPlanSteps(roomPage, { lessonMinutes: timing?.duration || 0 });
+    return sheetLessonPlan(sheetList, { lessonMinutes: timing?.duration || 0 });
+  }, [teacher, roomPage, sheetList, timing]);
   const defaultSteps = useMemo(() => teacherPlan?.steps || defaultPlanSteps({ minutes: timing?.duration || 60, phases: phaseKey ? phaseKey.split(',') : [] }), [teacherPlan, timing, phaseKey]);
   const plannedMs = plannedStartMs(timing);
   const planState = useLessonPlan({
