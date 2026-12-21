@@ -64,6 +64,15 @@ describe('KokkuvoteTab — full data (fictional learner)', () => {
     expect(writeText).toHaveBeenCalledWith(text);
   });
 
+  it('„Kirjandi areng” (afterNext) sits right under „Järgmine tund”, before the level tiles', async () => {
+    render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin repository={fx.repository} now={fx.now}
+      afterNext={<section aria-label="Kirjandi areng">essays</section>} />);
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
+    const next = screen.getByRole('region', { name: 'Järgmine tund' });
+    const essays = screen.getByRole('region', { name: 'Kirjandi areng' });
+    expect(next.nextElementSibling).toBe(essays);
+  });
+
   it('a teacher reads recordings as a teacher and only the works the card keeps', async () => {
     const recordings = vi.fn().mockResolvedValue([]);
     const assignments = vi.fn().mockResolvedValue([]);
