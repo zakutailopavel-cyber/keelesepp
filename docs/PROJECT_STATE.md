@@ -1,3 +1,28 @@
+## 2026-12-21 — Töölehe ploki värvimenüü parandus: „Taust” ja „Pealkiri ja raam” on nähtavad (agent/block-colour-fix)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/block-colour-fix`, PR `main` vastu; ühendamata, deploy'ta.
+- **Viga (omaniku ekraanipilt):** konstruktoris tavalise „Tekst / juhis” ploki värvimenüüs ei muutnud ükski värv midagi.
+- **Põhjus (kinnitatud):** „Taust” kirjutas ainult `block.tone`, aga `engine/Sheet.jsx` joonistab 13.12 otsusest alates
+  iga kaardi valgeks (`PAPER`); tavaline tekstiplokk (`plain` = mitte-ülesanne ilma raamita) ei kasutanud ka `look.accent`-i
+  (pealkirja/numbrit pole). Seega „Taust” oli surnud kõigil plokkidel, „Pealkiri ja raam” tekstiplokil.
+- **Tehtud:** käsitsi valitud taust salvestub `block.look.bg` (toonivõti, `look.withBackground`; „Valge” või sama
+  värv uuesti eemaldab), kaart värvitakse `TONES[bg].card` (`.has-bg`, ka Selge/Klassika teemas ja printimisel); tooni
+  seatakse nagu enne. Ilma `look.bg`-ta plokk (kõik genereeritud/vanad lehed) jääb valgeks — 67 kursuse-/näidislehe
+  märgistus 3 režiimis on enne ja pärast identne (ühekordne võrdlus). Tekstiplokk `look.bg`-ga saab kaardi (polsterdus,
+  ümarad nurgad). „Pealkiri ja raam” mitte-ülesandel: `h4` pealkiri aktsendivärvi + õhuke vasak serv (raami puudumisel;
+  raamiga värvub raam). Aktsent käib läbi lehe teema (Moodne → brändisinine), nagu ülesannete pealkirjadel. Kopeeri/
+  Kleebi stiil ja „Kõigile sama tüüpi” kannavad `look.bg`-d; valmis stiilide näidised näitavad valget kaarti.
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{Sheet.jsx, look.js, sheet.css (3 rida lõpus),
+  blockColour.test.jsx (uus)}`, `editor/BlockBar.jsx`, `WorksheetStudioPage.test.jsx` (test kinnitas viga: valge kaart
+  pärast „Roheline” klõpsu → nüüd roheline), `crm-v2/src/test/sheetLab/{samples.js, main.jsx}` (`?set=colours`),
+  `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Andmeskeem: uus valikuline väli `block.look.bg`; reeglid/functions muutmata.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio src/features/worksheet-generator` — 212 faili, 3671 läbi,
+  13 vahele jäetud, 0 viga (uued 6 testi); `npm run build` OK; eslint muudetud failid 0 viga. Ekraanipilt
+  `printimiseks/block-colour/built.png` (laborileht `sheet-lab.html?set=colours`); kontrollitud ka `view=print`, Selge, Klassika.
+- **Riskid:** PR #1888 (`agent/text-instruction-block`) muudab ka `sheet.css`-i — siin ainult 3 rida faili lõpus,
+  võimalik lihtne konflikt. Moodne teemas on aktsendivärvid brändisinised (roheline → tumesinine), menüü ruudud näitavad
+  algvärve. Päris konstruktoris käsitsi proovimata.
+- **Järgmine ohutu samm:** omanik vaatab `built.png` üle ja ühendab PR-i; siis proovib konstruktoris ühe tekstiploki peal.
 ## 2026-12-21 — Tekstiplokk: „Juhis” rida + uus „Põhitekst” plokk (agent/text-instruction-block)
 
 - **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/text-instruction-block`, draft-PR #1888; ühendamata, deploy'ta.

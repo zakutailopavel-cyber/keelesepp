@@ -10,7 +10,7 @@ import { convertLegacyWorksheet } from '../../features/worksheet-studio/engine/l
 import { catalogueBlocks } from './catalogue.js';
 import { createBlock } from '../../features/worksheet-studio/engine/registry.js';
 import { mathBlocks } from './mathSample.js';
-import { overlayFiles, legacyWorksheetData, personalDoc } from './samples.js';
+import { overlayFiles, legacyWorksheetData, personalDoc, coloursDoc } from './samples.js';
 import { examSheets } from './examSample.js';
 import '../../styles/index.css';
 
@@ -26,12 +26,13 @@ async function loadDoc(set) {
   if (set === 'vocabrows') return { ...sampleDocument(), id: 'lab-vocabrows', blocks: [{ id: 'v1', type: 'vocab', width: 'full', data: { title: 'Sõnavara', columns: '4', words: 'rahulik, rahuliku, rahulikku – спокойный\nuudishimulik, uudishimuliku, uudishimulikku – любознательный\nkohusetundlik, kohusetundliku, kohusetundlikku – добросовестный\nnõudlik, nõudliku, nõudlikku – требовательный\nseltskondlik, seltskondliku, seltskondlikku – общительный\nkinnine, kinnise, kinnist – замкнутый\nkannatlik, kannatliku, kannatlikku – терпеливый\nkannatamatu, kannatamatu, kannatamatut – нетерпеливый\nenesekindel, enesekindla, enesekindlat – уверенный в себе\notsustusvõimetu, otsustusvõimetu, otsustusvõimetut – нерешительный\navatud, avatud, avatut – открытый\naus, ausa, ausat – честный' } }] };
   if (set === 'math') return { ...sampleDocument(), id: 'lab-math', meta: { ...sampleDocument().meta, title: 'Matemaatika: ruutfunktsioon' }, blocks: mathBlocks() };
   if (set === 'personal') return personalDoc();
+  if (set === 'colours') return coloursDoc();
   // „Põhitekst” beside a picture (owner 2026-12-21): the half-width text block with its instruction line
   if (set === 'pohitekst') {
     const base = sampleDocument();
     return { ...base, id: 'lab-pohitekst', meta: { ...base.meta, title: 'MINA' }, blocks: [
       { ...createBlock('image'), id: 'pic', data: { img: { src: '/textbook-art/words/a2/bussipeatus.webp' }, aspect: '4:3', caption: '' } },
-      { ...createBlock('pohitekst'), id: 'main', data: { instruction: 'Loe teksti. Siis vasta küsimustele.', heading: 'Marko', text: 'Tere! Mina olen Marko. Ma olen 16-aastane ja elan Tallinnas.\n\nIga hommik sõidan ma bussiga kooli. Bussis ma kuulan muusikat ja vaatan aknast välja.' } },
+      { ...createBlock('pohitekst'), id: 'main', data: { instruction: 'Loe teksti. Siis vasta küsimustele.', heading: 'Martin', text: 'Tere! Mina olen Martin. Ma olen 16-aastane ja elan Tallinnas.\n\nIga hommik sõidan ma bussiga kooli. Bussis ma kuulan muusikat ja vaatan aknast välja.' } },
       ...base.blocks.slice(0, 2),
     ] };
   }

@@ -1441,3 +1441,10 @@ button.ws-pt { cursor: pointer; }
 .ws-narrow .ws-root:not(.is-flow) .ws-scheme { width: min(100%, 60mm); }
 /* the teacher's copy keeps the row's height (same place as the learner's sheet under the board's drawings) */
 .ws-root.is-live-teacher .ws-cando { visibility: hidden; }
+
+/* a background the teacher picked by hand (block.look.bg, Sheet.jsx .has-bg, owner bug 2026-12-21): it wins over a
+   theme that clears cards (Selge, Klassika boxes); „Pealkiri ja raam” on a non-task block without a frame colours its
+   heading (.has-accent) and draws a thin left edge (.has-edge) */
+.ws-root .ws-card.has-bg[data-block][style*='--ws-bg'] { background: var(--ws-bg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ws-root .ws-card.has-accent h4 { color: var(--ws-accent); }
+.ws-card.has-edge > .ws-body { border-left: .9mm solid var(--ws-accent); padding-left: 3.5mm; }

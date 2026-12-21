@@ -42,7 +42,7 @@ export const text = {
 export const pohitekst = {
   ...text,
   type: 'pohitekst', saveAs: 'text', label: 'Põhitekst', group: 'Tekst ja heli', icon: 'FileText', width: 'half',
-  create: () => ({ instruction: 'Loe teksti.', heading: 'Marko', text: 'Kirjuta siia põhitekst.' }),
+  create: () => ({ instruction: 'Loe teksti.', heading: 'Pealkiri', text: 'Kirjuta siia põhitekst.' }),
 };
 
 // a box for the teacher (its title starts „Õpetajale”, e.g. the kids' lesson plan): on the white sheet it keeps a blue

@@ -33,8 +33,18 @@ header button "Töölehe konstruktor" and "Ava konstruktoris" in the material di
 
 `tone` (owner 2026-12-13): every card is drawn **white** on screen and in print (`engine/look.js` `PAPER`), and so are
 the notice / tip / reading boxes inside it (a thin grey rule). The stored `tone` is kept and only colours the number,
-heading and frame (`--ws-badge`); the editor's „Värv → Taust” buttons now change just that colour. A notice or tip whose
-title starts „Õpetajale” gets a blue left edge (`.is-teacher`).
+heading and frame (`--ws-badge`). A notice or tip whose title starts „Õpetajale” gets a blue left edge (`.is-teacher`).
+
+`look.bg` (owner bug 2026-12-21, „the colour menu does nothing”): a background the teacher picks by hand in
+„Värv → Taust” is stored as `block.look.bg` (a tone key; `look.withBackground`) and the card is painted with
+`TONES[bg].card` (`look.cardBackground`, class `.has-bg`, wins over themes that clear cards, prints with
+`print-color-adjust: exact`); the swatch also sets `tone` as before. „Valge” or the same swatch again removes it. Only
+`look.bg` paints — a block with just a `tone` (every generated / older sheet) stays white, markup unchanged. A plain
+non-task block (text, notice …) with `look.bg` becomes a padded card instead of `.plain`. „Pealkiri ja raam”
+(`look.accent`) on a non-task block colours its `h4` heading (`.has-accent`) and, without a frame, draws a thin left
+edge on the body (`.has-edge`); with a frame it colours the frame. The accent goes through the sheet theme like task
+headings (in „Moodne” it is a brand blue). `styleOf` / `withStyle` (Kopeeri / Kleebi stiil, „Kõigile sama tüüpi”)
+carry `look.bg`; the presets set none, so their samples show the white card. Lab: `/sheet-lab.html?set=colours`.
 
 Also written: `worksheetDocSchema`, `worksheetDocUpdatedAt`, `updatedAt`, and an `activityLog` entry
 (`worksheet_doc.created|updated`). A new worksheet creates a new `curriculumLessons` document

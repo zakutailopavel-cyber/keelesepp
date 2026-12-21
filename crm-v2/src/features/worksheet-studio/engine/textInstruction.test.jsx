@@ -46,7 +46,7 @@ describe('Põhitekst palette entry', () => {
     expect(paletteEntries().find((e) => e.key === 'pohitekst')).toMatchObject({ label: 'Põhitekst', group: 'Tekst ja heli', task: false });
     const block = createBlock('pohitekst');
     expect(block).toMatchObject({ type: 'text', width: 'half', span: 6, tone: 'white' });
-    expect(block.data).toEqual({ instruction: 'Loe teksti.', heading: 'Marko', text: 'Kirjuta siia põhitekst.' });
+    expect(block.data).toEqual({ instruction: 'Loe teksti.', heading: 'Pealkiri', text: 'Kirjuta siia põhitekst.' });
     expect(BLOCKS.pohitekst.View).toBe(BLOCKS.text.View);
     expect(BLOCKS.pohitekst.Editor).toBe(BLOCKS.text.Editor);
   });
