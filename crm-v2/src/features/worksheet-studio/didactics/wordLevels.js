@@ -225,20 +225,23 @@ export const lixBand = (lix) => (lix < 30 ? 'väga lihtne' : lix < 40 ? 'lihtne'
 function verdictOf(items, tokens, policy) {
   const stats = sentenceStats(tokens, policy);
   const above = uniqueBy(items.filter((x) => x.verdict === 'above'));
-  const unknown = uniqueBy(items.filter((x) => x.verdict === 'unknown'));
+  // a word the lists do not know counts with the words above the level (the teacher checks it); not on C1
+  const unknown = policy.key === 'C1' ? [] : uniqueBy(items.filter((x) => x.verdict === 'unknown'));
   const advice = uniqueBy(items.filter((x) => x.verdict === 'advice'));
+  const hard = above.length + unknown.length;
   return {
     sentencesFit: stats.fits,
-    vocabularyFits: above.length === 0,
+    vocabularyFits: hard === 0,
+    hard,
     // what the teacher reads, in Estonian
     sentences: stats.count ? (stats.fits
       ? `Lauseehitus sobib tasemele ${policy.label} (norm: keskm. ${stats.norm.avg}, pikim ${stats.norm.max}).`
       : `Laused on tasemele ${policy.label} pikad (keskm. ${String(stats.avg).replace('.', ',')}, pikim ${stats.max}; norm ${stats.norm.avg} / ${stats.norm.max}).`) : '',
-    vocabulary: above.length
-      ? `${above.length} ${above.length === 1 ? 'sõna' : 'sõna'} üle kursuse taseme (lubatud ${policy.allowed[0]}–${policy.ceiling}). Asenda või selgita.`
+    vocabulary: hard
+      ? `${hard} sõna üle kursuse taseme (lubatud ${policy.allowed[0]}–${policy.ceiling}). Asenda või selgita — siis sobib ${policy.label}.`
       : advice.length ? `Sõnavara sobib. ${advice.length} sõna on taseme ${policy.advice} omad — kontrolli, kas need on tunni sõnades.`
         : 'Sõnavara sobib tasemele.',
-    unknown: unknown.length ? `${unknown.length} sõna pole EKI loendis — kontrolli need ise.` : '',
+    unknown: unknown.length ? `Neist ${unknown.length} pole EKI loendis — kontrolli ise.` : '',
   };
 }
 
