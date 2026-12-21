@@ -158,3 +158,86 @@ test('a word-order fix is one span over the changed part', async () => {
   assert.equal(r.errors.length, 1);
   assert.deepEqual([r.errors[0].from, r.errors[0].to], [1, 6]);
 });
+
+// ── Abiline v2 (2026-12-21) ──
+const { checkLine, linesFiles, createSaver, ARCHIVE_FILE } = require('./liveTranscript');
+
+test('checkLine: Russian and read-aloud lines skip the GEC; a lone fragment waits; a glued file checks both together', async () => {
+  const asked = [];
+  const gec = async (s) => { asked.push(s); return s.replace('ei tahavad', 'ei taha').replace('aega või väga', 'aega, väga'); };
+  assert.equal((await checkLine({ seq: 1, startMs: 0, endMs: 1000, text: 'Nii zda, što kohan.' }, null, { gec })).line.filter, 'foreign');
+  assert.equal((await checkLine({ seq: 1, startMs: 0, endMs: 1000, text: 'Noortel oodatakse üha enam.' }, null, { gec, isRead: () => true })).line.filter, 'reading');
+  const frag = await checkLine({ seq: 1, startMs: 0, endMs: 1000, text: 'Nad ei.' }, null, { gec });
+  assert.equal(frag.line.filter, 'fragment');
+  assert.deepEqual(asked, []);
+  // the previous file ended in the middle of the sentence: the error is found on the glued text, shown on this line
+  const r = await checkLine({ seq: 2, startMs: 1500, endMs: 3000, text: '. Tahavad töötada.', unsure: [] }, frag.line, { gec: async (s) => { asked.push(s); return s.replace('ei tahavad', 'ei taha'); } });
+  assert.deepEqual(asked, ['Nad ei tahavad töötada.']);
+  assert.equal(r.line.glued, true);
+  assert.equal(r.line.filter, '');
+  // „. Tahavad” — the leading „.” stays in the line's words: the span is word 1
+  assert.deepEqual(r.line.errors.map(({ from, to, fix }) => ({ from, to, fix })), [{ from: 1, to: 2, fix: 'taha' }]);
+  // the previous line's „extra word at the cut” goes once the sentence is seen whole
+  const prev = { seq: 4, startMs: 0, endMs: 2000, text: 'Meil ei ole vaba aega või.', errors: [{ from: 5, to: 6, fix: '', kind: 'liigne sõna' }], filter: '' };
+  const g = await checkLine({ seq: 5, startMs: 2600, endMs: 4000, text: 'Väga vähe.' }, prev, { gec: async (s) => s });
+  assert.deepEqual(g.prev.errors, []);
+});
+
+test('linesFiles: all lines kept — the newest stay in live-lines.json, older move to the archive in steps', () => {
+  const lines = Array.from({ length: 301 }, (_, i) => ({ seq: i, startMs: i * 1000, text: 'Tere tere tere', errors: [], status: 'done' }));
+  const first = linesFiles(lines.slice(0, 300));
+  assert.equal(first.archive, null);
+  assert.equal(first.live.lines.length, 300);
+  assert.equal(first.live.v, 2);
+  assert.ok(Array.isArray(first.live.hints));
+  assert.equal(first.live.summary.total, 300);
+  const moved = linesFiles(lines);
+  assert.equal(moved.live.lines.length, 200);
+  assert.equal(moved.archive.length, 101);
+  assert.equal(moved.archivedUpTo, 100);
+  assert.equal(moved.live.archivedUpTo, 100);
+  // the next line: nothing moves, the archive is not written again
+  const next = linesFiles([...lines, { seq: 301, startMs: 301000, text: 'Tere', status: 'done' }], { archivedUpTo: moved.archivedUpTo });
+  assert.equal(next.archive, null);
+  assert.equal(next.live.lines.length, 201);
+  assert.equal(next.live.summary.total, 302);
+  assert.equal(ARCHIVE_FILE, 'live-lines-archive.json');
+});
+
+test('createSaver: one save per key at a time, at most one per gap, the newest state saved last', async () => {
+  let t = 0; const timers = [];
+  const saved = [];
+  let state = 'a';
+  const saver = createSaver(async (key) => { saved.push(`${key}:${state}`); }, { gapMs: 1500, now: () => t, setTimer: (fn, ms) => { timers.push({ fn, at: t + ms }); return timers.length; } });
+  saver.schedule('r1');
+  saver.schedule('r1'); // coalesced
+  assert.equal(timers.length, 1);
+  state = 'b';
+  await timers.shift().fn();
+  assert.deepEqual(saved, ['r1:b']);
+  t = 200; state = 'c';
+  saver.schedule('r1');
+  assert.equal(timers[0].at, 1500); // waits for the gap
+  t = 1500; await timers.shift().fn();
+  assert.deepEqual(saved, ['r1:b', 'r1:c']);
+});
+
+test('worker: lines carry the filter, short files are glued, the load is logged', async () => {
+  const written = []; const logs = [];
+  const texts = { 'live-000001-0.webm': 'Nad ei.', 'live-000002-1500.webm': 'Tahavad töötada.' };
+  const worker = createLiveWorker({
+    listLessons: async () => [{ id: 'r1', startedAt: '2026-12-21T10:00:00Z' }],
+    listFiles: async () => Object.keys(texts).map((name) => ({ name, createdMs: 1000 })),
+    transcribe: async (item) => {
+      const start = item.startMs;
+      return [{ text: texts[item.name], startMs: start, endMs: start + 1000 }];
+    },
+    gec: async (s) => s.replace('ei tahavad', 'ei taha'),
+    writeLine: async (id, seq, data) => { written.push(data); },
+    now: () => 2000, load: () => 3.25, log: (...a) => logs.push(a.join(' ')),
+  });
+  await worker.step();
+  const done = written.filter((l) => l.status === 'done');
+  assert.deepEqual(done.map((l) => [l.seq, l.filter, Boolean(l.glued), l.errors.length]), [[1, 'fragment', false, 0], [2, '', true, 1]]);
+  assert.ok(logs.some((l) => /live line r1 2 .*glued load 3\.3/.test(l)));
+});

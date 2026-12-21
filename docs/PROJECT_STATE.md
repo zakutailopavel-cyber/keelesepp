@@ -165,6 +165,49 @@
   5–10 h kontrollitud kõnet peenhäälestuseks (vajab uut nõusolekuklauslit) — plaan `docs/LESSON_RECORDING.md`.
 - **Järgmine ohutu samm:** pärast väravaid 1–5 vaadata ühe öö logist `audio check …` ridu ja paari tunni `analysis.audioCheck`
   numbreid.
+## 2026-12-21 — Abiline v2: tunnis üks vihje korraga (agent/abiline-v2)
+
+- **Main:** `f629fad` (21.12.2026). **Haru:** `agent/abiline-v2`, PR #1908 (review'ks valmis, mitte draft); ühendamata,
+  deploy'ta, kooli Maci ei uuendatud.
+- **Eesmärk:** omanik kinnitas 21.12 maketi A (`printimiseks/abiline-makett-v2/`): live-tunnis õpetaja ei loe jooksvat
+  teksti, vaid näeb ühte kontrollitud vihjet koos valmis küsimusega. Analüüs `printimiseks/abiline-analuus/raport.md`:
+  21.12 kolmes tunnis oli punastest ridadest ainult 23 % päris vigu, nuppe ei vajutatud kordagi.
+- **Tehtud — Mac (`tools/lesson-transcriber`):** uus `liveHints.js` (puhas): rea filter (vene keel ladina tähtedega /
+  kirillitsa / tundmatud sõnad → `foreign`; tunni töölehe tekst `lessonSources` + `readMatcher` → `reading`; < 3 päris
+  sõna → `fragment`; foreign ja reading lähevad GEC-ist mööda); järjestikuste lühifailide liitmine (≤ 1,5 s) enne GEC-i,
+  lõike kohal tekkinud „liigne/puuduv sõna” kustub; ise parandatud viga ei saa vihjeks; vihje ainult kindlast veast —
+  tugev muster (eitus, palju + osastav, puuduv „on”, V2 sõnajärg, da/ma-tegevusnimi) kohe, muu vorm alles kordudes;
+  teadaolevad valed GEC-parandused välja; reeglipõhine eesti küsimus (`prompt`); kõige rohkem üks uus vihje 2,5 min
+  kohta. `live-lines.json` v2: `hints[]`, `summary`, `archivedUpTo`, rea `filter` / `glued`; 200 rea piir kadus —
+  vanemad read `live-lines-archive.json`-i (100 kaupa); salvestus ≤ 1 kord 1,5 s jooksul (Storage'i limiit); logis
+  `load`; 30 s vahelejätmine jääb. `retention.js` / `index.js` säilitamine loeb mõlemat faili.
+- **Tehtud — kaart (`crm-v2/src/features/live-classroom`):** `LiveSpeechCard.jsx` maketi A järgi stiilis Rahulik
+  (`liveSpeech.css`): „Abiline 1 / N”, üks lause, vale sõna läbi kriipsutatud, õige vorm + „✓ õige”, „Küsi: …”,
+  „N× tunnis”, ▶; nupud **✓ Ütlesin** (Hetk + mainis juba olev „Vea ring” Harjutusse, järgmine vihje), **Kodutöösse**,
+  **Pole viga** (peidab + olemasolev `dismissError` märge, uut välja ega reeglit pole); „Kõik read” all saab iga vea
+  valida nagu varem (Vigade hulka · Kodutöösse · Valesti kuuldud); olekud „Kõik korras.”, „Loeb lehelt — ei kontrolli”, „Mac jääb
+  maha · ~N s hiljem”; „Kõik read (N)” hallina kokku volditud. Tehtu jääb `localStorage` `ks-abiline:{id}`. Kiht 1
+  assistent („Abiline · leht”) ei näita enam toorest live-viga. `subscribeLiveLines` annab teise argumendina terve faili.
+  Vana v1-fail töötab („Kõik korras.” + read). Labor: `sheet-lab.html?room=1&live=1&liveRole=teacher&speech=1&plan=1&abiline=hint|ok|reading|lag`.
+- **Mõõdetud (21.12 kolme tunni olemasolevad read, viimased 200 rida tunnis ≈ 82 min, sama kohalik GEC, skript repost
+  väljas, production'isse ei kirjutatud):** enne 150 punast rida ≈ 110 tunnis, päris vigu 23 %; pärast 4 vihjet ≈ 2,9
+  tunnis, kõik 4 päris vead; 8 ise parandust tunti ära; 25 rida teine keel, 148 pooleli. Alla eesmärgi 4–8/h — värav
+  eelistab täpsust.
+- **Failid:** `tools/lesson-transcriber/{liveHints.js (uus), liveHints.test.js (uus), liveTranscript.js,
+  liveTranscript.test.js, index.js, retention.js, package.json}`, `crm-v2/src/features/live-classroom/{LiveSpeechCard.jsx,
+  liveSpeech.js, liveSpeech.css, liveSpeech.test.jsx, useLiveSpeech.js, LessonLayer.jsx, LiveRoom.jsx, liveLayers.css,
+  LiveRoom.tabs.test.jsx, errorLoop.live.test.jsx}`, `crm-v2/src/services/firebase/lessonRecordings.js`, `crm-v2/src/test/sheetLab/liveRoomLab.jsx`,
+  `docs/LESSON_RECORDING.md` („Abiline v2”). Reegleid, funktsioone, andmebaasi skeemi ei muudetud.
+- **Kontroll:** (pärast rebase'i `f629fad` peale) `cd tools/lesson-transcriber && npm test` — 231 läbi;
+  `cd crm-v2 && npx vitest run src/features/live-classroom` — 65 faili, 437 testi läbi; `npm run lint` 0 viga (143 vana hoiatust); `npm run build` OK. Laboripildid
+  `printimiseks/abiline-v2-built/` (repost väljas).
+- **Piirangud / riskid:** proov väike (3 tundi, 4 vihjet) — reeglid võivad olla nende tundide järgi liiga kitsad;
+  lugemist tunneb Mac ainult siis, kui tekst on õpilasele määratud töölehel (21.12 tund 1 loeti mujalt); „Pole viga”
+  kirjutab `errorReview` salvestuse dokumenti (nagu pärast tundi); vihjed on ainult selles brauseris tehtuks märgitud.
+- **Lõpetamata:** ASR-i ja GEC-i kiirus (raporti samm 3: whisper-server), lugemisvigade vihjed (samm 4), GEC teine
+  kontroll (samm 5). Kooli Maci uuendus (omaniku luba).
+- **Järgmine ohutu samm:** omanik ühendab PR-i, siis kooli Macis `git pull` + `install-mac.sh` (vt PR) ja järgmisel
+  live-tunnil vaadatakse, mitu vihjet tunnis tuli ja kas need olid õiged.
 
 ## 2026-12-21 — Pilt täidab ploki, vaba pildi suurus (agent/image-fill-block)
 
