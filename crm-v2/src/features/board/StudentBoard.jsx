@@ -5,9 +5,9 @@ import { lazyComponent } from '../../app/lazyComponent.js';
 import { createPortal } from 'react-dom';
 import { Button, LoadingState } from '../../components/ui/index.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
-import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, keepSheetInside, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, noteBox, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, TEXT_MIN_WIDTH, wheelView, zoomAt, pinchView, focusShift,
+import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, keepSheetInside, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, noteBox, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, TEXT_MIN_WIDTH, withTypedText, wheelView, zoomAt, pinchView, focusShift,
   BACKGROUNDS, MARKER_COLORS, POINTER_TOOL, backgroundOf, boardTool, copyData, fitRect, frameFrom, growBounds, isMarker, markerColor, markerWidth, movePatch, resizePatch, touchesBox, unionBounds, viewRect, zoomToBox } from './boardModel.js';
-import { EMPTY_REMOTE, createThrottle, cursorMessage, draftMessage, dropStale, moveMessage, reduceRemote, remoteOnPage, typingMessage, viewMessage } from './liveDrafts.js';
+import { EMPTY_REMOTE, TYPING_KEEPALIVE_MS, createThrottle, cursorMessage, draftMessage, dropStale, moveMessage, reduceRemote, remoteOnPage, typingMessage, viewMessage } from './liveDrafts.js';
 import { SheetFlowContext } from '../worksheet-studio/sheetFlow.js';
 import { studentNotesService } from '../../services/firebase/studentNotes.js';
 import { worksheetTemplatesService } from '../../services/firebase/worksheetTemplates.js';
@@ -1369,6 +1369,19 @@ export default function StudentBoard({
     const id = editorActs.current.editingId;
     if (id) typingPush?.('typing', typingMessage(livePage, id, text, spans));
   }, [typingPush, livePage]);
+  // while the editor is open its text is repeated now and then, so the other screen keeps it through a pause
+  // (its typing state goes stale after DRAFT_STALE_MS of quiet, made for a closed tab)
+  const editingSession = editing?.session || 0;
+  useEffect(() => {
+    if (!editingSession || !typingPush) return undefined;
+    const timer = globalThis.setInterval(() => {
+      const id = editorActs.current.editingId;
+      if (!id) return;
+      const { text = '', spans } = draftRef.current || {};
+      typingPush('typing', typingMessage(livePage, id, text, spans));
+    }, TYPING_KEEPALIVE_MS);
+    return () => globalThis.clearInterval(timer);
+  }, [editingSession, typingPush, livePage]);
   const onEditorSave = useCallback(() => editorActs.current.saveText(), []);
   const onEditorNode = useCallback((node) => { editorRef.current = node; }, []);
   const onEditorWhole = useCallback((patch) => editorActs.current.restyle(patch), []);
@@ -1912,7 +1925,8 @@ export default function StudentBoard({
           const shift = own && !own.live ? own : own ? null : remoteShift;
           const typed = here.typing?.id === element.id && editing?.id !== element.id ? { text: here.typing.text, ...(here.typing.spans ? { spans: here.typing.spans } : {}) } : null;
           const patch = resizing ? resizedPatch(element.id) : null;
-          const shown = patch ? { ...element, ...patch } : typed ? { ...element, ...typed } : element;
+          // the other side's letters with the size its editor has (a new text is only TEXT_MIN_WIDTH wide until saved)
+          const shown = patch ? { ...element, ...patch } : typed ? withTypedText(element, typed) : element;
           return <g key={element.id} className={own?.live ? 'sb-moving' : undefined} transform={shift ? `translate(${shift.dx} ${shift.dy})` : undefined} pointerEvents={pointerFor(element)}>{renderCached(shown)}</g>;
         })}
         {/* Alt-drag: the originals stay in their place while the copies move */}
