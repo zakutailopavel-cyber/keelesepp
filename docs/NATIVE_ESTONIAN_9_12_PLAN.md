@@ -55,9 +55,10 @@ exam form. Phases stay Avasta / Harjuta / Kasuta, as in the CEFR courses.
 3. Õigekiri II: compound vs separate writing, loanwords, abbreviations, numbers.
 4. Lauseõpetus ja kirjavahemärgid: simple and compound sentence, comma rules, direct speech.
 5. Sõnavara ja vormiõpetus: cases and verb forms, word classes, synonyms, idioms, style; media texts.
-6. Kirjutamine: the narrative-argumentative short essay (≥ 200 words: claim – reason – example, opening, ending); full mock exam.
+6. Kirjutamine: jutustav-arutlev lühikirjand (≥ 200 words: claim – reason – example – conclusion, opening, ending,
+   self-check with the Harno grid); lesson 5 = the exam's writing part on time (90 min essay + language tasks).
 
-Built: module 1 „Tekstimõistmine” (ek9-001…005) and module 4 „Lauseõpetus ja kirjavahemärgid” (ek9-016…020), see „State” below.
+Built: module 1 „Tekstimõistmine” (ek9-001…005), module 4 „Lauseõpetus ja kirjavahemärgid” (ek9-016…020) and module 6 „Kirjutamine” (ek9-026…030), see „State” below.
 
 **12. klass (`ek12`)**
 
@@ -126,10 +127,25 @@ Built: module 1 „Tekstimõistmine” (ek9-001…005) and module 4 „Lauseõpe
     - 003: an informative text with a chart, numbers and abbreviations;
     - 004: news vs opinion piece, fact and opinion, influence;
     - 005: the module check as a full mock exam (two readings, ten language tasks, short essay with the exam rubric).
+- **Course module `ek9/module06.js` + `module06b.js` + `module06Key.js` (2026-12-21, agent/ek9-m06).**
+  - „Kirjutamine: jutustav-arutlev lühikirjand”, built for the real gap: ideas only named, one sentence pattern
+    repeated, one paragraph, too short, too slow.
+    - 026 Teema mõistmine ja kava: key words, stance, plan with own-life examples (50 min essay).
+    - 027 Arutlev lõik: väide → selgitus → näide → järeldus (50 min essay).
+    - 028 Algus, lõpp ja sidusus: openings/endings that do not repeat, linking words, sentence variety, no „saab olema”.
+    - 029 Enesekontroll hindamisjuhendiga: the 2026/27 grid (sisu 20, õigekiri 10 by error count, sõnavara ja stiil 5,
+      ülesehitus 5), counting errors and words, grading model essays with a known number of errors.
+    - 030 Mooduli 6 kontroll (assessment): Avasta = three alustekstid and topic choice; Harjuta = eight language tasks
+      (30 p); Kasuta = 10 min plan + 80 min essay (90 min, ≥200 words) graded with the 40-point grid.
+  - Every lesson has „Raskem” tasks; every Kasuta essay has `data.minutes` (Ajaarvestus).
+  - Registered in `courseModules.ek9.js` and `strictModules.json`; passes every gate. `module06Key.test.js` checks the
+    teacher key, timings, the grid and the curriculum titles.
+  - `curriculum/ek9Curriculum.js` module 6 was rewritten to these five lessons: the old plan's lesson „Sõnavara ja
+    stiil” is gone and the old „Proovieksam” (whole exam) became the writing part only. `EK9_VERSION` not bumped.
 - **Not done.**
   - The installer for `curriculumLessons/ek9-NNN` (production write; owner's yes).
   - Publishing the sheets.
-  - Modules 2–6 of grade 9 and the whole grade 12 course.
+  - Modules 2–5 of grade 9 (module 4 in progress on agent/ek9-m04) and the whole grade 12 course.
 
 ## State: module 4 (2026-12-21, branch `agent/ek9-m04`)
 

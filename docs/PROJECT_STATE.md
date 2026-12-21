@@ -127,6 +127,25 @@
   enda kabinetis kaarti veel pole; 12. klassi joonisel Harno vearibasid pole (Harno 12. kl skaala ei loe vigu).
 - **Järgmine ohutu samm:** omanik vaatab `printimiseks/kirjandi-areng/built/` pildid ja PR-i; jah korral ühendada →
   reeglite deploy → ledger → release.
+## 2026-12-21 — 9. klassi emakeel, moodul 6 „Kirjutamine: jutustav-arutlev lühikirjand” (agent/ek9-m06)
+
+- **Main:** `a7caea3` (21.12.2026). **Haru:** `agent/ek9-m06`, PR vt allpool; ühendamata, deploy'ta.
+- **Eesmärk:** õpilane nimetab mõtteid, kuid ei arenda neid, kordab sama lausemalli, kirjutab ühe lõigu, liiga lühidalt
+  ja aeglaselt. Moodul õpetab kava, arutlevat lõiku, algust/lõppu ja sidusust, enesekontrolli Harno 2026/27
+  hindamisjuhendiga ning lõpeb kirjutamisosaga eksami vormis (90 min, ≥200 sõna).
+- **Tehtud:** tunnid ek9-026…030 (`admin/course/ek9/module06.js`, `module06b.js`), õpetaja võti `module06Key.js`,
+  test `module06Key.test.js`; registreeritud `courseModules.ek9.js` ja `strictModules.json`; `curriculum/ek9Curriculum.js`
+  mooduli 6 tunnid asendatud (vana „Sõnavara ja stiil” ja terve proovieksam välja, `EK9_VERSION` muutmata);
+  `docs/NATIVE_ESTONIAN_9_12_PLAN.md` „State”.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator` — 103 faili läbi (1 vahele), 2761 testi läbi, 13 vahele;
+  `npx vitest run src/features/worksheet-studio src/features/curriculum` — 129 faili, 1016 testi läbi; `npm run build` OK.
+  Ekraanipildid (ekraan, telefon, A4 PDF): `printimiseks/ek9-m06/`.
+- **Piirangud:** paigaldaja (`curriculumLessons/ek9-NNN`) ja lehtede avaldamine vajavad omaniku jah-i (production);
+  võimalik konflikt haruga `agent/ek9-m04` failides `courseModules.ek9.js`, `strictModules.json`, `ek9Curriculum.js`
+  (mõlemad lisavad ühe rea).
+- **Järgmine ohutu samm:** omanik vaatab mooduli 6 pildid üle; pärast mõlema mooduli PR-i ühendamist üks ühine
+  `EK9_VERSION` tõst.
+
 ## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
 
 - **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR #1892; ühendamata, deploy'ta.
