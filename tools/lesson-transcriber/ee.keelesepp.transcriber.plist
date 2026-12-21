@@ -18,6 +18,8 @@
     <key>PROFILE_PYTHON</key><string>__HOME__/KeeleSeppTranscriber/venv/bin/python</string>
     <!-- owner 2026-11-05: lessons, monologues and analysis only at night (local time); remove for always -->
     <key>TRANSCRIBE_HOURS</key><string>02-07</string>
+    <!-- audio cross-check (README „Audio cross-check”): on only after requirements-audio-check.txt + the model download (audio_check.py, README) -->
+    <key>AUDIO_CHECK</key><string>off</string>
   </dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
