@@ -32,7 +32,7 @@ async function loadDoc(set) {
     const base = sampleDocument();
     return { ...base, id: 'lab-pohitekst', meta: { ...base.meta, title: 'MINA' }, blocks: [
       { ...createBlock('image'), id: 'pic', data: { img: { src: '/textbook-art/words/a2/bussipeatus.webp' }, aspect: '4:3', caption: '' } },
-      { ...createBlock('pohitekst'), id: 'main', data: { instruction: 'Loe teksti. Siis vasta küsimustele.', heading: 'Marko', text: 'Tere! Mina olen Marko. Ma olen 16-aastane ja elan Tallinnas.\n\nIga hommik sõidan ma bussiga kooli. Bussis ma kuulan muusikat ja vaatan aknast välja.' } },
+      { ...createBlock('pohitekst'), id: 'main', data: { instruction: 'Loe teksti. Siis vasta küsimustele.', heading: 'Martin', text: 'Tere! Mina olen Martin. Ma olen 16-aastane ja elan Tallinnas.\n\nIga hommik sõidan ma bussiga kooli. Bussis ma kuulan muusikat ja vaatan aknast välja.' } },
       ...base.blocks.slice(0, 2),
     ] };
   }
