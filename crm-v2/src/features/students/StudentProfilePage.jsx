@@ -53,6 +53,7 @@ import { lessonRecordingsService } from '../../services/firebase/lessonRecording
 import InitialAssessmentPanel from '../initial-assessment/InitialAssessmentPanel.jsx';
 import PlacementCard from '../placement/PlacementCard.jsx';
 import StudyPlanCard from './StudyPlanCard.jsx';
+import EssayGrowthBlock from '../essay-growth/EssayGrowthBlock.jsx';
 import ActivityFeedCard from '../learner/ActivityFeedCard.jsx';
 import PetOverview from '../pet/PetOverview.jsx';
 import { initialAssessmentsService } from '../../services/firebase/initialAssessments.js';
@@ -276,8 +277,11 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
           </div>
         ) : null}
 
+        {/* „Kirjandi areng” (owner OK 2026-12-21): mother-tongue learners (9. / 12. klass) only — renders nothing otherwise;
+            it sits right under „Järgmine tund” (the next lesson first), see KokkuvoteTab `afterNext` */}
         {activeTab === 'summary' && isStaff ? (
-          <Suspense fallback={<Card><LoadingState label="Koostan kokkuvõtet…" /></Card>}><KokkuvoteTab student={student} lessons={subjectLessons} schedule={subjectSchedule} subject={chosen || (subjects.length === 1 ? subjects[0] : '')} user={currentUser} isAdmin={canAssignTeacher} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
+          <Suspense fallback={<Card><LoadingState label="Koostan kokkuvõtet…" /></Card>}><KokkuvoteTab student={student} lessons={subjectLessons} schedule={subjectSchedule} subject={chosen || (subjects.length === 1 ? subjects[0] : '')} user={currentUser} isAdmin={canAssignTeacher} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi}
+            afterNext={<EssayGrowthBlock student={student} lessons={subjectLessons} user={currentUser} isAdmin={canAssignTeacher} />} /></Suspense>
         ) : null}
 
 
@@ -337,7 +341,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
         </> : null}
       </div>
 
-      <StudentForm open={editing} student={student} teachers={teacherChoices(staffTeachers, [student.teacher])} canAssignTeacher={canAssignTeacher} defaultTeacher={teacherScope} showConsent onClose={() => setEditing(false)} onSubmit={async (values) => { const safeValues = canAssignTeacher ? values : { ...values, teacher: student.teacher || teacherScope }; await studentApi.update(student.id, safeValues); if ((values.recordingConsent === true) !== (student.recordingConsent === true)) await recordingApi.setConsent({ studentId: student.id, value: values.recordingConsent === true, user: currentUser }); await load(); setNotice('Õpilase andmed on salvestatud.'); }} />
+      <StudentForm open={editing} student={student} teachers={teacherChoices(staffTeachers, [student.teacher])} canAssignTeacher={canAssignTeacher} defaultTeacher={teacherScope} showConsent onClose={() => setEditing(false)} onSubmit={async (values) => { const safeValues = canAssignTeacher ? values : { ...values, teacher: student.teacher || teacherScope }; await studentApi.update(student.id, safeValues); if (typeof student.recordingConsent !== 'boolean' || (values.recordingConsent !== false) !== (student.recordingConsent !== false)) await recordingApi.setConsent({ studentId: student.id, value: values.recordingConsent !== false, user: currentUser }); await load(); setNotice('Õpilase andmed on salvestatud.'); }} />
     </div>
   );
 }

@@ -5,6 +5,9 @@ const MM = 3.7795;
 // on the Live Classroom board the sheet lies on a 1000 px page with 28 px sides: the same scale for teacher and student,
 // so the board drawings and notes sit on the same words on both screens
 export const BOARD_SHEET_SCALE = (1000 - 56) / (270 * MM);
+// the live lesson sheet (engine/liveSheet.js) is the board page's only paper: no card around it, so it takes the board's
+// whole 1000 px width (≈ 98 % instead of 92.5 %; owner OK on the mockup 2026-12-20 — no double shrinking)
+export const BOARD_LIVE_SHEET_SCALE = 1000 / (270 * MM);
 
 // Fits the 270 mm design canvas into the available width (never enlarges).
 // Returns a callback ref, so it also works when the canvas appears after a loading state.

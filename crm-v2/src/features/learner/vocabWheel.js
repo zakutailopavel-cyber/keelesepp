@@ -165,5 +165,6 @@ export function nextSectorLine(view) {
   if (!view?.next) return '';
   const n = view.next;
   const said = n.words.length ? `${n.words.length} sõna kõnes${n.last ? `, viimati ${n.last.slice(8, 10)}.${n.last.slice(5, 7)}` : ''}` : 'pole sellest rääkinud';
-  return `Õhuke teema: ${n.name} — ${said}${n.intents.length ? `, ${n.intents.length}× kontrolli: ei leidnud sõna?` : ''}.`;
+  // the line ends with the question when there is one („sõna?”), else with a full stop — never „?.”
+  return `Õhuke teema: ${n.name} — ${said}${n.intents.length ? `; ${n.intents.length}× kontrolli: ei leidnud sõna?` : '.'}`;
 }

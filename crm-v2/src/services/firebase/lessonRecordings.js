@@ -8,9 +8,11 @@ import { confirmKey, confirmationEntry, dismissalEntry, errorKey, feedbackEntry 
 // Lesson recordings from the Live Classroom room.
 // The teacher's browser records two audio tracks (teacher microphone, student's incoming audio) in 5-minute
 // segments and uploads them to Storage `lessonRecordings/{recordingId}/`. A worker on the school Mac transcribes
-// them for free (whisper.cpp) and writes the dialogue back; audio is deleted after 60 days, the text stays.
-// Recording is allowed only when the student card has recordingConsent === true (enforced by the rules). Staff set
-// it on the card; the student or linked parent answers once on first login (RecordingConsentPrompt).
+// them for free (whisper.cpp) and writes the dialogue back; the lesson audio is deleted after 60 days, short name-free
+// learner clips are kept up to 5 years (tools/lesson-transcriber/retention.js), the text stays.
+// Recording is on by the service contract (owner 2026-12-20): only `recordingConsent === false` on the card („Ei
+// salvesta”, set by staff) stops it (consentModel.js). NOTE: firestore.rules still requires `recordingConsent == true`
+// to create a recording — a card with no value is refused there until the rules follow.
 
 export const RECORDING_STATUS = Object.freeze({
   recording: 'recording', uploaded: 'uploaded', transcribing: 'transcribing', done: 'done', failed: 'failed',

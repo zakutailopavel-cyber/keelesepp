@@ -33,7 +33,6 @@ import { invoiceBalanceCents } from './studentFinance.js';
 import OpenInvoicesCard from '../payments/OpenInvoicesCard.jsx';
 import { linkpayApi } from '../../services/firebase/linkpayApi.js';
 import { parentCardIds } from '../parents/parentModel.js';
-import RecordingConsentPrompt from '../lesson-recording/RecordingConsentPrompt.jsx';
 import { useStudentWords } from '../vocabulary/useStudentWords.js';
 import SubjectSwitcher from './SubjectSwitcher.jsx';
 import { itemSubject, onlySubject, subjectsOf } from './subjects.js';
@@ -110,7 +109,6 @@ export default function StudentDashboardPage({
   practiceService,
   changeRequests = lessonChangeRequestsService,
   announcementService = announcementsService,
-  consentService,
   wordsService,
   paymentsApi,
   curriculumRepository = libraryService,
@@ -235,7 +233,6 @@ export default function StudentDashboardPage({
 
   return <div className="page-content sh-page"><div className="sh">
     {hello}
-    {!preview?.studentId ? <RecordingConsentPrompt students={students} user={user} role="student" {...(consentService ? { service: consentService } : {})} /> : null}
     <SubjectSwitcher subjects={subjects} value={subject} onChange={setSubject} label="Minu õppeained" />
 
     {/* the first screen (owner 2026-11-28, mockup 1): one big step, the pet's one request, the week; the rest is short */}

@@ -28,6 +28,7 @@ export const ROUTE_ACCESS = Object.freeze({
   '/groups': ACCESS.STAFF,
   '/library': ACCESS.STAFF,
   '/library/raamatukogu': ACCESS.STAFF,
+  '/library/courses/:courseId': ACCESS.STAFF,
   '/library/worksheet-generator': ACCESS.STAFF,
   '/library/harjutused': ACCESS.STAFF,
   '/library/worksheet-generator/avasta-module-1': ACCESS.ADMIN,

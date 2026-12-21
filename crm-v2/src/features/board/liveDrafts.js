@@ -5,6 +5,9 @@
 // Messages come from the other browser, so every one is checked and cut to size before it is shown.
 
 export const DRAFT_STALE_MS = 6000;
+// an open text editor repeats what is typed so far while its writer pauses to think (owner 2026-12-21: the other
+// screen dropped the text after DRAFT_STALE_MS of quiet, and it came back only when the text was saved)
+export const TYPING_KEEPALIVE_MS = 2000;
 // as on a Miro board the other side's cursor stays where it rests while their mouse is on the board (owner 2026-12-03);
 // it goes when they leave the board (`cur` off) or after a long silence (a lost channel, a closed tab)
 export const CURSOR_STALE_MS = 5 * 60_000;

@@ -114,6 +114,70 @@
       "destination": "/meist.html"
     },
     {
+      "source": "/tasemeeksam",
+      "destination": "/tasemeeksam.html"
+    },
+    {
+      "source": "/tasemeeksam/",
+      "destination": "/tasemeeksam.html"
+    },
+    {
+      "source": "/kkk",
+      "destination": "/kkk.html"
+    },
+    {
+      "source": "/kkk/",
+      "destination": "/kkk.html"
+    },
+    {
+      "source": "/ru/kursused",
+      "destination": "/ru/kursused.html"
+    },
+    {
+      "source": "/ru/kursused/",
+      "destination": "/ru/kursused.html"
+    },
+    {
+      "source": "/ru/kursus-b1",
+      "destination": "/ru/kursus-b1.html"
+    },
+    {
+      "source": "/ru/kursus-b1/",
+      "destination": "/ru/kursus-b1.html"
+    },
+    {
+      "source": "/ru/eksam-9",
+      "destination": "/ru/eksam-9.html"
+    },
+    {
+      "source": "/ru/eksam-9/",
+      "destination": "/ru/eksam-9.html"
+    },
+    {
+      "source": "/ru/ekzamen-po-estonskomu",
+      "destination": "/ru/ekzamen-po-estonskomu.html"
+    },
+    {
+      "source": "/ru/ekzamen-po-estonskomu/",
+      "destination": "/ru/ekzamen-po-estonskomu.html"
+    },
+    {
+      "source": "/ru/voprosy",
+      "destination": "/ru/voprosy.html"
+    },
+    {
+      "source": "/ru/voprosy/",
+      "destination": "/ru/voprosy.html"
+    },
+    {
+      "source": "/ru/chastnye-uroki",
+      "destination": "/ru/chastnye-uroki.html"
+    },
+    {
+      "source": "/ru/chastnye-uroki/",
+      "destination": "/ru/chastnye-uroki.html"
+    },
+    {
       "source": "/",
       "destination": "/index.html"
     }
@@ -467,6 +531,150 @@
         {
           "key": "Content-Type",
           "value": "application/xml; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/tasemeeksam",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/tasemeeksam/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/kkk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/kkk/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/kursused",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/kursused/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/kursus-b1",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/kursus-b1/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/eksam-9",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/eksam-9/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/ekzamen-po-estonskomu",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/ekzamen-po-estonskomu/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/voprosy",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/voprosy/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/chastnye-uroki",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/chastnye-uroki/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
         }
       ]
     },

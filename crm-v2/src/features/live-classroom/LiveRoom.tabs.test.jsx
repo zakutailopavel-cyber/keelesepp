@@ -112,7 +112,7 @@ describe('„Õpilane räägib · otse” in the teacher side panel', () => {
     // a busy runner renders the whole teacher room slowly
     const card = await screen.findByRole('region', { name: 'Õpilane räägib · otse', hidden: true }, { timeout: 5000 });
     // the card has no consent (student card recordingConsent false): it says so instead of listening
-    expect(within(card).getByRole('status', { hidden: true }).textContent).toContain('nõusolekut pole');
+    expect(within(card).getByRole('status', { hidden: true }).textContent).toContain('ei salvesta');
   });
   it('is not rendered for the learner', async () => {
     renderRoom('student', services());

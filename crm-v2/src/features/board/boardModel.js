@@ -44,6 +44,27 @@ export const textBoxOf = (element, text = element?.text || '', fontSize = elemen
   return textBox(text, fontSize, Math.max(TEXT_MIN_WIDTH, Math.min(TEXT_MAX_WIDTH, set)));
 };
 
+// The other side's text while it is being typed (live board, owner 2026-12-21): the letters arrive before the saved
+// size does, so a new text (TEXT_MIN_WIDTH wide) wrapped after every 3 letters on the other screen and ran downwards.
+// It gets the size the typist's own editor has (textBoxOf): one line growing to the right, wrapping at TEXT_MAX_WIDTH
+// or at a width the user dragged. A note keeps its width, a callout sizes its label from the text itself.
+export function withTypedText(element, typed) {
+  if (!element || !typed) return element;
+  const shown = { ...element, text: typed.text, ...(typed.spans ? { spans: typed.spans } : {}) };
+  if (element.type !== 'text') return shown;
+  return { ...shown, ...textBoxOf(element, typed.text) };
+}
+
+// a sticky note grows taller with its text instead of cutting it (tahvel audit 2026-12-20, T5): .sb-note is 15 px
+// letters, line height 1.35 and 10 px padding; the width stays the note's own
+export const NOTE_FONT = 15;
+export function noteBox(element = {}, text = element.text || '') {
+  const w = Math.max(40, Number(element.w) || 180);
+  const perLine = Math.max(1, Math.floor((w - 20) / (NOTE_FONT * GLYPH)));
+  const rows = String(text).split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / perLine)), 0);
+  return { w, h: Math.max(Number(element.h) || 140, Math.round(rows * NOTE_FONT * 1.35 + 20)) };
+}
+
 // the topmost text or note under a board point (for editing with a double click or the text tool)
 export function textAt(elements = [], point) {
   for (let index = elements.length - 1; index >= 0; index -= 1) {

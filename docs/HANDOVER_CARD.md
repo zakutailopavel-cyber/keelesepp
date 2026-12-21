@@ -72,8 +72,9 @@ Profiilis plokk näitab „Kaarti pole” ja salvestamine annab vea; asendaja ei
 - **Kaardil:** `HandoverClip.jsx` samm 2 „Viimati” all; heli laaditakse alles nupule vajutades (blob, vabastatakse lehelt
   lahkudes). Ka admin/oma õpetaja eelvaates („Vaata, nagu asendaja näeb”, salvestatud kaart). Õpilane ja vanem ei näe
   (funktsioon lubab ainult admin/õpetaja kontosid).
-- **Säilitamine:** klipp on tunni heli kaustas → 60 päeva kustutus (`deleteOldAudio`, `audioDeletedAt`) võtab ka selle;
-  funktsioon ei anna üle 60 päeva vana ega kustutatud heli.
+- **Säilitamine:** klipp on tunni heli kaustas. Alates 2026-12-20 jääb see lühikese nimeta kõnelõiguna alles kuni 5 aastat
+  (`CLIP_KEEP_DAYS`, docs/LESSON_RECORDING.md „Säilitamine”), täielik heli kustub 60 päevaga (`audioDeletedAt`);
+  funktsioon ei anna ikka üle 60 päeva vana ega kustutatud heli (klipp on kõnetuvastuse parandamiseks, mitte kuulamiseks).
 - **Deploy enne release'i:** functions (`handoverClipApi`) ja Maci transkribeerija taaskäivitus uue koodiga
   (`install-mac.sh` pärast `git pull`). Enne seda nupp annab vea / „Salvestust pole”. Reegleid ei muudetud.
 
@@ -88,4 +89,4 @@ Profiilis plokk näitab „Kaarti pole” ja salvestamine annab vea; asendaja ei
 
 Asendustunni tulemus läheb piloodi kokkuvõttesse (`/piloot`, „Asendustunnis”, „kaart piisas”). Pimehindamise klipid
 (õpilase hääl) kustutatakse pärast pilooti — vt `docs/PEDAGOGY_PILOT.md` ja `docs/PILOT_EVALUATION_PROTOCOL.md` §7a.
-Üleandmiskaardi heli (20 s) on eraldi klipp tunni heli kaustas ja kustub 60 päevaga (vt „Heli asendajale”).
+Üleandmiskaardi heli (20 s) on eraldi klipp tunni heli kaustas; kaardil kuuldav 60 päeva, failina säilib kuni 5 aastat (vt „Heli asendajale”).

@@ -14,8 +14,8 @@
 // A file is skipped when it is older than `maxLagMs` (live text that comes late is useless). The short files are KEPT
 // (owner 2026-12-20: the learner's audio next to each error is the only way to train the system to be more exact —
 // (audio, ASR text, teacher-confirmed error) pairs): each line names its file (`audio`) and where its speech starts in
-// it (`audioOffsetMs`); the teacher can play it in the room. They go with the lesson's other audio — index.js
-// deleteOldAudio removes the whole lessonRecordings/{id}/ folder 60 days after the lesson (lib.js isAudioExpired).
+// it (`audioOffsetMs`); the teacher can play it in the room. At 60 days only the files with an error or a teacher's
+// mark stay (up to 5 years) and live-lines.json keeps only their lines — retention.js.
 // I/O is injected, so the whole loop is tested without Firebase.
 const { judgeCorrection, looksEstonian } = require('./analysis');
 const { gecNoise } = require('./gecNoise');

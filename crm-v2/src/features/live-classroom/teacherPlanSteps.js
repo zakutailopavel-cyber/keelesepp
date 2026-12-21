@@ -154,6 +154,12 @@ export function stepForFocus(teacherPlan, page, sheet, blockId) {
     const hits = steps.map((step, index) => (test(step) ? index : -1)).filter((index) => index >= 0);
     return hits.length === 1 ? hits[0] : -1;
   };
+  // a plan built from the sheet knows its blocks' steps (sheetLessonPlan.js: a claim → its „Monoloog n”)
+  const byBlock = teacherPlan.blockSteps?.[blockId];
+  if (byBlock) {
+    const index = steps.findIndex((step) => step.id === byBlock);
+    if (index >= 0) return index;
+  }
   const station = blockStation(page, sheet, blockId);
   if (station) {
     const index = only((step) => teacherPlan.stations?.[step.id] === station);

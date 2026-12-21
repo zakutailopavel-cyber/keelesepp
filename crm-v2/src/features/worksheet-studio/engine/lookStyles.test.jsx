@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import Sheet from './Sheet.jsx';
-import { PAPER, STYLE_PRESETS, styleOf, styleSameType, themedTone, withStyle } from './look.js';
+import { DEFAULT_THEME, PAPER, STYLE_PRESETS, THEMES, levelClass, sheetTheme, styleOf, styleSameType, themeClass, themedTone, withStyle } from './look.js';
 import { TONES } from './schema.js';
 import { sampleDocument } from './sample.js';
 
@@ -21,8 +21,9 @@ describe('ready-made styles and sheet themes', () => {
 
   it('a theme redraws the tones and the sheet carries the heading look', () => {
     expect(themedTone('opik', 'blue', TONES.blue)).toBe(TONES.blue);
-    // a sheet without a theme is drawn in the house theme Moodne (soft blue cards, site blue badge)
-    expect(themedTone('', 'blue', TONES.blue)).toMatchObject({ card: '#f5f7ff', badge: '#3859ff' });
+    // a sheet without a theme is drawn in the house theme Rahulik (white cards, brand blue / ink badge)
+    expect(themedTone('', 'blue', TONES.blue)).toMatchObject({ card: '#ffffff', badge: '#2f55d4' });
+    expect(themedTone('moodne', 'blue', TONES.blue)).toMatchObject({ card: '#f5f7ff', badge: '#3859ff' });
     expect(themedTone('klassika', 'blue', TONES.blue).card).toBe('#ffffff');
     expect(themedTone('bw', 'blue', TONES.blue).card).toBe('#ffffff');
     const doc = sampleDocument();
@@ -39,7 +40,7 @@ describe('ready-made styles and sheet themes', () => {
 
   // owner 2026-12-13 („белый фон для всех листов”): the tone stays in the data, the card is drawn white everywhere
   it('every card is white whatever its tone and theme; the tone still colours the number; the teacher box is marked', () => {
-    for (const theme of ['', 'opik', 'kids', 'pastel', 'moodne']) {
+    for (const theme of ['', 'opik', 'kids', 'pastel', 'moodne', 'rahulik']) {
       for (const mode of ['print', 'interactive']) {
         const doc = sampleDocument();
         doc.meta.theme = theme || undefined;
@@ -59,5 +60,43 @@ describe('ready-made styles and sheet themes', () => {
         unmount();
       }
     }
+  });
+
+  // owner 2026-12-21 (direction B „Rahulik äpp”): Rahulik is the house look; a sheet's own theme stays its own
+  it('Rahulik is the default theme; the other themes stay selectable and a stored theme wins', () => {
+    expect(DEFAULT_THEME).toBe('rahulik');
+    expect(sheetTheme('')).toBe('rahulik');
+    expect(sheetTheme(undefined)).toBe('rahulik');
+    expect(themeClass(undefined)).toBe('theme-rahulik');
+    for (const key of ['moodne', 'klassika', 'selge', 'ajakiri', 'pastel', 'kids', 'bw']) {
+      expect(THEMES.some((theme) => theme.key === key)).toBe(true);
+      expect(themeClass(key)).toBe(`theme-${key}`);
+    }
+    expect(themeClass('opik')).toBe('');
+    expect(THEMES.find((theme) => theme.key === 'rahulik').label).toBe('Rahulik');
+    const doc = sampleDocument();
+    delete doc.meta.theme;
+    const plain = render(<Sheet doc={doc} mode="print" />);
+    expect(plain.container.querySelector('.ws-root').className).toContain('theme-rahulik');
+    plain.unmount();
+    const own = render(<Sheet doc={{ ...doc, meta: { ...doc.meta, theme: 'moodne' } }} mode="interactive" />);
+    expect(own.container.querySelector('.ws-root').className).toContain('theme-moodne');
+    expect(own.container.querySelector('.ws-root').className).not.toContain('theme-rahulik');
+  });
+
+  it('the type size follows the level (kids, A1, A2, C1; B1–B2 is the base)', () => {
+    expect(levelClass('A1')).toBe('lv-a1');
+    expect(levelClass('A2')).toBe('lv-a2');
+    expect(levelClass('A2+')).toBe('lv-a2');
+    expect(levelClass('B1+')).toBe('');
+    expect(levelClass('B2-')).toBe('');
+    expect(levelClass('C1')).toBe('lv-c1');
+    expect(levelClass('Eelkool 5–6 a')).toBe('lv-kids');
+    expect(levelClass('2.–3. klass 8–9 a')).toBe('lv-kids');
+    expect(levelClass('Klubi 10–12 a')).toBe('lv-kids');
+    expect(levelClass('')).toBe('');
+    const doc = { ...sampleDocument(), meta: { ...sampleDocument().meta, level: 'A2' } };
+    const { container } = render(<Sheet doc={doc} mode="print" />);
+    expect(container.querySelector('.ws-root').className).toContain('lv-a2');
   });
 });

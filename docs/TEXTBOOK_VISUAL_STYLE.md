@@ -83,9 +83,20 @@ the caption edge, the exam-part title. Task head = number + title in small caps 
 rule. Inner boxes have a 1 mm radius; cards are square. 4 mm between blocks, 3 mm under a task head. A new block uses
 these tokens and classes instead of its own colours.
 
-### House theme „Moodne” (2026-12-03)
+### House theme „Rahulik” (2026-12-21)
 
-Since 2026-12-03 a sheet without its own theme is drawn in **Moodne** (`engine/look.js` `DEFAULT_THEME`,
+Since 2026-12-21 every sheet without its own theme is drawn in **Rahulik** (owner's direction B „Rahulik äpp”,
+mockup `printimiseks/leht-moodne/index.html` column B; `engine/look.js` `DEFAULT_THEME`, CSS
+`engine/themeRahulik.css`). Tokens, type sizes by level, print and phone rules and the acceptance checklist are in
+`docs/DESIGN_SYSTEM.md` (normative). In short: Geist; light grey page on screen, white on paper; one level of white
+cards (1 px `#ECECF0`, ~13 px radius, no shadow); black rounded number square + sentence-case title + grey instruction;
+pale-blue level pill; „Märka!” / tip = tinted card `#F2F5FF`, never pastel yellow; grey word chips, white draggable
+keys, underlined answer fields; brand blue only for accents, focus and the learner's answers. Moodne (below), Klassika
+and the other themes stay selectable; the compiled Õpik book keeps Klassika for now.
+
+### Former house theme „Moodne” (2026-12-03, selectable)
+
+From 2026-12-03 to 2026-12-20 a sheet without its own theme was drawn in **Moodne** (`engine/look.js` `DEFAULT_THEME`,
 `engine/sheet.css` section `.ws-root.theme-moodne`, phone column in `sheetFlow.css`); Klassika, Õpik (vana) and the
 other themes stay selectable in the inspector, and the Õpik book keeps Klassika. Approved mockup:
 `docs/review/maket-rabochij-list-zhurnal.html`. Site palette only: blue #3859FF, deep blue #2A3FC0, soft blue #EEF1FF,
