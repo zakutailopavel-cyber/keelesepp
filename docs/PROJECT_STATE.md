@@ -15090,3 +15090,11 @@ required corners — see below why module 18 cannot close it).
 - `firestore.rules` lessonRecordings create: `get('recordingConsent', null) != false` (vastuseta kaart = lepingu „jah”; ainult `false` keelab). Kommentaar uuendatud.
 - Kontroll: emulaator (auth+firestore+storage, demo-keelesepp-finance) lesson-recording + storage-rules + transcript-corrections + rules-shorthand: 19/19; vitest lesson-recording + live-classroom 648/648.
 - Järgmine samm: merge → `firebase deploy --only firestore:rules` → DEPLOY_LEDGER → release → Maci transkriberi rsync + kickstart.
+
+## 2026-12-21 — Sõnavara plokk: sõna vormid ja tõlge ühel real (agent/vocab-rows)
+
+- Omaniku tagasiside: sõnavara „sõbralik, sõbraliku, sõbralikku – дружелюбный” jagunes komade järgi tükkideks ja oli raske lugeda.
+- `vocab` plokk (`engine/blocks/content.jsx`): kui ridades on kriips enne tõlget (` – `, ` — `, ` - `), joonistatakse tabel — üks sõna ühel real, vormid vasakult paremale (põhivorm paksult), siis tõlge hallilt. Ilma kriipsuta loend jääb vanaks voolavaks veerunimekirjaks.
+- CSS `.ws-vocab-rows` `engine/sheet.css`-is; sheet lab `?set=vocabrows`; test `engine/vocabRows.test.jsx` (3).
+- Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
+- Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.

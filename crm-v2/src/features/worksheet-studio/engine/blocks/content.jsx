@@ -111,21 +111,51 @@ export const image = {
   ),
 };
 
+// A vocabulary list given line by line with a dash before the translation („aus, ausa, ausat – честный”) is shown as a
+// table: the word's forms in columns, then the translation. Any other list keeps the old flowing columns.
+const VOCAB_DASH = /\s+[–—-]\s+/;
+export const vocabRows = (words) => {
+  const lines = String(words || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  if (!lines.length || !lines.some((l) => VOCAB_DASH.test(l))) return null;
+  return lines.map((line) => {
+    const m = line.match(VOCAB_DASH);
+    const left = m ? line.slice(0, m.index) : line;
+    const translation = m ? line.slice(m.index + m[0].length).trim() : '';
+    return { forms: left.split(',').map((x) => x.trim()).filter(Boolean), translation };
+  });
+};
+const vocabFormCount = (words) => Math.max(1, ...(vocabRows(words) || []).map((r) => r.forms.length));
+
 export const vocab = {
   type: 'vocab', label: 'Sõnavara', group: 'Kujundus', icon: 'BookA', task: false, width: 'full', tone: 'cream',
   create: () => ({ title: 'Sõnavara', words: 'hommikul, päeval, õhtul, öösel, tavaliselt, enne, pärast', columns: '4' }),
   View: ({ data }) => (
     <div className="ws-vocab">
       <h4>{data.title}</h4>
-      <div className="ws-vocab-cols" style={{ columns: Number(data.columns) || 4 }}>
-        {splitList(data.words).map((w, i) => <div key={i}>{w}</div>)}
-      </div>
+      {vocabRows(data.words) ? (
+        // „sõbralik, sõbraliku, sõbralikku – дружелюбный”: one line = one word, forms left to right, then the translation
+        <table className="ws-vocab-rows">
+          <tbody>
+            {vocabRows(data.words).map((row, i) => (
+              <tr key={i}>
+                {row.forms.map((f, j) => <td key={j} className={j === 0 ? 'is-base' : ''}>{f}</td>)}
+                {Array.from({ length: vocabFormCount(data.words) - row.forms.length }, (_, j) => <td key={`e${j}`} />)}
+                <td className="ws-vocab-tr">{row.translation}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className="ws-vocab-cols" style={{ columns: Number(data.columns) || 4 }}>
+          {splitList(data.words).map((w, i) => <div key={i}>{w}</div>)}
+        </div>
+      )}
     </div>
   ),
   Editor: ({ data, set }) => (
     <>
       <Text label="Pealkiri" value={data.title} onChange={(v) => set({ title: v })} />
-      <Area label="Sõnad (komaga või iga rida eraldi)" rows={5} value={data.words} onChange={(v) => set({ words: v })} />
+      <Area label="Sõnad (komaga või iga rida eraldi; rida „vorm, vorm, vorm – tõlge” annab tabeli)" rows={5} value={data.words} onChange={(v) => set({ words: v })} />
       <Select label="Veerge" value={data.columns} onChange={(v) => set({ columns: v })} options={[['2', '2'], ['3', '3'], ['4', '4']]} />
     </>
   ),

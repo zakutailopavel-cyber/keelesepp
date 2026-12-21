@@ -98,6 +98,11 @@
 .ws-vocab h4 { margin: 0 0 2mm; font: 900 14pt var(--font-head); color: var(--ks-navy); }
 .ws-vocab-cols { column-gap: 8mm; font-size: 12pt; }
 .ws-vocab-cols div { break-inside: avoid; padding: .5mm 0; overflow-wrap: anywhere; }
+.ws-vocab-rows { width: 100%; border-collapse: collapse; font-size: 12pt; }
+.ws-vocab-rows td { padding: 1.4mm 3mm 1.4mm 0; border-bottom: .25mm solid #ececf0; vertical-align: baseline; overflow-wrap: anywhere; }
+.ws-vocab-rows tr:last-child td { border-bottom: 0; }
+.ws-vocab-rows td.is-base { font-weight: 700; }
+.ws-vocab-rows td.ws-vocab-tr { color: #6b6b76; padding-right: 0; }
 
 /* gaps */
 .ws-bank { background: rgba(255,255,255,.7); border-radius: 3.5mm; padding: 2mm 4mm; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2mm 5mm; margin-bottom: 2.5mm; }
