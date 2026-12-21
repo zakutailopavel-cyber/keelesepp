@@ -9,7 +9,7 @@ import { sampleDocument } from '../../features/worksheet-studio/engine/sample.js
 import { convertLegacyWorksheet } from '../../features/worksheet-studio/engine/legacy.js';
 import { catalogueBlocks } from './catalogue.js';
 import { mathBlocks } from './mathSample.js';
-import { overlayFiles, legacyWorksheetData, personalDoc } from './samples.js';
+import { overlayFiles, legacyWorksheetData, personalDoc, coloursDoc } from './samples.js';
 import { examSheets } from './examSample.js';
 import '../../styles/index.css';
 
@@ -24,6 +24,7 @@ async function loadDoc(set) {
   if (set === 'sample') return sampleDocument();
   if (set === 'math') return { ...sampleDocument(), id: 'lab-math', meta: { ...sampleDocument().meta, title: 'Matemaatika: ruutfunktsioon' }, blocks: mathBlocks() };
   if (set === 'personal') return personalDoc();
+  if (set === 'colours') return coloursDoc();
   // the e-exam's interactions (docs/E_EXAM_ENGINE.md): eexam-w | eexam-l | eexam-r
   if (examSheets[set]) return examSheets[set]();
   // Ajaarvestus (docs/AJAARVESTUS.md): a C1 writing sheet; &review=1 opens the teacher's review of it

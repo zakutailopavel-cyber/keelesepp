@@ -38,3 +38,20 @@ export function personalDoc() {
     { ...pick('table'), span: 12 }, { ...pick('choice'), pageBreakBefore: true },
   ] };
 }
+
+// the block colour menu (owner bug 2026-12-21): the same text block plain, with a hand-picked background (look.bg),
+// with an accent only (heading + left edge), with both, and a task with a background — /sheet-lab.html?set=colours
+export function coloursDoc() {
+  const all = catalogueBlocks();
+  const line = 'Aga kuidas … millised omadused on sinu jaoks kõige olulisemad?';
+  const text = (id, look, heading = '') => ({ id, type: 'text', tone: look?.bg || 'white', width: 'full', data: { heading, text: line }, ...(look ? { look } : {}) });
+  const task = all.find((block) => block.type === 'gaps');
+  return { ...sampleDocument(), id: 'lab-colours', meta: { ...sampleDocument().meta, title: 'Ploki värvid' }, blocks: [
+    text('c-plain', null, 'Enne: tavaline tekst'),
+    text('c-bg', { bg: 'sky' }, 'Taust: Taevas'),
+    text('c-accent', { accent: 'green' }, 'Pealkiri ja raam: Roheline'),
+    text('c-both', { bg: 'peach', accent: 'peach' }, 'Taust + pealkiri: Virsik'),
+    text('c-frame', { bg: 'green', accent: 'green', frame: 'line' }, 'Taust + raam: Roheline'),
+    { ...task, id: 'c-task', tone: 'blue', look: { bg: 'blue' } },
+  ] };
+}
