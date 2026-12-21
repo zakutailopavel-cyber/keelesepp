@@ -3,5 +3,5 @@
 #   ~/KeeleSeppTranscriber/venv/bin/python -m pip install -r tools/lesson-transcriber/requirements-audio-check.txt
 # Tested 2026-12-20 on macOS arm64, Python 3.14.8 (about 0.9 GB installed).
 torch==2.16.0
-transformers==4.57.6
+transformers==5.10.1
 numpy==2.5.5
