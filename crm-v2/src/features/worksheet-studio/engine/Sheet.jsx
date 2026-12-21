@@ -13,7 +13,7 @@ import { blockPoints, fmtPoints, pointsSummary } from './points.js';
 import { isExamSheet, keepsWithNext, onScreenContinuous } from './examMode.js';
 import { TONES } from './schema.js';
 import { Md, Target } from './ui.jsx';
-import { COLUMNS, rowsOf, snapSpan, spanOf } from './layout.js';
+import { COLUMNS, MIN_WIDTH_PCT, isNaturalHeight, naturalHeightMm, rowTemplate, rowsOf, snapSpan, spanOf } from './layout.js';
 import { addItemLabel } from './addItem.js';
 import { editSource, findEditable } from './inlineEdit.js';
 import { openFloatingEditor } from './floatingEditor.js';
@@ -76,7 +76,7 @@ const RunHead = ({ meta, running }) => (
 
 const LOOK_ICON = { speak: MessageCircle, listen: Headphones, read: BookOpen, write: PenLine, idea: Lightbulb, star: Star, time: Clock3, check: CheckCircle2 };
 
-function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, onHover, dropHint = '', onSelect, dndRef = null, dndListeners = null, dragging = false, focused, onPick, onResize, onAddItem, onMarks, note = null, pop = null, badge = null, extraClass = '', toolbar = null, barSide = 'right', onInsertAfter, joinedBefore = false, joinedAbove = false, joinedAfter = false, part = null, flow = false, entity = true, points = null, live = '' }) {
+function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, onHover, dropHint = '', onSelect, dndRef = null, dndListeners = null, dragging = false, focused, onPick, onResize, onAddItem, onMarks, note = null, pop = null, badge = null, extraClass = '', toolbar = null, barSide = 'right', onInsertAfter, joinedBefore = false, joinedAbove = false, joinedAfter = false, part = null, flow = false, entity = true, points = null, live = '', freeRow = false }) {
   // the card itself: a floating note (FloatingNote) is placed next to it
   const cardRef = useRef(null);
   const setCardRef = useCallback((node) => {
@@ -139,7 +139,7 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
       className={`ws-card ${plain ? 'plain' : ''} ${block.width === 'full' ? 'full' : ''} ${selected ? 'selected' : ''} ${focused ? 'focused' : ''} ${onPick ? 'pickable' : ''} ${hasExample ? 'has-example' : ''} ${block.minHeightMm && !flow ? 'is-tall' : ''} ${look.frame ? `frame-${look.frame}` : ''} ${joinedBefore && !flow ? 'joined-before' : ''} ${joinedAbove && !flow ? 'joined-above' : ''} ${joinedAfter && !flow ? 'joined-after' : ''} ${hovered && !selected ? 'hovered' : ''} ${dropHint ? `drop-${dropHint}` : ''} ${dragging ? 'is-dragging' : ''} ${part ? (continued ? 'is-part-cont' : 'is-part-first') : ''} ${part && SPLITTABLE[block.type]?.stacked ? 'is-part-stack' : ''} ${look.head ? `head-${look.head}` : ''} ${look.num ? `num-${look.num}` : ''} ${written ? 'is-written' : ''} ${bg ? 'has-bg' : ''} ${accentNote ? 'has-accent' : ''} ${edge ? 'has-edge' : ''} ${extraClass}`}
       data-cols={opts.cols > 1 && !flow ? opts.cols : undefined}
       data-size={flow ? undefined : opts.size || undefined}
-      style={{ ...(plain ? {} : { background: bg || PAPER }), ...(bg ? { '--ws-bg': bg } : {}), ...(flow ? {} : { gridColumn: `span ${spanOf(block)}` }), ...(block.minHeightMm && !flow ? { minHeight: `${block.minHeightMm}mm` } : {}), ...(accent ? { '--ws-accent': accent } : {}), '--ws-badge': accent || tone.badge }}
+      style={{ ...(plain ? {} : { background: bg || PAPER }), ...(bg ? { '--ws-bg': bg } : {}), ...(flow ? {} : { gridColumn: freeRow ? 'auto' : `span ${spanOf(block)}` }), ...(block.minHeightMm && !flow ? { minHeight: `${block.minHeightMm}mm` } : {}), ...(accent ? { '--ws-accent': accent } : {}), '--ws-badge': accent || tone.badge }}
       data-block={block.id}
       data-type={block.type}
       data-entity={entity ? 'block' : undefined}
@@ -231,8 +231,23 @@ function ResizeHandles({ block, onResize }) {
     const colWidth = rowRect.width / COLUMNS;
     const startCol = Math.round((cardRect.left - rowRect.left) / colWidth);
     const FRACTION = { 3: '¼', 4: '⅓', 6: '½', 8: '⅔', 9: '¾', 12: 'täislaius' };
+    // the block's own height without the extra height (owner 2026-12-21: dragging up could not shrink a picture back):
+    // dragged up to it or above, the extra height is cleared („Algne kõrgus”)
+    const natural = axis === 'x' ? 0 : naturalHeightMm(card, pxPerMm);
+    // a picture's width is free (owner 2026-12-21): per cent of the row, exactly where the handle is released
+    const free = block.type === 'image';
+    const leftPct = ((cardRect.left - rowRect.left) / Math.max(1, rowRect.width)) * 100;
+    const saved = { width: card.style.width, maxWidth: card.style.maxWidth, justifySelf: card.style.justifySelf, zIndex: card.style.zIndex };
     const move = (e) => {
-      if (axis === 'x' || axis === 'xy') {
+      if (free && (axis === 'x' || axis === 'xy')) {
+        const pct = Math.max(MIN_WIDTH_PCT, Math.min(100 - leftPct, ((e.clientX - cardRect.left) / Math.max(1, rowRect.width)) * 100));
+        card.dataset.previewPct = String(Math.round(pct * 10) / 10);
+        // the preview: the card drawn at that width over its cell; the row is laid out again after the release
+        card.style.width = `${(pct / 100) * rowRect.width}px`;
+        card.style.maxWidth = 'none';
+        card.style.justifySelf = 'start';
+        card.style.zIndex = '6';
+      } else if (axis === 'x' || axis === 'xy') {
         const raw = (e.clientX - rowRect.left) / colWidth - startCol;
         const span = Math.min(COLUMNS - startCol, snapSpan(Math.max(1, raw)));
         card.dataset.previewSpan = String(span);
@@ -240,11 +255,17 @@ function ResizeHandles({ block, onResize }) {
       }
       if (axis === 'y' || axis === 'xy') {
         const mm = Math.max(20, (e.clientY - cardRect.top) / pxPerMm);
-        card.dataset.previewHeight = String(Math.round(mm));
-        card.style.minHeight = `${Math.round(mm)}mm`;
+        const back = isNaturalHeight(mm, natural);
+        const exact = Math.round(mm * 10) / 10;
+        card.dataset.previewHeight = back ? '0' : String(exact);
+        card.style.minHeight = back ? '0px' : `${exact}mm`;
+        // the taller look (a picture filling the block, sheet.css .is-tall) shows while dragging
+        card.classList.toggle('is-tall', !back);
       }
       // the size is shown while dragging (CSS ::after of the card)
-      card.dataset.sizeLabel = [card.dataset.previewSpan ? FRACTION[card.dataset.previewSpan] || `${card.dataset.previewSpan}/12` : '', card.dataset.previewHeight ? `${card.dataset.previewHeight} mm` : ''].filter(Boolean).join(' · ');
+      const height = card.dataset.previewHeight === '0' ? 'Algne kõrgus' : card.dataset.previewHeight ? `${card.dataset.previewHeight} mm` : '';
+      const width = card.dataset.previewPct ? `${Math.round(Number(card.dataset.previewPct))} %` : card.dataset.previewSpan ? FRACTION[card.dataset.previewSpan] || `${card.dataset.previewSpan}/12` : '';
+      card.dataset.sizeLabel = [width, height].filter(Boolean).join(' · ');
     };
     const up = () => {
       globalThis.removeEventListener('pointermove', move);
@@ -254,10 +275,13 @@ function ResizeHandles({ block, onResize }) {
       globalThis.addEventListener('click', swallow, { capture: true, once: true });
       globalThis.setTimeout(() => globalThis.removeEventListener('click', swallow, { capture: true }), 0);
       const patch = {
+        ...(card.dataset.previewPct ? { widthPct: Number(card.dataset.previewPct) } : {}),
         ...(card.dataset.previewSpan ? { span: Number(card.dataset.previewSpan) } : {}),
         ...(card.dataset.previewHeight ? { minHeightMm: Number(card.dataset.previewHeight) } : {}),
       };
       if (Object.keys(patch).length) onResize(block.id, patch);
+      Object.assign(card.style, saved);
+      delete card.dataset.previewPct;
       delete card.dataset.previewSpan;
       delete card.dataset.previewHeight;
       delete card.dataset.sizeLabel;
@@ -265,11 +289,18 @@ function ResizeHandles({ block, onResize }) {
     globalThis.addEventListener('pointermove', move);
     globalThis.addEventListener('pointerup', up);
   };
+  // a double click on the bottom edge or the corner: back to the block's own height („Algne kõrgus”)
+  const reset = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (block.minHeightMm) onResize(block.id, { minHeightMm: 0 });
+  };
+  const tall = block.minHeightMm ? ' · topeltklõps: algne kõrgus' : '';
   return (
     <>
       <span className="ws-resize ws-resize-x" role="separator" aria-orientation="vertical" aria-label="Muuda laiust" title="Lohista, et muuta laiust" onPointerDown={(e) => start(e, 'x')} onClick={(e) => e.stopPropagation()} />
-      <span className="ws-resize ws-resize-y" role="separator" aria-orientation="horizontal" aria-label="Muuda kõrgust" title="Lohista, et muuta kõrgust" onPointerDown={(e) => start(e, 'y')} onClick={(e) => e.stopPropagation()} />
-      <span className="ws-resize ws-resize-xy" role="separator" aria-label="Muuda suurust" title="Lohista nurgast, et muuta laiust ja kõrgust" onPointerDown={(e) => start(e, 'xy')} onClick={(e) => e.stopPropagation()} />
+      <span className="ws-resize ws-resize-y" role="separator" aria-orientation="horizontal" aria-label="Muuda kõrgust" title={`Lohista, et muuta kõrgust${tall}`} onPointerDown={(e) => start(e, 'y')} onClick={(e) => e.stopPropagation()} onDoubleClick={reset} />
+      <span className="ws-resize ws-resize-xy" role="separator" aria-label="Muuda suurust" title={`Lohista nurgast, et muuta laiust ja kõrgust${tall}`} onPointerDown={(e) => start(e, 'xy')} onClick={(e) => e.stopPropagation()} onDoubleClick={reset} />
     </>
   );
 }
@@ -625,8 +656,8 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
 
   // scale: a row drawn with its picture smaller to fit the page (pageSplit.js canShrink)
   const rowView = (row, key, measuring = false, part = null, scale = 0, zoom = 0) => (
-    <div className={`ws-row${scale ? ' is-pic-fit' : ''}${zoom ? ' is-zoom-fit' : ''}`} key={key} style={scale ? { '--ws-pic-scale': scale } : zoom ? { zoom } : undefined}>
-      {row.map((b, i) => { const C = dnd && mode === 'edit' && !measuring ? DndCard : Card; return <C key={`${b.id}:${rev}`} block={b} num={nums[b.id]} mode={mode} ctx={ctx} theme={doc.meta.theme || ''} selected={!measuring && selectedId === b.id} hovered={!measuring && hoverId === b.id} onHover={mode === 'edit' && !measuring ? setHoverId : undefined} dropHint={dropHint?.id === b.id ? dropHint.side : ''} onSelect={onSelect} focused={focusId === b.id} onPick={onPick} onResize={onResize} onAddItem={onAddItem} onMarks={onMarks} note={blockNotes?.[b.id] || null} pop={measuring ? null : popFor(b.id)} badge={blockBadges?.[b.id] || null} extraClass={blockClasses?.[b.id] || ''} toolbar={!measuring && (selectedId === b.id || hoverId === b.id) && renderToolbar ? renderToolbar(b) : null} barSide={i === 0 ? 'left' : 'right'} onInsertAfter={onInsertAfter} flow={flow} joinedBefore={i > 0 && Boolean(b.joined)} joinedAbove={i === 0 && Boolean(b.joined)} joinedAfter={Boolean(row[i + 1]?.joined)} part={part} entity={!measuring} points={showPoints && pts?.perBlock[b.id] ? pts.perBlock[b.id] : null} live={measuring ? '' : liveNow} />; })}
+    <div className={`ws-row${scale ? ' is-pic-fit' : ''}${zoom ? ' is-zoom-fit' : ''}`} key={key} style={{ ...(scale ? { '--ws-pic-scale': scale } : zoom ? { zoom } : {}), ...(rowTemplate(row) && !flow ? { gridTemplateColumns: rowTemplate(row) } : {}) }}>
+      {row.map((b, i) => { const C = dnd && mode === 'edit' && !measuring ? DndCard : Card; return <C key={`${b.id}:${rev}`} freeRow={Boolean(rowTemplate(row))} block={b} num={nums[b.id]} mode={mode} ctx={ctx} theme={doc.meta.theme || ''} selected={!measuring && selectedId === b.id} hovered={!measuring && hoverId === b.id} onHover={mode === 'edit' && !measuring ? setHoverId : undefined} dropHint={dropHint?.id === b.id ? dropHint.side : ''} onSelect={onSelect} focused={focusId === b.id} onPick={onPick} onResize={onResize} onAddItem={onAddItem} onMarks={onMarks} note={blockNotes?.[b.id] || null} pop={measuring ? null : popFor(b.id)} badge={blockBadges?.[b.id] || null} extraClass={blockClasses?.[b.id] || ''} toolbar={!measuring && (selectedId === b.id || hoverId === b.id) && renderToolbar ? renderToolbar(b) : null} barSide={i === 0 ? 'left' : 'right'} onInsertAfter={onInsertAfter} flow={flow} joinedBefore={i > 0 && Boolean(b.joined)} joinedAbove={i === 0 && Boolean(b.joined)} joinedAfter={Boolean(row[i + 1]?.joined)} part={part} entity={!measuring} points={showPoints && pts?.perBlock[b.id] ? pts.perBlock[b.id] : null} live={measuring ? '' : liveNow} />; })}
     </div>
   );
 
