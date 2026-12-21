@@ -997,6 +997,36 @@ transcript, 3 good + 3 to change with ▶, next lesson) into `lessonRecordings/{
 of the folder's general read rule: only the lesson's teacher and the owner read them. Full description:
 `docs/TEACHER_LESSON_REVIEW.md`.
 
+## Audio cross-check: a second recogniser listens to every flagged error (2026-12-20, PR „asr-audio-check”)
+
+**Basis.** Benchmark 20.12.2026 (prod read only, scripts and audio local, deleted): 16 learner errors from 6 lessons, the
+learner's audio around each error read again by TalTech's `xls-r-300m-et` (CTC) and NVIDIA's Parakeet. Whisper's word
+confidence was 0.76–1.0 on misheard words, i.e. useless as a filter; the CTC model separated real errors from mishearings
+on that sample. Dry run of the built check (15 other errors, 10 audio files, all of them counted before): 9 confirmed,
+6 → „kontrolli” (5 × the second recogniser does not hear the error's words, 1 × the corrected sentence fits the audio as
+well); 0.08–0.36 s per piece, 4.8 s for all 15 after a 1.8 s model load.
+
+**Rule** (`tools/lesson-transcriber/audioCheck.js` + `audio_check.py`, after the level gate, before the GEC guard; night
+analysis only; `AUDIO_CHECK=on` after the deploy in the transcriber README): an error stays counted only when the second
+recogniser hears the error's words (ratio ≥ 0.8) **and** the CTC score of the sentence as transcribed beats the corrected
+sentence by ≥ 2 nats; otherwise `unsure: true`, `asrGate: "heli: …"` („kontrolli”, shown as before). A level-gate
+„kontrolli” the audio confirms is counted again (`asrGateWas`). Each checked error carries `audioCheck { heard, scoreAsr,
+scoreFix, margin, verdict, why?, text, model }`; the lesson `analysis.audioCheck { checked, confirmed, doubted, restored,
+failed, skipped, minHeard, minMargin, seconds }`. No rules, functions or CRM changes; old lessons are not re-analysed.
+**Limit:** both recognisers can mishear the same way (then only listening helps); a learner whose correct form sounds
+like the wrong one (`läheks` / `laheks`) is decided by the CTC score only.
+
+**Next (not built):**
+- **„Valesti kuuldud” button** for the teacher on an error in the lesson analysis (and on a „kontrolli” one: „Õige viga”):
+  one tap stores a label `{ recordingId, errorKey, label: 'misheard'|'real', by, at }`. Needs a mockup first and a
+  rules change (a new staff-only collection), so a separate PR.
+- **Gold set to calibrate the thresholds:** ~200 labelled errors (the button's labels + the methodist's listening),
+  balanced over A2 / B1 / B2 and web / classroom; then choose `AUDIO_CHECK_MIN_HEARD` / `AUDIO_CHECK_MIN_MARGIN` for
+  ≥ 90 % precision on „counted” and report recall. Labels and audio stay out of the public repository.
+- **Fine-tuning** the Estonian recogniser on our learners' accented speech: 5–10 h of verified (teacher-corrected) learner
+  speech. Needs a **new consent clause** for using recordings to train models (also see the TartuNLP cooperation
+  decision); until then recordings are used only for the lesson's own analysis and deleted after 60 days.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,
