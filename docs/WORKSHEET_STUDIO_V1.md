@@ -521,12 +521,26 @@ once in `WorksheetStudioPage` (state `levelPanel`):
   wording, „Asenda lihtsamaga”, „Lisa „Tunni sõnadesse”", „Jäta lubatuks”), the advice level (A2 sheets), the course's
   target level words, the free words, „Teksti raskus” (sentences, average, longest, long words, LIX + band, verdict),
   source line. `panel.focus` (a base form) highlights and scrolls to that row (used by 3/3).
-- **„Asenda lihtsamaga”**: replaces every whole-word occurrence in the selected block (`replaceWord`, keeps a capital).
-  Enabled only when a simpler wording is known *and* the word stands in its dictionary form — an inflected word would
-  get a wrong form. **Synonyms:** there is no safe source yet. etLex has none; Ekilex has synonyms but its key is a
-  server secret (`functions` `EKILEX_API_KEY`, used only for word forms) and no endpoint returns synonyms; the
-  Estonian Wordnet (CC BY-SA) would need an owner decision (download + share-alike). Until then the button is disabled
-  with „sünonüüme pole”; only the curated multi-word units carry a simpler wording.
+- **„Asenda lihtsamaga”** (synonyms since 2026-12-21, owner approved the Estonian Wordnet): a word above the level
+  shows **up to 3 candidates** as buttons with their etLex level chip — simpler than the word *and* at or below the
+  sheet's ceiling (`policy.ceiling`: A2 sheet → A2/B1, B1 sheet → ≤ B1, C1 sheet → anything simpler); „lähedane” marks a
+  near synonym (EstWN `similar`, adjectives/adverbs only). **Only a teacher's click replaces**; nothing is automatic.
+  The click replaces every whole-word occurrence of that word form in the block (`replaceWord`, keeps a capital; the
+  sheet-wide panel = all blocks) and the row shows „✓ Asendatud: …”. The synonym is **put in the word's form**
+  (`didactics/synonyms.js inflectLike`: the word's slot in its Vabamorf paradigm → the synonym's form in the same slot,
+  „hoolikat” → „ettevaatlikku”, „soostus” → „leppis”, „hajameelsetele” → „väsinutele”). When the form is not in the
+  paradigm (or two readings disagree) the candidate carries „*” and the hint „Vormi ei leitud: sõna läheb teksti
+  algvormis ja jääb lehel valituks — muuda vorm ise”; after the click the inserted word is **selected on the sheet**
+  (`wordLevelEdit.js findWordRange`) so the teacher fixes the form with a double click. No candidate → „sünonüüme pole”
+  and the disabled button (as before). The curated multi-word units keep their own simpler wording (base form only).
+  Data: `didactics/synonyms/synonyms.json` (Eesti Wordnet 2.7.0, CC BY-SA 4.0, licence in `synonyms/LICENSE.md`),
+  lazy chunk ≈ 870 kB / **≈ 92 kB gz**, loaded only when the panel lists a word above the level. Built by
+  `tools/lexicon/build_synonyms.py` (see `docs/GENERATOR_LEXICON.md`). Source line in the panel: „Sünonüümid — allikas:
+  Eesti Wordnet 2.7, Tartu Ülikool (CC BY-SA 4.0)”. Known limits: polysemy (EstWN gives every sense's synonyms, e.g.
+  „toimima” → „mõjuma”; the teacher judges), a word whose base form the lists do not know (comparatives such as
+  „hajameelsemaid”) gets no candidates, multi-word synonyms („aru saama”) are left out. Lab:
+  `sheet-lab.html?set=sonatase&view=studio` and `set=sonatase-vormid` (inflected forms). Tests:
+  `didactics/synonyms.test.js`, `editor/wordLevelTools.test.jsx`.
 - **Jäta lubatuks** writes the base form into `meta.allowedWords` (this sheet only, the learner sees nothing);
   **Lisa „Tunni sõnadesse”** appends to the first `vocab` box, or opens the sheet with a new „Tunni sõnad” box.
 - Lab: `sheet-lab.html?set=sonatase&view=studio` (the Martin text, B1). Tests: `editor/wordLevelTools.test.jsx`.

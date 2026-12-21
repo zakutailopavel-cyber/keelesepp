@@ -1,3 +1,25 @@
+## 2026-12-21 — „Asenda lihtsamaga”: sünonüümid Eesti Wordnetist (agent/sona-tase-synonyms)
+
+- **Main:** `5ebb7b9` (21.12.2026, pärast #1909–#1911). **Haru:** `agent/sona-tase-synonyms`, PR (vt GitHub), ühendamata, deploy'ta.
+- **Eesmärk:** omanik lubas 21.12 Eesti Wordneti (CC BY-SA) „Täpsemalt: sõnade tase” paneeli nupu „Asenda lihtsamaga” allikaks.
+- **Tehtud:** `tools/lexicon/build_synonyms.py` (fetch + md5, build) → `didactics/synonyms/synonyms.json` (EstWN 2.7.0,
+  Tartu Ülikool; iga etLex A2–C1 sõna lihtsamad ühesõnalised sünonüümid sama sünohulga ja omadus-/määrsõnadel
+  `similar`-seose kaudu, ainult madalama etLex tasemega, + Vabamorfi paradigma). `didactics/synonyms.js`
+  (`simplerSynonyms`, `inflectLike`). Paneelis kuni 3 kandidaati tasemekiibiga (lehe lae piires), „lähedane” märk,
+  asendab **ainult õpetaja klõps**, sõna läheb teksti samas vormis („hoolikat” → „ettevaatlikku”, „soostus” → „leppis”);
+  kui vormi ei leita: algvorm + sõna valitakse lehel + vihje. Allika rida paneelis. Hüpernüümid vaikimisi väljas.
+- **Litsents:** `synonyms/LICENSE.md` (CC BY-SA 4.0, ainult see andmefail; rakenduse kood mitte), `tools/lexicon/README.md`.
+- **Kaetus:** B2 1690/5015 (33,7 %), C1 468/742 (63,1 %) sõnal ≥ 1 lihtsam sünonüüm; fail 869 kB, ≈ 92 kB gz, eraldi
+  laisk tükk. Martin: „hajameelne” → segane / unine / väsinud (B1, lähedane); „uudishimulik”, „kohusetundlik” → pole.
+- **Failid:** `tools/lexicon/{build_synonyms.py, README.md}`, `didactics/{synonyms.js, synonyms.test.js, synonyms/}`,
+  `editor/{WordLevelTools.jsx, wordLevelEdit.js, wordLevel.css, wordLevelTools.test.jsx}`, `test/sheetLab/main.jsx`
+  (`set=sonatase-vormid`), `docs/{GENERATOR_LEXICON.md, WORKSHEET_STUDIO_V1.md}`.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` → 119 faili / 985 testi läbi (uus `synonyms.test.js` 7, `wordLevelTools.test.jsx` +2); eslint 0 viga; `npm run build` OK;
+  ekraanipildid `printimiseks/sona-tase-built/synonyms-*.png` (väljaspool repot).
+- **Riskid:** mitmetähenduslikkus (EstWN annab kõigi tähenduste sünonüümid, nt toimima → mõjuma) — otsustab õpetaja;
+  `similar` on lõdvem; võrdlusastmed („hajameelsemaid”) kandidaate ei saa; mitmesõnalised sünonüümid välja jäetud.
+- **Järgmine ohutu samm:** omanik vaatab ekraanipildid ja ühendab PR-i; siis release.
+
 ## 2026-12-21 — „Sõnade tase” 3/3: lehe hoiatus „N sõna üle kursuse taseme” + allajoonimine (agent/sona-tase-warning)
 
 - **Main:** `69323d8` (21.12.2026). **Haru:** `agent/sona-tase-warning` **2/3 `agent/sona-tase-editor` peal** (virn
