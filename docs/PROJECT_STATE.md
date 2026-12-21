@@ -14980,3 +14980,8 @@ required corners — see below why module 18 cannot close it).
 
 ### 2026-12-21 — avalik sait: kalkulaatori hinna silt (omanik valis variandi 2; tekst tegelikult muudetud PR #1886, #1885 sisaldas ainult seda kirjet)
 - Kalkulaator näitab kursuste hinda (tasemekursuste summa); tunnihinna rida „25–35 € tund” ja sissejuhatuse tunnihinnad eemaldatud (ET+RU), et tundide arv ja kursuse hind ei annaks näilist tunnihinda. Tundide/kuude hinnang endine. Avaldatud 2026-12-21 Vercel CLI-ga.
+
+### 2026-12-21 — #1878 salvestus lepingu alusel: reegli rida
+- `firestore.rules` lessonRecordings create: `get('recordingConsent', null) != false` (vastuseta kaart = lepingu „jah”; ainult `false` keelab). Kommentaar uuendatud.
+- Kontroll: emulaator (auth+firestore+storage, demo-keelesepp-finance) lesson-recording + storage-rules + transcript-corrections + rules-shorthand: 19/19; vitest lesson-recording + live-classroom 648/648.
+- Järgmine samm: merge → `firebase deploy --only firestore:rules` → DEPLOY_LEDGER → release → Maci transkriberi rsync + kickstart.
