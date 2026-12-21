@@ -12,18 +12,28 @@ screen follows this file. Code: `crm-v2/src/features/worksheet-studio/engine/the
 One family: **Geist** (fallback Inter, system-ui). Self-hosted, no font request leaves the app; printed / saved PDFs
 embed it. Body weight 400, headings 600, instructions 500. No uppercase task titles — sentence case everywhere.
 
-| Level | Screen (phone column) | Print A4 | Line height | Characters per line |
-|---|---|---|---|---|
-| Kids (age / school class in `meta.level`) | 20 px | 15 pt | 1.7 | 35–45 |
-| A1 | 18 px | 14 pt | 1.65 | 40–55 |
-| A2 | 17 px | 13 pt | 1.6 | 50–60 |
-| B1–B2 (and no level) | 16 px | 12 pt | 1.55 | 55–70 |
-| C1 | 16 px | 11.5–12 pt | 1.5 | 60–75 |
+Sizes (owner decision 2026-12-21, after the British Dyslexia Association *Dyslexia Style Guide*: sans-serif, 12–14 pt,
+line spacing 1.5; the first Rahulik sizes 15.4 / 16.7 / 18 / 19.3 pt on the canvas were too large on screen). Values are
+`--rh-fs-base` on the 270 mm canvas; paper = × 0.7776.
 
-The level class comes from `look.js` `levelClass(meta.level)` (`lv-kids`, `lv-a1`, `lv-a2`, `lv-c1`; B1–B2 = base).
-Sheet title ≈ 1.95 × body (28–32 px on screen), task title 1.2 × body (18–20 px), instruction = body size at weight 500,
-captions 0.875 × body (14 px). The A4 page is a 270 mm canvas printed at × 0.7776, so a canvas size is the paper size
-÷ 0.7776 (`--rh-fs: 15.4pt` on the canvas = 12 pt on paper).
+| Level | Screen (phone column) | Canvas `--rh-fs-base` | ≈ Print A4 | Line height |
+|---|---|---|---|---|
+| Kids (age / school class in `meta.level`) | 20 px | 17 pt | 13.2 pt | 1.65 |
+| A1 | 18 px | 15 pt | 11.7 pt | 1.5 |
+| A2 | 17 px | 14 pt | 10.9 pt | 1.5 |
+| B1 (and no level) | 16 px | 13 pt | 10.1 pt | 1.5 |
+| B2, C1 | 16 px | 12.5 pt | 9.7 pt | 1.5 |
+
+Note: the BDA's 12–14 pt is a size on paper; the canvas values above print smaller than that (the owner's choice for a
+denser page). A sheet that must meet the BDA range on paper uses „Teksti suurus: Suur”, or the level above.
+
+The level class comes from `look.js` `levelClass(meta.level)` (`lv-kids`, `lv-a1`, `lv-a2`, `lv-b2`, `lv-c1`; B1 = base).
+Sheet title ≈ 1.95 × body, task title 1.2 × body, instruction = body size at weight 500, captions 0.875 × body; every
+size is a calc() of `--rh-fs`, never under 14 px on a phone (`max(14px, …)`), answer fields ≥ 16 px.
+
+**Teksti suurus (per sheet).** `meta.textSize` S / M / L (`engine/textSize.js`): `--rh-fs = --rh-fs-base × --ws-text`,
+`.ts-s` .88, `.ts-l` 1.12, M = the table above. Chosen with „Aa” in the constructor (docs/WORKSHEET_STUDIO_V1.md); the
+phone column scales too but keeps the 14 px floor. Rahulik only.
 
 ### Colour
 
@@ -70,12 +80,13 @@ Handwriting lines ≈ 9 mm apart on paper (canvas `--rh-ruled: 11.6mm`, kids 14 
 4 mm card padding (canvas). A card never breaks across pages (`break-inside: avoid`); a long list task continues with
 its title „(järg)” and never leaves its title alone at the bottom; a side-by-side row that does not fit is placed one
 block under the other (`pageSplit.js canStack` `loose`, not for pictures, word strips, video, charts, drawings). Fewer
-tasks per page rather than smaller type: with Rahulik a sheet prints on more pages than with Moodne (measured
-2026-12-21: 2 → 3, 2 → 3, 4 → 6, catalogue 18 → 27; see PROJECT_STATE for the measured alternatives).
+tasks per page rather than smaller type. Pages (s08 Harjuta / a2-012 Harjuta / a2-005 Avasta / block catalogue):
+Moodne 2 / 2 / 4 / 18; first Rahulik sizes 3 / 3 / 6 / 27; BDA sizes (2026-12-21) Tavaline 3 / 2 / 4 / 23, Väike
+2 / 2 / 4 / 21, Suur 3 / 3 / 5 / 23.
 
 ## 4. Phone and tablet
 
-One column, 16 px side padding, no horizontal scroll (checked at 320, 390 and 768 px). Text never under 15 px; fields
+One column, 16 px side padding, no horizontal scroll (checked at 320, 390 and 768 px). Body text never under 14 px; fields
 16 px (iOS zoom). The sheet stays light paper even in a dark app shell (`color-scheme: light` on the sheet).
 
 ## 5. Acceptance checklist (every sheet / UI change)

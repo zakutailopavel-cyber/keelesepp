@@ -1,3 +1,39 @@
+## 2026-12-21 — Töölehe teksti suurus (S/M/L), konstruktori suurendus ja BDA-põhised väiksemad kirjad (agent/sheet-text-size)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/sheet-text-size`, PR (vt GitHub); ühendamata, deploy'ta.
+- **Probleem (omanik 21.12):** konstruktoris pole suurendust ja Rahuliku tekst on liiga suur; vaja kirjasuurust muuta.
+  „Aa” nupp ülaribal lülitas ainult üheveerulise vaate („Suur tekst”) ja paistis teksti suuruse nupuna.
+- **Omaniku otsus (koordinaatori kaudu, 21.12):** „Tavaline” väiksemaks British Dyslexia Association'i stiilijuhise järgi
+  (sans-serif, 12–14 pt, reavahe 1,5): `--rh-fs-base` lõuendil B2/C1 12,5 pt, B1 (ja tasemeta) 13 pt, A2 14 pt, A1 15 pt,
+  lapsed 17 pt; reavahe 1,5 (lapsed 1,65). NB: paberil (× 0,7776) on see B1 ≈ 10,1 pt, s.t alla BDA 12 pt — omanik
+  valis tihedama lehe; „Suur” (× 1,12) annab B1 ≈ 11,3 pt paberil. Telefonil jäävad `max(14px, …)` põrandad ja
+  vastuseväljad ≥ 16 px.
+- **Tehtud:** `engine/textSize.js` (`meta.textSize` 'S' | 'L', Tavaline = välja pole; `.ts-s` × 0,88 / `.ts-l` × 1,12,
+  ainult Rahulik); `Sheet.jsx` paneb klassi `.ws-root`-ile (konstruktor, õpilase vaade, tund, trükk, PDF);
+  `themeRahulik.css` `--rh-fs = --rh-fs-base × --ws-text`, uued taseme suurused, `lv-b2` (`look.js levelClass`).
+  Uus „Aa” menüü `editor/SheetViewMenu.jsx`: Teksti suurus Väike/Tavaline/Suur (lehe osa, võetav tagasi, salvestub),
+  Suurendus − % + / „Mahuta laiusesse” (`editor/editorZoom.js`, ainult selles brauseris, `ks-studio-zoom`, 100 % = A4
+  päris suurus), Vaade A4 leht / Üks veerg (tahvel) (endine „Suur tekst”). Leht-paneelis ka „Teksti suurus” valik.
+  Sheet lab: `&textsize=S|L` ja `&view=studio` (terve konstruktor võltsrepoga).
+- **Failid:** uued `crm-v2/src/features/worksheet-studio/engine/textSize.js`, `editor/SheetViewMenu.jsx`,
+  `editor/editorZoom.js`, `textSize.test.jsx`; muudetud `engine/Sheet.jsx`, `engine/themeRahulik.css`, `engine/look.js`,
+  `engine/lookStyles.test.jsx`, `WorksheetStudioPage.jsx`, `editor/Inspector.jsx`, `worksheetStudio.css`,
+  `touchEditing.test.jsx`, `src/test/sheetLab/main.jsx`, `src/test/sheetLab/studioLab.jsx`,
+  `docs/WORKSHEET_STUDIO_V1.md`, `docs/DESIGN_SYSTEM.md`, see kirje. Andmeskeem: uus valikuline väli `meta.textSize`
+  (vanad lehed = Tavaline). `firestore.rules`, `functions/` muutmata.
+- **Lehekülgi (s08 Harjuta / a2-012 Harjuta / a2-005 Avasta / kataloog):** enne (main, suur kiri) 3 / 3 / 6 / 27;
+  pärast Tavaline 3 / 2 / 4 / 23, Väike 2 / 2 / 4 / 21, Suur 3 / 3 / 5 / 23 (sheet lab, Playwright, trükivaade).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 113 faili, 941 testi läbi; `npx vitest run
+  src/features/worksheet-generator src/features/live-classroom src/test` — 166 faili läbi (1 vahele), 3182 testi läbi,
+  13 vahele; `npm run lint` 0 viga (143 hoiatust, eelnevad); `npm run build` OK; `cd e2e && npx playwright test -c
+  playwright.layout.config.cjs` — 46/46 läbi. Pildid: `printimiseks/teksti-suurus/` (konstruktor enne/pärast, menüü
+  avatud, S/M/L A4 lk 1 + PDF, telefon 320/390 Väike).
+- **Riskid / piirangud:** kõik Rahuliku lehed (ka avaldatud kursuselehed) muutuvad väiksemaks ja lühemaks kohe pärast
+  release'i. Grammatikaskeemi silt („Skeem”, „Puuduta — suurem”) on telefonil juba enne alla 14 px (`sheet.css`
+  `.ws-scheme__label` .64em), Väike teeb selle veel ~12 % väiksemaks — eelnev, eraldi parandus. Vanad teemad
+  (Moodne, Klassika, …) teksti suurust ei toeta (menüü ütleb seda).
+- **Lõpetamata:** midagi selle ülesande piires; skeemi sildi põrand on eraldi töö.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/teksti-suurus/` pildid üle ja annab PR-ile jah/ei.
 ## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
 
 - **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR #1892; ühendamata, deploy'ta.

@@ -23,6 +23,7 @@ import { courseBadge } from '../../curriculum/courseNames.js';
 // Tiptap is loaded only when a teacher opens a text for formatting (students never download it)
 const RichInlineEditor = lazyComponent(() => import('./RichInlineEditor.jsx'));
 import { PAPER, cardBackground, levelClass, sheetTheme, themeClass, themedTone } from './look.js';
+import { textSizeClass } from './textSize.js';
 import { PRINT_FIT, SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
 import { focusNextField } from '../sheetFlow.js';
 import { answerFontClass, useAnswerFont } from '../answerFont.js';
@@ -649,7 +650,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
   if (flow) {
     return (
       <TranscriptContext.Provider value={transcriptValue}>
-      <div ref={rootRef} className={`ws-root is-flow mode-${mode} ${themeClass(doc.meta.theme)} ${levelClass(doc.meta.level)} ${densityClass(doc.meta)} ${fontClass}${liveNow ? ` is-live is-live-${liveNow}` : ''}`} onKeyDown={mode === 'interactive' ? focusNextField : undefined} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
+      <div ref={rootRef} className={`ws-root is-flow mode-${mode} ${themeClass(doc.meta.theme)} ${levelClass(doc.meta.level)} ${densityClass(doc.meta)} ${textSizeClass(doc.meta)} ${fontClass}${liveNow ? ` is-live is-live-${liveNow}` : ''}`} onKeyDown={mode === 'interactive' ? focusNextField : undefined} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
         <div className="ws-page">
           {lead}
           <Header meta={doc.meta} points={headPoints} live={liveNow} />
@@ -664,7 +665,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
 
   return (
     <TranscriptContext.Provider value={transcriptValue}>
-    <div ref={rootRef} className={`ws-root mode-${mode} ${themeClass(doc.meta.theme)} ${levelClass(doc.meta.level)} ${densityClass(doc.meta)} ${fontClass}${liveNow ? ` is-live is-live-${liveNow}` : ''}`} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
+    <div ref={rootRef} className={`ws-root mode-${mode} ${themeClass(doc.meta.theme)} ${levelClass(doc.meta.level)} ${densityClass(doc.meta)} ${textSizeClass(doc.meta)} ${fontClass}${liveNow ? ` is-live is-live-${liveNow}` : ''}`} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
       {/* hidden measuring layer: a page of its own (same width, padding, font and theme as the real pages), grown to
           its content, so a row is measured exactly as it will be drawn */}
       {continuous ? null : <div className="ws-measure" ref={measureRef} aria-hidden="true"><div className="ws-page-measure">

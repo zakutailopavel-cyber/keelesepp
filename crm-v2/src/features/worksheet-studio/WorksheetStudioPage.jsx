@@ -57,6 +57,9 @@ import { emptyHistory, isTextTarget, parseWorksheetFile, pushHistory, redoHistor
 import { analyzeWorksheet } from './quality.js';
 import { SHEET_MINUTES } from './didactics/timeEstimate.js';
 import TextToTasks from './editor/TextToTasks.jsx';
+import SheetViewMenu from './editor/SheetViewMenu.jsx';
+import { readEditorZoom, rememberEditorZoom, zoomScale } from './editor/editorZoom.js';
+import { textSizePatch, textSizeWorks } from './engine/textSize.js';
 import { VOCABULARY_FOR, loadLevelForms } from './didactics/levelVocabulary.js';
 import { levelKey } from './didactics/levels.js';
 import InsightsPanel from './InsightsPanel.jsx';
@@ -166,7 +169,10 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const [answers, setAnswers] = useState({});
   const [results, setResults] = useState({});
   const [evidence, setEvidence] = useState(null);
+  // the width-filling scale of the A4 page; the teacher's own zoom (editor/editorZoom.js, this browser) replaces it
   const [scale, setScale] = useState(1);
+  const [zoom, setZoom] = useState(readEditorZoom);
+  const chooseZoom = (next) => { setZoom(next); rememberEditorZoom(next); };
   const [original, setOriginal] = useState([]);
   const [leftTab, setLeftTab] = useState('blocks');
   // the left drawer (blocks, bank, sheet, results) opens from the icon rail; a second click on the icon closes it
@@ -174,7 +180,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const [leftOpen, setLeftOpen] = useState(() => !screenMatches(TABLET_QUERY));
   // „Suur tekst”: edit the sheet as one column at its real text size (a tablet) instead of the shrunken A4 page
   const [column, setColumn] = useState(initialColumnView);
-  const toggleColumn = () => setColumn((value) => { rememberColumnView(!value); return !value; });
+  const chooseColumn = (on) => { rememberColumnView(on); setColumn(on); };
   const studioRef = useRef(null);
   // the selected block's content panel; closed with ×, opened again with „Sisu” on the block's bar
   const [panelOpen, setPanelOpen] = useState(true);
@@ -1187,7 +1193,9 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
                 {quality.issues.length ? <ul>{quality.issues.map((issue) => <li className={issue.level} key={issue.code}><button type="button" className="st-issue" onClick={() => showIssue(issue)}>{issue.text}</button></li>)}</ul> : <p>Kõik kohustuslikud kontrollid on läbitud.</p>}
               </div>
             </details>
-            {mode === 'edit' && <button type="button" className="st-btn st-icon st-column-toggle" aria-pressed={column} aria-label="Suur tekst" onClick={toggleColumn} title={column ? 'Lehe plokid ühes veerus, tekst loetavas suuruses. Vajuta, et näha A4 lehte nagu trükis.' : 'Näita lehte ühes veerus suure tekstiga (tahvel)'}><Icons.ALargeSmall size={18} aria-hidden="true" /></button>}
+            {/* „Aa”: the sheet's text size (saved with it), the editor's zoom (this screen) and the column view */}
+            {mode !== 'key' && <SheetViewMenu meta={doc.meta} textSizeOk={textSizeWorks(doc.meta.theme)} onTextSize={(key) => change({ ...doc, meta: { ...doc.meta, ...textSizePatch(key) } })}
+              zoom={zoom} fitScale={scale} onZoom={chooseZoom} zoomOk={!columnView} column={column} onColumn={chooseColumn} columnOk={mode === 'edit'} />}
             {mode === 'edit' && <span className="st-group-btns">
               <button type="button" className="st-btn st-icon" disabled={!history.past.length} onClick={undo} title="Võta tagasi (Ctrl+Z)" aria-label="Võta tagasi"><Icons.Undo2 size={16} /></button>
               <button type="button" className="st-btn st-icon" disabled={!history.future.length} onClick={redo} title="Tee uuesti (Ctrl+Shift+Z)" aria-label="Tee uuesti"><Icons.Redo2 size={16} /></button>
@@ -1326,7 +1334,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
           {/* „Suur tekst”: the column of sheetFlow.css (`ws-narrow`), the same blocks at their real text size */}
           <main className={`st-canvas ${columnView ? 'ws-narrow' : ''} ${multiTap && canFree && mode === 'edit' ? 'is-free-multi' : ''}`} ref={canvasRef} onPointerDownCapture={columnView ? undefined : startFrame}>
             {/* the answer key is a plain page at its own size, not the A4 sheet scaled to the canvas */}
-            <div className="st-zoom" style={{ zoom: mode === 'key' || columnView ? 1 : scale, '--st-scale': mode === 'key' || columnView ? 1 : scale }}>
+            <div className="st-zoom" style={{ zoom: mode === 'key' || columnView ? 1 : zoomScale(zoom, scale), '--st-scale': mode === 'key' || columnView ? 1 : zoomScale(zoom, scale) }}>
               {mode === 'key' ? <AnswerKeyView doc={doc} /> : <Sheet doc={printLanguage.shown(mode)} mode={mode} answers={answers} setAnswer={setAnswer} results={results} selectedId={selectedId} onSelect={(id) => { selectBlock(id); if (!id) clearFree(); }} dnd dropHint={dropHint} onResize={columnView ? undefined : resizeBlock} onAddItem={addItemTo} onMarks={setMarks} onEditText={editText} renderToolbar={renderToolbar} onInsertAfter={insertAfter} transcripts={STAFF_TRANSCRIPTS} flow={columnView} onPatch={patchBlockData} freeEdit={freeEdit} onPageCount={setPageCount} />}
             </div>
             {evidence && <GoalEvidence doc={doc} evidence={evidence} />}

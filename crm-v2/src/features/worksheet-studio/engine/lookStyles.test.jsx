@@ -84,12 +84,12 @@ describe('ready-made styles and sheet themes', () => {
     expect(own.container.querySelector('.ws-root').className).not.toContain('theme-rahulik');
   });
 
-  it('the type size follows the level (kids, A1, A2, C1; B1–B2 is the base)', () => {
+  it('the type size follows the level (kids, A1, A2, B2, C1; B1 is the base)', () => {
     expect(levelClass('A1')).toBe('lv-a1');
     expect(levelClass('A2')).toBe('lv-a2');
     expect(levelClass('A2+')).toBe('lv-a2');
     expect(levelClass('B1+')).toBe('');
-    expect(levelClass('B2-')).toBe('');
+    expect(levelClass('B2-')).toBe('lv-b2');
     expect(levelClass('C1')).toBe('lv-c1');
     expect(levelClass('Eelkool 5–6 a')).toBe('lv-kids');
     expect(levelClass('2.–3. klass 8–9 a')).toBe('lv-kids');
