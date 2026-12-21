@@ -127,6 +127,15 @@ async function lineErrors(text, { unsure = [], gec, known = null } = {}) {
   return { errors: errors.slice(0, 20), checked };
 }
 
+// the language of a live line (liveAsr.js): `lang: 'ru'` for a Russian line, `langUnsure` + `langP` for a doubtful one;
+// a plain Estonian line gets nothing (old cards and files stay as they were)
+function languageFields(got) {
+  if (!got || Array.isArray(got)) return {};
+  const p = Number.isFinite(got.langP) ? { langP: got.langP } : {};
+  if (got.lang === 'ru') return { lang: 'ru', ...p };
+  return got.langUnsure ? { langUnsure: true, ...p } : {};
+}
+
 // whisper's lines of one short file → one text (with the unsure word indexes shifted to it) and its end
 function joinLines(lines = [], chunkStartMs = 0) {
   const words = []; const unsure = [];
@@ -151,7 +160,8 @@ function joinLines(lines = [], chunkStartMs = 0) {
  * checked: it gets its chance when the next file is glued to it.
  */
 async function checkLine(line, prev, { gec, known = null, isRead = null } = {}) {
-  const filter = lineFilter(line.text, { isRead, known });
+  // Kakskeelne tuvastus (2026-12-21): a Russian line, or one the detector leaned to Russian on, is never checked
+  const filter = line.lang === 'ru' || line.langUnsure === true ? 'foreign' : lineFilter(line.text, { isRead, known });
   const base = { ...line, filter, errors: [], checked: 0 };
   if (filter === 'foreign' || filter === 'reading') return { line: base, prev: null };
   const glued = glueWindow(prev, line);
@@ -286,14 +296,17 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
     const started = now();
     // the queue may have grown late while an earlier file was worked on
     if (started - item.createdMs > maxLagMs) return skipItem(item);
-    const lines = await io.transcribe(item);
+    // io.transcribe → whisper lines, or (2026-12-21, liveAsr.js) { lines, lang, langP?, langUnsure?, via, ms }
+    const got = await io.transcribe(item);
+    const lines = Array.isArray(got) ? got : (Array.isArray(got?.lines) ? got.lines : []);
+    const langOf = languageFields(got);
     const { text, unsure, endMs } = joinLines(lines, item.startMs);
     const heardMs = now();
     if (text) {
       // the kept short file and where the speech starts in it (whisper's times are lesson ms)
       const firstMs = Math.min(...lines.map((l) => Number(l.startMs)).filter(Number.isFinite));
       const audioOffsetMs = Number.isFinite(firstMs) ? Math.max(0, Math.round(firstMs - item.startMs)) : 0;
-      const base = { seq: item.seq, startMs: item.startMs, endMs, text: text.slice(0, 2000), unsure: unsure.slice(0, 200), errors: [], status: 'checking', at: new Date(heardMs).toISOString(), audio: item.name, audioOffsetMs };
+      const base = { seq: item.seq, startMs: item.startMs, endMs, text: text.slice(0, 2000), unsure: unsure.slice(0, 200), errors: [], status: 'checking', at: new Date(heardMs).toISOString(), audio: item.name, audioOffsetMs, ...langOf };
       await io.writeLine(item.recordingId, item.seq, { ...base, lagMs: heardMs - item.createdMs }, { teacherUid: item.teacherUid });
       // Abiline v2: not Estonian / read from the sheet → no GEC; a short file glued to the previous one (checkLine)
       const isRead = typeof io.isRead === 'function' ? io.isRead(item.recordingId) : null;
@@ -306,7 +319,7 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
       stats.lines += 1;
       stats.lastLagMs = end - item.createdMs;
       const load = typeof io.load === 'function' ? io.load() : null;
-      log('live line', item.recordingId, item.seq, `asr ${heardMs - started} ms`, `gec ${end - heardMs} ms`, `lag ${end - item.createdMs} ms`, `${line.errors.length} errors`,
+      log('live line', item.recordingId, item.seq, `asr ${heardMs - started} ms`, ...(got && !Array.isArray(got) ? [`lid ${got.ms?.lid ?? 0} ms`, `${got.lang || 'et'}${Number.isFinite(got.langP) ? ` ${got.langP}` : ''}${got.langUnsure ? '?' : ''}`, got.via || ''] : []), `gec ${end - heardMs} ms`, `lag ${end - item.createdMs} ms`, `${line.errors.length} errors`,
         ...(line.filter ? [line.filter] : []), ...(line.glued ? ['glued'] : []), ...(Number.isFinite(load) ? [`load ${load.toFixed(1)}`] : []));
     } else {
       const load = typeof io.load === 'function' ? io.load() : null;
@@ -367,4 +380,4 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
   return { step, stats };
 }
 
-module.exports = { LIST_BACK, LINES_FILE, ARCHIVE_FILE, MAX_LINES, MOVE_AT, SAVE_GAP_MS, linesFiles, createSaver, mergeLines, checkLine, parseChunkName, chunkName, wordChanges, wholeChange, sentencesWithOffsets, lineErrors, joinLines, plan, createLiveWorker, MAX_LAG_MS, MAX_LESSONS, LIVE_FILE };
+module.exports = { languageFields, LIST_BACK, LINES_FILE, ARCHIVE_FILE, MAX_LINES, MOVE_AT, SAVE_GAP_MS, linesFiles, createSaver, mergeLines, checkLine, parseChunkName, chunkName, wordChanges, wholeChange, sentencesWithOffsets, lineErrors, joinLines, plan, createLiveWorker, MAX_LAG_MS, MAX_LESSONS, LIVE_FILE };

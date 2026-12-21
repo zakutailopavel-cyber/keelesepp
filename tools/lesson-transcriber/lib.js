@@ -104,6 +104,53 @@ function chooseLanguage(detected, lessonLang = 'et', { ruMin = 0.5 } = {}) {
   return detected.lang === lessonLang && detected.p >= 0.5 ? detected.lang : lessonLang;
 }
 
+// „Kakskeelne tuvastus” (owner 2026-12-21). Measured on the kept live files of 3 lessons (21.12.2026, hand-checked,
+// docs/LESSON_RECORDING.md): large-v3-turbo's detector calls a Russian-speaking learner's Estonian „Russian” far too
+// often — „Reklaamid võivad rääkida.” ru 0.99, „Paljud inimesed töötavad.” ru 0.98, nearly every line between 0.5
+// and 0.95 was Estonian. What separates real Russian is how well the Russian reading fits: the mean word probability
+// of large-v3-turbo's Russian text was 0.80–0.98 on Russian speech and 0.62–0.83 on Estonian. So a live line (a short
+// file) is Russian only when the detector says ru ≥ RU_SURE AND the Russian reading is sure (≥ RU_CONF); between
+// RU_DOUBT and RU_CONF it stays Estonian but `langUnsure` (never checked); otherwise Estonian. The night's long chunks
+// keep the detector rule (asrPipeline.js; the reading check lost Russian chunks there, see the doc).
+const RU_SURE = 0.95;
+const RU_CONF = 0.85;
+const RU_DOUBT = 0.75;
+function russianVerdict(pRu, ruConf, { sure = RU_SURE, conf = RU_CONF, doubt = RU_DOUBT } = {}) {
+  if (!Number.isFinite(pRu) || pRu < sure) return 'et';
+  if (!Number.isFinite(ruConf)) return 'doubt';
+  if (ruConf >= conf) return 'ru';
+  return ruConf >= doubt ? 'doubt' : 'et';
+}
+// the mean probability of the words of whisper's -ojf JSON (a word = its least sure token; special tokens left out)
+function meanWordP(json) {
+  const ps = (Array.isArray(json?.transcription) ? json.transcription : []).flatMap((it) => tokenWords(it?.tokens || []))
+    .filter((w) => /[\p{L}\p{N}]/u.test(w.text)).map((w) => w.p);
+  return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : NaN;
+}
+// the fields a transcript line gets: a Russian line keeps the detector's certainty (`langP`), a doubtful one
+// `langUnsure` + `langP`; a plain Estonian line gets nothing (the document stays small)
+function languageNote(verdict, pRu) {
+  const p = Number.isFinite(pRu) ? { langP: Math.round(pRu * 100) / 100 } : {};
+  if (verdict === 'ru') return p;
+  if (verdict === 'doubt') return { langUnsure: true, ...p };
+  return {};
+}
+
+// The learner's speaking time per language (ms) from transcript lines: { et, ru, other } (`other` = a line without a
+// known language or in another one). A mixed phrase's Estonian part is a second reading of a Russian line's audio, so
+// its time is not counted again. `share` = % of the time in the lesson's language (0 when nothing was said).
+function speakingTime(transcript = [], lessonLang = 'et', speaker = 'student') {
+  const ms = { [lessonLang]: 0, ru: 0, other: 0 };
+  for (const l of Array.isArray(transcript) ? transcript : []) {
+    if (!l || l.speaker !== speaker || l.mixed === true || !String(l.text || '').trim()) continue;
+    const d = Math.max(0, Number(l.endMs) - Number(l.startMs)) || 0;
+    const key = l.lang === lessonLang || l.lang === 'ru' ? l.lang : (!l.lang && !/[а-яё]/i.test(l.text) ? lessonLang : 'other');
+    ms[key] += d;
+  }
+  const total = Object.values(ms).reduce((a, b) => a + b, 0);
+  return { ms: Object.fromEntries(Object.entries(ms).map(([k, v]) => [k, Math.round(v)])), share: total ? Math.round((ms[lessonLang] / total) * 100) : 0 };
+}
+
 // A word whisper was unsure of (its least sure token below this) is marked, so a guess is not taken for what was said.
 const UNSURE_P = 0.4;
 // whisper's full JSON (-ojf): the words of one piece with the least probability of their tokens; special tokens
@@ -161,7 +208,7 @@ function mergeDialogue(lines, { joinGapMs = 1500 } = {}) {
   const out = [];
   for (const l of sorted) {
     const last = out[out.length - 1];
-    if (last && last.speaker === l.speaker && (last.lang || '') === (l.lang || '') && Boolean(last.mixed) === Boolean(l.mixed) && l.startMs - last.endMs <= joinGapMs) {
+    if (last && last.speaker === l.speaker && (last.lang || '') === (l.lang || '') && Boolean(last.mixed) === Boolean(l.mixed) && Boolean(last.langUnsure) === Boolean(l.langUnsure) && l.startMs - last.endMs <= joinGapMs) {
       const shift = last.text.split(' ').length;
       if (l.unsure?.length) last.unsure = [...(last.unsure || []), ...l.unsure.map((i) => i + shift)];
       if (l.asrCheck) last.asrCheck = (last.asrCheck || 0) + l.asrCheck;
@@ -171,6 +218,8 @@ function mergeDialogue(lines, { joinGapMs = 1500 } = {}) {
       if (l.asrIns?.length) last.asrIns = [...(last.asrIns || []), ...l.asrIns.map((i) => i + shift)];
       if (l.english) last.english = true;
       if (l.repeats) last.repeats = (last.repeats || 0) + l.repeats;
+      // the least sure detection of the joined parts
+      if (Number.isFinite(l.langP)) last.langP = Number.isFinite(last.langP) ? Math.min(last.langP, l.langP) : l.langP;
       // word times go on only when both parts have them (else the list would not match the words)
       last.wordMs = last.wordMs && l.wordMs ? [...last.wordMs, ...l.wordMs.map((ms) => ms + l.startMs - last.startMs)] : null;
       last.text = `${last.text} ${l.text}`;
@@ -179,9 +228,10 @@ function mergeDialogue(lines, { joinGapMs = 1500 } = {}) {
   }
   // repeated identical lines are a whisper loop, keep one
   return out.filter((l, i) => !(i > 0 && out[i - 1].speaker === l.speaker && out[i - 1].text === l.text))
-    .map(({ speaker, startMs, endMs, text, lang, unsure, mixed, english, asrCheck, repeats, wordMs, asr2, asrDel, asrIns }) => ({
+    .map(({ speaker, startMs, endMs, text, lang, unsure, mixed, english, asrCheck, repeats, wordMs, asr2, asrDel, asrIns, langUnsure, langP }) => ({
       speaker, startMs: Math.round(startMs), endMs: Math.round(endMs), text,
       ...(lang ? { lang } : {}), ...(unsure?.length ? { unsure } : {}),
+      ...(langUnsure ? { langUnsure: true } : {}), ...(Number.isFinite(langP) ? { langP } : {}),
       ...(mixed ? { mixed: true } : {}), ...(english ? { english: true } : {}), ...(asrCheck ? { asrCheck } : {}),
       ...(repeats ? { repeats } : {}), ...(wordMs?.length ? { wordMs: wordMs.map((ms) => Math.round(ms)) } : {}),
       ...(asr2 ? { asr2: true } : {}), ...(asrDel?.length ? { asrDel } : {}), ...(asrIns?.length ? { asrIns } : {}),
@@ -422,4 +472,4 @@ module.exports = {
   isBrokenAudio,
   parseHoursWindow, inHoursWindow,
   STUDENT_CHUNKS, unmatchedWords, alignWords, markDisagreement, estonianRuns, mixedCandidate, MIXED_RU_MAX, isLongEnglish, markEnglish, normWord,
-  isEnglishNoise, tokenWords, UNSURE_P, collapseRepeats, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage, isStaleTranscribing, pickModel, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, workerId, heartbeat };
+  isEnglishNoise, tokenWords, UNSURE_P, collapseRepeats, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage, languageNote, speakingTime, russianVerdict, meanWordP, RU_SURE, RU_CONF, RU_DOUBT, isStaleTranscribing, pickModel, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, workerId, heartbeat };

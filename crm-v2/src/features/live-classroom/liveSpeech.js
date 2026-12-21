@@ -32,6 +32,8 @@ export function liveLines(docs = []) {
       audio: AUDIO_NAME.test(String(d.audio || '')) ? d.audio : '', audioOffsetMs: Math.max(0, Number(d.audioOffsetMs) || 0),
       errors: (Array.isArray(d.errors) ? d.errors : []).filter((e) => Number.isInteger(e?.from) && Number.isInteger(e?.to) && e.to >= e.from),
       filter: ['foreign', 'reading', 'fragment'].includes(d.filter) ? d.filter : '',
+      // Kakskeelne tuvastus (2026-12-21): a Russian line comes in Cyrillic with lang 'ru' (never checked, never a hint)
+      lang: d.lang === 'ru' ? 'ru' : '',
     }));
   return { lines, skipped };
 }
@@ -195,6 +197,8 @@ export const isLagging = (summary = {}) => (Number(summary.lagMs) || 0) > LAG_MS
 
 // the grey chip of a line in „Kõik read”
 export const FILTER_LABEL = Object.freeze({ foreign: 'teine keel', fragment: 'pooleli', reading: 'loeb lehelt' });
+// the chip of a filtered line: a Russian line says „RU”, the rest their filter
+export const filterLabel = (line) => (line?.lang === 'ru' ? 'RU' : FILTER_LABEL[line?.filter] || '');
 
 // a hint as a live line + error for the existing actions (useLiveErrorActions: „Hetk”, homework)
 export function hintAsError(hint) {
