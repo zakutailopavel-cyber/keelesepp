@@ -217,6 +217,30 @@ sheets, given homework, „Anna kodutöö” → Kiht 2), 3 Märkimine (`Attenda
 save —, note, difficulties, calendar mark, the two end buttons). Summary, handoff, board copy and `endMark` are unchanged.
 Phones and narrow windows keep the old drawer „Tunni lõpp” and bar. Lab: `sheet-lab.html?set=…&live=1&liveRole=teacher&plan=1&marks=1`.
 
+Layered GROUP lesson (teacher, group room, desktop / tablet ≥ 761 px; owner 2026-12-21 „да, слои и для групповых уроков”,
+mockup C `printimiseks/max-vaade-makett/1-tund.png`; `GroupLessonLayer.jsx`, pure `groupMatrix.js`, `useGroupSheets.js`,
+`groupLayers.css`). No rules, functions or schema changes. **Group sheets:** „⋯ Rohkem → Tööleht kõigile” opens
+`RoomWorksheetPicker` with `students` (every member): `placeChoice` assigns the curriculum sheet to all members in one
+`library.assign` and puts each copy in the room with `homework.openWorksheetInRoom({ roomKey: <group room id> })` — the same
+`worksheetAssignments` documents (and `liveRoomKey`) as a 1:1 room sheet, one per member, kept in each member's history.
+`useGroupSheets` reads them with the existing `subscribeRoomWorksheets({ studentId, roomKey })` per member (teacher: every
+member — `staffCanAccessStudent`; student: only his own); `groupSheets()` joins the copies by board title. The group board
+(`groupBoards/{roomId}`) shows the sheet as its page (`StudentBoard worksheets`): a student fills his own copy, the teacher sees
+the copy of the member picked in the matrix (default the first). **Kiht 1 „Tund”** (right panel `lg-layer-panel`): `NowCard`
+(same `liveLessonPlans/{roomId}` plan), `GroupMatrixCard` (members × tasks of the current sheet from `taskStats` of each copy:
+● õige, ○ black paranda, ○ blue vajab abi = 2+ wrong and more wrong than right, … pooleli, · alustamata; „n/m valmis” = every
+gap answered), `GroupAssistantCard` (one hint at a time, stays until „Järgmine”: `commonErrors()` = the same wrong answer to
+the same gap by 2+ members, then a task where 2+ need help; „Selgita kõigile” = `StudentBoard.insertNote` — a sticky note
+„Ülesanne n: „said” → „right”” on the open group-board page; „→ Nende Harjutasse” = `studentWords.addSheetErrors` with the
+„Sinu lause:” card per affected member, the path the lesson analysis and goals use → Harjuta „Minu vead”; only on click).
+„Täna harjutada” (`GroupLessonHints`) is hidden while the layer is shown. Video in the layered room: no floating window — a
+compact strip „▾ Video (n)” (tiles 96×64 with names, folds to its title) at the top of the right column (`.lg-right`) above
+„Praegu” and the drawers, so it never covers the sheet; the stage keeps 352 px free on the right. **Kiht 2**: every foldable top-bar button folded
+into „Rohkem” (+ „Tööleht kõigile”); drawers (chat, plan, timer, poll, materials, sheet) replace the layer until closed.
+**Kiht 3**: „Lõpeta tund” opens `EndScreen` (prop `summary`) with 1 Mis tehti (plan steps, sheets) and 2 Kohalolu kõigile
+(`AttendanceList` — same plan `attendance` save); only „Lõpeta tund kõigile” runs the old `end()` (board copies, close).
+Phones and students keep the old group room. Lab: `sheet-lab.html?live=group` (&liveRole=student, &click=<button text>).
+
 „Abiline” from live speech (owner 2026-12-20, PR „abiline-live-speech”; `useLiveSpeech.js`, `liveLayers.js`
 `speechErrorGroups` / `speechTopic` / `SPEECH_TOPICS`): LiveRoom reads `live-lines.json` once (`useLiveLines`) and keeps one
 set of live-error actions (`useLiveErrorActions`: „✓ Vigade hulka” = `lessonMoments.add` with `errorMomentLabel` at the

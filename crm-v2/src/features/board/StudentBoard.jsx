@@ -549,6 +549,17 @@ export default function StudentBoard({
     const data = { type: kind === 'pdf' ? 'pdf' : 'image', x: Math.round(center.x - w / 2), y: Math.round(center.y - h / 2), w, h, url, locked: false, ...(storagePath ? { storagePath } : {}), ...(kind === 'pdf' ? { name: String(name).slice(0, 300) } : {}), ...(staff ? {} : { byStudent: true }) };
     return add(data, 'Materjali ei saanud tahvlile lisada.');
   }, [add, staff, view]);
+  // „Selgita kõigile” (group room Abiline, 2026-12-21): a sticky note in the upper left of what is on screen (a note, so
+  // it reads as the teacher's remark over the sheet and is moved away like any other note)
+  const insertNote = useCallback(async (text, { color = NOTE_COLORS[2] } = {}) => {
+    const value = String(text || '').trim();
+    if (!value) return null;
+    const rect = svgRef.current?.getBoundingClientRect();
+    const box = { w: rect?.width || 900, h: rect?.height || 600 };
+    const at = screenToWorld({ x: Math.max(16, box.w * 0.04), y: Math.max(16, box.h * 0.1) }, view);
+    const w = Math.round(Math.min(320, Math.max(220, box.w * 0.3) / view.scale));
+    return add({ type: 'note', x: Math.round(at.x), y: Math.round(at.y), ...noteBox({ w, h: 44 }, value), text: value, color }, 'Märget ei saanud tahvlile lisada.');
+  }, [add, view]);
   const newPage = useCallback(async (title) => {
     const id = await service.addPage(studentId, title || newPageTitle || `Leht ${pages.length + 1}`, pages.length + 1, user);
     choosePage(id);
@@ -662,7 +673,7 @@ export default function StudentBoard({
     if (target.id === worksheet?.id) { setWantWorksheet(target.id); return; }
     if (staff) (service.addWorksheetPage || service.addPage).call(service, studentId, worksheetPageTitle(target.title), pages.length + 1, user).then((id) => { choosePage(id); setTool(POINTER_TOOL); }).catch(fail('Töölehe lehte ei saanud luua.'));
   }, [allSheets, worksheet, sheetPageOf, staff, service, studentId, pages.length, user, setTool]);
-  useImperativeHandle(controllerRef, () => ({ undo, redo, insertFile, newPage, selectPage: choosePage, openWorksheet, selectedText: () => selectionText(selected.map((id) => byId.get(id))) }), [insertFile, newPage, openWorksheet, redo, undo, selected, byId]);
+  useImperativeHandle(controllerRef, () => ({ undo, redo, insertFile, insertNote, newPage, selectPage: choosePage, openWorksheet, selectedText: () => selectionText(selected.map((id) => byId.get(id))) }), [insertFile, insertNote, newPage, openWorksheet, redo, undo, selected, byId]);
 
   // rename a lesson page: double click its tab or „Nimeta ümber” in the ⋯ menu next to the open page
   const [renaming, setRenaming] = useState(null);

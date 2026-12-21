@@ -177,6 +177,12 @@ async function start() {
   const saved = params.get('answers');
   if (saved) assignment.answers = JSON.parse(saved);
   globalThis.__labDoc = assignment.worksheetDoc;
+  // ?live=group: the group room with its layers (groupRoomLab.jsx, its own invented sheet)
+  if (params.get('live') === 'group') {
+    const { default: GroupRoomLab } = await import('./groupRoomLab.jsx');
+    createRoot(document.getElementById('root')).render(<GroupRoomLab />);
+    return;
+  }
   if (params.get('live')) {
     const { default: LiveRoomLab } = await import('./liveRoomLab.jsx');
     createRoot(document.getElementById('root')).render(<LiveRoomLab assignment={assignment} focus={params.get('focus') || ''} />);

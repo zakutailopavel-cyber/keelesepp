@@ -15,14 +15,15 @@ const STATE_LABEL = { done: 'tehtud', now: 'praegu', skipped: 'vahele jäetud', 
  * `renderEnd(columns)` gives the existing LessonEndPanel; this screen only lays it out (its `columns`) — nothing about how the
  * summary, homework, attendance or the calendar mark is saved changes.
  */
-export default function EndScreen({ planState, participants, startMs, talk, today, onBack, onHomework, renderEnd }) {
+export default function EndScreen({ planState, participants, startMs, talk, today, summary = '', onBack, onHomework, renderEnd }) {
   const { plan, clock } = planState;
   const steps = doneSteps(plan, clock);
   const done = <div className="le-done">
     <ol className="le-steps">{steps.map((step) => <li key={step.id} className={`is-${step.state}`}>
       <span>{step.label}</span><small>{step.spentMin ? `${step.spentMin} / ` : ''}{step.minutes} min · {STATE_LABEL[step.state]}</small>
     </li>)}</ol>
-    <p className="vw-muted">Tund kestis {clock.started ? `${Math.round(clock.totalMs / 60_000)} min` : '—'} · õpilane rääkis {percent(talk?.share ?? null)} · lehel {today?.count || 0} viga</p>
+    {/* `summary`: the group room's own line (no single learner's talk share or mistakes) */}
+    <p className="vw-muted">Tund kestis {clock.started ? `${Math.round(clock.totalMs / 60_000)} min` : '—'} · {summary || <>õpilane rääkis {percent(talk?.share ?? null)} · lehel {today?.count || 0} viga</>}</p>
   </div>;
   const homework = <button type="button" className="vw-btn le-add" onClick={onHomework}><Plus size={15} aria-hidden="true" /> Anna kodutöö</button>;
   const mark = <><h3 className="vw-heading">Kohalolu</h3><AttendanceList planState={planState} participants={participants} startMs={startMs} /></>;
