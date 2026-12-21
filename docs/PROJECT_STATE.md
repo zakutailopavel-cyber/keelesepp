@@ -1,3 +1,22 @@
+## 2026-12-21 — „Sõnade tase” 3/3: lehe hoiatus „N sõna üle kursuse taseme” + allajoonimine (agent/sona-tase-warning)
+
+- **Main:** `69323d8` (21.12.2026). **Haru:** `agent/sona-tase-warning` **2/3 `agent/sona-tase-editor` peal** (virn
+  #1909 → #1910 → see); PR alus `agent/sona-tase-editor`. Ühendamata, deploy'ta.
+- **Tehtud:** kvaliteedinupu uus hoiatus `level-words` (ainult `warning`, mitte kunagi `error` — Salvesta/Avalda ei
+  muutu) sõnade, tasemete ja hüppega teksti juurde; A1/A2 lehel B1 sõnad = nõuanne `level-advice`; „Ava „Täpsemalt”",
+  „Jäta see sõna lubatuks (sellel lehel)”, „Märgi tekstis”. Allajoonimine ainult Koosta-režiimis CSS Custom Highlight
+  API-ga (DOM ei muutu; õpilase vaade, print ja PDF ilma märkideta — kontrollitud). Klõps allajoonitud sõnal avab
+  „Täpsemalt”. Eksami- ja ingliskeelseid lehti ei kontrollita.
+- **Failid:** `quality.js`, `didactics/{sheetText.js, wordLevels.js}`, `editor/{LevelMarks.jsx, levelRanges.js,
+  LevelWordsIssue.jsx, levelWarning.test.jsx, WordLevelTools.jsx, wordLevel.css}`, `WorksheetStudioPage.jsx`,
+  `docs/WORKSHEET_STUDIO_V1.md`.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` → 118 faili / 976 testi läbi (uus `levelWarning.test.jsx` 4);
+  eslint 0 viga; `npm run build` OK; telefoni paigutus 46/46. Ekraanipildid `printimiseks/sona-tase-built/` (c-, c0-, c2-, d-, phone-).
+- **Riskid:** Koosta-režiim laeb kõik EKI tasemed (≈ 750 kB gz) kohe avamisel; telefonis on kvaliteedi hüpikaken
+  vasakult ära lõigatud (paistab olevat vana paigutus, mitte selle PR-i oma — vaata eraldi).
+- **Lõpetamata:** sünonüümide allikas („Asenda lihtsamaga”); metoodika väravad (`methodV6` G22) ei kasuta veel ühendverbe.
+- **Järgmine ohutu samm:** omanik vaatab ekraanipildid, ühendab virna järjest (#1909 → #1910 → 3/3), siis release.
+
 ## 2026-12-21 — „Sõnade tase” 2/3: parem klõps + „Täpsemalt” paneel konstruktoris (agent/sona-tase-editor)
 
 - **Main:** `69323d8` (21.12.2026). **Haru:** `agent/sona-tase-editor` **1/3 `agent/sona-tase-engine` (#1909) peal**;

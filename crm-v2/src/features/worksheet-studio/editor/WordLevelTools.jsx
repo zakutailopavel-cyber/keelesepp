@@ -140,7 +140,7 @@ export function WordLevelPanel({ panel, lex, doc, onChange, notify, onAddWords, 
     <aside className="wl-panel" aria-label="Täpsemalt: sõnade tase">
       <div className="wl-head">
         <h2>Täpsemalt</h2>
-        <span className="wl-chip">{panel.scope === 'sheet' ? 'kogu leht' : 'valitud lõik'}{analysis ? ` · ${analysis.sentences.words} sõna` : ''}</span>
+        <span className="wl-chip">{panel.scope === 'sheet' ? 'kogu leht' : panel.scope === 'block' ? 'see plokk' : 'valitud lõik'}{analysis ? ` · ${analysis.sentences.words} sõna` : ''}</span>
         <button type="button" className="wl-x" onClick={onClose} aria-label="Sulge"><Icons.X size={16} aria-hidden="true" /></button>
       </div>
       {lex === null ? <p className="wl-muted" role="status">Laen EKI sõnaloendeid…</p> : null}

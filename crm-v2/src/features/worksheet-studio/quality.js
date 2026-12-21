@@ -2,13 +2,17 @@ import { depthProblems } from './didactics/depth.js';
 import { BLOCKS } from './engine/registry.js';
 import { diagramHasContent } from './engine/blocks/diagramModel.js';
 import { SHEET_MINUTES, sheetMinutes } from './didactics/timeEstimate.js';
-import { didacticCheck } from './didactics/didacticCheck.js';
+import { didacticCheck, sheetFreeWords } from './didactics/didacticCheck.js';
+import { sheetTextParts } from './didactics/sheetText.js';
+import { sheetLevelWords } from './didactics/wordLevels.js';
+import { isExamSheet } from './engine/examMode.js';
 
 const text = (value) => String(value || '').trim();
 const rows = (value) => String(value || '').split('\n').filter((x) => x.trim());
 
-// `forms`: the EKI level vocabularies, once loaded (didactics/levelVocabulary.js); `phrasal`: the multi-word verbs
-export function analyzeWorksheet(document, { forms = null, phrasal = null } = {}) {
+// `forms`: the EKI level vocabularies, once loaded (didactics/levelVocabulary.js); `phrasal`: the multi-word verbs;
+// `lex`: all five levels (loadLevelLexicon) for the words above the course level
+export function analyzeWorksheet(document, { forms = null, phrasal = null, lex = null } = {}) {
   const issues = [];
   if (!text(document?.meta?.title) || text(document.meta.title) === 'Uus tööleht') issues.push({ level: 'warning', code: 'title', text: 'Anna töölehele sisuline pealkiri.' });
   if (!document?.blocks?.length) issues.push({ level: 'error', code: 'blocks', text: 'Lisa vähemalt üks ülesanne või sisublokk.' });
@@ -50,6 +54,19 @@ export function analyzeWorksheet(document, { forms = null, phrasal = null } = {}
   // the level's didactic norms (didactics/levels.js): never blocking, shown as warnings and tips
   const didactics = didacticCheck(document || {}, { forms, phrasal });
   issues.push(...didactics.issues);
+  // words above the course level (didactics/wordLevels.js, owner 2026-12-21): a warning that lists them, B1 words on an
+  // early A2 sheet a tip. Never an error — the teacher decides; Salvesta / Avalda are never stopped by it. Estonian
+  // sheets only; an exam sheet follows the real exam's texts (as the vocabulary check, EXAM_EXEMPT).
+  const levelWords = lex && (document?.meta?.language || 'et') === 'et' && document?.blocks?.length && !isExamSheet(document)
+    ? sheetLevelWords(sheetTextParts(document), lex, { level: didactics.level, free: sheetFreeWords(document) }) : null;
+  if (levelWords?.hard.length) {
+    const { policy, hard } = levelWords;
+    issues.push({ level: 'warning', code: 'level-words', words: hard, text: `${hard.length} sõna üle kursuse taseme (tase ${policy.label}, lubatud ${policy.allowed[0]}–${policy.ceiling}): ${hard.slice(0, 8).map((x) => x.text).join(', ')}${hard.length > 8 ? ' …' : ''}. Õpilane ei ole neid sõnu veel õppinud. Asenda lihtsamaga või lisa „Tunni sõnadesse” selgitusega.` });
+  }
+  if (levelWords?.advice.length) {
+    const { policy, advice } = levelWords;
+    issues.push({ level: 'tip', code: 'level-advice', words: advice, text: `Nõuanne: ${advice.length} sõna on taseme ${policy.advice} omad (${advice.slice(0, 6).map((x) => x.text).join(', ')}). Kontrolli, kas need on selle tunni sõnad.` });
+  }
   // how long the learner works on it (didactics/timeEstimate.js); a lesson sheet takes 40–55 min
   const minutes = sheetMinutes(document || {});
   // methodology v5 (meta.methodV5): a lesson budget of 75 min over three sheets, not 40–55 min per sheet
@@ -60,5 +77,5 @@ export function analyzeWorksheet(document, { forms = null, phrasal = null } = {}
     depthProblems(document).forEach((problem) => issues.push({ level: 'warning', code: `depth:${problem.code}`, text: `Sügavus: ${problem.text}`, blocks: problem.blocks || [] }));
   }
   const errors = issues.filter((issue) => issue.level === 'error');
-  return { ready: errors.length === 0, minutes, issues, errors, warnings: issues.filter((issue) => issue.level === 'warning'), tips: issues.filter((issue) => issue.level === 'tip'), didactics };
+  return { ready: errors.length === 0, minutes, issues, errors, warnings: issues.filter((issue) => issue.level === 'warning'), tips: issues.filter((issue) => issue.level === 'tip'), didactics, levelWords };
 }
