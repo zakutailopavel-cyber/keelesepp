@@ -55,3 +55,20 @@ export function coloursDoc() {
     { ...task, id: 'c-task', tone: 'blue', look: { bg: 'blue' } },
   ] };
 }
+
+// a picture block made taller than its picture (owner 2026-12-21): a full-width „orig” picture (1600 × 681) stretched to
+// 130 mm with the corner handle (with a callout and a sticker), a framed 41.5 % one with a caption and a bubble, a
+// 58.5 % 4:3 one with a ring, and an untouched one beside a text for comparison — the picture fills the block edge to edge (sheet.css .is-tall .ws-figure).
+// /sheet-lab.html?set=imagefill
+export function imageFillDoc() {
+  const img = { src: '/textbook-art/b2/b1b2-043/b1b2-043-kasuta-1.webp', width: 1600, height: 681, focus: { x: 50, y: 35 } };
+  const pic = (id, extra = {}, data = {}) => ({ id, type: 'image', tone: 'white', width: 'full', data: { img, aspect: 'orig', caption: '', bubble: '', ...data }, ...extra });
+  return { ...sampleDocument(), id: 'lab-imagefill', meta: { ...sampleDocument().meta, title: 'Pilt täidab ploki' }, blocks: [
+    pic('f-tall', { minHeightMm: 130, marks: [{ id: 'm1', kind: 'note', color: 'navy', x: 62, y: 8, w: 24, text: 'Mull jääb paigale' }, { id: 'm2', kind: 'sticker', color: 'navy', x: 6, y: 6, size: 12, emoji: '⭐' }] }),
+    // free widths dragged with the edge handle (layout.js widthPct): 41.5 % + 58.5 % of the row
+    pic('f-frame', { width: 'half', widthPct: 41.5, span: 5, minHeightMm: 95.5, look: { frame: 'line' } }, { caption: 'Raamiga pilt ja allkiri', bubble: 'Tere!' }),
+    pic('f-half', { width: 'half', widthPct: 58.5, span: 7, minHeightMm: 95.5, marks: [{ id: 'm3', kind: 'circle', color: 'red', x: 38, y: 30, w: 26, h: 24 }] }, { aspect: '4:3', img: { ...img, focus: { x: 30, y: 40 } } }),
+    pic('f-auto', { width: 'half' }),
+    { id: 'f-text', type: 'text', tone: 'white', width: 'half', data: { heading: 'Võrdluseks', text: 'Vasakul pilt ilma lisakõrguseta: see jääb täpselt nagu enne.' } },
+  ] };
+}
