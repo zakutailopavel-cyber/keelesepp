@@ -40,12 +40,14 @@ describe('libraryService', () => {
   it('loads the existing curriculum and exercise collections without changing their records', async () => {
     firestore.getDocs.mockImplementation(async (name) => ({
       docs: name === 'curriculumLessons'
-        ? [{ id: 'lesson-1', data: () => ({ title: 'Tunnikava' }) }]
+        ? [{ id: 'lesson-1', data: () => ({ title: 'Tunnikava' }) }, { id: 'kursus-minu-abc123', data: () => ({ type: 'course', title: 'Minu kursus' }) }]
         : [{ id: 'exercise-1', data: () => ({ title: 'Harjutus' }) }],
     }));
 
+    // a course made on the website (type 'course', docs/COURSE_BUILDER.md) comes apart from the lessons
     await expect(libraryService.list()).resolves.toEqual({
       curriculumLessons: [{ id: 'lesson-1', title: 'Tunnikava' }],
+      courses: [{ id: 'kursus-minu-abc123', type: 'course', title: 'Minu kursus' }],
       exercises: [{ id: 'exercise-1', title: 'Harjutus' }],
     });
     expect(firestore.collection).toHaveBeenCalledWith('firebase-db', 'curriculumLessons');

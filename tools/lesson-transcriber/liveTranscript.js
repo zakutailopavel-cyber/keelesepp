@@ -7,11 +7,16 @@
 // in the same folder (no Firestore rule needed: firestore.rules is at its compiled-size limit, and the learner may read
 // the recording document while it records, so the lines must not go there):
 //   lessonRecordings/{recordingId}/live-lines.json = { v: 1, updatedAt, lines: [ { seq, startMs, endMs, text, unsure[],
-//     errors[{ from, to, fix, kind, unsure? }], status: 'checking' | 'done' | 'skipped', lagMs, at } ] }  (last 200 lines)
+//     errors[{ from, to, fix, kind, unsure? }], status: 'checking' | 'done' | 'skipped', lagMs, at,
+//     audio: 'live-000012-63500.webm', audioOffsetMs } ] }  (last 200 lines)
 // The folder's Storage rule lets only the recording's teacher and admins read it. `from` / `to` are word indexes in
 // `text.split(' ')` ([from, to); from == to = a word is missing there).
-// A file is skipped when it is older than `maxLagMs` (live text that comes late is useless); the file is deleted after
-// it is done (the 5-minute files stay the archive). I/O is injected, so the whole loop is tested without Firebase.
+// A file is skipped when it is older than `maxLagMs` (live text that comes late is useless). The short files are KEPT
+// (owner 2026-12-20: the learner's audio next to each error is the only way to train the system to be more exact —
+// (audio, ASR text, teacher-confirmed error) pairs): each line names its file (`audio`) and where its speech starts in
+// it (`audioOffsetMs`); the teacher can play it in the room. At 60 days only the files with an error or a teacher's
+// mark stay (up to 5 years) and live-lines.json keeps only their lines — retention.js.
+// I/O is injected, so the whole loop is tested without Firebase.
 const { judgeCorrection, looksEstonian } = require('./analysis');
 const { gecNoise } = require('./gecNoise');
 
@@ -21,6 +26,9 @@ const MAX_LESSONS = 3;
 const LINES_FILE = 'live-lines.json';
 const MAX_LINES = 200;
 const CYRILLIC = /[а-яё]/i;
+// the kept files stay in the folder: a listing starts this many seqs before the newest handled one (an upload that
+// finished a little out of order is still found; anything older would be late anyway)
+const LIST_BACK = 10;
 
 // `live-000012-63500.webm` → { seq: 12, startMs: 63500 }; anything else (the 5-minute files, the clip) → null
 function parseChunkName(name) {
@@ -133,13 +141,15 @@ function mergeLines(lines = [], line, max = MAX_LINES) {
 
 // which files to work on: the newest lessons first (at most `maxLessons`), files in the order they were made; a file
 // older than `maxLagMs` is skipped (not transcribed), a file already handled (`done`) is left alone
+// a handled file of a lesson (names repeat across lessons)
+const doneKey = (recordingId, name) => `${recordingId}/${name}`;
 function plan(lessons = [], { now = Date.now(), maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS, done = new Set() } = {}) {
   const work = []; const skip = [];
   const picked = [...lessons].sort((x, y) => String(y.startedAt || '').localeCompare(String(x.startedAt || ''))).slice(0, maxLessons);
   for (const lesson of picked) {
     for (const f of lesson.files || []) {
       const c = parseChunkName(f.name);
-      if (!c || done.has(f.name)) continue;
+      if (!c || done.has(doneKey(lesson.id, f.name)) || done.has(f.name)) continue;
       const item = { recordingId: lesson.id, teacherUid: lesson.teacherUid || '', name: f.name, createdMs: Number(f.createdMs) || now, ...c };
       (now - item.createdMs > maxLagMs ? skip : work).push(item);
     }
@@ -151,10 +161,12 @@ function plan(lessons = [], { now = Date.now(), maxLagMs = MAX_LAG_MS, maxLesson
 /**
  * The live loop's worker. io:
  *   listLessons()            → [{ id, teacherUid, language, startedAt }] recordings with status 'recording'
- *   listFiles(recordingId)   → [{ name, createdMs }] files in lessonRecordings/{recordingId}/
+ *   listFiles(recordingId, { fromSeq }) → [{ name, createdMs }] files in lessonRecordings/{recordingId}/ (the kept files
+ *                            stay there: `fromSeq` lets the listing start near the newest handled file)
+ *   handledSeqs(recordingId) → seqs already in live-lines.json (optional; after a restart old files are not redone)
  *   transcribe(item)         → whisper lines [{ text, startMs, endMs, unsure? }] of the file (startMs in lesson ms)
  *   gec(sentence)            → corrected sentence ('' when the GEC model is not there)
- *   writeLine(recordingId, seq, data, { teacherUid }) (index.js: into live-lines.json) ; deleteFile(recordingId, name)
+ *   writeLine(recordingId, seq, data, { teacherUid }) (index.js: into live-lines.json)
  *   now(), log(...)
  * `step()` lists, skips late files, works through the rest and returns numbers for the heartbeat.
  */
@@ -162,9 +174,15 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
   const now = io.now || Date.now;
   const log = io.log || (() => {});
   const done = new Set();
+  const handledSeqs = new Set(); // `${recordingId}/${seq}` already in live-lines.json when the Mac started
   const lastFileAt = new Map(); // recordingId → when a file was last seen (lessons without the new browser are listed rarely)
   const listedAt = new Map();
   const stats = { lessons: 0, lastLagMs: 0, lines: 0, skipped: 0 };
+  const topSeq = new Map(); // recordingId → the newest handled seq (the listing starts a little before it)
+  const handled = (item) => {
+    done.add(doneKey(item.recordingId, item.name));
+    topSeq.set(item.recordingId, Math.max(topSeq.get(item.recordingId) ?? -1, item.seq));
+  };
 
   async function handle(item) {
     const started = now();
@@ -174,7 +192,10 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
     const { text, unsure, endMs } = joinLines(lines, item.startMs);
     const heardMs = now();
     if (text) {
-      const base = { seq: item.seq, startMs: item.startMs, endMs, text: text.slice(0, 2000), unsure: unsure.slice(0, 200), errors: [], status: 'checking', at: new Date(heardMs).toISOString() };
+      // the kept short file and where the speech starts in it (whisper's times are lesson ms)
+      const firstMs = Math.min(...lines.map((l) => Number(l.startMs)).filter(Number.isFinite));
+      const audioOffsetMs = Number.isFinite(firstMs) ? Math.max(0, Math.round(firstMs - item.startMs)) : 0;
+      const base = { seq: item.seq, startMs: item.startMs, endMs, text: text.slice(0, 2000), unsure: unsure.slice(0, 200), errors: [], status: 'checking', at: new Date(heardMs).toISOString(), audio: item.name, audioOffsetMs };
       await io.writeLine(item.recordingId, item.seq, { ...base, lagMs: heardMs - item.createdMs }, { teacherUid: item.teacherUid });
       const { errors, checked } = await lineErrors(text, { unsure, gec: io.gec, known: io.known || null });
       const end = now();
@@ -185,15 +206,14 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
     } else {
       log('live silence', item.recordingId, item.seq, `asr ${heardMs - started} ms`);
     }
-    done.add(item.name);
-    await io.deleteFile(item.recordingId, item.name).catch((err) => log('live delete error', item.name, err.message));
+    handled(item);
   }
 
   async function skipItem(item) {
-    done.add(item.name);
+    handled(item);
     stats.skipped += 1;
-    await io.writeLine(item.recordingId, item.seq, { seq: item.seq, startMs: item.startMs, endMs: item.startMs, text: '', unsure: [], errors: [], status: 'skipped', lagMs: now() - item.createdMs, at: new Date(now()).toISOString() }, { teacherUid: item.teacherUid }).catch(() => {});
-    await io.deleteFile(item.recordingId, item.name).catch(() => {});
+    // the late file is kept too (its audio is still a training sample)
+    await io.writeLine(item.recordingId, item.seq, { seq: item.seq, startMs: item.startMs, endMs: item.startMs, text: '', unsure: [], errors: [], status: 'skipped', lagMs: now() - item.createdMs, at: new Date(now()).toISOString(), audio: item.name }, { teacherUid: item.teacherUid }).catch(() => {});
     log('live skipped (late)', item.recordingId, item.seq, `${now() - item.createdMs} ms`);
   }
 
@@ -205,7 +225,17 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
       const busy = t - (lastFileAt.get(l.id) || 0) < 60000;
       if (t - (listedAt.get(l.id) || 0) < (busy ? activeListMs : idleListMs)) { listed.push({ ...l, files: [] }); continue; }
       listedAt.set(l.id, t);
-      const files = (await io.listFiles(l.id)).filter((f) => parseChunkName(f.name));
+      if (!topSeq.has(l.id) && typeof io.handledSeqs === 'function') {
+        // the Mac restarted mid-lesson: the files already in live-lines.json are not redone (nor marked „skipped”)
+        const seqs = await io.handledSeqs(l.id).catch(() => []);
+        for (const seq of seqs) handledSeqs.add(`${l.id}/${seq}`);
+        topSeq.set(l.id, seqs.length ? Math.max(...seqs) : -1);
+      }
+      const fromSeq = Math.max(0, (topSeq.get(l.id) ?? -1) - LIST_BACK);
+      const files = (await io.listFiles(l.id, { fromSeq })).filter((f) => {
+        const c = parseChunkName(f.name);
+        return c && !handledSeqs.has(`${l.id}/${c.seq}`);
+      });
       if (files.length) lastFileAt.set(l.id, t);
       listed.push({ ...l, files });
     }
@@ -213,20 +243,20 @@ function createLiveWorker(io, { maxLagMs = MAX_LAG_MS, maxLessons = MAX_LESSONS,
     for (const item of p.skip) await skipItem(item);
     for (const item of p.work) {
       try { await handle(item); } catch (err) {
-        done.add(item.name);
+        handled(item);
         log('live error', item.recordingId, item.seq, err.message);
-        await io.deleteFile(item.recordingId, item.name).catch(() => {});
       }
     }
     stats.lessons = p.lessons.length;
     // forget lessons that ended
     const ids = new Set(lessons.map((l) => l.id));
-    for (const id of [...listedAt.keys()]) if (!ids.has(id)) { listedAt.delete(id); lastFileAt.delete(id); }
-    if (done.size > 5000) done.clear();
+    for (const id of [...listedAt.keys()]) if (!ids.has(id)) { listedAt.delete(id); lastFileAt.delete(id); topSeq.delete(id); }
+    // forget the handled files of lessons that ended (never a running lesson's: its kept files would be redone)
+    for (const set of [handledSeqs, done]) for (const key of [...set]) if (!ids.has(key.slice(0, key.lastIndexOf('/')))) set.delete(key);
     return { ...stats, worked: p.work.length, busy: [...lastFileAt.values()].some((at) => t - at < 60000) };
   }
 
   return { step, stats };
 }
 
-module.exports = { LINES_FILE, MAX_LINES, mergeLines, parseChunkName, chunkName, wordChanges, wholeChange, sentencesWithOffsets, lineErrors, joinLines, plan, createLiveWorker, MAX_LAG_MS, MAX_LESSONS, LIVE_FILE };
+module.exports = { LIST_BACK, LINES_FILE, MAX_LINES, mergeLines, parseChunkName, chunkName, wordChanges, wholeChange, sentencesWithOffsets, lineErrors, joinLines, plan, createLiveWorker, MAX_LAG_MS, MAX_LESSONS, LIVE_FILE };

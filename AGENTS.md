@@ -9,6 +9,11 @@ See fail on kohustuslik lähtepunkt igale inimesele või AI-agendile, kes muudab
 3. Kontrolli tööpuud ning ära kirjuta üle teise haru või avatud PR-i tööd.
 4. Sõnasta üks piiratud tulemus, lubatud failid, keelatud kõrvalmuudatused ja kontrollid.
 
+## Disain
+
+Töölehtede, Õpiku ja õppija liidese visuaalne töö järgib `docs/DESIGN_SYSTEM.md` (tokenid, tasemepõhised kirjasuurused,
+trükk, telefon ja vastuvõtukontroll). Uusi värve, kirju ega raadiusi väljaspool seda faili ei lisata.
+
 ## Ohutuspiirid
 
 - Kasuta tavaliselt haru `agent/<lühike-nimi>` ja ava draft-PR.

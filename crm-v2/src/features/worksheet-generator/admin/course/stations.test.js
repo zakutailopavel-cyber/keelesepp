@@ -68,7 +68,7 @@ describe('station builders (stationBlocks.js)', () => {
   });
 
   it('knows the same non-task blocks as the engine (the module files stay node-importable)', () => {
-    const engine = Object.values(BLOCKS).filter((d) => !d.task).map((d) => d.type).sort();
+    const engine = Object.values(BLOCKS).filter((d) => !d.task && !d.saveAs).map((d) => d.type).sort();
     expect([...NOT_TASKS].sort()).toEqual(engine);
   });
 });

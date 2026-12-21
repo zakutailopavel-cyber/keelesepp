@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import DocWorksheetPlayer from './DocWorksheetPlayer.jsx';
 import LiveWorksheetView from './LiveWorksheetView.jsx';
+import { LiveRoomActionsContext } from './liveRoomActions.js';
 import TeacherPagePanel, { extraFields, planRows } from './TeacherPagePanel.jsx';
 import { SCHEMA } from './engine/schema.js';
 
@@ -95,13 +96,31 @@ describe('teacher page on the lesson screens', () => {
   };
   const assignment = { id: 'as-1', studentId: 'st-1', studentName: 'Mari', title: 'Kodu', status: 'in_progress', answers: {}, worksheetDoc, updatedAt: '2026-11-17T10:00:00Z' };
 
-  it.each([[false], [true]])('the live lesson view shows it to the teacher (board %s)', (board) => {
+  it('the live lesson page shows it to the teacher', () => {
     let push;
     const repository = { subscribeWorksheetAssignment: vi.fn((_id, onData) => { push = onData; return () => {}; }), setWorksheetLiveFocus: vi.fn() };
-    render(<MemoryRouter><AuthContext.Provider value={{ user: teacher }}><LiveWorksheetView assignmentId="as-1" repository={repository} board={board} /></AuthContext.Provider></MemoryRouter>);
+    render(<MemoryRouter><AuthContext.Provider value={{ user: teacher }}><LiveWorksheetView assignmentId="as-1" repository={repository} /></AuthContext.Provider></MemoryRouter>);
     act(() => push(assignment));
     expect(screen.getByText('Õpetaja leht')).toBeInTheDocument();
     expect(screen.getByText(page.hook)).toBeInTheDocument();
+  });
+
+  // owner OK on the mockup 2026-12-20: in the lesson room nothing of the teacher's lies under the sheet — the teacher
+  // page goes to the side panel's slot; without a panel (the teacher's phone) it is not drawn under the sheet at all
+  it('on the lesson board it goes to the side panel, never under the sheet', () => {
+    let push;
+    const repository = { subscribeWorksheetAssignment: vi.fn((_id, onData) => { push = onData; return () => {}; }), setWorksheetLiveFocus: vi.fn() };
+    const slot = document.createElement('section');
+    document.body.appendChild(slot);
+    const { container, rerender } = render(<MemoryRouter><AuthContext.Provider value={{ user: teacher }}><LiveWorksheetView assignmentId="as-1" repository={repository} board /></AuthContext.Provider></MemoryRouter>);
+    act(() => push(assignment));
+    expect(screen.queryByText('Õpetaja leht')).toBeNull();
+    expect(screen.queryByText('Tunni eesmärgid praegu')).toBeNull();
+    rerender(<MemoryRouter><AuthContext.Provider value={{ user: teacher }}><LiveRoomActionsContext.Provider value={{ planSlot: slot }}><LiveWorksheetView assignmentId="as-1" repository={repository} board /></LiveRoomActionsContext.Provider></AuthContext.Provider></MemoryRouter>);
+    act(() => push(assignment));
+    expect(slot.textContent).toContain('Õpetaja leht');
+    expect(container.textContent).not.toContain('Õpetaja leht');
+    slot.remove();
   });
 
   it('the learner player never shows it', () => {

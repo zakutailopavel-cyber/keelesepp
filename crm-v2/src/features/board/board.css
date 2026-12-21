@@ -64,6 +64,9 @@
 .sb-pdf { display: grid; gap: 6px; padding: 10px; border: 1px solid #d0d5dd; border-radius: var(--radius-md); background: var(--sbc-bg); font-size: 14px; }
 .sb-editor { position: absolute; box-sizing: border-box; padding: 10px; border: 2px solid #175cd3; border-radius: 6px; background: var(--sbc-bg); font-family: inherit; line-height: 1.35; resize: none; z-index: 2; }
 .sb-editor--text { padding: 2px 4px; overflow-wrap: anywhere; overflow: hidden; }
+/* a sticky note is written on itself (tahvel audit 2026-12-20, T5): its paper, letters and shadow, a thin focus ring;
+   it grows taller with the text (BoardTextEditor) instead of cutting it */
+.sb-editor--note { border: 0; outline: 0; box-shadow: 0 0 0 2px #175cd3, 0 2px 6px rgba(28, 43, 58, .15); color: #1c2b3a; line-height: 1.35; white-space: pre-wrap; overflow: hidden; }
 .sb-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--sbc-muted); pointer-events: none; }
 /* a worksheet page without its sheet (student's own board): a card that can be clicked, over an empty or drawn page */
 .sb-empty--sheet { z-index: 3; }
@@ -345,3 +348,32 @@ html.sb-drawing :is(input, textarea, select, [contenteditable="true"], [contente
 .sb-rule-chip { display: flex; align-items: center; gap: 8px; height: 100%; box-sizing: border-box; padding: 8px 10px; background: #fff; border: 2px solid #1f4fd8; border-radius: 12px; box-shadow: 3px 3px 0 #1f4fd8; }
 .sb-rule-chip__title { flex: 1; min-width: 0; color: #1f4fd8; font-weight: 700; font-size: 13px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sb-rule-chip__open { flex: none; font: inherit; font-size: 13px; font-weight: 700; color: #fff; background: #1f4fd8; border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+
+/* ── several elements at once (tahvel audit 2026-12-20, S1–S8; selection.js) ── */
+/* an empty rectangle / ellipse is caught inside only by the pointer („Vali ja täida”); the eraser and the pens keep its
+   outline, and a thin line's wider catch area is there only for the pointer and the eraser */
+.sb-stage:not(.tool-select) .sb-hollow { pointer-events: visibleStroke; }
+.sb-stage:not(.tool-select):not(.tool-eraser) .sb-hit { display: none; }
+.sb-selbar__sep { align-self: stretch; width: 1px; margin: 6px 3px; background: var(--sbc-border); }
+.sb-selbar button:disabled { opacity: .4; cursor: default; }
+.sb-selbar button:disabled:hover { background: transparent; }
+.sb-ctx { min-width: 200px; }
+.sb-ctx button { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.sb-ctx button:disabled { opacity: .45; cursor: default; }
+.sb-ctx button:disabled:hover { background: transparent; }
+.sb-ctx kbd { font: inherit; font-size: .76rem; font-weight: 500; opacity: .6; }
+/* a drag moves the selected parts by two CSS variables on the drawing layer, without re-rendering the board (P2) */
+.sb-moving { transform: translate(var(--sb-dx, 0px), var(--sb-dy, 0px)); }
+
+/* the live lesson sheet on the board (engine/liveSheet.js, mockup B 2026-12-20): one paper, not a page inside a card —
+   the board's card gives up its padding, white and shadow, the sheet's page keeps a light shadow; over it the one line
+   „Lisatud tunnis · <title>” (BoardSheetLabel.jsx); the learner's bar „Aa · 0/8 vastust · Salvesta” stays above the
+   board's tool bar at the bottom (LEIUD 2.5) */
+.sb-underlay:has(.ws-root.is-live) { padding: 0; background: transparent; box-shadow: none; }
+.sb-underlay .ws-root.is-live .ws-page { border-radius: 6px; box-shadow: 0 2px 12px rgba(16, 16, 20, .10); }
+.ws-board-label { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0 0 8px; color: #111827; font-size: 13px; line-height: 20px; white-space: nowrap; }
+.ws-board-label span { flex: none; padding: 0 8px; border: 1px solid #c7d2fe; border-radius: 999px; background: #eef2ff; color: #1f4fd8; font-size: 12px; font-weight: 700; }
+.ws-board-label b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.sb-underlay .ws-inline-player.is-board { padding-bottom: 96px; }
+/* the teacher's phone reads the live sheet as the learner's column (LiveWorksheetView flow): no 75vh box around it */
+.sb-reading .ws-live.is-embedded.is-board .st-canvas { max-height: none; overflow: visible; margin: 0; padding: 0; background: transparent; }

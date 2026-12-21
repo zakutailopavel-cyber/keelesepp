@@ -1,9 +1,14 @@
 // „Õpilane räägib · otse” (owner 2026-12-20): the learner's live text in the teacher's room. Pure helpers for the card
 // (LiveSpeechCard.jsx). The school Mac writes the lines into Storage `lessonRecordings/{recordingId}/live-lines.json`:
-//   { seq, startMs, endMs, text, unsure[], errors[{ from, to, fix, kind, unsure? }], status: checking|done|skipped, lagMs }
+//   { seq, startMs, endMs, text, unsure[], errors[{ from, to, fix, kind, unsure? }], status: checking|done|skipped, lagMs,
+//     audio: 'live-000012-63500.webm' (the learner's short file, kept up to 5 years without a name, retention.js), audioOffsetMs }
 // `from` / `to`: word indexes in `text.split(' ')`; from == to = a missing word before word `from`.
 
 export const MAX_LINES = 60;
+
+// the learner's short file of a line (written by the Mac; anything else is not played)
+const AUDIO_NAME = /^live-\d{1,6}-\d{1,9}\.(webm|m4a|ogg)$/;
+export const liveAudioPath = (recordingId, line) => (recordingId && AUDIO_NAME.test(String(line?.audio || '')) ? `lessonRecordings/${recordingId}/${line.audio}` : '');
 
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
@@ -23,6 +28,7 @@ export function liveLines(docs = []) {
     .map((d) => ({
       key: String(d.id || d.seq), seq: Number(d.seq), startMs: Number(d.startMs) || 0, text: clean(d.text),
       checking: d.status === 'checking', lagMs: Number(d.lagMs) || 0,
+      audio: AUDIO_NAME.test(String(d.audio || '')) ? d.audio : '', audioOffsetMs: Math.max(0, Number(d.audioOffsetMs) || 0),
       errors: (Array.isArray(d.errors) ? d.errors : []).filter((e) => Number.isInteger(e?.from) && Number.isInteger(e?.to) && e.to >= e.from),
     }));
   return { lines, skipped };
@@ -95,6 +101,6 @@ export const STATUS_LABEL = Object.freeze({
   listening: 'kuulab',
   offline: 'Mac pole kättesaadav',
   off: 'otse tekst on Macis välja lülitatud',
-  consent: 'nõusolekut pole',
+  consent: 'ei salvesta',
   waiting: 'ootab salvestust',
 });

@@ -40,6 +40,7 @@
   .ws-narrow .ws-root .ws-ch h3 { font-size: 17px; line-height: 1.25; letter-spacing: 0; }
   .ws-narrow .ws-root .ws-ch h3 span { font-size: 16px; }
   .ws-narrow .ws-root .ws-ch p { font-size: 16px; margin-top: 4px; grid-column: auto; }
+  .ws-narrow .ws-root .ws-textblock p.ws-text-instr { font-size: 16px; margin-bottom: 8px; }
   .ws-narrow .ws-root .ws-card.head-band .ws-ch { margin: -10px -10px 10px; padding: 10px; border-radius: 10px 10px 0 0; }
   .ws-narrow .ws-marks-flow { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .ws-narrow .ws-marks-flow li { padding: 6px 10px; border-radius: 8px; background: #fffbe6; color: #3d2f05; font-size: 15px; }

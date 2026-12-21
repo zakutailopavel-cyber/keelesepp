@@ -93,13 +93,14 @@ describe('ParentDashboardPage', () => {
     expect(screen.getAllByText('Tund jäi vahele')).toHaveLength(2);
   });
 
-  it('an administrator\'s preview does not ask the parent\'s recording question', async () => {
+  it('never asks a recording question (recording is in the service contract)', async () => {
     const studentRepository = { listOwned: vi.fn().mockResolvedValue([{ id: 's1', name: 'Mia', linkedParentId: 'parent-1' }]) };
     const empty = { listByStudentIds: vi.fn().mockResolvedValue([]), listByStudent: vi.fn().mockResolvedValue([]) };
     const user = { uid: 'parent-1', displayName: 'Ema', roles: ['parent'] };
     const page = (auth) => <MemoryRouter><AuthContext.Provider value={auth}><ParentDashboardPage studentRepository={studentRepository} homeworkRepository={empty} scheduleRepository={empty} invoiceRepository={empty} lessonRepository={empty} /></AuthContext.Provider></MemoryRouter>;
     const own = render(page({ user }));
-    expect(await screen.findByRole('dialog', { name: /Tunni salvestamine/ })).toBeInTheDocument();
+    expect(await screen.findByRole('article', { name: 'Mia' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /Tunni salvestamine/ })).toBeNull();
     own.unmount();
     render(page({ user, preview: { readOnly: true } }));
     expect(await screen.findByRole('article', { name: 'Mia' })).toBeInTheDocument();

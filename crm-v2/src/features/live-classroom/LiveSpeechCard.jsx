@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, ClipboardPlus, X } from 'lucide-react';
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import { lessonMomentsService } from '../../services/firebase/lessonMoments.js';
 import { homeworkService } from '../../services/firebase/homework.js';
-import { localDate } from '../../utils/localDate.js';
-import { momentRecord } from '../lesson-recording/lessonMoments.js';
-import { STATUS_LABEL, errorMomentLabel, homeworkTask, lessonClock, lineTokens, liveLines, liveStatus, sentenceAt } from './liveSpeech.js';
+import { STATUS_LABEL, lessonClock, lineTokens, liveStatus } from './liveSpeech.js';
+import { liveErrorKey, useLiveErrorActions, useLiveLines } from './useLiveSpeech.js';
+import LiveAudioButton from './LiveAudioButton.jsx';
 import './liveSpeech.css';
-
-const inWeek = () => localDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
 
 /**
  * „Õpilane räägib · otse” (owner 2026-12-20, mockup „live-abiline”): the learner's own words a few seconds after they
@@ -16,23 +14,19 @@ const inWeek = () => localDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
  * „Abiline”: „✓ Vigade hulka” saves a „Hetk” mark with the error at that place of the recording (it shows in „Tunni
  * analüüs” → „Hetked” and plays from there), „Lisa kodutöösse” gives the sentence as a homework task. Teacher only —
  * the room never renders it for the learner, and Storage rules let only the recording's teacher and admins read the lines.
+ * ▶ next to a line plays the learner's kept short file (LiveAudioButton, URL asked on the press).
+ * `feed` (useLiveLines) and `actions` (useLiveErrorActions): LiveRoom shares them with Kiht 1 „Abiline”; without them
+ * the card reads and acts on its own.
  */
 export default function LiveSpeechCard({
-  invitation, user, recording = null, consent = null, transcriber = {},
+  invitation, user, recording = null, consent = null, transcriber = {}, feed = null, actions = null,
   service = lessonRecordingsService, moments = lessonMomentsService, homework = homeworkService,
 }) {
   const recordingId = recording?.id || '';
-  // the lines of this recording only (a new call = a new recording = an empty card)
-  const [got, setGot] = useState({ id: '', docs: [], failed: false });
-  useEffect(() => {
-    if (!recordingId || typeof service?.subscribeLiveLines !== 'function') return undefined;
-    try {
-      return service.subscribeLiveLines(recordingId, (list) => setGot({ id: recordingId, docs: list, failed: false }), () => setGot({ id: recordingId, docs: [], failed: true }));
-    } catch { return undefined; }
-  }, [recordingId, service]);
-  const docs = got.id === recordingId ? got.docs : [];
-  const failed = got.id === recordingId && got.failed;
-  const { lines, skipped } = useMemo(() => liveLines(docs), [docs]);
+  const own = useLiveLines(feed ? '' : recordingId, service);
+  const { lines, skipped, failed, audioUrl } = feed || own;
+  const ownActions = useLiveErrorActions({ invitation, user, recording, moments, homework });
+  const { done, busy, note, act: run } = actions || ownActions;
   const status = liveStatus({ recording: Boolean(recordingId), consent, transcriber });
 
   // newest at the bottom: follow it unless the teacher scrolled up to read
@@ -48,28 +42,8 @@ export default function LiveSpeechCard({
   };
 
   const [picked, setPicked] = useState(null); // { line, error }
-  const [done, setDone] = useState({}); // key → 'mark' | 'homework' | both
-  const [busy, setBusy] = useState('');
-  const [note, setNote] = useState('');
-  const keyOf = (line, error) => `${line.key}:${error.index}`;
-  const act = async (kind) => {
-    if (!picked || busy) return;
-    const { line, error } = picked;
-    const key = keyOf(line, error);
-    setBusy(kind);
-    setNote('');
-    try {
-      if (kind === 'mark') {
-        // the mark sits where the learner said it (recording ms), not where the teacher pressed
-        await moments.add(momentRecord({ invitation, recording, user, label: errorMomentLabel(error), now: (recording?.t0 || 0) + line.startMs }));
-      } else {
-        await homework.createFromLesson({ invitation, user, task: homeworkTask(sentenceAt(line.text, error.from)), due: inWeek(), boardPage: null, worksheet: null, voice: false });
-      }
-      setDone((current) => ({ ...current, [key]: { ...(current[key] || {}), [kind]: true } }));
-    } catch (err) {
-      setNote(err?.message || 'Ei õnnestunud. Proovi uuesti.');
-    } finally { setBusy(''); }
-  };
+  const keyOf = liveErrorKey;
+  const act = (kind) => (picked ? run(picked.line, picked.error, kind) : null);
   const pickedDone = picked ? done[keyOf(picked.line, picked.error)] || {} : {};
 
   return <section className="lr-live" aria-label="Õpilane räägib · otse">
@@ -79,7 +53,7 @@ export default function LiveSpeechCard({
     </header>
     {lines.length ? <ol className="lr-live__lines" ref={listRef} onScroll={onScroll} aria-live="polite">
       {lines.map((line) => <li key={line.key} className={line.checking ? 'is-checking' : ''}>
-        <time>{lessonClock(line.startMs)}</time>{' '}
+        <time>{lessonClock(line.startMs)}</time><LiveAudioButton line={line} audioUrl={audioUrl} />{' '}
         {lineTokens(line).map((token, i) => {
           if (!token.error) return <span key={i}>{token.text} </span>;
           const key = keyOf(line, token.error);
@@ -92,7 +66,7 @@ export default function LiveSpeechCard({
           </button>;
         })}
       </li>)}
-    </ol> : <p className="lr-live__empty">{failed ? 'Otse teksti ei saa lugeda (õigused).' : status === 'listening' ? 'Kui õpilane räägib, ilmub tema tekst siia mõne sekundi pärast.' : status === 'consent' ? 'Otse tekst vajab salvestamise nõusolekut õpilase kaardil.' : status === 'offline' ? 'Kooli Mac pole kättesaadav — tekst tuleb pärast tundi.' : 'Tekst ilmub, kui tund salvestub.'}</p>}
+    </ol> : <p className="lr-live__empty">{failed ? 'Otse teksti ei saa lugeda (õigused).' : status === 'listening' ? 'Kui õpilane räägib, ilmub tema tekst siia mõne sekundi pärast.' : status === 'consent' ? 'Ei salvesta.' : status === 'offline' ? 'Kooli Mac pole kättesaadav — tekst tuleb pärast tundi.' : 'Tekst ilmub, kui tund salvestub.'}</p>}
 
     {picked ? <div className="lr-live__helper" role="group" aria-label="Abiline">
       <div className="lr-live__helper-head">

@@ -520,3 +520,7 @@ button.lr-plan-pill:hover, .lr-plan-pill.is-active { background: #eef1ff;backgro
   .lw--phone .lw-empty { padding: 16px; }
   .lw-phone-cancel { background: #b42318 !important; }
 }
+/* „⋯ Rohkem” on a 900 px high screen (LEIUD §4, 2026-12-20): „Lahku tunniruumist” and „Lõpeta tund” fell below the
+   screen — the rows are tighter on low screens and the menu scrolls inside itself (never the room behind it) */
+.lr-menu { overscroll-behavior: contain; }
+@media (max-height: 960px) and (min-width: 761px) { .lr-menu { gap: 0; padding-block: 6px; } .lr-menu button { padding-block: 7px; } .lr-menu hr { margin-block: 3px; } }

@@ -10,20 +10,39 @@ import { NoticeScheme, SchemeField } from '../../../grammar-rules/NoticeScheme.j
 import { schemeRuleForNotice } from '../../../grammar-rules/sheetScheme.js';
 
 
+// `data.instruction` (optional, owner 2026-12-21): a „Juhis” line at the top, drawn like a task's instruction, then
+// the heading and the text — a main text the class works with in the tasks after it. A block without it looks as before.
+const textHead = (data) => (data.instruction || data.heading ? (
+  <>
+    {data.instruction ? <p className="ws-text-instr"><Md text={data.instruction} /></p> : null}
+    {data.heading ? <h4>{data.heading}</h4> : null}
+  </>
+) : null);
+
 export const text = {
   type: 'text', label: 'Tekst / juhis', group: 'Kujundus', icon: 'Type', task: false, width: 'full', tone: 'white',
   create: () => ({ heading: '', text: 'Kirjuta siia selgitus või juhis.' }),
   // `data.figures` (optional, older: `data.figure`): pictures the text wraps around, each before paragraph `at` (figureFloat.js)
   View: ({ data, ctx }) => (
-    <FigureFlow className="ws-textblock" heading={data.heading ? <h4>{data.heading}</h4> : null} paragraphs={String(data.text || '').split(/\n{2,}/)} data={data} patch={ctx?.patch || null} />
+    <FigureFlow className="ws-textblock" heading={textHead(data)} paragraphs={String(data.text || '').split(/\n{2,}/)} data={data} patch={ctx?.patch || null} />
   ),
   Editor: ({ data, set }) => (
     <>
+      <Text label="Juhis (algus, valikuline)" value={data.instruction} onChange={(v) => set({ instruction: v })} hint="nt „Loe teksti.”; *kaldkiri* tärnide vahel" />
       <Text label="Pealkiri (valikuline)" value={data.heading} onChange={(v) => set({ heading: v })} />
       <Area label="Tekst" rows={6} value={data.text} onChange={(v) => set({ text: v })} hint="*kaldkiri* tärnide vahel; tühi rida = uus lõik" />
       <TextFigureFields data={data} set={set} />
     </>
   ),
+};
+
+// „Põhitekst” (owner 2026-12-21: a main text beside a picture — instruction first, then the text the class works with):
+// only a palette entry. It makes a plain `text` block (saveAs), half the sheet wide, with the instruction filled in, so
+// everything that knows the text block (pictures in the text, the gates, the media bank) knows it too.
+export const pohitekst = {
+  ...text,
+  type: 'pohitekst', saveAs: 'text', label: 'Põhitekst', group: 'Tekst ja heli', icon: 'FileText', width: 'half',
+  create: () => ({ instruction: 'Loe teksti.', heading: 'Pealkiri', text: 'Kirjuta siia põhitekst.' }),
 };
 
 // a box for the teacher (its title starts „Õpetajale”, e.g. the kids' lesson plan): on the white sheet it keeps a blue
@@ -92,21 +111,51 @@ export const image = {
   ),
 };
 
+// A vocabulary list given line by line with a dash before the translation („aus, ausa, ausat – честный”) is shown as a
+// table: the word's forms in columns, then the translation. Any other list keeps the old flowing columns.
+const VOCAB_DASH = /\s+[–—-]\s+/;
+export const vocabRows = (words) => {
+  const lines = String(words || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  if (!lines.length || !lines.some((l) => VOCAB_DASH.test(l))) return null;
+  return lines.map((line) => {
+    const m = line.match(VOCAB_DASH);
+    const left = m ? line.slice(0, m.index) : line;
+    const translation = m ? line.slice(m.index + m[0].length).trim() : '';
+    return { forms: left.split(',').map((x) => x.trim()).filter(Boolean), translation };
+  });
+};
+const vocabFormCount = (words) => Math.max(1, ...(vocabRows(words) || []).map((r) => r.forms.length));
+
 export const vocab = {
   type: 'vocab', label: 'Sõnavara', group: 'Kujundus', icon: 'BookA', task: false, width: 'full', tone: 'cream',
   create: () => ({ title: 'Sõnavara', words: 'hommikul, päeval, õhtul, öösel, tavaliselt, enne, pärast', columns: '4' }),
   View: ({ data }) => (
     <div className="ws-vocab">
       <h4>{data.title}</h4>
-      <div className="ws-vocab-cols" style={{ columns: Number(data.columns) || 4 }}>
-        {splitList(data.words).map((w, i) => <div key={i}>{w}</div>)}
-      </div>
+      {vocabRows(data.words) ? (
+        // „sõbralik, sõbraliku, sõbralikku – дружелюбный”: one line = one word, forms left to right, then the translation
+        <table className="ws-vocab-rows">
+          <tbody>
+            {vocabRows(data.words).map((row, i) => (
+              <tr key={i}>
+                {row.forms.map((f, j) => <td key={j} className={j === 0 ? 'is-base' : ''}>{f}</td>)}
+                {Array.from({ length: vocabFormCount(data.words) - row.forms.length }, (_, j) => <td key={`e${j}`} />)}
+                <td className="ws-vocab-tr">{row.translation}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className="ws-vocab-cols" style={{ columns: Number(data.columns) || 4 }}>
+          {splitList(data.words).map((w, i) => <div key={i}>{w}</div>)}
+        </div>
+      )}
     </div>
   ),
   Editor: ({ data, set }) => (
     <>
       <Text label="Pealkiri" value={data.title} onChange={(v) => set({ title: v })} />
-      <Area label="Sõnad (komaga või iga rida eraldi)" rows={5} value={data.words} onChange={(v) => set({ words: v })} />
+      <Area label="Sõnad (komaga või iga rida eraldi; rida „vorm, vorm, vorm – tõlge” annab tabeli)" rows={5} value={data.words} onChange={(v) => set({ words: v })} />
       <Select label="Veerge" value={data.columns} onChange={(v) => set({ columns: v })} options={[['2', '2'], ['3', '3'], ['4', '4']]} />
     </>
   ),

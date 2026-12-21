@@ -147,8 +147,12 @@ export const canSplit = (block, mode = 'print') => {
 // follows. Their order stays as it is — nothing moves past a numbered task. Only list tasks: a picture, a scheme, a
 // table of pictures or a tip next to a picture keeps its row (made full width it would change size and meaning).
 const STACKABLE = new Set(['gaps', 'wordorder', 'choice', 'truefalse', 'wordforms', 'errorfix', 'transformation', 'translation', 'listening', 'match', 'manymatch', 'categorize', 'selfcheck', 'writing', 'dialogue']);
-export const canStack = (row, mode = 'print') => mode !== 'edit' && Array.isArray(row) && row.length > 1
-  && row.every((b) => (STACKABLE.has(b.type) || (b.type === 'speaking' && !b.data?.img?.src)) && !b.minHeightMm && !b.joined);
+// `loose` (the house theme Rahulik, 2026-12-21: page 1 of a2-012 „Harjuta” stayed 45 % empty because a „Märka!” box
+// beside a choice task could not be placed one under the other): every block may stack except those whose size or
+// meaning depends on their place — a picture, a word strip, a video, a chart or drawing. Order stays as it is.
+const KEEP_ROW = new Set(['image', 'wordstrip', 'video', 'chart', 'diagram', 'geofigure']);
+export const canStack = (row, mode = 'print', { loose = false } = {}) => mode !== 'edit' && Array.isArray(row) && row.length > 1
+  && row.every((b) => (loose ? !KEEP_ROW.has(b.type) && !(b.type === 'speaking' && b.data?.img?.src) : (STACKABLE.has(b.type) || (b.type === 'speaking' && !b.data?.img?.src))) && !b.minHeightMm && !b.joined);
 // A picture (an `image` block, alone or beside a tip) that misses the page by a little is drawn smaller rather than
 // moved on and leaving the page bottom empty: down to this share of its width (its height follows its aspect).
 export const MIN_PIC_SCALE = 0.7;
@@ -273,7 +277,9 @@ export function packPages(rows, { firstCap, nextCap, gap = 0, fit = null }) {
       const room = cap() - used - row.h - gap;
       const whole = next.h <= room;
       const part = splits(next.split) && firstPart(next) <= room && worthFilling(room);
-      if (!whole && !part) newPage();
+      // a row that will be stacked (below) starts here when its first block (or that block's first part) fits
+      const stacked = next.stack?.length > 1 && worthFilling(room) && firstPart(next.stack[0]) <= room;
+      if (!whole && !part && !stacked) newPage();
     }
     const room = cap() - used;
     // misses by a little: kept whole on this page (before splitting, stacking or shrinking a picture). Not a word strip,

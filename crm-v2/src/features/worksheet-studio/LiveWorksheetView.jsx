@@ -16,7 +16,9 @@ import AnswerFontMenu from './AnswerFontMenu.jsx';
 import { liveWordTools } from './liveWordTools.js';
 import { setPath } from './engine/inlineEdit.js';
 import { AuthContext } from '../../app/AuthContext.jsx';
-import { BOARD_SHEET_SCALE, useFitScale } from './useFitScale.js';
+import { BOARD_LIVE_SHEET_SCALE, useFitScale } from './useFitScale.js';
+import { SheetFlowContext } from './sheetFlow.js';
+import BoardSheetLabel from './BoardSheetLabel.jsx';
 import { useLiveBlockMenu } from './useLiveBlockMenu.jsx';
 import { LiveRoomActionsContext } from './liveRoomActions.js';
 import './engine/sheet.css';
@@ -33,7 +35,11 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   const [error, setError] = useState('');
   const [focusError, setFocusError] = useState('');
   const [fitRef, fitted] = useFitScale();
-  const scale = board ? BOARD_SHEET_SCALE : fitted;
+  // on the board (the lesson room) the sheet is the live one (engine/liveSheet.js): one continuous page, the whole board
+  // width; on the teacher's phone the board's reading view asks for the same column the learner gets (SheetFlowContext)
+  const scale = board ? BOARD_LIVE_SHEET_SCALE : fitted;
+  const hostFlow = useContext(SheetFlowContext);
+  const flow = board && hostFlow === true;
   const user = useContext(AuthContext)?.user;
   const roomActions = useContext(LiveRoomActionsContext);
 
@@ -164,7 +170,7 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   const editBanner = editing ? <div className="st-banner" role="status">{editNote || 'Topeltklõpsa tekstil, mida tahad parandada (lünga õige vastus on nurksulgudes). Parandus läheb ainult selle õpilase lehele.'}</div> : null;
   const sheet = editing
     ? <Sheet doc={doc} mode="edit" onEditText={editText} />
-    : <Sheet doc={doc} mode="review" answers={answers} results={marks} focusId={focusId} onPick={point} blockClasses={blockClasses} blockNotes={blockNotes} blockPopovers={blockPopovers} blockBadges={blockBadges} transcripts={transcripts} />;
+    : <Sheet doc={doc} mode="review" answers={answers} results={marks} focusId={focusId} onPick={point} blockClasses={blockClasses} blockNotes={blockNotes} blockPopovers={blockPopovers} blockBadges={blockBadges} transcripts={transcripts} live={board ? 'teacher' : ''} flow={flow} />;
 
   // the teacher's block menu (right-click / long press on a task) on the board's sheet: homework, show big, hide, timer,
   // rule, next lesson, clear, remove (useLiveBlockMenu.jsx, owner 2026-12-12)
@@ -205,18 +211,22 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
       <GoalEvidence doc={doc} evidence={checked} title="Tunni eesmärgid praegu" />
       {canStep ? <LiveTaskPanel stats={stats} step={step} shown={shown} busy={busy} done={done} onStep={toggleStep} onOpen={openTask} onShow={showTask} onShowAll={keyedIds.length ? showAll : null} /> : null}
     </>;
+    // the live room (owner OK on the mockup 2026-12-20): nothing of the teacher's under the sheet on any screen — the
+    // goals are the panel's „Tunni eesmärgid” (LessonGoalsCard), the minute plan „Praegu”; without the panel (the
+    // teacher's phone) only an error or the edit hint stays
     const slot = roomActions?.planSlot || null;
     return (
       <div className="ws-studio ws-live is-embedded is-board" ref={attachBlockMenu}>
         {blockMenuView}
+        <BoardSheetLabel title={assignment.title || doc.meta?.title} />
         <div className="st-canvas" ref={fitRef}>
           <SheetAnnotations annotations={assignment.annotations || []} editable={!editing} onChange={saveMarks} words={words} analysis={{ level: doc?.meta?.level || 'A2' }}>
-            <div className="st-zoom" style={{ zoom: scale }}>
+            <div className="st-zoom" style={flow ? undefined : { zoom: scale }}>
               {sheet}
             </div>
           </SheetAnnotations>
         </div>
-        {slot ? createPortal(<div className="ws-studio ws-live is-embedded ws-live-side" aria-label="Tööleht">{sideParts}</div>, slot) : sideParts}
+        {slot ? createPortal(<div className="ws-studio ws-live is-embedded ws-live-side" aria-label="Tööleht">{sideParts}</div>, slot) : <>{editBanner}{focusError ? <div className="st-banner error" role="alert">{focusError}</div> : null}</>}
       </div>
     );
   }

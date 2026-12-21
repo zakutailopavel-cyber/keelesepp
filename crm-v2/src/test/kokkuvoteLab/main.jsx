@@ -4,6 +4,8 @@ import RoomGoals from '../../features/learner/RoomGoals.jsx';
 import { MemoryRouter } from 'react-router-dom';
 import KokkuvoteTab from '../../features/students/KokkuvoteTab.jsx';
 import LearnerSnapshotCard from '../../features/learner/LearnerSnapshotCard.jsx';
+import EssayGrowthBlock from '../../features/essay-growth/EssayGrowthBlock.jsx';
+import { DEMO_LESSONS, DEMO_OBSERVATIONS, DEMO_RESULTS } from '../../features/essay-growth/essayDemo.js';
 import '../../styles/index.css';
 import '../../features/students/studentProfileTabs.css';
 import { kokkuvoteFixture, writingSheets } from './fixture.js';
@@ -43,6 +45,8 @@ function pictureRecordings() {
 //   /kokkuvote-lab.html?view=pilt    „Õpilase pilt” on top with „Järgmises tunnis” errors + audio places (fictional)
 //   &role=teacher                      the tab as a teacher sees it (no „Kõne areng”, „Rääkimine” from the sheets only)
 //   (every view with data also shows „Sõnavararatas” on a fictional wheel, vocabWheelFixture.js)
+//   &essay=1                           + „Kirjandi areng” (afterNext, made-up essays) under „Järgmine tund”
+//   &sub=1                             + a substitute lesson in 3 days → „Üleandmiskaart” in „Järgmine tund”
 //   /kokkuvote-lab.html?view=snapshot „Õpilase pilt” (LearnerSnapshotCard) of the same learner: Harjuta days (learnDays)
 const params = new URLSearchParams(globalThis.location.search);
 const fx = kokkuvoteFixture();
@@ -74,6 +78,18 @@ const card = /^([ABC][12])-([ABC][12])$/.exec(params.get('card') || '');
 const student = params.get('target') === 'none' ? { ...base, level: '', targetLevel: '' } : card ? { ...base, level: card[1], targetLevel: card[2] } : base;
 const repository = pilt ? { ...fx.repository, recordings: async () => [...(await fx.repository.recordings()), ...pictureRecordings()], assignments: async () => [...(await fx.repository.assignments()), ...writingSheets(fx.now)] } : real ? fx.realRepository : fresh ? fx.newRepository : empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : [...(await fx.repository.recordings()), ...speechGrowthRecordings({ count })]) } : fx.repository;
 
+// „Üleandmiskaart”: in-memory cards; &sub=1 adds a fictional substitute lesson 3 days ahead
+const handoverLab = { listForStudent: async () => [], save: async () => {}, update: async () => {} };
+const subDate = new Date(fx.now + 3 * 86400000).toISOString().slice(0, 10);
+const schedule = params.get('sub') === '1'
+  ? [...fx.schedule, { id: 'sched-sub', recurring: false, date: subDate, time: '16:00', status: 'Planeeritud', subject: 'Eesti keel', studentId: student.id, teacher: 'Asendusõpetaja', substituteFor: { teacher: 'Õpetaja' } }]
+  : fx.schedule;
+const essayLab = { listForStudent: async () => DEMO_RESULTS, add: async () => 'x', update: async () => {}, release: async () => {}, hide: async () => {} };
+const essay = params.get('essay') === '1'
+  ? <EssayGrowthBlock student={{ ...student, level: '9. klass' }} lessons={DEMO_LESSONS} user={{ uid: 't' }} isAdmin service={essayLab}
+    observationsApi={{ subscribeForStudent: (_id, onData) => { onData(DEMO_OBSERVATIONS); return () => {}; } }} />
+  : null;
+
 const snapshotRepository = { words: fx.repository.words, assignments: fx.repository.assignments, homework: async () => [], lessons: async () => fx.lessons, presence: async () => ({ ...(await fx.repository.presence()), lastSeenAt: fx.now - 3 * 3600000 }) };
 if (params.get('view') === 'room') {
   // the goals tab of the lesson room's teacher panel (learner/RoomGoals.jsx), at the panel's width
@@ -85,5 +101,5 @@ if (params.get('view') === 'room') {
     <LearnerSnapshotCard studentId={fx.student.id} studentName={fx.student.name} repository={snapshotRepository} />
   </main></MemoryRouter>);
 } else createRoot(document.getElementById('root')).render(<MemoryRouter><main className="page-content" style={{ maxWidth: 1180 }}>
-  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : real ? fx.realLessons : fx.lessons} schedule={empty ? [] : fx.schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} observationsApi={observationsLab} vocabWheelApi={{ get: async () => (empty ? null : vocabWheelFixture()) }} />
+  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : real ? fx.realLessons : fx.lessons} schedule={empty ? [] : schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} observationsApi={observationsLab} vocabWheelApi={{ get: async () => (empty ? null : vocabWheelFixture()) }} handoverApi={handoverLab} afterNext={essay} />
 </main></MemoryRouter>);

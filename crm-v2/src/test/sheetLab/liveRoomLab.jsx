@@ -16,7 +16,8 @@ import { defaultPlanSteps } from '../../features/live-classroom/lessonPlan.js';
 // &screen=1 the other side shares a wide screen (a drawn 2560×1280 desktop with small text: ScreenStage zoom);
 // &sharing=1 the teacher shares the screen (the „Juhi vaadet” hint).
 // The layered lesson (2026-12-20, teacher): &plan=1 the lesson plan runs at its third step (10 min in); &marks=1 the
-// teacher's „Viga” marks on the sheet (Abiline shows them).
+// teacher's „Viga” marks on the sheet (Abiline shows them); &speech=1 a running recording with the learner's live text
+// („Õpilane räägib · otse”) whose possible errors Abiline turns into hints.
 // With &liveRole=teacher a right-click on a task opens the teacher's block menu (its actions change the in-memory sheet).
 const noop = () => {};
 const params = new globalThis.URLSearchParams(globalThis.location?.search || '');
@@ -26,6 +27,15 @@ const unsub = () => noop;
 const teacherRole = params.get('liveRole') === 'teacher';
 const user = teacherRole ? { uid: 'lab-teacher-uid', displayName: 'Jaan Kask', roles: ['teacher'] } : { uid: 'lab-student-uid', displayName: 'Mari Lab', roles: ['student'] };
 const invitation = { id: 'lab-inv', roomKey: 'lab-inv', studentId: 'lab-student', studentUid: 'lab-student-uid', studentName: 'Mari Lab', teacherName: 'Jaan Kask', title: 'Eesti keel', status: 'accepted', respondedAt: new Date().toISOString() };
+
+// invented live lines (public repo): „poes” for „poodi” twice, one word-order slip, one line still being checked
+const labLiveLines = [
+  { seq: 1, startMs: 412000, text: 'Eile ma läksin poes ja ostsin leiba.', errors: [{ from: 3, to: 4, fix: 'poodi', kind: 'vorm' }], status: 'done', audio: 'live-000001-412000.webm', audioOffsetMs: 300 },
+  { seq: 2, startMs: 431000, text: 'Täna ma olen väga väsinud.', errors: [{ from: 0, to: 3, fix: 'Täna olen ma', kind: 'sõnajärg' }], status: 'done', audio: 'live-000002-431000.webm', audioOffsetMs: 200 },
+  { seq: 3, startMs: 455000, text: 'Homme ma lähen jälle poes, sest seal on head saiad.', errors: [{ from: 4, to: 5, fix: 'poodi,', kind: 'vorm' }], status: 'done', audio: 'live-000003-455000.webm', audioOffsetMs: 400 },
+  { seq: 4, startMs: 470000, text: 'Mulle meeldib seal käia.', errors: [], status: 'checking' },
+];
+const labRecording = flag('speech') ? { id: 'lab-rec', t0: Date.now() - 8 * 60_000 } : null;
 
 function services(assignment) {
   // as Firestore does: every saved draft comes back to every listener as a new copy of the assignment
@@ -104,7 +114,10 @@ function services(assignment) {
     },
     recording: {
       subscribeForStudent: (_q, onChange) => { onChange(flag('rec') ? [{ id: 'rec-1', status: 'recording' }] : []); return noop; },
-      subscribeTranscribers: (onChange) => { onChange([]); return noop; },
+      subscribeTranscribers: (onChange) => { onChange(flag('speech') ? [{ host: 'lab-mac', state: 'idle', lastSeenAt: new Date().toISOString(), live: { on: true } }] : []); return noop; },
+      subscribeLiveLines: (_id, onData) => { onData(flag('speech') ? labLiveLines : []); return noop; },
+      // ▶ in the lab: no real file (the button shows; pressing it says the sound cannot be played)
+      audioUrl: async () => { throw new Error('lab: no audio'); },
       listForStudent: async () => (flag('hints') ? [{ id: 'r1', invitationId: 'inv-old', startedAt: '2026-11-01T10:00:00Z', analysis: { errors: [
         { said: 'Täna ma olen väsinud.', corrected: 'Täna olen ma väsinud.', kind: 'sõnajärg', startMs: 1000 },
         { said: 'Eile ma läksin poodi.', corrected: 'Eile läksin ma poodi.', kind: 'sõnajärg', startMs: 2000 },
@@ -175,6 +188,6 @@ export default function LiveRoomLab({ assignment, focus = '' }) {
     <LiveRoom invitation={invitation} role={teacherRole ? 'teacher' : 'student'} user={user} planService={s.plan} momentsService={s.moments} callProps={{ ...s.call, onMediaStreams: setStreams }} boardService={s.board} messagesRepository={s.chat} library={s.library}
       worksheetProps={{ homework: s.homework, library: s.library }} homeworkService={s.homework} recordingService={s.recording} countdownService={s.countdown} pollService={s.poll} wordsService={s.words}
       stageNotice={teacherRole && flag('device') ? <DeviceCheckNotice className="dcn-room" viewer={user} studentId="lab-student" onClose={noop} service={deviceService} /> : null}
-      streams={streams} labCall={labCall} onLeave={noop} onEndLesson={noop} student={{ subject: 'Eesti keel', recordingConsent: false }} />
+      streams={streams} labCall={labCall} labRecording={labRecording} onLeave={noop} onEndLesson={noop} student={{ subject: 'Eesti keel', recordingConsent: flag('speech') }} />
   </MemoryRouter></AuthContext.Provider>;
 }

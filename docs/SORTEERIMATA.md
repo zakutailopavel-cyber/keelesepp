@@ -68,6 +68,7 @@ dry-runi enne ühendamist; `APPLY=1` ainult `origin/main`-ist.
 | 2026-12-20 | `srt-kaanded-5kl-emakeel` | Käänded · 5. klass emakeel | 1 Käänded (5 ülesannet, vastused võtmes) · 2 Õpetajale · tunni plaan |
 | 2026-12-20 | `srt-silbitamine-algustaht-5kl-emakeel` | Silbitamine ja algustäht · 5. klass emakeel | 1 Silbitamine ja algustäht (7 ülesannet, 2 A4, vastused võtmes) |
 | 2026-12-20 | `srt-grammatika-b1-koond` | Grammatika kordamine · B1 · kõik 16 teemat ühel lehel | 2 Grammatika kordamine (17 ülesannet: üks iga B1 grammatikateema kohta + vigade parandus + kirjutamine, vastused võtmes) |
+| 2026-12-21 | `srt-kirjand-plaan-ajaga-9kl` | Kirjand plaani järgi ja ajaga · 9. klass emakeel | 1 Kirjand plaani järgi (vigade parandus, sõnajärg ja koma, lausete mitmekesisus, üks lõik, plaan, kirjand 40 min ≥ 200 sõna + enesekontroll; vastused ja näidisvastused võtmes) · 2 Õpetajale · tunni plaan ja hindamine (60 min, eksami hindamistabel 40 p, eesmärgid) |
 
 Paberi lähtefailid on omaniku masinas (`printimiseks/…`, väljaspool repot). Kohandused paberist: rühma nimi ja kuupäev
 jäeti Maffiast välja; viited „leht 2 / leht 4” → „Mängijale” / „allpool”; vigade paranduse ülesandes juhis „Kui lause on

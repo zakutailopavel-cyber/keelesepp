@@ -8,8 +8,9 @@ import { RoomWorksheetContent } from '../../features/worksheet-studio/RoomWorksh
 import { sampleDocument } from '../../features/worksheet-studio/engine/sample.js';
 import { convertLegacyWorksheet } from '../../features/worksheet-studio/engine/legacy.js';
 import { catalogueBlocks } from './catalogue.js';
+import { createBlock } from '../../features/worksheet-studio/engine/registry.js';
 import { mathBlocks } from './mathSample.js';
-import { overlayFiles, legacyWorksheetData, personalDoc } from './samples.js';
+import { overlayFiles, legacyWorksheetData, personalDoc, coloursDoc } from './samples.js';
 import { examSheets } from './examSample.js';
 import '../../styles/index.css';
 
@@ -22,8 +23,19 @@ const user = { uid: 'lab-student', displayName: 'Mari Lab', roles: ['student'] }
 async function loadDoc(set) {
   if (set === 'catalogue') return { ...sampleDocument(), id: 'lab-catalogue', blocks: catalogueBlocks() };
   if (set === 'sample') return sampleDocument();
+  if (set === 'vocabrows') return { ...sampleDocument(), id: 'lab-vocabrows', blocks: [{ id: 'v1', type: 'vocab', width: 'full', data: { title: 'Sõnavara', columns: '4', words: 'rahulik, rahuliku, rahulikku – спокойный\nuudishimulik, uudishimuliku, uudishimulikku – любознательный\nkohusetundlik, kohusetundliku, kohusetundlikku – добросовестный\nnõudlik, nõudliku, nõudlikku – требовательный\nseltskondlik, seltskondliku, seltskondlikku – общительный\nkinnine, kinnise, kinnist – замкнутый\nkannatlik, kannatliku, kannatlikku – терпеливый\nkannatamatu, kannatamatu, kannatamatut – нетерпеливый\nenesekindel, enesekindla, enesekindlat – уверенный в себе\notsustusvõimetu, otsustusvõimetu, otsustusvõimetut – нерешительный\navatud, avatud, avatut – открытый\naus, ausa, ausat – честный' } }] };
   if (set === 'math') return { ...sampleDocument(), id: 'lab-math', meta: { ...sampleDocument().meta, title: 'Matemaatika: ruutfunktsioon' }, blocks: mathBlocks() };
   if (set === 'personal') return personalDoc();
+  if (set === 'colours') return coloursDoc();
+  // „Põhitekst” beside a picture (owner 2026-12-21): the half-width text block with its instruction line
+  if (set === 'pohitekst') {
+    const base = sampleDocument();
+    return { ...base, id: 'lab-pohitekst', meta: { ...base.meta, title: 'MINA' }, blocks: [
+      { ...createBlock('image'), id: 'pic', data: { img: { src: '/textbook-art/words/a2/bussipeatus.webp' }, aspect: '4:3', caption: '' } },
+      { ...createBlock('pohitekst'), id: 'main', data: { instruction: 'Loe teksti. Siis vasta küsimustele.', heading: 'Martin', text: 'Tere! Mina olen Martin. Ma olen 16-aastane ja elan Tallinnas.\n\nIga hommik sõidan ma bussiga kooli. Bussis ma kuulan muusikat ja vaatan aknast välja.' } },
+      ...base.blocks.slice(0, 2),
+    ] };
+  }
   // the e-exam's interactions (docs/E_EXAM_ENGINE.md): eexam-w | eexam-l | eexam-r
   if (examSheets[set]) return examSheets[set]();
   // Ajaarvestus (docs/AJAARVESTUS.md): a C1 writing sheet; &review=1 opens the teacher's review of it
@@ -90,11 +102,14 @@ function boardService() {
   // ?pair=1 has two boards on one page: every listener of a page hears its changes
   const emit = (pageId) => (listeners[key(pageId)] || new Set()).forEach((fn) => fn([...(data[key(pageId)] || [])]));
   let next = 0;
+  // &lat=250: a new element is answered (and shown) only after this many ms, as a slow Firestore `addDoc` — to try
+  // typing into a new text before the server has answered (tahvel audit 2026-12-20, T1)
+  const lat = Math.max(0, Number(params.get('lat')) || 0);
   return {
     root: 'whiteboards',
     subscribePages: (_s, onChange) => { onChange(pages); return () => {}; },
     subscribeElements: (_s, pageId, onChange) => { (listeners[key(pageId)] ||= new Set()).add(onChange); onChange([...(data[key(pageId)] || [])]); return () => listeners[key(pageId)].delete(onChange); },
-    add: async (_s, pageId, element) => { next += 1; const id = `el-${next}`; data[key(pageId)] = [...(data[key(pageId)] || []), { id, ...element, revision: 1 }]; emit(pageId); return id; },
+    add: async (_s, pageId, element) => { if (lat) await new Promise((resolve) => { globalThis.setTimeout(resolve, lat); }); next += 1; const id = `el-${next}`; data[key(pageId)] = [...(data[key(pageId)] || []), { id, ...element, revision: 1 }]; emit(pageId); return id; },
     update: async (_s, pageId, element, patch) => { data[key(pageId)] = (data[key(pageId)] || []).map((item) => (item.id === element.id ? { ...item, ...patch } : item)); emit(pageId); },
     remove: async (_s, pageId, id) => { data[key(pageId)] = (data[key(pageId)] || []).filter((item) => item.id !== id); emit(pageId); },
     clear: async () => 0, addPage: async () => 'pg-2', renamePage: async () => {},
@@ -159,21 +174,35 @@ async function start() {
       const [{ withTranslationLanguage, loadTranslationDictionary }, { withLabTranslations }] = await Promise.all([import('../../features/curriculum/translationLanguage.js'), import('./translationSample.js')]);
       return withTranslationLanguage(loaded, language, { dictionary: withLabTranslations(await loadTranslationDictionary()) });
     })() : loaded;
-    // the constructor's views of the same sheet (studioLab.jsx): ?view=edit | print
+    // the constructor's views of the same sheet (studioLab.jsx): ?view=edit | print | studio (the whole constructor)
     if (params.get('view')) {
-      const { StudioLab } = await import('./studioLab.jsx');
-      createRoot(document.getElementById('root')).render(<StudioLab doc={doc} view={params.get('view')} pick={params.get('pick') || 'notice'} />);
+      const { StudioLab, renderStudioPage } = await import('./studioLab.jsx');
+      // &theme=moodne: the same view in another sheet theme (before / after pictures)
+      // &textsize=S|L: the sheet's „Teksti suurus” (meta.textSize, engine/textSize.js)
+      const viewDoc = { ...doc, meta: { ...doc.meta, ...(params.get('theme') ? { theme: params.get('theme') } : {}), ...(params.get('textsize') ? { textSize: params.get('textsize') } : {}) } };
+      if (params.get('view') === 'studio') {
+        await renderStudioPage(createRoot(document.getElementById('root')), viewDoc, { uid: 'lab-teacher', displayName: 'Õpetaja Lab', roles: ['teacher'] });
+        return;
+      }
+      createRoot(document.getElementById('root')).render(<StudioLab doc={viewDoc} view={params.get('view')} pick={params.get('pick') || 'notice'} />);
       return;
     }
     const theme = params.get('theme');
     const density = params.get('density');
-    assignment = { ...base, title: doc.meta?.title || base.title, worksheetDoc: { ...doc, meta: { ...doc.meta, ...(theme ? { theme } : {}), ...(density ? { density } : {}) } } };
+    const textSize = params.get('textsize');
+    assignment = { ...base, title: doc.meta?.title || base.title, worksheetDoc: { ...doc, meta: { ...doc.meta, ...(theme ? { theme } : {}), ...(density ? { density } : {}), ...(textSize ? { textSize } : {}) } } };
   }
   // &script=<blockId>: the teacher already shows the text of that listening task (assignment.liveTranscripts)
   if (params.get('script')) assignment.liveTranscripts = params.get('script').split(',');
   const saved = params.get('answers');
   if (saved) assignment.answers = JSON.parse(saved);
   globalThis.__labDoc = assignment.worksheetDoc;
+  // ?live=group: the group room with its layers (groupRoomLab.jsx, its own invented sheet)
+  if (params.get('live') === 'group') {
+    const { default: GroupRoomLab } = await import('./groupRoomLab.jsx');
+    createRoot(document.getElementById('root')).render(<GroupRoomLab />);
+    return;
+  }
   if (params.get('live')) {
     const { default: LiveRoomLab } = await import('./liveRoomLab.jsx');
     createRoot(document.getElementById('root')).render(<LiveRoomLab assignment={assignment} focus={params.get('focus') || ''} />);

@@ -1,5 +1,6 @@
 import { collection, doc, getDoc, getDocs, query, runTransaction, setDoc, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
+import { isCourseDoc } from '../../features/course-builder/courseModel.js';
 
 export const LESSON_WORKSHEET_SCHEMA = 'keelesepp.lesson-worksheet/1';
 const ROLES = new Set(['discover', 'practice', 'transfer', 'focus']);
@@ -182,6 +183,7 @@ export const lessonWorksheetsService = {
     const snapshot = await getDocs(collection(db, 'curriculumLessons'));
     return snapshot.docs
       .map((entry) => ({ id: entry.id, ...entry.data() }))
+      .filter((entry) => !isCourseDoc(entry))
       .filter((entry) => entry.type === 'lesson' || entry.roadmapManaged || entry.roadmapLessonId || entry.generatorProfile)
       .sort((a, b) => String(a.levelStage || a.level || '').localeCompare(String(b.levelStage || b.level || ''), 'et')
         || (Number(a.roadmapLessonNumber || a.order) || 0) - (Number(b.roadmapLessonNumber || b.order) || 0)

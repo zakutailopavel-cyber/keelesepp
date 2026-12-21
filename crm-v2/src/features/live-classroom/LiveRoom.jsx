@@ -27,6 +27,7 @@ import TalkMeter from './TalkMeter.jsx';
 import { useTalkMeter } from './useTalkMeter.js';
 import { todayMistakes } from './todayMistakes.js';
 import LessonLayer from './LessonLayer.jsx';
+import { useLiveErrorActions, useLiveLines } from './useLiveSpeech.js';
 import EndScreen from './EndScreen.jsx';
 import { LESSON_LAYER } from './teacherPanelState.js';
 import RecordingIndicator from '../lesson-recording/RecordingIndicator.jsx';
@@ -43,9 +44,10 @@ import { lessonWordsOf } from '../vocabulary/wordsModel.js';
 import { homeworkService as firebaseHomework } from '../../services/firebase/homework.js';
 import { fileKind } from './roomMaterials.js';
 import LessonPlanPanel, { LessonPlanPill } from './LessonPlanPanel.jsx';
-import { useFollowFocus, useLessonPlan } from './useLessonPlan.js';
+import { useAdoptTeacherPlan, useFollowFocus, useLessonPlan } from './useLessonPlan.js';
 import { defaultPlanSteps } from './lessonPlan.js';
 import { roomTeacherPage, samePlan, teacherPlanSteps } from './teacherPlanSteps.js';
+import { sheetLessonPlan } from './sheetLessonPlan.js';
 import NowPanel from './NowPanel.jsx';
 import { lessonTimingFor } from './lessonLink.js';
 import { attendanceMarks, plannedStartMs } from './roomAttendance.js';
@@ -54,12 +56,15 @@ import ScreenStage, { StageToggle } from './ScreenStage.jsx';
 import { rightInset } from './floatingLayout.js';
 import { liveRoomFoldSteps, useTopBarFit } from './topBarFit.js';
 import './liveRoom.css';
+import { recordingAllowed } from '../lesson-recording/consentModel.js';
 
 // the side panels and the teacher's recorder download when they are first opened, so the room (call and board) opens
 // sooner; a student never downloads the teacher's tools
 // LessonHints (teacher only) builds warm-up sheets, i.e. needs every worksheet block
 const LessonHints = lazyComponent(loadHints);
 const RoomRecorder = lazyComponent(loadRecorder);
+// „Tunni eesmärgid” of the sheet on the board (Kiht 1 and „Eesmärgid”): it checks the answers, i.e. needs every block
+const LessonGoalsCard = lazyComponent(() => import('./LessonGoalsCard.jsx'));
 const WarmupPanel = lazyComponent(loadWarmup);
 // the learner's goals tab (review 2026-12-17): its own chunk, loaded when the teacher opens the tab
 const RoomGoals = lazyComponent(() => import('../learner/RoomGoals.jsx'));
@@ -239,6 +244,8 @@ export default function LiveRoom({
   planService, countdownService, momentsService, pollService, boardCopies, stageNotice = null,
   // sheet-lab only (liveRoomLab.jsx &screen=1 / &sharing=1): parts of the call state shown without a real call
   labCall = null,
+  // sheet-lab only (&speech=1): a running recording without a call, so the live text and „Abiline” can be tried
+  labRecording = null,
 }) {
   const teacher = role === 'teacher';
   // no page reload during the lesson (staleBuild.js): it would drop the call
@@ -276,8 +283,9 @@ export default function LiveRoom({
   // recording starts by itself with the call when the student card has consent
   const [recState, setRecState] = useState({ recording: false, error: '', recordingId: '', t0: 0 });
   // „Hetk” marks keep their place in the running recording (or only the clock time without one)
-  const momentRecording = useMemo(() => (recState.recording && recState.recordingId ? { id: recState.recordingId, t0: recState.t0 } : null), [recState.recording, recState.recordingId, recState.t0]);
-  const consent = student ? student.recordingConsent === true : null;
+  const recordingNow = useMemo(() => (recState.recording && recState.recordingId ? { id: recState.recordingId, t0: recState.t0 } : null), [recState.recording, recState.recordingId, recState.t0]);
+  const momentRecording = labRecording || recordingNow;
+  const consent = student ? recordingAllowed(student) : null; // by the contract: only an explicit „Ei salvesta” stops it
   // is the transcriber on the school Mac running? (the recording itself never depends on it)
   const transcriber = useTranscriberStatus({ ...(recordingService ? { service: recordingService } : {}), enabled: teacher });
   const startedAt = useMemo(() => timestampMillis(invitation.respondedAt) || timestampMillis(invitation.createdAt) || Date.now(), [invitation.createdAt, invitation.respondedAt]);
@@ -287,6 +295,10 @@ export default function LiveRoom({
   // cut only while the school Mac says its live loop runs (heartbeat `live.on`)
   const liveCard = teacher && !guest && recordingLanguage(subject) === 'et';
   const liveText = liveCard && transcriber.online && transcriber.live;
+  // the live lines are read once and shared: the live text card shows them, „Abiline” takes hints from their errors;
+  // one set of „✓ Vigade hulka” / „Lisa kodutöösse” actions serves both cards
+  const liveFeed = useLiveLines(liveCard ? momentRecording?.id || '' : '', recordingService || undefined);
+  const liveActions = useLiveErrorActions({ invitation, user, recording: momentRecording, moments: momentsService || undefined, homework: homeworkService || undefined });
 
   useEffect(() => {
     const timer = globalThis.setInterval(() => setNow(Date.now()), 1000);
@@ -328,9 +340,15 @@ export default function LiveRoom({
   const timing = useMemo(() => (teacher ? lessonTimingFor(invitation.id) : null), [teacher, invitation.id]);
   const phaseKey = [...new Set(sheetList.map((item) => item.phase || item.worksheetDoc?.meta?.phase || '').filter(Boolean))].sort().join(',');
   // „Tund praegu”: a lesson with its own minute plan (meta.teacherPage of a V7 / stations sheet) gets those steps and
-  // minutes (scaled to the booked lesson); any other lesson keeps the general plan, exactly as before
+  // minutes (scaled to the booked lesson); a lesson without one gets its plan from the sheets on the board
+  // (sheetLessonPlan.js: a speaking lesson → Soojendus · Skeem ja näidis · Monoloog 1…n · Tagasiside; else only the
+  // phases on the board); sheets of several lessons or none keep the general plan
   const roomPage = useMemo(() => (teacher ? roomTeacherPage(sheet, sheetList) : null), [teacher, sheet, sheetList]);
-  const teacherPlan = useMemo(() => (roomPage ? teacherPlanSteps(roomPage, { lessonMinutes: timing?.duration || 0 }) : null), [roomPage, timing]);
+  const teacherPlan = useMemo(() => {
+    if (!teacher) return null;
+    if (roomPage) return teacherPlanSteps(roomPage, { lessonMinutes: timing?.duration || 0 });
+    return sheetLessonPlan(sheetList, { lessonMinutes: timing?.duration || 0 });
+  }, [teacher, roomPage, sheetList, timing]);
   const defaultSteps = useMemo(() => teacherPlan?.steps || defaultPlanSteps({ minutes: timing?.duration || 60, phases: phaseKey ? phaseKey.split(',') : [] }), [teacherPlan, timing, phaseKey]);
   const plannedMs = plannedStartMs(timing);
   const planState = useLessonPlan({
@@ -338,7 +356,10 @@ export default function LiveRoom({
     plannedStart: plannedMs ? new Date(plannedMs).toISOString() : '', studentHere: Boolean(call.peerOnline), ...(planService ? { service: planService } : {}),
   });
   // „Praegu” follows the task the teacher highlights on the board (liveFocus) to its step of the minute plan
-  const { pickByHand } = useFollowFocus({ planState, teacherPlan, page: roomPage, sheets: sheetList, same: Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps), enabled: teacher });
+  const samePlanNow = Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps);
+  const { pickByHand } = useFollowFocus({ planState, teacherPlan, page: roomPage, sheets: sheetList, same: samePlanNow, enabled: teacher });
+  // one plan: a room still on its own default plan takes the lesson's minute plan (the 5 vs 6 steps of LEIUD 1.4)
+  useAdoptTeacherPlan({ planState, teacherPlan, same: samePlanNow, enabled: teacher });
   const participants = useMemo(() => [{ studentId: invitation.studentId, name: invitation.studentName, joinedAt: invitation.respondedAt, online: call.peerOnline }],
     [invitation.studentId, invitation.studentName, invitation.respondedAt, call.peerOnline]);
   const attendanceStart = plannedMs || timestampMillis(invitation.createdAt) || startedAt;
@@ -567,6 +588,13 @@ export default function LiveRoom({
   const fold = useMemo(() => (phone || layered ? new Set(foldSteps) : fitFold), [phone, layered, foldSteps, fitFold]);
   const folded = (name) => fold.has(name);
   const fromMenu = (action) => () => { setMenu(''); action(); };
+  // an open menu („⋯ Rohkem”, „Tunni info”) closes on Esc (2026-12-20, LEIUD §4)
+  useEffect(() => {
+    if (!menu) return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') setMenu(''); };
+    globalThis.addEventListener?.('keydown', onKey);
+    return () => globalThis.removeEventListener?.('keydown', onKey);
+  }, [menu]);
   // „Lõpeta tund”: the drawer (phone / narrow) and Kiht 3 (layered, `columns`) show the same LessonEndPanel
   const renderEnd = (columns = null) => <LessonEndPanel invitation={invitation} user={user} subject={subject} startedAt={new Date(startedAt).toISOString()} pages={pagesSeen} sheets={sheetList.map((item) => ({ id: item.id, title: sheetBoardTitle(item), status: item.status, completedAt: item.completedAt, lessonId: item.lessonId || '' }))} ending={ending} attendance={studentMark} onEnd={(info = {}) => onEndLesson({ confirmed: true, ...info })}
     {...(summaryService ? { summaryService } : {})} {...(wordsService ? { wordsService } : {})} {...(homeworkService ? { homeworkService } : {})} {...(boardCopies ? { boardCopies } : {})} {...(columns ? { columns } : {})} />;
@@ -773,9 +801,9 @@ export default function LiveRoom({
         </FloatingLayer>
 
         {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }}
-          lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText}
-            invitation={invitation} user={user} {...(homeworkService ? { homework: homeworkService } : {})} onMore={showMore} onEnd={openEnd} />}
-          top={liveCard ? <LiveSpeechCard invitation={invitation} user={user} recording={momentRecording} consent={consent} transcriber={transcriber}
+          lesson={<LessonLayer planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} today={today} talk={talk} listening={liveText} live={liveFeed.lines} liveActions={liveActions} liveAudio={liveFeed.audioUrl}
+            invitation={invitation} user={user} {...(homeworkService ? { homework: homeworkService } : {})} goals={sheet ? <LessonGoalsCard sheet={sheet} /> : null} onMore={showMore} onEnd={openEnd} />}
+          top={liveCard ? <LiveSpeechCard invitation={invitation} user={user} recording={momentRecording} consent={consent} transcriber={transcriber} feed={liveFeed} actions={liveActions}
             {...(recordingService ? { service: recordingService } : {})} {...(momentsService ? { moments: momentsService } : {})} {...(homeworkService ? { homework: homeworkService } : {})} /> : null}
           tabs={{
           now: teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} /> : null,
@@ -787,7 +815,7 @@ export default function LiveRoom({
             {/* the open worksheet's teacher page, goals and tasks (LiveWorksheetView puts them here) */}
             <section className="lr-tpanel-sec lr-tpanel-sheet" ref={setPlanSlot} aria-label="Tööleht" />
           </>,
-          goals: <RoomGoals studentId={guest ? '' : invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} />,
+          goals: <>{sheet ? <LessonGoalsCard sheet={sheet} /> : null}<RoomGoals studentId={guest ? '' : invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} /></>,
           homework: <LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} />,
         }} /> : null}
         {panel === 'end' && layered ? <EndScreen planState={planState} participants={participants} startMs={attendanceStart} talk={talk} today={today}

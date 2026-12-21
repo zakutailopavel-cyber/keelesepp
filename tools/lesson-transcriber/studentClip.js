@@ -1,8 +1,8 @@
 'use strict';
 // „▶ Kuula viimast katset (20 s)” on the handover card (docs/HANDOVER_CARD.md „Heli asendajale”, owner 2026-12-18):
 // the learner's LAST ~20 s of speech in a lesson, the learner's voice only, cut once on this Mac after the lesson is
-// transcribed and stored next to the lesson's audio (`lessonRecordings/{id}/student-clip.m4a`), so the 60-day
-// deletion of that folder removes it too. Pure planning here; index.js downloads, cuts (ffmpeg) and uploads.
+// transcribed and stored next to the lesson's audio (`lessonRecordings/{id}/student-clip.m4a`); it goes at 60 days
+// unless it holds an error / teacher mark (retention.js keptFiles), never re-cut after `clipsDeletedAt`. Pure planning here; index.js downloads, cuts (ffmpeg) and uploads.
 
 const CLIP_PATH = 'student-clip.m4a';
 const CLIP_MAX_MS = 20000;
@@ -81,7 +81,7 @@ function concatArgs(pieceFiles, out) {
 /** a finished recording that still needs its clip (or a retry): transcribed, audio not deleted, not tried */
 function needsClip(recording = {}, now = Date.now(), days = 60) {
   const t = Date.parse(recording.endedAt || recording.startedAt || '');
-  return recording.status === 'done' && !recording.audioDeletedAt && !recording.studentClip
+  return recording.status === 'done' && !recording.audioDeletedAt && !recording.clipsDeletedAt && !recording.studentClip
     && Boolean(t) && now - t < days * 24 * 60 * 60 * 1000;
 }
 

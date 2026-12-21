@@ -97,3 +97,30 @@ describe('LessonDetailModal: the lesson text', () => {
     expect(document.querySelector('details.lesson-fold[open]')).toBeNull();
   });
 });
+
+describe('LessonDetailModal: „Kirjandi tulemus” (mother-tongue learners)', () => {
+  const props = (student, user, essayApi) => ({
+    lesson: { id: 'l9', date: '2026-12-16', time: '18:00', topic: 'Kirjand', status: 'Toimunud' }, student, user, essayApi, markLabel: 'Toimunud', onClose: vi.fn(),
+    homeworkApi: { listByStudentIds: vi.fn().mockResolvedValue([]) }, summaryApi: none, wordsApi: none,
+    boardApi: { subscribePages: vi.fn((_id, onData) => { onData([]); return () => {}; }) }, recordingApi: { listForStudent: vi.fn().mockResolvedValue([]) },
+  });
+  it('a teacher records the essay of this lesson inline', async () => {
+    const essayApi = { add: vi.fn().mockResolvedValue('e1') };
+    render(<MemoryRouter><LessonDetailModal {...props({ id: 's9', subject: 'Emakeel', level: '9. klass' }, { uid: 't1', roles: ['teacher'] }, essayApi)} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: '＋ Kirjandi tulemus' }));
+    fireEvent.change(screen.getByLabelText('Kirjandi pealkiri'), { target: { value: 'Minu lemmikkoht' } });
+    fireEvent.change(screen.getByLabelText('Sõnu'), { target: { value: '205' } });
+    fireEvent.change(screen.getByLabelText('Õigekirjavigu'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvesta' }));
+    await waitFor(() => expect(essayApi.add).toHaveBeenCalled());
+    expect(essayApi.add.mock.calls[0][0]).toMatchObject({ studentId: 's9', lessonId: 'l9', date: '2026-12-16', errors: 4, scores: { oigekiri: 8 }, createdByUid: 't1' });
+    expect(await screen.findByText(/Salvestatud/)).toBeInTheDocument();
+  });
+  it('no essay button for an L2 learner or for a non-staff viewer', () => {
+    const { unmount } = render(<MemoryRouter><LessonDetailModal {...props({ id: 's1', subject: 'Eesti keel', level: 'B1' }, { uid: 't1', roles: ['teacher'] }, {})} /></MemoryRouter>);
+    expect(screen.queryByRole('button', { name: '＋ Kirjandi tulemus' })).toBeNull();
+    unmount();
+    render(<MemoryRouter><LessonDetailModal {...props({ id: 's9', subject: 'Emakeel', level: '9. klass' }, { uid: 'p1', roles: ['parent'] }, {})} /></MemoryRouter>);
+    expect(screen.queryByRole('button', { name: '＋ Kirjandi tulemus' })).toBeNull();
+  });
+});

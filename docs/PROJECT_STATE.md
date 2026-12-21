@@ -30,6 +30,705 @@
 - **Järgmine ohutu samm:** pärast väravaid 1–5 vaadata ühe öö logist `audio check …` ridu ja paari tunni `analysis.audioCheck`
   numbreid.
 
+## 2026-12-21 — Tahvel: teise poole tekst kirjutamise ajal ühel real ega kao (agent/board-text-wrap)
+
+- **Main:** `4615eed` (21.12.2026). **Haru:** `agent/board-text-wrap`, PR vt allpool (review'ks valmis); ühendamata, deploy'ta.
+- **Viga (omanik, live-tund 2026-12-21):** kui õpilane või õpetaja kirjutab tahvlile teksti, näeb teine pool seda
+  ~3 tähte real („naj / kdl / lso”), tekst jookseb alla; mõne aja pärast kaob tekst üldse ja tuleb tagasi alles siis,
+  kui keegi klõpsab tühjale kohale.
+- **Põhjus 1 (kitsas):** uus tekst luuakse `TEXT_MIN_WIDTH` (40 px) laiusena ja kirjutaja enda redaktor kasvab
+  `textBoxOf` järgi, aga teine pool joonistas live-tähed (`typing` sõnum) elemendi salvestatud laiusega 40 px —
+  õige laius tuli alles salvestamisel. **Põhjus 2 (kadumine):** teise poole `typing` olek aegub `DRAFT_STALE_MS`
+  (6 s) vaikuse järel (mõeldud suletud vahekaardi jaoks); kui kirjutaja mõtles üle 6 s, kadus tekst teiselt
+  ekraanilt kuni salvestamiseni (klõps tühjale kohale = blur = salvestus).
+- **Tehtud:** `boardModel.js` `withTypedText(element, typed)` — teise poole tekst saab sama suuruse kui kirjutaja
+  redaktoril (ühel real paremale, murrab alles `TEXT_MAX_WIDTH` 640 juures või kasutaja lohistatud laiuse juures;
+  märkmepaber hoiab oma suuruse). `liveDrafts.js` `TYPING_KEEPALIVE_MS` = 2 s: avatud redaktor kordab senist teksti
+  iga 2 s (`StudentBoard.jsx` efekt `editing.session` järgi; sulgemisel lõpeb, lõpusõnum `id: ''` jääb viimaseks).
+  Andmeid, reegleid ega sõnumi kuju ei muudetud (vana klient saab samu `typing` sõnumeid).
+- **Failid:** `crm-v2/src/features/board/{StudentBoard.jsx,boardModel.js,liveDrafts.js}`, uus test
+  `board/boardTextLive.test.jsx` (5: suurus, pikk tekst, lohistatud laius, rich/märge, teise ekraani laius + „kirjutab…”,
+  kordamine pausi ajal ja lõpp).
+- **Kontroll:** `npx vitest run src/features/board src/features/live-classroom` — 85 faili, 672 testi läbi;
+  `npx eslint src/features/board` 0 viga (18 vana hoiatust); `npm run build` OK. Labor
+  `sheet-lab.html?room=1&board=1&pair=1` (õpetaja vasakul, õpilane paremal): enne — teisel ekraanil laius 40,
+  8 s pausi järel „Tekst” (kirjutatu kadunud); pärast — laius 288–308 ühel real, 8 s pausi järel tekst ja
+  „… kirjutab…” alles. Pildid `printimiseks/board-text/{before,after}-*.png` (repost väljas), skript `e2e/zz_boardtext.mjs` (jälgimata).
+- **Piirangud:** laius on hinnang (`GLYPH` 0,56 × fondi suurus), sama mis kirjutaja redaktoril ja salvestusel;
+  rich-teksti suuremad tähed (A+) võivad murda veidi varem. Päris Firestore'i + WebRTC kahe seadmega pole kontrollitud.
+- **Järgmine ohutu samm:** omanik vaatab pildid, ühendab PR-i ja kontrollib järgmises live-tunnis kahe ekraaniga.
+
+## 2026-12-21 — Profiil stiilis „Rahulik” (agent/profiil-rahulik)
+
+- **Main:** `14a7267` (21.12.2026, #1811 ühendatud). **Haru:** `agent/profiil-rahulik`, PR vt allpool; ühendamata, deploy'ta.
+- **Eesmärk:** kogu õpilase „Profiil” vahekaart DESIGN_SYSTEM.md stiilis B „Rahulik” (omanik 2026-12-21: disain peab
+  olema igal pool). Käitumine ja andmed ei muutunud.
+- **Tehtud:** Geist; valged kaardid 1 px `#ECECF0` raami ja 14 px nurgaga, ilma varjuta; hallid kiibid tumeda
+  tekstiga; sinine ainult põhitegevusel („＋ Tähelepanek”), linkidel, fookusel ja „Täna kontrolli” märgil; olekud
+  (hästi / jälgi / probleem, parem / halvem) rohelise / merevaigu / punase tekstina heledal toonil. Ei mingeid 2 px
+  siniseid raame ega küllaseid siniseid täidetud kiipe / plokke; suurtähtedega pealkirjad → lausekäände. „Järgmine
+  tund”: eesmärgid on read ühes kaardis, külgplokid hallid süvendid. „Rohkem” ja „Sõnavararatas” on suletuna üks
+  kaardirida, avatuna sisemised kaardid ilma pesastamiseta. Telefonis (≤ 560 px) kogu vahekaardil tekst ≥ 14 px ja
+  nupud ≥ 44 px (ka ratta paneel, „Täpsemalt”, „Rohkem”); telefonis on ratta teemad ka nuppudena ratta all.
+- **Failid:** `learner/profiil.css` (Rahuliku tokenid `.kokkuvote` / `.pf-goals` skoobis + tume teema), `students/kokkuvote.css`
+  (rakenduse tokenid → Rahulik, Card / Button vahekaardil), `students/brain.css`, `students/difficultyTrend.css`,
+  `learner/studentPicture.css`, `learner/fluency.css`, `learner/handover.css` (ka tunniruumis), `learner/vocabWheel.css`,
+  `learner/VocabWheelBlock.jsx` (ratta toonid brändisinisel skaalal, suuremad sildid, telefonis teemanupud),
+  `lesson-recording/speechGrowth.css`; `docs/DESIGN_SYSTEM.md` §7. Andmeid, reegleid ega teenuseid ei muudetud.
+- **Kontroll:** `npx vitest run src/features/students src/features/learner src/features/lesson-recording
+  src/features/essay-growth` — 126 faili, 998 testi läbi (teste muuta polnud vaja); `npx vitest run src/styles` 5 läbi;
+  `npm run lint` 0 viga (143 vana hoiatust); `npm run build` OK; `cd e2e && npx playwright test -c
+  playwright.layout.config.cjs` — 46 läbi (töölehtede komplekt, Profiili ei kata). Ekraanipildid väljamõeldud õppijaga
+  (`kokkuvote-lab.html?essay=1&sub=1`) 1440 ja 390 px, üleval / terve leht / kõik voldid lahti:
+  `printimiseks/profiil-rahulik/enne-*` ja `parast-*` (repost väljas). 390 px mõõtmine: ükski HTML-tekst < 14 px ega
+  nupp < 44 px; horisontaalset kerimist pole.
+- **Piirangud:** ratta SVG sildid on diagrammi sildid (~9–10 px ekraanil, enne ~7 px); telefonis on samad teemad
+  nuppudena. Laual on meta-tekstid ja kiibid 13 px. „Vanema aruanne” / „Enne tundi” modaalid on rakenduse
+  üldstiilis (portaal väljaspool vahekaarti). Tumedat teemat vaadati ühe ekraanipildiga (`parast-1440-top-tume.png`, „Järgmine tund”); ülejäänud plokid tumedas teemas ainult koodi järgi.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/profiil-rahulik/` pildid ja ühendab PR-i.
+
+## 2026-12-21 — Profiil: „Järgmine tund” üleval, „Kirjandi areng” selle all, telefonis loetav (agent/profiil-next-lesson)
+
+- **Main:** `7e43a13` (21.12.2026). **Haru:** `agent/profiil-next-lesson`, PR #1811 (base → `main`, review'ks valmis); ühendamata, deploy'ta.
+- **Taust:** makett 5 (omanik OK 2026-12-18) jõudis main'i juba #1814 kaudu (sama commit `e32bc1d`). See PR on
+  ülevaatus ekraanipiltide järgi ja parandused.
+- **Tehtud:** „Kirjandi areng” (#1897) ei ole enam Profiili kõige ülemine plokk: `KokkuvoteTab` sai `afterNext`
+  pesa, mis tuleb kohe „Järgmine tund” järel (järjekord: 1 Järgmine tund, 2 Kirjandi areng, 3 tase + osaoskused,
+  4 ratas, sujuvus, „Rohkem”); ilma Profiili ülaosata (mitte eesti keel L2) avab plokk vahekaardi nagu enne.
+  Kirjandi kaart on Profiilis täislaiuses (pere kabinetis jääb 820 px). „Rohkem” kaardil polnud raami ega tausta
+  (CSS-muutujad olid väljaspool skoopi) — parandatud. Telefonis (≤ 560 px) „Järgmine tund” plokis tekst ≥ 14 px,
+  nupud, lingid ja märkeruutude read ≥ 44 px. Ratta rida ei lõpe enam „sõna?.”-ga.
+- **Failid:** `students/KokkuvoteTab.jsx` (+ test), `students/StudentProfilePage.jsx`, `learner/profiil.css`,
+  `learner/vocabWheel.js` (+ test), labor `src/test/kokkuvoteLab/main.jsx` (`&essay=1`, `&sub=1`). Andmeid ega
+  reegleid ei muudetud.
+- **Kontroll:** `npx vitest run src/features/students src/features/learner src/features/lesson-recording
+  src/features/essay-growth` — 126 faili, 998 testi läbi; `npm run lint` 0 viga (143 vana hoiatust); `npm run build` OK.
+  Ekraanipildid väljamõeldud õppijaga (`kokkuvote-lab.html?essay=1&sub=1`) 1440 ja 390 px:
+  `printimiseks/profiil-top/` (repost väljas).
+- **Piirangud:** „Enne tundi” nuppu Profiilis pole (sisu on „Järgmine tund” plokis). Ratta sisemus ja „Rohkem” sisu
+  on telefonis veel 12–13 px tekstiga ja < 44 px nuppudega (teised komponendid, eraldi töö).
+- **Järgmine ohutu samm:** omanik vaatab ekraanipildid ja ühendab PR #1811.
+
+## 2026-12-21 — 9. klassi emakeel, moodul 4 „Lauseõpetus ja kirjavahemärgid” (agent/ek9-m04)
+
+- **Main:** `a7caea3` (21.12.2026; haru tehtud `36097fe` pealt). **Haru:** `agent/ek9-m04`, PR vt allpool; ühendamata, deploy'ta.
+- **Eesmärk:** 9. klassi õpilane, kes valmistub põhikooli eesti keele lõpueksamiks, on nõrgim lauseehituses,
+  kirjavahemärkides ja õigekirjas. Moodul 4 (tunnid ek9-016…020) on tehtud mooduli 1 mustri ja väravate järgi.
+- **Tehtud:** `ek9/module04.js` (016 lihtlause ja koondlause, 017 rindlause, 018 põimlause), `ek9/module04b.js` (019
+  kiil, lisand, üte ja otsekõne; 020 kontroll eksami vormis: kaks lugemisteksti 30 p, viis keeleülesannet 30 p,
+  lühikirjand 40 p eksami skaalal), õpetaja võti `module04Key.js` + `module04KeyB.js`, test `module04Key.test.js`
+  (võti = ülesannete punktid, ≥ 8 punkti igas suletud ülesandes, pealkirjad = õppekava, „Raskem” igas õpetavas tunnis).
+  Registreeritud `courseModules.ek9.js` ja `strictModules.json`. Komareeglid EKI keelenõu „Koma” ja „Otsekõne” järgi.
+- **Õppekava:** `curriculum/ek9Curriculum.js` moodulid 4 ja 5 vahetatud (4 = lauseõpetus, 5 = sõnavormid ning
+  kokku- ja lahkukirjutus), uued tunnipealkirjad ja -kirjeldused, `EK9_VERSION` 2026-12-21.1. Production'i
+  `curriculumLessons/ek9-016…025` (kui need on paigaldatud) kannavad vanu pealkirju, kuni omaniku loaga uuendatakse.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator` — 103 faili läbi (1 vahele jäetud), 2762 testi läbi,
+  13 vahele jäetud; `npx vitest run src/features/worksheet-studio` — 112 faili, 929 testi läbi;
+  `npx vitest run src/features/curriculum src/features/pet` — 30 faili, 203 testi läbi; eslint muudetud failidel puhas;
+  `npm run build` OK. Ekraanipildid (ekraan, telefon 390, A4 PDF) `printimiseks/ek9-m04/` (repost väljas).
+- **Piirangud:** tekstid on KeeleSepa kohandatud tekstid (fakte ei kontrollitud); keelekorrektor ei lugenud; pilte pole
+  (nagu moodulis 1); lehed avaldamata; production'isse ei kirjutatud.
+- **Lõpetamata:** 9. klassi moodulid 2, 3 ja 5 (6 teeb teine agent); ek9 paigaldus/uuendus Õppevarasse.
+- **Järgmine ohutu samm:** omanik vaatab mooduli 4 lehed läbi; seejärel tema loaga ek9 õppekava uuendus Õppevaras.
+
+## 2026-12-21 — Sorteerimata: „Kirjand plaani järgi ja ajaga · 9. klass emakeel” (agent/srt-kirjand-9kl)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/srt-kirjand-9kl`, PR (mitte draft); ühendamata, avaldamata
+  (`sorteerimata-publish.sh` käivitamata), deploy'ta.
+- **Eesmärk:** 60-minutiline tund 23.12 9. klassi õpilasele, kes valmistub põhikooli eesti keele lõpueksamiks
+  (emakeel, jutustav-arutlev kirjand ≥ 200 sõna, 40 p). Tund on ehitatud tema kirjandi „Kas internet aitab või takistab
+  mul õppida?” vigadele: mõtted ainult nimetatud, lõpp kordab algust, laused ühe mudeliga, grammatika (saama + da,
+  osastav sihitis, mitmus, „paljudel inimestel”, eitus, arvsõna/mitu + osastav, sõnajärg pärast kõrvallauset, koma).
+- **Tehtud:** `admin/sorteerimata/kirjandPlaanAjaga9kl.js` (id `srt-kirjand-plaan-ajaga-9kl`, level „9. klass”), rida
+  `index.js`-is, test `sorteerimata.test.js`-is, rida `docs/SORTEERIMATA.md` tabelis. Leht 1 (õpilasele, 6 A4; ül 3–4 ühel lehel):
+  1 vigade parandus (8, range võti), 2 sõnajärg + mitu + koma (9, range võti), 3 lausete mitmekesisus (6 lauset,
+  sest/kuigi/näiteks/mistõttu/teisalt/seega; avatud, näidisvastused õpetaja märkuses), 4 üks lõik (väide → selgitus →
+  näide → järeldus, näidislõik võtmes), teemad A/B/C + 5 plaan (näidisplaan võtmes), 6 kirjand 40 min („vähemalt 200 sõna
+  (alla 150 sõna = 0 punkti)”, vahekontroll 20 min ≥ 80 sõna, sõnade arvu lahter; kokku ≈ 26 kirjarida: ≈ 15 kirjandi lehel + „Kirjandi järg” ≈ 11), 7 enesekontroll (6 punkti).
+  Leht 2 „Õpetajale · tunni plaan ja hindamine”: lähtetase (arendamata mõtted, ühesugused laused, ~18–20 viga 100 sõna
+  kohta; pikkus on kontroll, mitte peamine nõrkus — kirjutamine katkestati), tunni käik 0–8/8–12/12–15/15–55/55–60,
+  hindamistabel (sisu 20, õigekiri 10 vigade järgi 0–2/3–4/5–8/9–11/12+ → 10/8/6/3/1, sõnavara ja stiil 5, ülesehitus 5;
+  alla 150 sõna = 0), realistlik vigade eesmärk 9–11, hindamisleht, mida pärast tundi eesmärkideks märkida.
+- **Kontroll:** `cd crm-v2 && npx vitest run src/features/worksheet-generator/admin/sorteerimata` — 2 faili, 16 testi läbi.
+  Pildid ja PDF (review.mjs, sheet lab): `printimiseks/srt-kirjand-9kl/` (omaniku masinas, väljaspool repot), trükiks
+  `Kirjand_plaan_ajaga_9kl.pdf` (leht 1, 6 A4).
+- **Teadaolev piirang:** trükitud PDF-is (Chrome print) puudub kirjutamisalal (`.ws-ruled`, `repeating-linear-gradient`)
+  iga ~5.–6. joon — mootori CSS-i viga, parandatakse eraldi PR-is #1899 (ühendamata); see materjal CSS-i ei puuduta.
+  Kirjutamisplokk ei jagune üle lehe, seepärast on kirjandil eraldi „Kirjandi järg” plokk.
+- **Järgmine ohutu samm:** omanik ühendab PR-i ja käivitab `~/.keelesepp-helpers/sorteerimata-publish.sh` (dry-run, siis
+  `APPLY=1`).
+
+## 2026-12-21 — Trükitud kirjutusjooned ei kao enam (agent/ruled-lines-print)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/ruled-lines-print`, PR #1899; ühendamata, deploy'ta.
+- **Eesmärk:** PDF-is/trükis kadus kirjutusaladel iga 4.–5. joon (nt kirjandikastis 13 joont 15-st).
+- **Põhjus:** Chromiumi PDF teeb läbipaistvate peatustega gradiendist ~72 dpi pildi; 0,31 mm joon on pikslist peenem.
+- **Tehtud:** joonte gradientide paberipeatus on `var(--ws-paper, transparent)`; trükis `.ws-root { --ws-paper: #fff }`
+  → gradient on vektor, iga joon trükitakse. Ekraan ja telefoni vastuseväljad muutmata. Klassika planeerimis-/kirjajooned
+  (nullpaksusega peatus, polnud kunagi nähtavad) parandatud. Uus test `engine/ruledLinesPrint.test.js`.
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/sheet.css`, `themeRahulik.css` (üks rida 150), `v7.css`,
+  uus `ruledLinesPrint.test.js`; `docs/WORKSHEET_STUDIO_V1.md` („Joonitud read”), see kirje.
+- **Kontroll:** jooni loetud igas kirjutusalas PDF-ist 110/200/300/600 dpi juures: kirjandi tund enne 6/10 alal puudu,
+  pärast 0/10; kataloog 6 teemas pärast 0 puudu (300/600 dpi). `npx vitest run src/features/worksheet-studio` 113 faili,
+  932 testi läbi; lint 0 viga; build OK; `playwright.layout.config.cjs` 46/46. Pildid: `printimiseks/ruled-lines/`.
+- **Kirjandi maht:** 9. kl kirjandis („vähemalt 200 sõna”, haru `agent/srt-kirjand-9kl`) on 15 + 5 = 20 joont à 9 mm
+  paberil ≈ 180–220 käsitsi sõna — napp; soovitus sisuagendile: 24–26 joont. Sisu ei muudetud.
+- **Järgmine ohutu samm:** omanik vaatab PR-i pildid üle ja ühendab.
+
+## 2026-12-21 — Töölehe teksti suurus (S/M/L) ja konstruktori suurendus (agent/sheet-text-size)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/sheet-text-size`, PR #1898; ühendamata, deploy'ta.
+- **Probleem (omanik 21.12):** konstruktoris pole suurendust ja Rahuliku tekst on liiga suur; vaja kirjasuurust muuta.
+  „Aa” nupp ülaribal lülitas ainult üheveerulise vaate („Suur tekst”) ja paistis teksti suuruse nupuna.
+- **Omaniku otsus (koordinaatori kaudu, 21.12):** suurused paberil British Dyslexia Association'i stiilijuhise järgi
+  (sans-serif, 12–14 pt, reavahe ≈ 1,5). Senised Rahuliku suurused juba vastavad (lõuendil 15,4 pt ≈ 12 pt paberil;
+  A2 ≈ 13, A1 ≈ 14, lapsed ≈ 15, C1 ≈ 11,7), seega **„Tavaline” = senine suurus**, muutmata; vahepeal proovitud
+  väiksemad lõuendiväärtused (12,5–17 pt, alla BDA paberil) võeti tagasi, `lv-b2` klassi ei lisatud. Telefonil jäävad
+  `max(14px, …)` põrandad ja vastuseväljad ≥ 16 px.
+- **Tehtud:** `engine/textSize.js` (`meta.textSize` 'S' | 'L', Tavaline = välja pole; `.ts-s` × 0,88 / `.ts-l` × 1,12,
+  ainult Rahulik); `Sheet.jsx` paneb klassi `.ws-root`-ile (konstruktor, õpilase vaade, tund, trükk, PDF);
+  `themeRahulik.css` `--rh-fs = --rh-fs-base × --ws-text` (taseme baasid samad mis enne).
+  Uus „Aa” menüü `editor/SheetViewMenu.jsx`: Teksti suurus Väike/Tavaline/Suur (lehe osa, võetav tagasi, salvestub),
+  Suurendus − % + / „Mahuta laiusesse” (`editor/editorZoom.js`, ainult selles brauseris, `ks-studio-zoom`, 100 % = A4
+  päris suurus), Vaade A4 leht / Üks veerg (tahvel) (endine „Suur tekst”). Leht-paneelis ka „Teksti suurus” valik.
+  Sheet lab: `&textsize=S|L` ja `&view=studio` (terve konstruktor võltsrepoga).
+- **Failid:** uued `crm-v2/src/features/worksheet-studio/engine/textSize.js`, `editor/SheetViewMenu.jsx`,
+  `editor/editorZoom.js`, `textSize.test.jsx`; muudetud `engine/Sheet.jsx`, `engine/themeRahulik.css`, `WorksheetStudioPage.jsx`, `editor/Inspector.jsx`, `worksheetStudio.css`,
+  `touchEditing.test.jsx`, `src/test/sheetLab/main.jsx`, `src/test/sheetLab/studioLab.jsx`,
+  `docs/WORKSHEET_STUDIO_V1.md`, `docs/DESIGN_SYSTEM.md`, see kirje. Andmeskeem: uus valikuline väli `meta.textSize`
+  (vanad lehed = Tavaline). `firestore.rules`, `functions/` muutmata.
+- **Lehekülgi (s08 Harjuta / a2-012 Harjuta / a2-005 Avasta / kataloog):** Tavaline 3 / 3 / 6 / 27 (= enne),
+  Väike 3 / 2 / 5 / 23, Suur 3 / 3 / 6 / 29 (sheet lab, Playwright, trükivaade).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 113 faili, 941 testi läbi; `npx vitest run
+  src/features/worksheet-generator src/features/live-classroom src/test` — 166 faili läbi (1 vahele), 3182 testi läbi,
+  13 vahele; `npm run lint` 0 viga (143 hoiatust, eelnevad); `npm run build` OK; `cd e2e && npx playwright test -c
+  playwright.layout.config.cjs` — 46/46 läbi. Pildid: `printimiseks/teksti-suurus/` (konstruktor enne/pärast, menüü
+  avatud, S/M/L A4 lk 1 + PDF, telefon 320/390 Väike).
+- **Riskid / piirangud:** olemasolevad lehed ei muutu (Tavaline = senine). Grammatikaskeemi silt („Skeem”, „Puuduta — suurem”) on telefonil juba enne alla 14 px (`sheet.css`
+  `.ws-scheme__label` .64em), Väike teeb selle veel ~12 % väiksemaks — eelnev, eraldi parandus. Vanad teemad
+  (Moodne, Klassika, …) teksti suurust ei toeta (menüü ütleb seda).
+- **Lõpetamata:** midagi selle ülesande piires; skeemi sildi põrand on eraldi töö.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/teksti-suurus/` pildid üle ja annab PR-ile jah/ei.
+## 2026-12-21 — „Kirjandi areng”: emakeele õppija kirjandite tulemused profiilis ja pere kabinetis (agent/kirjandi-areng)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/kirjandi-areng`, PR (mitte-draft) `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk:** omaniku kinnitatud makett `printimiseks/kirjandi-areng/` — 9./12. klassi emakeele õppija kirjandi areng
+  (vead, sõnad, Harno kriteeriumid) õpetajale ja, kui admin avab, perele.
+- **Tehtud:** uus kogu `essayResults/{id}` (õpetaja kirjutab; Harno 9. kl: õigekiri vigade arvust 10/8/6/3/1, alla
+  150 sõna = 0; 12. kl: 0–5 × 5/4/2/1 = /60, alla 250 sõna = 0). Profiili („Profiil”) kaart `EssayGrowthBlock`
+  (KPI, vigade joon Harno ribadega, viimane kirjand kriteeriumite kaupa, eesmärkide foor learnerObservations'ist,
+  õpetaja sõnad, kõik kirjandid), vorm „Lisa kirjand” (~20 s) ja tunnikaardil „＋ Kirjandi tulemus”. Admin: „Näita
+  perele” (released + eesmärkide hetktõmmis uusimale). Pere kabinet: `ParentEssayCard`, ainult avatud tulemused, ET +
+  väike RU rida, ainult emakeele õppijale. Eridokument `docs/KIRJANDI_ARENG.md`.
+- **Failid:** uued `crm-v2/src/features/essay-growth/*` (essayScore, essayGrowthView, EssayGrowthCard, EssayEntryForm,
+  EssayGrowthBlock, ParentEssayCard, essayDemo, css, testid), `crm-v2/src/services/firebase/essayResults.js`,
+  `crm-v2/essay-lab.html`, `crm-v2/src/test/essayLab/main.jsx`, `functions/essay-results-rules-emulator.integration.js`,
+  `docs/KIRJANDI_ARENG.md`; muudetud `firestore.rules` (üks `match /essayResults`), `functions/package.json`
+  (test:emulator nimekiri), `StudentProfilePage.jsx`, `LessonDetailModal.jsx` (+ test), `ParentDashboardPage.jsx`.
+- **Kontroll:** `npx vitest run src/features/essay-growth src/features/students src/features/parents src/features/learner
+  src/services` — 157 faili, 1155/1155 läbi (uued 45, sh 2 tunnikaardi testi); eslint muudetud failides 0 viga;
+  `npm run build` OK; `functions npm test` 805/805; emulaator (openjdk 21) `essay-results-rules` + `handover-cards`
+  2/2 läbi; reeglid kompileeruvad proovi-projektis `rules-size-probe-c1939a` (`probe.sh`, compile OK; täpset suurust
+  ei mõõdetud, lisa ≈ 1,2 kB, varu enne ≈ 37 kB). Ekraanipildid Playwright'iga labist (väljamõeldud andmed):
+  `printimiseks/kirjandi-areng/built/` (staff/parent/form × telefon 390/arvuti 1280): tekst ≥ 14 px, puutealad
+  ≥ 44 px, horisontaalset kerimist pole, konsoolivigu pole. Päris andmebaasi ega production'it EI kasutatud.
+- **Käsitsi väravad:** **reeglite deploy enne release'i** (`firebase deploy --only firestore:rules` → „Deploy complete”
+  → rida `DEPLOY_LEDGER.md`); kuni selleni keelduvad reeglid kliendi päringutest (kaart näitab „pole veel hinnatud”).
+- **Piirangud:** eesmärkide tekstidel pole vene tõlget; õpetaja võib avatud tulemust muuta (jääb avatuks); õpilase
+  enda kabinetis kaarti veel pole; 12. klassi joonisel Harno vearibasid pole (Harno 12. kl skaala ei loe vigu).
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/kirjandi-areng/built/` pildid ja PR-i; jah korral ühendada →
+  reeglite deploy → ledger → release.
+## 2026-12-21 — 9. klassi emakeel, moodul 6 „Kirjutamine: jutustav-arutlev lühikirjand” (agent/ek9-m06)
+
+- **Main:** `a7caea3` (21.12.2026). **Haru:** `agent/ek9-m06`, PR vt allpool; ühendamata, deploy'ta.
+- **Eesmärk:** õpilane nimetab mõtteid, kuid ei arenda neid, kordab sama lausemalli, kirjutab ühe lõigu, liiga lühidalt
+  ja aeglaselt. Moodul õpetab kava, arutlevat lõiku, algust/lõppu ja sidusust, enesekontrolli Harno 2026/27
+  hindamisjuhendiga ning lõpeb kirjutamisosaga eksami vormis (90 min, ≥200 sõna).
+- **Tehtud:** tunnid ek9-026…030 (`admin/course/ek9/module06.js`, `module06b.js`), õpetaja võti `module06Key.js`,
+  test `module06Key.test.js`; registreeritud `courseModules.ek9.js` ja `strictModules.json`; `curriculum/ek9Curriculum.js`
+  mooduli 6 tunnid asendatud (vana „Sõnavara ja stiil” ja terve proovieksam välja, `EK9_VERSION` muutmata);
+  `docs/NATIVE_ESTONIAN_9_12_PLAN.md` „State”.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator` — 103 faili läbi (1 vahele), 2761 testi läbi, 13 vahele;
+  `npx vitest run src/features/worksheet-studio src/features/curriculum` — 129 faili, 1016 testi läbi; `npm run build` OK.
+  Ekraanipildid (ekraan, telefon, A4 PDF): `printimiseks/ek9-m06/`.
+- **Piirangud:** paigaldaja (`curriculumLessons/ek9-NNN`) ja lehtede avaldamine vajavad omaniku jah-i (production);
+  võimalik konflikt haruga `agent/ek9-m04` failides `courseModules.ek9.js`, `strictModules.json`, `ek9Curriculum.js`
+  (mõlemad lisavad ühe rea).
+- **Järgmine ohutu samm:** omanik vaatab mooduli 6 pildid üle; pärast mõlema mooduli PR-i ühendamist üks ühine
+  `EK9_VERSION` tõst.
+
+## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR #1892; ühendamata, deploy'ta.
+- **Eesmärk:** omanik 21.12.2026: lehed näevad välja „nagu 2000ndatest”; valis suuna B „Rahulik äpp”
+  (`printimiseks/leht-moodne/index.html`, veerg B) ja tahab seda kõikjal. Disainiülevaate täpsustused (tasemepõhised
+  kirjasuurused, värvid, üks kaarditase, trükk, telefon) on võetud üle.
+- **Tehtud:** uus teema „Rahulik” (`engine/look.js` `THEMES`, `DEFAULT_THEME = 'rahulik'`) ja selle CSS
+  `engine/themeRahulik.css` (imporditud `sheet.css` algusesse, kõik reeglid `.theme-rahulik` all): Geist, hall leht
+  ekraanil / valge paber, ühe tasemega valged kaardid, must numbriruut + lausekirjas pealkiri + hall juhis, helesinine
+  taseme-pill, „Märka!”/vihje toonitud kaart (mitte kollane), hallid sõnakiibid ≠ valged lohistatavad klahvid ≠
+  allajoonitud vastuseväljad, õige/vale alati ka märgiga, diagrammide roheline → must/sinine, trükis täidisteta.
+  Kirjasuurus taseme järgi (`look.js` `levelClass`: `lv-kids`/`lv-a1`/`lv-a2`/`lv-c1`, B1–B2 alus). Geist
+  isemajutatud `crm-v2/public/fonts/geist/` (OFL 1.1, `OFL.txt`), Google Fonts'i päringut ei lisandunud. `Sheet.jsx`:
+  juure klass `levelClass(meta.level)`; lehtedeks jagamine loeb lehe tegeliku polsterduse (varem konstandid 11/9 mm).
+  Sheet lab: `?view=print|edit&theme=…` võtab teema (enne/pärast pildid).
+- **Vaikimisi vahetus:** `meta.theme` puudub → Rahulik. Inspektor salvestab vaiketeema kui „teemat pole”, seega kõik
+  Moodne-ajal salvestatud ja kõik genereeritud kursuselehed on nüüd Rahulik. Käsitsi valitud teemaga leht (Moodne,
+  Klassika, Selge, …) jääb oma teemasse; kõik teemad on valitavad. Kokkupandud Õpiku raamat (`BookPage`, `BOOK_THEME`)
+  jääb Klassikasse (oma kaane/sisukorra kujundus) — eraldi töö.
+- **Failid:** uued `crm-v2/src/features/worksheet-studio/engine/themeRahulik.css`, `crm-v2/public/fonts/geist/*`,
+  `docs/DESIGN_SYSTEM.md`; muudetud `engine/look.js`, `engine/Sheet.jsx`, `engine/sheet.css` (üks `@import`),
+  `engine/lookStyles.test.jsx`, `engine/pageSplit.js`, `engine/pageSplit.test.js`, `src/test/sheetLab/main.jsx`, `AGENTS.md` (viide disainisüsteemile),
+  `docs/TEXTBOOK_VISUAL_STYLE.md`, `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Andmeskeem, `firestore.rules`,
+  `functions/` muutmata.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio src/features/worksheet-generator src/features/live-classroom`
+  — 274 faili (1 vahele jäetud), 4082 testi läbi, 13 vahele jäetud (uus test `pageSplit.test.js` loose stacking);
+  `npm run build` OK. Ekraanipildid (sheet lab,
+  Playwright): `printimiseks/teema-rahulik/` (B1→B2 s08 Harjuta, A2 a2-012 Harjuta, a2-005 Avasta, kataloog — A4 lehed,
+  PDF, must-valge A4, õpilase vaade, telefon 320/390, tahvelarvuti 768, konstruktor, tunni tahvel; `*-enne` = Moodne).
+- **Lehtedeks jagamine (koordinaatori järelküsimus):** Rahulikus võib iga kõrvuti rida (v.a pilt, sõnariba, video,
+  diagramm, graafik) trükis üksteise alla minna, kui rida lehele ei mahu (`pageSplit.js canStack(…, { loose })`,
+  `Sheet.jsx stackOpts`); sõnariba jääb lehele, kui virnastatud rea esimene plokk mahub; ridade vahe 3 mm (JS ja CSS
+  samad), kaardi polsterdus 4 mm, kirjutusjooned 11,6 mm (= 9 mm paberil). Jagatavad ülesanded jätkuvad „(järg)” abil
+  nagu enne; pealkiri ei jää üksi lehe lõppu (vähemalt 2 punkti / 25 mm).
+- **Lehekülgede arv (Moodne → Rahulik):** s08 2→3, a2-012 2→3, a2-005 4→6, kataloog 18→27. **Siht +10–15 % ei ole
+  nende kirjasuurustega saavutatav:** mõõdetud variandid (s08 / a2-012 / a2-005 / kataloog): praegu 3/3/6/27;
+  B1–B2 11 pt + A2 12 pt → 3/3/5/24; lisaks reavahe 1,45/1,5 → 3/3/5/23; kõik leevendused korraga (11/12 pt, joon 7,5 mm
+  paberil, veerised 9 mm) → 3/2/5/23; isegi Moodne'i kirjasuurusega 9,8 pt → 3/2/4/21. Suurem osa kasvust tuleb
+  suuremast kirjast ja kaardi raamist/polsterdusest (Moodne'i valgetel kaartidel polnud kasti) ning jagamatutest
+  plokkidest (eksami kuulamine, rollikaardid, hindamistabel), mis lükkavad järgmisele lehele. Otsus omanikule:
+  kas jätta 12/13 pt (loetavus) või vähendada. `look.bg` (#1889) värvid on endiselt TONES
+  pastellid; Rahulik annab neile ainult sobiva ääre. Lastekursuste mänguplokid (START/FINIŠ, lugemiskaardid) ja
+  harjutuskaardid (reklaamid) kannavad oma värve. Sisendväljad (`input`) ei saa „✓ Õige” märki (pseudoelement puudub),
+  neil jääb värv + joon. Sheet lab'i PDF annab iga lehe järel tühja lehe (sama Moodne'iga, eelnev).
+- **Lõpetamata:** Õpiku raamatu (`BookPages.jsx`) Rahulik-kujundus; trükitihedus, kui omanik soovib vähem lehti.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/teema-rahulik/` pildid üle (eriti lehekülgede arvu kasvu) ja
+  annab PR-ile jah/ei.
+## 2026-12-21 — Tunniplaan tahvli lehe järgi: suuline tund saab monoloogiplaani (agent/plan-from-sheet)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/plan-from-sheet`, draft-PR #1890; ühendamata, deploy'ta.
+- **Probleem (omanik, tänane tund):** tahvlil oli üks leht — „Suuline osa” b1b2-s08 „Majandus ja tarbimine”, Harjuta
+  (skeem, näidis, väited „Mõtle 1 minut, räägi 2–3 minutit”) —, aga „Tund” paneel näitas üldist plaani Soojendus 5 /
+  Avasta 15 / Harjuta 20 / Kasuta 15 / Kokkuvõte 5, „Ütle: Vaata veel kord. Mis vorm siia sobib?” ja Abiline
+  „…Mida sa eile tegid?”. Põhjus: `lessonPlan.js defaultPlanSteps` + `liveLayers.js DEFAULT_FLOW`; tuba võttis lehe
+  plaani ainult siis, kui lehel oli `meta.teacherPage` minutiplaan (V7 / jaamad), suulisel lehel seda pole; plaan
+  salvestati ja kell käivitus juba õpilase liitumisel, enne kui leht tahvlile tuli.
+- **Tehtud:** uus `live-classroom/sheetLessonPlan.js` — plaan tahvli lehtedest (suuline tund → Soojendus · Skeem ja
+  näidis · Monoloog 1…n · Tagasiside, monoloogi read; muu tund → ainult olemasolevad etapid lehtede ajahinnanguga;
+  muidu endine vaikeplaan). `LiveRoom.jsx`: `teacherPlan` = lehe minutiplaan või lehe järgi ehitatud plaan.
+  `useLessonPlan.js useAdoptTeacherPlan`: lehe plaan asendab ise ainult käivitamata toa plaani; `LessonLayer.jsx
+  NowCard`: käivas tunnis „Kohanda plaan lehe järgi” (üks klõps, kell jookseb edasi). `teacherPlanSteps.js
+  stepForFocus`: esile tõstetud väide → oma monoloogi samm. `liveLayers.js`: `nowStep().kind`, `MONOLOGUE_MOVES`
+  (otse-kõne vihjed monoloogi ajal). Doc: `docs/LIVE_CLASSROOM_SHEET.md` → „Plaan lehe järgi”.
+- **Failid:** uued `crm-v2/src/features/live-classroom/{sheetLessonPlan.js, sheetLessonPlan.test.js,
+  sheetLessonPlan.now.test.jsx}`; muudetud `LiveRoom.jsx`, `LessonLayer.jsx`, `liveLayers.js`, `useLessonPlan.js`,
+  `teacherPlanSteps.js`, `docs/LIVE_CLASSROOM_SHEET.md`, see kirje. `liveLessonPlans` skeem, `firestore.rules`,
+  `functions/` — muutmata (sammud on sama kujuga, id `ls_…`).
+- **Kontroll:** `npx vitest run src/features/live-classroom src/features/worksheet-studio` — 173 faili, 1341/1341 läbi
+  (uued 15); üks jooks enne seda: `freeStudio.test.jsx` 20 s ajalõpp koormuse all, eraldi 13/13 läbi. `npm run build`
+  OK; eslint muudetud failid 0 viga. Labor `sheet-lab.html?set=course:b1b2-s08:practice&live=1&liveRole=teacher&plan=1`:
+  `printimiseks/plan-from-sheet/before.png` (üldine plaan + „Kohanda” rida) ja `built.png` (Monoloog 1, 3/7).
+  Päris tunniruumi ega production'it EI kasutatud.
+- **Riskid / piirangud:** päris tunnis proovimata; tavalise kursusetunni (Avasta/Harjuta/Kasuta) leht teeb nüüd samuti
+  lehe plaani (tavaliselt samad sammud, minutid lehe ajahinnangust) ja avab „Tund praegu” vahekaardi; grupiruum jääb
+  vaikeplaanile; monoloogide arv tuleb tunni pikkusest (kalendri tund), mitte õpetaja valikust.
+- **Lõpetamata:** grupiruumi lehe plaan; õpetaja valik „mitu väidet täna”.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/plan-from-sheet/built.png` ja proovib järgmises suulises tunnis
+  „Kohanda plaan lehe järgi”.
+## 2026-12-21 — Töölehe ploki värvimenüü parandus: „Taust” ja „Pealkiri ja raam” on nähtavad (agent/block-colour-fix)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/block-colour-fix`, PR `main` vastu; ühendamata, deploy'ta.
+- **Viga (omaniku ekraanipilt):** konstruktoris tavalise „Tekst / juhis” ploki värvimenüüs ei muutnud ükski värv midagi.
+- **Põhjus (kinnitatud):** „Taust” kirjutas ainult `block.tone`, aga `engine/Sheet.jsx` joonistab 13.12 otsusest alates
+  iga kaardi valgeks (`PAPER`); tavaline tekstiplokk (`plain` = mitte-ülesanne ilma raamita) ei kasutanud ka `look.accent`-i
+  (pealkirja/numbrit pole). Seega „Taust” oli surnud kõigil plokkidel, „Pealkiri ja raam” tekstiplokil.
+- **Tehtud:** käsitsi valitud taust salvestub `block.look.bg` (toonivõti, `look.withBackground`; „Valge” või sama
+  värv uuesti eemaldab), kaart värvitakse `TONES[bg].card` (`.has-bg`, ka Selge/Klassika teemas ja printimisel); tooni
+  seatakse nagu enne. Ilma `look.bg`-ta plokk (kõik genereeritud/vanad lehed) jääb valgeks — 67 kursuse-/näidislehe
+  märgistus 3 režiimis on enne ja pärast identne (ühekordne võrdlus). Tekstiplokk `look.bg`-ga saab kaardi (polsterdus,
+  ümarad nurgad). „Pealkiri ja raam” mitte-ülesandel: `h4` pealkiri aktsendivärvi + õhuke vasak serv (raami puudumisel;
+  raamiga värvub raam). Aktsent käib läbi lehe teema (Moodne → brändisinine), nagu ülesannete pealkirjadel. Kopeeri/
+  Kleebi stiil ja „Kõigile sama tüüpi” kannavad `look.bg`-d; valmis stiilide näidised näitavad valget kaarti.
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{Sheet.jsx, look.js, sheet.css (3 rida lõpus),
+  blockColour.test.jsx (uus)}`, `editor/BlockBar.jsx`, `WorksheetStudioPage.test.jsx` (test kinnitas viga: valge kaart
+  pärast „Roheline” klõpsu → nüüd roheline), `crm-v2/src/test/sheetLab/{samples.js, main.jsx}` (`?set=colours`),
+  `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Andmeskeem: uus valikuline väli `block.look.bg`; reeglid/functions muutmata.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio src/features/worksheet-generator` — 212 faili, 3671 läbi,
+  13 vahele jäetud, 0 viga (uued 6 testi); `npm run build` OK; eslint muudetud failid 0 viga. Ekraanipilt
+  `printimiseks/block-colour/built.png` (laborileht `sheet-lab.html?set=colours`); kontrollitud ka `view=print`, Selge, Klassika.
+- **Riskid:** PR #1888 (`agent/text-instruction-block`) muudab ka `sheet.css`-i — siin ainult 3 rida faili lõpus,
+  võimalik lihtne konflikt. Moodne teemas on aktsendivärvid brändisinised (roheline → tumesinine), menüü ruudud näitavad
+  algvärve. Päris konstruktoris käsitsi proovimata.
+- **Järgmine ohutu samm:** omanik vaatab `built.png` üle ja ühendab PR-i; siis proovib konstruktoris ühe tekstiploki peal.
+## 2026-12-21 — Tekstiplokk: „Juhis” rida + uus „Põhitekst” plokk (agent/text-instruction-block)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/text-instruction-block`, draft-PR #1888; ühendamata, deploy'ta.
+- **Eesmärk:** omanik 21.12.2026: pildi (Marko bussis, leht „MINA”) kõrvale tekstiplokk — alguses alati juhis, siis
+  põhitekst, millega klass edasi töötab.
+- **Tehtud:** `text` plokil („Tekst / juhis”) on valikuline `data.instruction` — inspektoris esimene väli „Juhis (algus,
+  valikuline)”, lehel üleval ülesande juhise stiilis (`p.ws-text-instr`, Md), siis pealkiri, siis lõigud; topeltklõps
+  muudab juhist kohapeal nagu pealkirja/teksti. Vana plokk ilma juhiseta näeb välja täpselt nagu enne. Uus paleti kirje
+  „Põhitekst” (rühm „Tekst ja heli”) = alias `pohitekst` (`saveAs: 'text'`): loob tavalise `text` ploki, laius pool
+  lehte, andmed juhis + pealkiri + tekst. Ülesanne see ei ole (numbrit pole).
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{blocks/content.jsx, registry.js (createBlock: saveAs),
+  sheet.css, sheetFlow.css, engine.test.jsx (73→74), textInstruction.test.jsx (uus)}`, `worksheet-studio/sheetKit.js`
+  (alias kataloogist välja), `worksheet-generator/admin/course/stations.test.js` (alias ei ole NOT_TASKS tüüp),
+  `crm-v2/src/test/sheetLab/main.jsx` (`?set=pohitekst`), `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Skeem, reeglid,
+  functions — muutmata (uus väli on valikuline).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 110 faili, 917/917 läbi (uued 5);
+  `npx vitest run src/features/worksheet-generator src/test` — 102 faili läbi (1 vahele jäetud), 2753 läbi, 13 vahele;
+  `npm run build` OK. Ekraanipilt `printimiseks/pohitekst/built.png` (labor `sheet-lab.html?set=pohitekst&view=print`,
+  pilt kohatäitjana `bussipeatus.webp` — Marko bussis pilti main'is veel pole).
+- **Riskid / piirangud:** päris konstruktoris käsitsi proovimata (ainult labor + testid); juhis on `moodne` teemas hall
+  nagu ülesannete juhised.
+- **Järgmine ohutu samm:** omanik vaatab `built.png` ja PR-i üle; pärast ühendamist lisab lehele „MINA” pildi kõrvale
+  „Põhitekst” ploki.
+
+## 2026-12-21 — PR #1883 (agent/group-room-layers): `main` ühendatud, CI test parandatud
+
+- **Main:** `af1dffd` (21.12.2026). **Haru:** `agent/group-room-layers`, draft-PR #1883; ühendamata, deploy'ta.
+- **Ühendamine:** `git merge origin/main` läks värske main'iga konfliktita läbi (käsitsi lahendamist polnud vaja).
+- **CI viga:** `worksheet-studio/liveBlockMenu.test.jsx` „opens on a right-click … homework” — mitte #1883 regressioon:
+  test kirjutas kodutöö tähtajaks fikseeritud `2026-12-20`, väljal on `min = täna`, alates 21.12 blokeeris jsdom'i
+  vormikontroll saatmise (sama viga ka main'is ja PR #1879-s). Nüüd `defaultDue()` (täna + 7 päeva); rakenduse koodi ei muudetud.
+- **Kontroll:** `npx vitest run src/features/board src/features/live-classroom src/features/worksheet-studio` —
+  189 faili, 1544/1544 läbi; `npm run build` OK.
+- **Järgmine ohutu samm:** omanik vaatab PR #1883 üle ja ühendab.
+
+## 2026-12-21 — Grupitund kihtides: Tund (rühma maatriks + ühine viga) / ⋯ Rohkem / Lõpeta tund (agent/group-room-layers)
+
+- **Main:** `d8c3516` (21.12.2026, pärast #1874). **Haru:** `agent/group-room-layers`, draft-PR #1883 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk:** omanik 21.12.2026 „да, слои и для групповых уроков” — #1867 kolm kihti ka grupitunnis (makett C
+  `printimiseks/max-vaade-makett/1-tund.png`).
+- **Tehtud:** grupitunnil on nüüd tööleht: „⋯ Rohkem → Tööleht kõigile” määrab õppekava lehe igale liikmele (sama
+  `library.assign` + `openWorksheetInRoom`, `liveRoomKey` = grupiruumi id) — iga õpilane täidab oma koopiat grupi tahvli
+  lehel. Õpetaja Kiht 1 (lauaarvuti/tahvel): „Praegu”, **rühma maatriks** (õpilased × ülesanded: ● õige, must ○ paranda,
+  sinine ○ vajab abi, … pooleli, · alustamata; nimel klõps = kelle lehte tahvlil näed), **Abiline** üks vihje korraga:
+  ühine viga (sama vale vastus 2+ õpilaselt) → „Selgita kõigile” (märge grupi tahvlile) / „→ Nende Harjutasse”
+  („Sinu lause” kaart neile õpilastele, sama tee mis tunnianalüüsil) — ainult klõpsuga. Kiht 2: kõik tööriistad „Rohkem”
+  menüüs. Kiht 3: üks ekraan — mis tehti + kõigi kohalolu (`AttendanceList`, salvestus sama) + „Lõpeta tund kõigile”
+  (vana `end()`). Video kihis: ei uju lehe peal — kompaktne riba „▾ Video (n)” (96×64, nimed, kokkuvolditav) parempaneeli
+  ülaosas „Praegu” kohal (koordinaatori märkus 21.12). Telefon ja õpilane: vana grupiruum (õpilane näeb nüüd oma lehte).
+- **Failid:** uued `crm-v2/src/features/live-classroom/{GroupLessonLayer.jsx, groupMatrix.js, useGroupSheets.js,
+  groupLayers.css, groupMatrix.test.js, groupLayers.test.jsx}`, `crm-v2/src/test/sheetLab/groupRoomLab.jsx`; muudetud
+  `GroupRoom.jsx`, `EndScreen.jsx` (`summary`), `worksheet-studio/RoomWorksheetPanel.jsx` (`students`), `board/StudentBoard.jsx`
+  (`insertNote` kontrolleris), `test/sheetLab/main.jsx` (`?live=group`), `ARCHITECTURE.md` (Live Classroom → „Layered GROUP
+  lesson”), see kirje. `firestore.rules`, `storage.rules`, `functions/`, skeem — muutmata (õpetaja loeb liikmete
+  `worksheetAssignments`-e ja kirjutab `studentWords`-i olemasolevate reeglite järgi).
+- **Kontroll:** `npx vitest run src/features/live-classroom src/features/board src/features/worksheet-studio
+  src/features/homework` — 212 faili, 1699 testi läbi (uued 11); `npm run build` OK; eslint muudetud failid 0 viga.
+  Labor `sheet-lab.html?live=group` ekraanipildid `printimiseks/live-abiline-makett/built-group-*.png` (1440×900,
+  1024×768, Kiht 1 / „Selgita kõigile” / Kiht 3 / õpilane). Päris grupiruumi ega production'it EI kasutatud.
+- **Riskid / piirangud:** päris tunnis proovimata; „vajab abi” arvatakse vastustest (õpilasel pole „Vajan abi” nuppu);
+  „Selgita kõigile” märge läheb õpetaja avatud lehele; grupiruum pole kalendri grupitunniga seotud (kohalolu jääb
+  tunniplaani, nagu enne); õpetaja peab olema liikmete õpetaja (`teacherUid/teacherUids`), muidu leht ei avane/ei loe.
+- **Lõpetamata:** grupi kodutöö Kiht 3-s, õpilase oma „Vajan abi” signaal, Abiline otse-kõnest grupis.
+- **Järgmine ohutu samm:** omanik vaatab ekraanipilte ja proovib laboris `?live=group`; siis üks päris grupitund.
+## 2026-12-21 — PR #1879 (agent/board-selection): `main` ühendatud, testid rohelised
+
+- **Main:** `af1dffd` (21.12.2026). **Haru:** `agent/board-selection`, draft-PR #1879; ühendamata, deploy'ta.
+- **Konflikt:** ainult `crm-v2/src/features/board/board.css` faili lõpus — haru valikuplokk (`.sb-hollow`, `.sb-hit`,
+  `.sb-selbar__sep`, `.sb-ctx`, `.sb-moving`) ja main'i #1874 tunnilehe plokk (`.sb-underlay:has(.ws-root.is-live)`,
+  `.ws-board-label` jne) on sõltumatud → mõlemad alles, kumbagi ei muudetud.
+- **Testi parandus:** `worksheet-studio/liveBlockMenu.test.jsx` kirjutas kodutöö tähtajaks fikseeritud `2026-12-20`;
+  väljal on `min = täna`, seega alates 21.12 blokeeris jsdom'i vormikontroll saatmise ja test kukkus (ka main'is — mitte
+  regressioon). Nüüd `defaultDue()` (täna + 7 päeva). Rakenduse koodi ei muudetud.
+- **Kontroll:** `npx vitest run src/features/board src/features/live-classroom src/features/worksheet-studio` —
+  189 faili, 1553/1553 läbi; `npm run build` OK.
+- **Risk:** `LiveBlockMenu.jsx` `min` arvutatakse UTC kuupäevast (`toISOString`), Eestis kell 00–02 on see eilne — väike,
+  eraldi parandus.
+- **Järgmine ohutu samm:** omanik vaatab PR #1879 üle ja ühendab.
+
+## 2026-12-21 — Tahvel: mitme objekti valik, joondamine, grupi suurus, kontekstimenüü (agent/board-selection, PR #1879)
+
+- **Main:** `899101e` (21.12.2026, #1875 ühendatud). **Haru:** `agent/board-selection`, draft-PR #1879 `main` vastu; ühendamata,
+  deploy'ta. Tahvli auditi (`printimiseks/tahvel-audit/AUDIT.md`) samm A3 + P2. `firestore.rules`, `storage.rules`,
+  `functions/` puutumata, uusi välju pole.
+- **Tehtud:** Cmd/Ctrl+A valib kõik (ainult kui klahv on tahvli oma), Esc tühistab; nooled nihutavad 1 / Shift 10
+  ühikut, seeria salvestub korraga; Alt-lohistamine teeb koopia; 2+ valitud: 8 käepidet raamil (proportsionaalne
+  skaleerimine, Shift hoiab proportsiooni, tekstil kasvab kiri), joondus (6) ja jaotus (3+) valiku tööriistaribal;
+  paremklõps → menüü Kopeeri / Kleebi (kursori kohale) / Dubleeri / Kustuta / Vali kõik. Tühi ristkülik/ellips on
+  valitav seest (ainult „Vali ja täida”, mitte töölehe lehel), peenike joon ~12 px ulatusest; puutel suuremad käepidemed.
+  Liigutamine ei muuda enam kihtide järjekorda (seansis). Lohistamine ei joonista tahvlit ümber (CSS-muutujad).
+  Kõik sammud on üks „Võta tagasi” samm. Valiku riba nupp „Kopeeri” (tegelikult dubleeris) → „Dubleeri”.
+- **Failid:** `crm-v2/src/features/board/{selection.js (uus), selection.test.js (uus), boardSelection.ui.test.jsx (uus),
+  StudentBoard.jsx, board.css}`, `ARCHITECTURE.md` (Live Classroom → „Board selection”), see kirje.
+- **Kontroll:** `npx vitest run src/features/board src/features/live-classroom` — 78 faili, 635/635 läbi; grammar-rules
+  tahvli testid 18/18; `npx eslint src --quiet` 0 viga; `npm run build` OK. Labor (Playwright, `sheet-lab.html?room=1&board=1`):
+  klõps tühja ristküliku sisse valib, ellips valitav 81 % ulatuses (enne 7 %), Cmd+A → 8 käepidet, grupi liigutamine
+  hoiab järjekorra, nooled/joondus/grupi suurus + 3× undo taastab, menüü + Dubleeri, Alt-koopia. Jõudlus
+  (`zz_tahvel7b.mjs`, 150 objekti, CPU×4): grupi lohistamise kaader p95 42 → 10 ms; trükkimine p95 ~10 ms (muutuseta).
+  Pilt: `printimiseks/tahvel-audit/built-selection.png` (+ `built-selection-resized.png`, `built-context-menu.png`).
+- **Piirangud / riskid:** kihtide järjekord püsib ainult avatud seansis (uuesti laadimisel jälle `updatedAt` järgi; kaks
+  eri ajal avanud inimest võivad näha kattuvaid osi eri järjekorras). „Too ette / Saada taha”, pööramine, rühmitamine
+  vajavad välja `z` jm reeglites (reeglid mahupiiril) — eraldi PR + deploy omaniku loaga. Alt-lohistamisel näeb teine pool
+  koopiat alles pärast salvestust. Päris Firestore'i ja iPadiga EI proovitud.
+- **Lõpetamata:** S6 (pööramine), S7 püsiv `z`, S9 süsteemne lõikelaud, S10, S11 (joondusjooned), lukustus menüüs; T6–T10.
+- **Järgmine ohutu samm:** omanik vaatab labori läbi ja ühendab PR-i; siis reeglite PR (ruumi vabastamine + `z`).
+## 2026-12-21 — Avalik sait www.epkoolitus.ee: audit + tehniline SEO + 8 uut lehte (agent/site-seo, PR #1882)
+
+- **Main:** `89a5abd` (21.12.2026). **Haru:** `agent/site-seo`, draft-PR #1882 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik):** leida saidi vead ja sisu, et tuleksime otsingus välja. Audit: `docs/review/site-seo-2026-12/AUDIT.md`,
+  ettepanekud tekstimustanditega: `docs/review/site-seo-2026-12/PROPOSALS.md`, ekraanipildid `printimiseks/site-seo/`.
+- **Leitud:** vigu peaaegu pole (0 katkist linki/pilti, 0 konsooli viga, aadress Laki 11b õige), aga Google'is on ~6 URL-i,
+  ühegi 9 põhipäringu (ET+RU) esikümnes me ei ole; 8 lehel vale hreflang (→ avaleht); RU-s ainult avaleht + lasteklubi;
+  crm.epkoolitus.ee on indeksis; väljaspool saiti (Facebook, kataloogid) vana aadress. Lighthouse mobiil avaleht: Perf 77,
+  SEO 100, A11y 95, BP 100, LCP 4,7 s.
+- **Tehtud (ainult tehniline, uusi turunduslehti ega fakte pole):** vale hreflang maha 8 lehel; canonical www (privaatsus,
+  tingimused); robots.txt Sitemap www; JSON-LD `BreadcrumbList` 10 lehel + `Course` 7 lehel + organisatsioonile `@id`,
+  `hasMap`, `areaServed`; õppematerjalidele favicon, OG, `Article`, parandatud lingid (`/#broneeri`, `/tasemetest`);
+  `kutse.html` noindex; /meist Google Mapsi link; `site.css` `.reveal` peidab ainult `@media (scripting: enabled)` korral;
+  `loading="lazy"` allpool olevatele piltidele; uus `404.html` (+ `.vercelignore` `!/404.html`); sitemap lastmod 2026-12-21.
+- **Failid:** `index.html`, `ru/index.html`, `kursused.html`, `kursus-b1.html`, `eksam-9.html`, `matemaatika.html`,
+  `inglise-keel.html`, `lasteklubi.html`, `ru/lasteklubi.html`, `iseope.html`, `meist.html`, `tasemetest.html`, `kutse.html`,
+  `privaatsus.html`, `tingimused.html`, `oppematerjalid/**/index.html`, `site.css`, `404.html` (uus), `robots.txt`,
+  `sitemap.xml`, `.vercelignore`, `docs/review/site-seo-2026-12/*`. CRM, reeglid, functions puutumata.
+- **Kontroll:** kõik JSON-LD plokid `JSON.parse` ✓; Playwright lokaalselt (390 px, JS sees/väljas): 0 konsooli viga,
+  ilma JS-ita 0 peidetud `.reveal` plokki, JS-iga avalehel/meist 0 (kursused: 3 tasemekaarti horisontaalses kerijas
+  ilmuvad kerimisel, nagu live'is); live-sait enne muudatusi: 0 katkist linki 55-st, 0 konsooli viga 16 lehel × 2 laiust.
+  PageSpeed API kvoot oli täis → Lighthouse 12 lokaalselt 1×.
+- **Riskid / käsitsi väravad:** `@media (scripting)` vanemates brauserites (< Safari 17 / Chrome 120) jätab plokid kohe
+  nähtavaks ilma animatsioonita — ohutu. Sait läheb üles ainult Vercel CLI-ga värskest `origin/main`-ist pärast ühendamist.
+  Omanik: Search Console + sitemap, Google Business Profile, registrite aadress, Facebooki vana postitus, lahtiolekuajad.
+- **Lisaks (omanik „Да” ettepanekutele 1–5, sama PR):** uued lehed `ru/kursused.html`, `ru/kursus-b1.html`, `ru/eksam-9.html`,
+  `tasemeeksam.html` + `ru/ekzamen-po-estonskomu.html`, `kkk.html` + `ru/voprosy.html`, `ru/chastnye-uroki.html` (hreflang paarid,
+  canonical, JSON-LD Course/FAQPage/BreadcrumbList, sitemap, `vercel.json` rewrite'id, `.vercelignore`); ET/RU jaluse ja menüü
+  lingid. Harno kuupäevad 2027 tabelis (harno.ee, seisuga 21.12.2026) — uuendada, kui Harno muudab. Lehed on tavaline HTML:
+  muuda alati mõlemat keeleversiooni. Kontroll: 0 katkist linki/ankrut (32), hreflang vastastikune, 0 konsooli viga 1366/390 px,
+  ekraanipildid `printimiseks/site-seo/new-*.png`. Detailid: AUDIT § 6a.
+- **Lõpetamata:** ettepanekud PROPOSALS 6–10 (tasemelehed, RU matemaatika/inglise, lasteleht, artiklid, uudised), CRM noindex,
+  piltide 800 px variandid. Kalkulaator (ET+RU) arvestab nüüd hinna taseme lõigu järgi: 0→A2 25 €, A2→B1/B1→B2 30 €, B2→C1 35 € (AUDIT § 6a).
+- **Järgmine samm:** omanik vaatab PR-i ja AUDIT § 6, kinnitab Search Console'i; pärast ühendamist avaldada Vercel CLI-ga.
+## 2026-12-20 — firestore.rules kokku: 255 981 B → 218 438 B, käitumine sama (agent/rules-compact, PR #1877)
+
+- **Main:** `89a5abd` (21.12.2026; firestore.rules sama mis `51c7fa0`). **Haru:** `agent/rules-compact`, draft-PR #1877 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omaniku „да” 20.12.2026):** kompileeritud reeglid olid 255 981 B 256 000 B piirist (19 B vaba) — ükski uus
+  väli/kollektsioon (tahvli pööre/z-järjekord/grupp, `lessonMoments` lisaväljad) ei mahtunud.
+- **Tehtud:** üks mehaaniline muudatus: kaks ülataseme abifunktsiooni `nd()` = `request.resource.data` ja `od()` =
+  `resource.data`; kõik 1 258 kasutust (970 + 288) asendatud (kommentaariread puutumata). Mõõdetud: iga `request.resource.data`
+  ~33 B, `resource.data` ~18 B kallim kui abifunktsiooni kutse. Tulemus **218 438 B, vaba 37 562 B**; allikas 214 628 →
+  196 021 B. Surnud reegleid EI kustutatud: `liveLessonInvitations` create/update on klientides kasutusel
+  (`services/firebase/liveLessonInvitations.js` create/respond/cancel/close).
+- **Samaväärsuse tõestus:** tagasiasendus `nd()`→`request.resource.data`, `od()`→`resource.data` + abiploki eemaldus annab
+  vana faili baithaaval (enne polnud failis `nd`/`od` nimesid).
+- **Failid:** `firestore.rules`, uus `functions/firestore-rules-shorthand.test.js` (valvur: uus väljakirjutatud
+  `request.resource.data`/`resource.data` kukutab `npm test --prefix functions`), `docs/DEPLOY_LEDGER.md` („Firestore rules
+  size”: mõõtmine, mis maksab baite), see kirje. Andmeskeem, avalikud lepingud ja ligipääsud EI muutunud.
+- **Kontroll:** kogu CI emulaatorikomplekt (`financial-core-emulator.yml` käsk, Java 21, kohalikult) enne 275/275, pärast
+  275/275, samad testinimed; `node --test functions/firestore-rules-shorthand.test.js` 3/3; `tools/deploy-status` testid
+  10/10; deviceCheck-testi regex leiab nimekirja endiselt. Suurus: rules-size-probe-c1939a Rules API kaudu (vt ledger).
+- **Riskid:** iga kasutus on üks funktsioonikutse rohkem (sügavus +1, avaldiste arv veidi suurem); emulaator piiride
+  vigu ei näidanud. `tools/rules-compile-probe/probe.sh --size` (700/800 täidist) ületab nüüd allika 256 KB piiri.
+- **Käsitsi väravad:** omanik ühendab → `firebase deploy --only firestore:rules` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md` → release.
+- **Lõpetamata:** järgmised võimalikud säästud (mitte vajalik): `hasAll` sama nimekirjaga → `keys().size() == N`.
+- **Järgmine ohutu samm:** pärast deploy'd `node tools/deploy-status/deploy-status.mjs` → Firestore rules „same”.
+## 2026-12-20 — Tunniruumi tööleht makett'i järgi: üks pidev leht, eesmärgid paneelis, üks plaan (agent/live-sheet-clean)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/live-sheet-clean`, draft-PR #1874 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026 „Делай по макету”, `printimiseks/tund-labikaik/makett.png`, leiud `LEIUD.md`):** tunniruumi
+  leht ilma A4 jäänusteta ja ilma õpetaja asjadeta lehel; skeemi z-index on eraldi PR #1873 (siin ei korrata).
+- **Tehtud:** `Sheet.jsx` prop `live` (`engine/liveSheet.js`): pidev leht, ilma jaluse / 2. lehe päise / logota, „Jaam N ·” ja
+  „(N min)” pealkirjadest ära, „Teeme tunnis koos õpetajaga” ja paarisülesande salvesti ära; õpetajal „Ma saan aru …” peidus
+  (koht jääb), õpilasel üks rida. Tahvlil üks paber 100 % laiuses + „Lisatud tunnis · <pealkiri>”; õpilase „Salvesta” riba
+  tööriistariba kohal; õpetaja telefonis sama veerg mis õpilasel, reegli skeem teksti all. Lehe alt kadusid „Tunni
+  eesmärgid praegu”, „Õpetaja leht”, „Otse tunnis”, ülesannete nimekiri (ka telefonis); paneeli Kiht 1 uus kaart „Tunni
+  eesmärgid” (3/8). Üks plaan: toa vaikeplaan → tunni minutiplaan automaatselt (kell säilib). „⋯ Rohkem” mahub 900 px ja
+  sulgub Esc-ga, paneeli vahekaardid ei lõigu, `StudentBoard` passiivse wheel-kuulaja hoiatus kadus.
+- **Failid:** `worksheet-studio/engine/{Sheet.jsx, liveSheet.js(+test), sheet.css, blocks/productive.jsx, advanced.jsx,
+  harno.jsx}`, `worksheet-studio/{LiveWorksheetView.jsx, DocWorksheetPlayer.jsx, BoardSheetLabel.jsx, useFitScale.js,
+  TeacherPagePanel.test.jsx}`, `live-classroom/{LiveRoom.jsx, LessonLayer.jsx, LessonGoalsCard.jsx, lessonGoals.js(+test),
+  lessonPlan.js, lessonPlanAdopt.test.js, useLessonPlan.js, liveLayers.css, liveRoom.css, teacherSidePanel.css}`,
+  `board/{StudentBoard.jsx, board.css}`, `docs/LIVE_CLASSROOM_SHEET.md` (uus), see kirje. Reeglid, functions, andmeskeem EI
+  muutunud (plaan kirjutatakse olemasolevasse `liveLessonPlans` dokumenti).
+- **Kontroll:** `npx vitest run src/features/live-classroom src/features/grammar-rules src/features/board` — 83 faili, 682 testi
+  läbi; `npx vitest run src/features/worksheet-studio src/features/homework` — 132 faili, 1067 testi läbi (uus `liveSheet.test.jsx`
+  tõestab: kodutöös ja trükis jalus, logo, „Jaam”, „(5 min)”, „Teeme tunnis” ja salvesti alles; trükk tunniruumist annab A4
+  lehed); eslint puudutatud failid 0 viga; `npm run build` OK. Lab `sheet-lab.html?set=course:a2b1-062:practice&live=1&plan=1&speech=1`
+  (õpetaja 1440×900, õpetaja telefon 390×844, õpilane 1024×768): `printimiseks/tund-labikaik/built-*.png`. Päris tuba EI vaadatud.
+- **Riskid:** varasemate tundide tahvlijoonistused vana A4 lehe peal võivad pideval lehel nihkuda (tekstimärked ei nihku);
+  automaatne plaanivahetus kirjutab toa plaani (ainult kui see on veel vaikeplaan).
+- **Lõpetamata:** tahvli kerimine lõpeb pärast lehte tühjas alas (LEIUD 2.4); „Edasi” ei keri tahvlit sammu ülesandeni;
+  V7 „Kontrolli end” õpetajal kokku tõmbamata (LEIUD 1.8); minutiplaani sammude nimed tulevad sisust („пункт 1”).
+- **Järgmine ohutu samm:** omanik vaatab draft-PR #1874 ekraanipildid ja proovib ühte tundi; seejärel ühendamine ja release.
+## 2026-12-20 — Kursuse koostaja: „Uus kursus” veebis (agent/course-builder)
+
+- **Main:** `d542f05` (20.12.2026). **Haru:** `agent/course-builder`, draft-PR `main` vastu (vt GitHub), ühendamata, deploy'ta.
+- **Eesmärk (omanik kinnitas maketi 20.12.2026, „да, начинай с создания курса”):** omanik ja õpetajad loovad uue kursuse
+  veebis, kirjutavad tunnid tavalises konstruktoris ja paluvad abilisel jätkata nende näidise järgi — mitte ainult koodis.
+- **Tehtud:** Õppevara → „Loo uus” → **🎓 Kursus** → dialoog „Uus kursus” (nimi, aine, tase → tase, kellele, tunni pikkus,
+  tunde kokku, tunni kuju) → kursuse leht **`/library/courses/:courseId`** (moodulid + loendur „3/5”, lisa/nimeta ümber/↑↓,
+  tunnid lehtede kiipidega Avasta/Harjuta/Kasuta → konstruktor, lisa/muuda tundi, kustuta lehtedeta tund, abilise mustandid
+  katkendliku raamiga + Vaata/Kinnita/Paranda, „✦ Jätka minu näidise järgi” = palve kursuse dokumendil). Õppevaras on kursus
+  oma tase-kiip (nimi) + riba „Ava kursuse leht →”; tühi kursus on riba „Veebis loodud kursused” lingina.
+  Tunni tühja lehe kaardil (`LessonWorksheetSet`) on nüüd „Loo tühi leht konstruktoris”.
+- **Andmed (ilma reegliteta):** kursus = `curriculumLessons/kursus-<slug>-<6>` `type: 'course'` (modules, continueRequests,
+  ilma `level/roadmapManaged/curriculumId`); tunnid = tavalised `curriculumLessons` tunnid (`curriculumId` = kursus, `level` =
+  kursuse nimi, `courseSubject`, `courseDraft`, `roadmapManaged: true`). **`type: 'course'` filter:** `library.list()` (eraldi
+  `courses`), `listCurriculum()`, `libraryModel.buildLibraryItems` (→ kalendri teema, sõnavara, õppeplaan, iseõpe),
+  `lessonWorksheets.listGeneratorLessons`, `sheetReuse.listLessons`. Uus `libraryModel.subjectOfItem` (kursuse aine).
+  Leping, rollid, piirangud ja AI-koordinaatori palvete leping: **`docs/COURSE_BUILDER.md`**.
+- **Failid:** uued `crm-v2/src/features/course-builder/{courseModel.js,NewCourseDialog.jsx,CoursePage.jsx,courseBuilder.css,
+  courseModel.test.js,CourseBuilder.test.jsx}`, `crm-v2/src/services/firebase/courseBuilder.js`, lab `crm-v2/kursus-lab.html` +
+  `src/test/kursusLab/main.jsx` (vite dev, väljamõeldud andmed); muudetud `library/{LibraryPage.jsx,libraryModel.js}`,
+  `services/firebase/{library.js,library.test.js,lessonWorksheets.js,sheetReuse.js}`, `worksheet-generator/ui/LessonWorksheetSet.jsx`,
+  `app/{routes.jsx,accessPolicy.js}`, `docs/COURSE_BUILDER.md`. `firestore.rules` ja `functions/` EI muutunud.
+- **Kontroll:** `npx vitest run` (kogu crm-v2) — 837 faili, 8118 testi läbi + 1 kukkus (`routeAccess`: uus marsruut puudus
+  `accessPolicy.js`-ist) → parandatud, `src/app` 62/62 läbi; `npx vitest run src/features/course-builder src/features/library
+  src/services/firebase/library.test.js src/app` — 23 faili, 172 testi läbi; eslint muudetud failidel 0 viga (2 vana hoiatust
+  `LibraryPage.jsx`-is); `npm run build` ✓. Visuaalne: `kursus-lab.html` 1034 px ja 375 px (vaadatud, sarnane maketiga).
+- **Riskid / käsitsi väravad:** kursuse dokumenti loevad ka `tools/course-audit/export.cjs` jt tööriistad, mis loevad kogu
+  kogu (audit, mitte avaldamine); kursuse nime/aine/taset pärast loomist muuta ei saa (v1); abiline töötab v1-s võrguühenduseta —
+  palved jäävad `pending`, kuni koordinaatori skript on tehtud. Emulaatoris ega production'is pole veel klõpsatud.
+- **Lõpetamata:** koordinaatori skript (loe palved → näidise lehed → kirjuta `courseDraft` tunnid, sulge palve), kursuse
+  nime muutmine, mooduli kustutamine, tundide järjestus moodulis.
+- **Järgmine samm:** omanik vaatab PR-i eelvaates läbi (Õppevara → Loo uus → Kursus, üks moodul, üks tund, üks leht);
+  pärast ühendamist kirjutada koordinaatori skript `docs/COURSE_BUILDER.md` § „Jätka minu näidise järgi” lepingu järgi.
+## 2026-12-20 — Tahvel: tekst avaneb kohe, kiirklahvid ei võta tähti (agent/board-text-instant, PR #1875)
+
+- **Main:** `541aa66` (20.12.2026). **Haru:** `agent/board-text-instant`, draft-PR #1875 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk:** tahvli auditi (`printimiseks/tahvel-audit/AUDIT.md`) samm A1 tekstiosa — omanik: „teksti sisestamine
+  veebitunnis on halb”. Ainult tekst; reeglid, `storage.rules`, `functions/` puutumata, uusi Firestore'i välju pole.
+- **Tehtud:** uus tekst/märkmepaber/viide on tahvlil ja redaktor fookuses enne serveri vastust (`addNow`; Firestore'i id
+  seadmes `newElementId` + `add(…, { id })` = `setDoc`; muu teenus: ajutine `local-…` id vahetatakse); salvestus ootab
+  id-d; keelatud loomine eemaldab elemendi + viga. Kiirklahvid ignoreerivad välja/IME klahve (`textInput.js isTypingKey`).
+  Topeltklõps → kursor klõpsatud tähe juures. `RichTextEditor` oma undo/redo (tähed järjest = 1 samm, Enter/kleepimine/
+  vorming eraldi; brauseri menüü ka), Enter IME ajal ei murra rida. Märkmepaber kirjutatakse oma paberil, kasvab,
+  mõõdetud `h` salvestatakse. `BoardTextEditor.jsx` (memo) — trükkimine ei joonista tahvlit; elementide joonised
+  vahemälus (`renderCached`, `sameElement`); trükkimise sõnum kõnes ≤ 150 ms, viimane kohe blur'il. Labor `&lat=`.
+- **Failid:** `crm-v2/src/features/board/{StudentBoard.jsx, BoardTextEditor.jsx (uus), RichTextEditor.jsx, textInput.js
+  (uus), boardModel.js (noteBox), board.css (.sb-editor--note), boardTextInstant.test.jsx (uus)}`,
+  `crm-v2/src/services/firebase/studentBoard.js` (`newElementId`, `add` 5. argument), `crm-v2/src/test/sheetLab/main.jsx`
+  (`&lat=`), `ARCHITECTURE.md` (Live Classroom → „Board text input”), see kirje.
+- **Kontroll:** vitest board + live-classroom + lesson-recording + services/firebase + worksheet-studio — 273 faili,
+  2080 testi läbi; `npm run build` OK; eslint 0 viga. Labor (Playwright, auditi skriptid): latentsus 250/600 ms — tekst
+  `Tere õäöü šž Привет` täielik, Kustutaja ei lülitu (enne kadus `Tere `); töölehe lehel sama. Klahv → kaader 150 objekti
+  CPU×4 p50 81,7 → 6,5 ms (p95 85,9 → 11,3); grupi lohistamine p95 68 → 42 ms. Paar: õpilane näeb trükkimist.
+- **Riskid / piirangud:** kaks inimest ühes tekstis — viimane salvestaja võidab (T6); vanad lõigatud märkmed parandavad
+  kõrguse alles muutmisel; päris Firestore'iga ja päris tunnis EI proovitud. Konflikt võimalik `agent/live-sheet-clean`
+  haruga `StudentBoard.jsx`-is (teine piirkond).
+- **Lõpetamata:** T6 (lukk „Õpetaja kirjutab…”), T7–T10, S1–S12, P2 — järgmised PR-id auditi järgi.
+- **Järgmine ohutu samm:** omanik vaatab labori/preview'i läbi ja ühendab PR #1875; siis A2 eraldi PR-is (T6 lukk kõne kaudu).
+## 2026-12-21 — Salvestamine lepingu järgi + lühikesed kõnelõigud kuni 5 aastat (agent/keep-clips, PR #1878)
+
+- **Main:** `899101e` (21.12.2026; #1869 „live chunks” on juba main'is). **Haru:** `agent/keep-clips`, draft-PR #1878 `main` vastu;
+  ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026):** „в договоре всё прописано”, „Включай запись и долгое хранение” — salvestamine on
+  teenuselepingus: kaart ilma vastuseta salvestatakse; lühikesed nimeta kõnelõigud säilitatakse kuni 5 aastat kõnetuvastuse
+  parandamiseks; täielik tunni heli kustub endiselt 60 päevaga.
+- **Mac'i töötaja:** uus `tools/lesson-transcriber/retention.js` (`retentionStep`, `keptFiles`, `strippedLines`,
+  `analysisMarks`, `clipKeepDays`); `index.js` `deleteOldAudio`: 60 p pärast jäävad alles AINULT need `live-*` failid /
+  `student-clip.m4a`, milles on märgitud viga (live-rea `errors`, analüüsi viga) või õpetaja tegevus (`lessonMoments`,
+  `transcriptCorrections`); `live-lines.json` kirjutatakse üle ainult nende ridadega (andmete minimeerimine, review
+  21.12). `CLIP_KEEP_DAYS` (env, vaikimisi 1825, min 60) pärast kustuvad ka need (`clipsDeletedAt`).
+  `recordingConsent === false` → lühifailid kustuvad järgmisel tunnisel ringil (`clipsNow`), klippi uuesti ei lõigata;
+  orb (pole `studentId` / kaarti) → üle 60 p midagi ei jää. Enne 20.12 tervelt kustutatud kaustu ei puudutata.
+- **CRM:** `consentModel.js` → `recordingAllowed` (ainult selge `false` keelab), `recordingState`, `RETENTION_ET/RU`.
+  Kasutusel: `LiveRoom.jsx`, `LiveClassroomPage.jsx`, `ClassroomRecordButton.jsx`, `RoomRecorder.jsx` (tekstid; reegli
+  `permission-denied` → selge teade), `StudentRecordingsPanel.jsx` (teadet pole),
+  `StudentForm.jsx` (ainult vaikne linnuke „Ei salvesta”, vaikimisi maas, selgitusteta), `StudentProfilePage.jsx`
+  (otsustamata kaardi salvestamine kirjutab `true`), `LiveSpeechCard.jsx`/`liveSpeech.js` („Ei salvesta.”),
+  `guideContent.js` (nõusoleku mainimine eemaldatud). Omanik 21.12: „лишних надписей на сайте не надо” — nõusoleku ja
+  säilitamise tekste saidil pole (ka kaardil ega juhendis); tunniruumi „Tundi salvestatakse” näidik jääb. **Eemaldatud:** ühekordne küsimus `RecordingConsentPrompt.jsx` (+ test) /student ja
+  /parent lehelt.
+- **Reeglite sõltuvus (avatud):** `firestore.rules` `lessonRecordings` create nõuab endiselt
+  `recordingConsent == true` (vaikimisi false) → kaart ilma salvestatud väärtuseta saab salvestuse alguses keeldumise.
+  Reegleid selles PR-is EI muudetud (koordinaator teeb koos reeglite kokkupakkimisega: `!= false`). Ajutine lahendus:
+  kaart → „Muuda” → „Salvesta” kirjutab `true`.
+- **Kontroll:** `tools/lesson-transcriber npm test` — 204/204 läbi (uus `retention.test.js`); `npx vitest run` (kogu
+  crm-v2) — 844 faili, 8168 läbi / 13 vahele jäetud, 0 viga; eslint muudetud failid 0 viga; `npm run build` OK. Brauseris
+  ja päris Mac'is EI kontrollitud.
+- **Dokumendid:** `docs/LESSON_RECORDING.md` („Consent and privacy”, uus „Säilitamine” tabel, live-failide read),
+  `docs/HANDOVER_CARD.md`, `tools/lesson-transcriber/README.md` („Retention”).
+- **Riskid:** 5 aasta lõigud sisaldavad õppija häält (võib öelda nime) — failid on nimeta, CRM neid pärast 60 p ei mängi;
+  `firestore.rules`/`storage.rules`/`functions` muutmata.
+- **Järgmine ohutu samm:** reeglites `recordingConsent != false` (koordinaator), siis PR ühendada, release ja Mac'is
+  `git pull` + `tools/lesson-transcriber/install-mac.sh` (või `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`).
+
+## 2026-12-20 — Reegli skeem suurelt: avaneb veebitunni PEAL, pikk skeem mahub (agent/rule-viewer-zindex)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/rule-viewer-zindex`, PR `main` vastu; ühendamata, deploy'ta.
+- **Viga:** veebitunnis avas sinine suurendusnupp (töölehe reeglikaart ja tahvli „Grammatikareegel”) skeemi tunniruumi ALLA
+  (`.gr-viewer` z-index 1000 < `.lr` 1300) — midagi polnud näha; pikk skeem lõigati alt ära ka väljaspool tundi.
+- **Tehtud:** `crm-v2/src/features/grammar-rules/grammarRules.css` — `.gr-viewer` z-index 1550 (üle ruumi kihtide ≤ 1500,
+  alla kontekstimenüü 2000 ja kinnitusdialoogi 2100), `overflow: auto`; pilt `max-width: calc(100vw - 24px)`,
+  `max-height: calc(100dvh - 24px)`, `object-fit: contain`. Portaal `document.body`-sse, Esc ja taustaklõps olid juba olemas.
+  Test `ruleBookmark.test.jsx`: Esc sulgeb + `.gr-viewer` z-index > `.lr` z-index (loeb CSS-faile).
+- **Kontroll:** `npx vitest run src/features/grammar-rules src/features/live-classroom` — 64 faili, 470/470 läbi; `npm run build` OK.
+  Päris tunnis brauseris EI vaadatud.
+- **Järgmine ohutu samm:** omanik ühendab PR-i; pärast release'i avada veebitunnis reegli skeem suurelt ja vaadata telefonis.
+## 2026-12-20 — Pank: „Seo arve/maksega” + nutikam sidumine + 1200 hoiatus (agent/bank-manual-link, PR #1872)
+
+- **Main:** `6ae849c` (20.12.2026). **Haru:** `agent/bank-manual-link`, draft-PR #1872 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omaniku „да” 20.12.2026):** 20.12 lugemisaudit leidis 16 makstud ettevõtte arvet (nov–dets), mis jäid
+  „Ootab panka”: paneel ei saatnud `choice.paymentIds`, matcher peatus liiga vara / ei liitnud makseid / liiga lai aken.
+- **Tehtud:** `BankBooksPanel.jsx` dialoog „Seo arve/maksega” (sissetulev rida „Kinnita vasted” / „Ilma dokumendita read”;
+  1200 / 2500 real pärast „Tühista”), maksja ootavad maksed + otsing, mitme valik, summa vs rida; hoiatusplokk „Kirjendatud
+  kontole 1200 / 2500, kuigi maksja makse ootab panka” + hoiatus 1200 / 2500 valimisel. Server `bank-statement.js`
+  `confirmLine`/`execute`: käsitsi valik ainult pangaga sidumata mitte-sularaha, mitte-ettemaksu, mitte-FIE maksed, summa =
+  rida. Matcher `bank-statement-core.js`: tühistatud/tundmatu arve number ei peata; makstud arve → enne ettemaksu maksja
+  enda makse; 2–5 makse summa; aken −7…+10 p; `payerNameMatches` (üks sõna) + lapse nimi selgituses. `accounting-core.js`
+  `waiting.payments` + `studentName`, `names`.
+- **Failid:** `functions/{bank-statement-core.js, bank-statement-core.test.js, bank-statement.js, accounting-core.js,
+  finance-emulator.integration.js}`, `crm-v2/src/features/accounting/{BankBooksPanel.jsx, BankBooksPanel.test.jsx,
+  bankBooks.js, bankBooks.test.js, accounting.css}`, `docs/ACCOUNTING.md` („Pangapõhine raamatupidamine”), see kirje.
+  Avalik leping: `/bank-statement/confirm { choice: { paymentIds } }` nüüd valideeritud (400/409). `firestore.rules` EI muutunud.
+- **Kontroll:** `node --test` bank-statement-core + accounting-bank-books + accounting-core — 59/59 läbi; `npx vitest run
+  src/features/accounting` — 13 faili, 136/136 läbi; crm-v2 eslint muudetud failid 0 viga; `vite build` OK. Emulaatori
+  plokk lisatud, kohalikult EI käivitatud (Java 8) — CI „Financial Core emulator”. Ekraanipilt (väljamõeldud andmed):
+  `raamatupidaja-2026/built-seo-maksega.png` (repo-väline kaust). Päris kontoga EI vaadatud.
+- **Riskid:** üheosaline nimi võib sobida mitmele (kaitse: summa + aken + ainult soovitus); „matched” rida (uus makse +
+  ettemaks) siit ei avane — pangatehing tühistada Finantsides.
+- **Käsitsi väravad:** omanik ühendab → `firebase deploy --only functions:financeApi` → „Deploy complete” → rida
+  `DEPLOY_LEDGER.md` → saidi release.
+- **Lõpetamata:** 16 rida parandab raamatupidaja ise (kustutab 1200 käsikanded, „Seo arve/maksega”).
+- **Järgmine ohutu samm:** pärast deploy'd raamatupidajaga üks 1200 rida läbi teha ja kontrollida „Kuu kontroll” → Korras.
+## 2026-12-20 — „Abiline” võtab vihjeid õpilase otse kõnest (agent/abiline-live-speech, PR #1869)
+
+- **Main:** `3218953` (20.12.2026). **Haru:** `agent/abiline-live-speech`, draft-PR #1869 `main` vastu; ühendamata, deploy'ta.
+- **Eesmärk (omanik 20.12.2026: „да, Abiline пусть берёт ошибки из живой речи”):** Kiht 1 „Abiline” näitab ka otse-teksti
+  (#1864) võimalikke vigu, mitte ainult lehe märkeid.
+- **Tehtud (ainult UI + loogika):** otse-tekst loetakse LiveRoomis üks kord (`useLiveLines`) ja „✓ Vigade hulka” / „Lisa
+  kodutöösse” on üks ühine tegevuste komplekt (`useLiveErrorActions`, sama `lessonMoments.add` / `homework.createFromLesson`
+  mis otse-kaardil) — mõlemad kaardid kasutavad sama; andmekirjutusi ei dubleerita. Vead rühmitatakse tüübi järgi (sõnajärg,
+  kääne, verbi vorm, sõna vorm, sõna puudu, liigne sõna, sõnavalik); korduv tüüp (2×+) tuleb kohe pärast lehe märkeid,
+  üksik viga pärast ülesandeid. Vihje: kiip „otse kõne” + „võimalik viga”, nt „2× kääne · poes → poodi”, õpetaja käik
+  („Ära katkesta. Pärast küsi küsimus, mis vajab sama vormi…”), „Selgita” (õiged laused), „✓ Vigade hulka”, „Lisa
+  kodutöösse”, „Järgmine”. Kodutöösse ega vigade hulka ei lähe midagi ilma klõpsuta. Spämmi vastu: ekraanil olev vihje
+  jääb paigale kuni „Järgmine”; edasi lükatud tüüp tuleb tagasi alles siis, kui see kordub ja on möödas ≥ 3 min. Lehe
+  vihjed nagu enne. Labor: `&speech=1` (LiveRoomi labori-prop `labRecording`).
+- **Paneeli kõrgus (koordinaatori kontroll):** otse-kaart ja „Praegu” ei kattu (staatiline paigutus, mõõdetud 1440×900 ja
+  1024×768: otse-kaardi alumine serv = tunni osa ülemine serv); eelmine pilt oli keritud tunni osaga. Kihis 1 on otse-kaart
+  nüüd madalam (`.lr-tpanel__live.is-layered`, max `min(28%, 200px)`, read keritakse kaardi sees) ja varjuga serv, et
+  „Praegu” mahub tervikuna ja „Abiline” algab ekraanil; Abiline nupud võivad 900 px kõrgusel jääda kerimise taha.
+- **Lisa (omanik 20.12.2026, sama PR): õpilase lühifailid jäävad alles** — „единственный способ тренировать систему”.
+  `tools/lesson-transcriber/liveTranscript.js` + `index.js`: `live-*` faile enam ei kustutata (ka hilinenud ja tunni
+  lõpus töötlemata); iga rida saab `audio` (faili nimi) ja `audioOffsetMs`; eluiga = tunni muu heli (`deleteOldAudio`
+  kustutab terve kausta 60 päeva pärast, `isAudioExpired`). Kuna failid jäävad kausta: loend algab uusima tehtud seq-i
+  lähedalt (`fromSeq` → GCS `startOffset`, `LIST_BACK` 10), Maci taaskäivitusel loetakse tehtud seq-id `live-lines.json`-ist
+  (vanu ridu ei kirjutata „skipped”-iks üle). CRM: ▶ iga otse-rea ja Abiline otse-vihje juures (`LiveAudioButton.jsx`,
+  URL küsitakse alles vajutusel olemasoleva `lessonRecordings.audioUrl`-iga; `storage.rules` lubab salvestuse õpetajal ja
+  adminil kausta lugeda — reegleid EI muudetud). „✓ Vigade hulka” treeningpaar: `lessonMoments` reegel (`hasOnly`) ei luba
+  uusi välju, seega lisavälju EI kirjutata; paar seotakse `recordingId` + `atMs` == rea `startMs` kaudu (rida →
+  ASR-tekst, parandus, `audio`). **Maci töötaja vajab uuendamist** (vt allpool).
+- **Failid:** `crm-v2/src/features/live-classroom/{useLiveSpeech.js, LiveAudioButton.jsx, liveAbiline.test.jsx}` (uued),
+  `liveSpeech.js`, `tools/lesson-transcriber/{liveTranscript.js, liveTranscript.test.js, index.js, README.md}`,
+  `docs/LESSON_RECORDING.md`, `{liveLayers.js,
+  LessonLayer.jsx, LiveSpeechCard.jsx, LiveRoom.jsx, TeacherSidePanel.jsx, liveLayers.css}`, `crm-v2/src/test/sheetLab/liveRoomLab.jsx`,
+  `ARCHITECTURE.md` § Live Classroom („Abiline” from live speech). Andmed, `firestore.rules`, `storage.rules`, `functions/`,
+  `tools/lesson-transcriber` EI muutunud.
+- **Kontroll:** `npx vitest run src/features/live-classroom` — 58 faili, 397/397 läbi (uus `liveAbiline.test.jsx` 9/9);
+  `tools/lesson-transcriber` `npm test` — 180/180 läbi;
+  eslint muudetud failid 0 viga / 0 hoiatust; `npm run build` OK. Ekraanipilt laborist
+  (`sheet-lab.html?live=1&liveRole=teacher&plan=1&speech=1`, 1440×900 ja 1024×768, kerimata): `printimiseks/live-abiline-makett/built-abiline-otse.png`, `built-abiline-otse-tablet.png`.
+- **Riskid / piirangud:** päris tunnis proovimata; vea tüüp on lõppude järgi arvatud (võib eksida, nt lühike sisseütlev);
+  GEC + ASR võivad eksida — seepärast alati „võimalik viga”; grupituba muutmata.
+- **Lõpetamata:** küsimus „Küsi: …” on tüübi üldine käik, mitte lausest tehtud; grupitoa kihid.
+- **Maci töötaja uuendus (pärast PR-i ühendamist, omaniku loal):** kooli Macis `cd <repo> && git pull` (värske `main`),
+  `cd tools/lesson-transcriber && npm test`, siis `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`; logis
+  `live line … ` ilma `live delete`-ita. Enne uuendust kustutab vana töötaja failid edasi (ridadel pole `audio`, ▶ ei ilmu).
+- **Järgmine ohutu samm:** omanik vaatab `built-abiline-otse.png` ja proovib ühes eesti keele tunnis (Mac `live.on`).
+
 ## 2026-12-20 — „Tunni tagasiside õpetajale”: järgmise hommiku tagasiside tunni õpetajale (agent/teacher-lesson-review)
 
 - **Main:** `8fcd831` (20.12.2026). **Haru:** `agent/teacher-lesson-review`, draft-PR `main` vastu; ühendamata, deploy'ta.
@@ -88,7 +787,7 @@
   — 92 faili, 634/634 läbi (koormuse all aeglane `LiveRoom.tabs` otse-kaardi test sai `findByRole` timeout 5000);
   `npm run build` OK; eslint muudetud failid 0 viga. Ekraanipildid laborist (`sheet-lab.html?set=course:a2-002:practice&live=1&liveRole=teacher&plan=1&marks=1`,
   1440×900 ja 1024×768): `printimiseks/live-abiline-makett/built-kiht1|kiht2-menu|kiht2-panel|kiht3-desktop|tablet.png`.
-- **Riskid / piirangud:** päris tunnis proovimata; Abiline ei loe veel otse-teksti vigu (need jäävad otse-kaardile);
+- **Riskid / piirangud:** päris tunnis proovimata; Abiline ei loe veel otse-teksti vigu (tehtud: `agent/abiline-live-speech`);
   samm ei liigu ajaga ise (käsitsi või esiletõstetud ülesande järgi, nagu enne); grupituba muutmata.
 - **Lõpetamata:** Abiline + otse-teksti vead ühte voogu; grupitoa kihid.
 - **Järgmine ohutu samm:** omanik vaatab ekraanipilte ja annab ühe proovitunni tagasiside PR #1867 alla.
@@ -14740,3 +15439,24 @@ required corners — see below why module 18 cannot close it).
 - `StudentBoard.jsx`: ekraani muutus pärast kasutaja kerimist → `keepSheetInside`; õpetaja vaate jälgimine töölehel: õpilane sobitab lehe oma laiusele, õpetajalt tuleb ainult rida (ülaserv), mitte õpetaja suum ja külgnihe.
 - Kontroll: `npx vitest run src/features/board src/features/live-classroom` 65 faili, 482/482; uus `sheetFit.test.js` (iPhone 390, iPad 1180 + videoplaat, nihke parandus, suumi säilimine). Seadmel kontrollimata.
 - Järgmine samm: omaniku „да” → ühenda; järgmises tunnis iPadis ja telefonis üle vaadata.
+
+### 2026-12-21 — avalik sait: tasemekursuste hinnad Eesti keskmise järgi (PR #1882)
+- Omanik: kursuste hinnad liiga madalad, „võta Eesti keskmine”. Allikad (grupikursused, 12/2026): ABC Keeltekool A1 900 €, A2 1800 €, B1 2000 €; AE Keeltekool A2 1680 €, B1 1595 €; Vikool B1 2500 €; Tallinna Keeltekool moodul ~969 € (2 moodulit tasemel), C1.1 1246 €.
+- Uued hinnad: A1 1400 €, A2 1800 €, B1 2000 €, B2 2000 €, C1 2500 € (index, kursused, KKK, RU vasted, JSON-LD). Kalkulaator liidab nüüd kursuste hinnad (0→A2 3200 €, A2→B1 2000 €, B1→B2 2000 €, B2→C1 2500 €); tundide/kuude hinnang endine. Tunni hind (25/30/35 €) muutmata.
+- Kontroll: kalkulaatori skript `node --check` OK (ET+RU). Järgmine samm: omaniku „jah” → merge + vercel deploy.
+
+### 2026-12-21 — avalik sait: kalkulaatori hinna silt (omanik valis variandi 2; tekst tegelikult muudetud PR #1886, #1885 sisaldas ainult seda kirjet)
+- Kalkulaator näitab kursuste hinda (tasemekursuste summa); tunnihinna rida „25–35 € tund” ja sissejuhatuse tunnihinnad eemaldatud (ET+RU), et tundide arv ja kursuse hind ei annaks näilist tunnihinda. Tundide/kuude hinnang endine. Avaldatud 2026-12-21 Vercel CLI-ga.
+
+### 2026-12-21 — #1878 salvestus lepingu alusel: reegli rida
+- `firestore.rules` lessonRecordings create: `get('recordingConsent', null) != false` (vastuseta kaart = lepingu „jah”; ainult `false` keelab). Kommentaar uuendatud.
+- Kontroll: emulaator (auth+firestore+storage, demo-keelesepp-finance) lesson-recording + storage-rules + transcript-corrections + rules-shorthand: 19/19; vitest lesson-recording + live-classroom 648/648.
+- Järgmine samm: merge → `firebase deploy --only firestore:rules` → DEPLOY_LEDGER → release → Maci transkriberi rsync + kickstart.
+
+## 2026-12-21 — Sõnavara plokk: sõna vormid ja tõlge ühel real (agent/vocab-rows)
+
+- Omaniku tagasiside: sõnavara „sõbralik, sõbraliku, sõbralikku – дружелюбный” jagunes komade järgi tükkideks ja oli raske lugeda.
+- `vocab` plokk (`engine/blocks/content.jsx`): kui ridades on kriips enne tõlget (` – `, ` — `, ` - `), joonistatakse tabel — üks sõna ühel real, vormid vasakult paremale (põhivorm paksult), siis tõlge hallilt. Ilma kriipsuta loend jääb vanaks voolavaks veerunimekirjaks.
+- CSS `.ws-vocab-rows` `engine/sheet.css`-is; sheet lab `?set=vocabrows`; test `engine/vocabRows.test.jsx` (3).
+- Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
+- Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.

@@ -116,7 +116,7 @@ test("matchLine: name + amount + open balance, the payer's memory and LinkPay ar
   const linkpay = core.matchLine(line({ counterpartyName: "LHV", explanation: "LinkPay" }), { payments: [{ id: "lp", method: "linkpay", status: "active", amountCents: 15000, paidAt: "2026-10-05" }] });
   assert.equal(linkpay.kind, "payments");
   assert.equal(linkpay.confidence, "likely");
-  const typed = core.matchLine(line({ explanation: "tunnid" }), { invoices: [invoice({ balanceDueCents: 0 })], payments: [{ id: "p2", invoiceId: "inv1", payerName: "Näidis Julia", amountCents: 15000, method: "bank", status: "active", paidAt: "2026-10-20" }] });
+  const typed = core.matchLine(line({ explanation: "tunnid" }), { invoices: [invoice({ balanceDueCents: 0 })], payments: [{ id: "p2", invoiceId: "inv1", payerName: "Näidis Julia", amountCents: 15000, method: "bank", status: "active", paidAt: "2026-10-12" }] });
   assert.equal(typed.kind, "payments");
   assert.equal(typed.confidence, "likely");
 });
@@ -128,9 +128,14 @@ test("matchLine: two invoices named, an overpayment, an unknown invoice number, 
   const over = core.matchLine(line({ amountCents: 20000, explanation: "KS-2026-085" }), { invoices: [invoice()] });
   assert.equal(over.confidence, "likely");
   assert.match(over.reason, /ülejääk ettemaksuks/);
+  // an invoice number the CRM does not have: the payer's own open invoice is still offered (a person confirms), the reason
+  // tells why the number did not decide; nothing of the payer → left for a person
   const unknown = core.matchLine(line({ explanation: "KS-2026-999" }), { invoices: [invoice()] });
-  assert.equal(unknown.kind, "none");
+  assert.equal(unknown.confidence, "likely");
   assert.match(unknown.reason, /CRM-is ei ole/);
+  const unknownAlone = core.matchLine(line({ explanation: "KS-2026-999" }), { invoices: [invoice({ payerName: "Muu Maksja", studentName: "Muu" })] });
+  assert.equal(unknownAlone.kind, "none");
+  assert.match(unknownAlone.reason, /CRM-is ei ole/);
   assert.equal(core.matchLine(line({ counterpartyName: "EESTI TÖÖTUKASSA", explanation: "Juhendamistasu", amountCents: 88452 }), { invoices: [invoice()] }).kind, "none");
   assert.equal(core.matchLine(line({ currency: "USD" }), {}).kind, "none");
 });
@@ -200,4 +205,87 @@ test("matchLine: a partially credited invoice is still an open invoice", () => {
   const match = core.matchLine(line({ explanation: "KS-2026-085" }), { invoices: [partial] });
   assert.equal(match.kind, "allocate");
   assert.equal(match.confidence, "sure");
+});
+
+// read-only audit 2026-12-20 (invented fixtures): paid company invoices stuck in „Ootab panka” because the matcher stopped
+// too early or did not add payments up
+const typedPayment = (over = {}) => ({ id: "p1", invoiceId: "inv1", invoiceNum: "KS-2026-085", payerName: "Julia Näidis", amountCents: 15000, method: "bank", status: "active", paidAt: "2026-10-08", ...over });
+
+test("matchLine: a cancelled invoice's number in the explanation → the payer's own typed payment, not „unknown invoice”", () => {
+  const cancelled = invoice({ id: "old", num: "KS-2099-005", status: "Tühistatud", balanceDueCents: 0 });
+  const current = invoice({ id: "inv1", num: "KS-2099-006", balanceDueCents: 0 });
+  const match = core.matchLine(line({ explanation: "märts KS-2099-005" }), { invoices: [cancelled, current], payments: [typedPayment({ invoiceNum: "KS-2099-006" })] });
+  assert.equal(match.kind, "payments");
+  assert.equal(match.confidence, "likely");
+  assert.deepEqual(match.paymentIds, ["p1"]);
+  assert.match(match.reason, /tühistatud arve KS-2099-005/);
+  // nothing of the payer: still left for a person, with the reason
+  const alone = core.matchLine(line({ explanation: "KS-2099-005" }), { invoices: [cancelled] });
+  assert.equal(alone.kind, "none");
+  assert.match(alone.reason, /tühistatud arve KS-2099-005/);
+});
+
+test("matchLine: the number of an already paid invoice → the payer's payment typed on the new invoice before an advance", () => {
+  const paid = invoice({ id: "inv0", num: "KS-2026-020", balanceDueCents: 0 });
+  const fresh = invoice({ id: "inv1", num: "KS-2026-085", balanceDueCents: 0 });
+  const match = core.matchLine(line({ explanation: "KS-2026-020" }), { invoices: [paid, fresh], payments: [typedPayment()] });
+  assert.equal(match.kind, "payments");
+  assert.deepEqual(match.paymentIds, ["p1"]);
+  assert.match(match.reason, /KS-2026-020 on juba makstud/);
+  // no own payment → the advance suggestion as before
+  const advance = core.matchLine(line({ explanation: "KS-2026-020" }), { invoices: [paid, fresh] });
+  assert.equal(advance.kind, "allocate");
+  assert.equal(advance.creditStudentId, "s1");
+});
+
+test("matchLine: 2–5 typed payments of one payer add up to one bank line", () => {
+  const payments = [
+    typedPayment({ id: "a", invoiceId: "i1", invoiceNum: "KS-2099-001", amountCents: 8200, paidAt: "2026-10-07" }),
+    typedPayment({ id: "b", invoiceId: "i2", invoiceNum: "KS-2099-002", amountCents: 4100, paidAt: "2026-10-09" }),
+    typedPayment({ id: "c", invoiceId: "i3", invoiceNum: "KS-2099-003", amountCents: 7000, paidAt: "2026-10-09", payerName: "Keegi Teine" }),
+  ];
+  const match = core.matchLine(line({ amountCents: 12300, explanation: "oktoober" }), { payments });
+  assert.equal(match.kind, "payments");
+  assert.equal(match.confidence, "likely");
+  assert.deepEqual([...match.paymentIds].sort(), ["a", "b"]);
+  assert.match(match.reason, /2 käsitsi sisestatud makset/);
+  // three of the payer's payments (5 000 × 3)
+  const three = ["x", "y", "z"].map((id) => typedPayment({ id, invoiceId: id, amountCents: 5000 }));
+  assert.deepEqual([...core.matchLine(line({ amountCents: 15000 }), { payments: three }).paymentIds].sort(), ["x", "y", "z"]);
+  // two different combinations give the same sum → none, the accountant chooses in the dialog
+  const twoWays = [4000, 6000, 3000, 7000].map((cents, i) => typedPayment({ id: `w${i}`, invoiceId: `w${i}`, amountCents: cents }));
+  const ambiguous = core.matchLine(line({ amountCents: 10000 }), { payments: twoWays });
+  assert.equal(ambiguous.kind, "none");
+  assert.match(ambiguous.reason, /mitu sobivat/);
+  // a payment already linked elsewhere is not part of a sum
+  assert.equal(core.matchLine(line({ amountCents: 12300 }), { payments, takenPaymentIds: new Set(["b"]) }).kind, "none");
+});
+
+test("matchLine: a typed payment is offered only close to the bank date (7 days before … 10 days after)", () => {
+  const at = (paidAt) => core.matchLine(line({ date: "2099-05-20" }), { payments: [typedPayment({ paidAt })] }).kind;
+  assert.equal(at("2099-05-20"), "payments");
+  assert.equal(at("2099-05-30"), "payments", "typed 10 days after the money");
+  assert.equal(at("2099-05-13"), "payments", "typed 7 days before");
+  assert.equal(at("2099-05-31"), "none", "11 days after: another month's payment");
+  assert.equal(at("2099-06-24"), "none", "five weeks later: another month");
+  assert.equal(at("2099-05-12"), "none", "8 days before");
+});
+
+test("payer names: one CRM word is enough when it is one of the bank name's words; the child's name in the explanation", () => {
+  assert.equal(core.payerNameMatches("ELE NÄIDE", "Ele"), true);
+  assert.equal(core.payerNameMatches("NÄIDIS JULIA", "Julia Näidis"), true);
+  assert.equal(core.payerNameMatches("JULIA NÄIDIS", "Julia Teine"), false, "one common word of two is not the same person");
+  assert.equal(core.payerNameMatches("JULIA NÄIDIS", "Jo"), false, "too short");
+  assert.equal(core.payerNameMatches("", "Julia"), false);
+  const oneWord = core.matchLine(line({ counterpartyName: "ELE NÄIDE", amountCents: 13700 }), { payments: [typedPayment({ payerName: "Ele", amountCents: 13700 })] });
+  assert.equal(oneWord.kind, "payments");
+  // the parent pays under their own name and writes the child's name; the payment carries the child's name
+  const child = core.matchLine(line({ counterpartyName: "JAAN NÄIDE", explanation: "Mari Test", amountCents: 8200 }), { payments: [typedPayment({ payerName: "", studentName: "Mari Test", amountCents: 8200 })] });
+  assert.equal(child.kind, "payments");
+});
+
+test("matchLine: a payment of an FIE invoice is never offered for a company bank line", () => {
+  const fie = invoice({ id: "f1", issuer: "fie", num: "FIE-2026-001" });
+  const match = core.matchLine(line(), { invoices: [fie], payments: [typedPayment({ invoiceId: "f1" })] });
+  assert.equal(match.kind, "none");
 });

@@ -1,0 +1,58 @@
+/* Group lesson Kiht 1 (2026-12-21, mockup C „Rühma vastuste maatriks”): brand blue / black / white; an error is a black
+   ring or a black underline, never red. */
+.lg-right { position: absolute; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; width: 352px; max-width: 46vw;
+  border-left: 1px solid var(--border); background: var(--surface-soft, #f6f7fb); }
+.lg-layer-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lg-right > .lr-side { position: static; flex: 1; min-height: 0; width: auto; display: flex; flex-direction: column; padding: 0; pointer-events: auto; }
+.lg-right > .lr-side:not(.has-drawer) { display: none; }
+.lg-right > .lr-side > .lr-drawer { flex: 1; min-height: 0; width: auto; }
+/* the video strip of the layered group room: small tiles in one row, folds to its title */
+.lg-vdock { flex: none; display: grid; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border-faint, var(--border)); background: var(--surface); }
+.lg-vdock__toggle { justify-self: start; padding: 2px 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.lg-vdock__toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.lg-vdock__row { display: flex; flex-wrap: wrap; gap: 6px; }
+.lg-vdock__row[hidden] { display: none; }
+.lg-vdock .lg-vdock__row .lr-tile { position: relative; inset: auto; flex: none; width: 96px; height: 64px; min-width: 0; aspect-ratio: auto; border-radius: 10px; box-shadow: none; }
+.lg-vdock .lr-tile video { width: 100%; height: 100%; object-fit: cover; }
+.lg-vdock .lr-tile__avatar { width: 30px; height: 30px; font-size: .9rem; }
+.lg-vdock .lr-tile figcaption { left: 4px; right: 4px; bottom: 3px; padding: 1px 5px; font-size: .66rem; max-width: calc(100% - 8px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lg-vdock .lr-tile figcaption small { display: none; }
+.lg-layer-panel__head { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-faint, var(--border)); background: var(--surface); }
+.lg-layer-panel__head h2 { flex: 1; margin: 0; font-size: 1rem; font-weight: 800; }
+.lg-layer-panel__body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; }
+.lr-body--float.has-layer .lr-stage { margin-right: 352px; }
+
+.lg-matrix__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lg-matrix__title { font-size: .92rem; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-matrix__pick { min-width: 0; flex: 1; min-height: 30px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font: inherit; font-size: .84rem; font-weight: 700; }
+.lg-matrix__count { flex: none; padding: 2px 9px; border-radius: var(--radius-pill, 999px); background: var(--green-soft, #e8f0ff); color: var(--green); font-size: .76rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lg-matrix__scroll { overflow-x: auto; }
+.lg-matrix__table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.lg-matrix__table thead th { padding: 2px 4px 6px; color: var(--muted); font-size: .72rem; font-weight: 700; text-align: center; }
+.lg-matrix__table tbody tr { border-top: 1px solid var(--border-faint, var(--border)); }
+.lg-matrix__table tbody th { padding: 0; text-align: left; }
+.lg-matrix__table td { padding: 6px 2px; text-align: center; }
+.lg-matrix__table tr.is-watched { background: var(--green-soft, #e8f0ff); }
+.lg-matrix__who { max-width: 110px; padding: 6px 4px; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-matrix__who[aria-pressed='true'] { color: var(--green); }
+.lg-matrix__who:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+
+.lg-cell { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; font-size: 0; line-height: 1; vertical-align: middle; }
+.lg-cell.is-ok::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--green); }
+.lg-cell.is-wrong::before { content: ''; width: 9px; height: 9px; border: 2px solid var(--ink, #111); border-radius: 50%; }
+.lg-cell.is-help::before { content: ''; width: 9px; height: 9px; border: 2px solid var(--green); border-radius: 50%; }
+.lg-cell.is-partial { font-size: .9rem; color: var(--ink); }
+.lg-cell.is-idle::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--border, #d0d5dd); }
+.lg-legend { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+.lg-legend .lg-cell { width: 12px; height: 12px; }
+
+.lg-hint { border-color: var(--border); }
+.lg-hint__fix { margin: 0; font-size: 1.02rem; color: var(--ink); }
+.lg-said { text-decoration: underline; text-decoration-color: var(--ink, #111); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.lg-hint__fix b { color: var(--green); }
+
+.lg-end { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.lg-end__col { display: grid; align-content: start; gap: 8px; }
+.lg-end__col h3 { margin: 0; font-size: .95rem; font-weight: 800; }
+.lg-end__close { margin-top: 12px; }
+@media (max-width: 900px) { .lg-end { grid-template-columns: 1fr; } }
