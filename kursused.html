@@ -59,7 +59,7 @@
 </div></div><section style="padding-top:20px"><div class="wrap">
   <div class="eyebrow">Tasemed</div><h2 class="d reveal" data-ru="Выбери уровень">Vali oma tase</h2>
   <p class="sub reveal">Hind on terve tasemekursuse kohta. Ei tea oma taset? <a href="/tasemetest" style="color:var(--blue);font-weight:700">Tee 2-minutiline test →</a></p>
-  <div class="levels"><a class="lvl  reveal" href="/kursus-b1"><div class="badge">A1</div><h3>Algus</h3><ul><li>tutvustad ennast</li><li>ostad poes, küsid hinda</li><li>ütled aja ja kokkuleppe</li></ul><div class="pr">850 € <small>kursus</small></div></a><a class="lvl  reveal" href="/kursus-b1"><div class="badge">A2</div><h3>Igapäev</h3><ul><li>räägid arstiga</li><li>kirjutad lühisõnumi</li><li>mõistad teadaandeid</li></ul><div class="pr">1550 € <small>kursus</small></div></a><a class="lvl hot reveal" href="/kursus-b1"><div class="badge">B1</div><h3>Iseseisev</h3><ul><li>avaldad arvamust</li><li>ajad ametiasju</li><li>kirjutad avalduse</li></ul><div class="pr">1750 € <small>kursus</small></div></a><a class="lvl  reveal" href="/kursus-b1"><div class="badge">B2</div><h3>Vaba</h3><ul><li>peaksid koosolekut</li><li>loed arvamuslugusid</li><li>väitled vabalt</li></ul><div class="pr">2300 € <small>kursus</small></div></a><a class="lvl  reveal" href="/kursus-b1"><div class="badge">C1</div><h3>Kõrgtase</h3><ul><li>kirjutad akadeemiliselt</li><li>esined ja läbiräägid</li><li>mõistad varjatut</li></ul><div class="pr">2300 € <small>kursus</small></div></a></div>
+  <div class="levels"><a class="lvl  reveal" href="/kursus-b1"><div class="badge">A1</div><h3>Algus</h3><ul><li>tutvustad ennast</li><li>ostad poes, küsid hinda</li><li>ütled aja ja kokkuleppe</li></ul><div class="pr">1400 € <small>kursus</small></div></a><a class="lvl  reveal" href="/kursus-b1"><div class="badge">A2</div><h3>Igapäev</h3><ul><li>räägid arstiga</li><li>kirjutad lühisõnumi</li><li>mõistad teadaandeid</li></ul><div class="pr">1800 € <small>kursus</small></div></a><a class="lvl hot reveal" href="/kursus-b1"><div class="badge">B1</div><h3>Iseseisev</h3><ul><li>avaldad arvamust</li><li>ajad ametiasju</li><li>kirjutad avalduse</li></ul><div class="pr">2000 € <small>kursus</small></div></a><a class="lvl  reveal" href="/kursus-b1"><div class="badge">B2</div><h3>Vaba</h3><ul><li>peaksid koosolekut</li><li>loed arvamuslugusid</li><li>väitled vabalt</li></ul><div class="pr">2000 € <small>kursus</small></div></a><a class="lvl  reveal" href="/kursus-b1"><div class="badge">C1</div><h3>Kõrgtase</h3><ul><li>kirjutad akadeemiliselt</li><li>esined ja läbiräägid</li><li>mõistad varjatut</li></ul><div class="pr">2500 € <small>kursus</small></div></a></div>
 </div></section>
 <section id="arvuta"><div class="wrap">
   <div class="eyebrow">Kalkulaator</div>
@@ -91,7 +91,7 @@
   <div class="eyebrow">Õppevorm</div><h2 class="d reveal">Grupp või üks-ühele?</h2>
   <p class="sub reveal">Sama õppekava, sama õpetaja tase. Erinevad tempo ja hind.</p>
   <div class="vs reveal">
-    <div><h3>Tasemekursus</h3><div class="big-n">850–2300 €</div><p style="color:var(--muted)">terve tase, sõltuvalt tasemest</p><ul class="check"><li>kindel algus ja lõpp</li><li>moodulid ja kontroll</li><li>eksami ettevalmistus</li></ul></div>
+    <div><h3>Tasemekursus</h3><div class="big-n">1400–2500 €</div><p style="color:var(--muted)">terve tase, sõltuvalt tasemest</p><ul class="check"><li>kindel algus ja lõpp</li><li>moodulid ja kontroll</li><li>eksami ettevalmistus</li></ul></div>
     <div><h3>Individuaalõpe</h3><div class="big-n">25–35 €</div><p style="color:var(--muted)">60 minutit, hind taseme järgi</p><ul class="check"><li>alusta mis tahes nädalal</li><li>sinu eesmärk ja tempo</li><li>veebis või klassis</li></ul></div>
   </div>
 </div></section>
@@ -152,14 +152,14 @@
 <div class="mbar"><a class="btn btn-blue" href="#broneeri" data-ru="Записаться">Broneeri tund</a><a class="btn wa" href="https://wa.me/37254344155" aria-label="WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#121214" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a></div>
 
 <script>
-(function(){const LES=[40,25,35,50],EUR=[25,30,30,35],N=['A1','A2','B1','B2','C1'];let st={f:1,t:2,w:2};
+(function(){const LES=[40,25,35,50],PRICE=[3200,2000,2000,2500],N=['A1','A2','B1','B2','C1'];let st={f:1,t:2,w:2};
 const seg=(id,key)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{st[key]=+b.dataset.v;upd();});
 seg('cFrom','f');seg('cTo','t');seg('cWk','w');
 function upd(){if(st.t<=st.f)st.t=st.f+1;
  const mark=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
  mark('cFrom',st.f);mark('cTo',st.t);mark('cWk',st.w);
  document.querySelectorAll('#cTo button').forEach(b=>b.disabled=+b.dataset.v<=st.f);
- let les=0,eur=0;for(let i=st.f;i<st.t;i++){les+=LES[i];eur+=LES[i]*EUR[i];}
+ let les=0,eur=0;for(let i=st.f;i<st.t;i++){les+=LES[i];eur+=PRICE[i];}
  const m=les/(st.w*4.33),lo=Math.max(1,Math.floor(m*.85)),hi=Math.max(lo+1,Math.ceil(m*1.15));
  const tax=Math.round(Math.min(eur,1200*Math.max(1,Math.ceil(hi/12)))*.22);
  document.getElementById('cMon').innerHTML=lo+'–'+hi+' <small>kuud</small>';

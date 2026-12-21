@@ -14884,3 +14884,8 @@ required corners — see below why module 18 cannot close it).
 - `StudentBoard.jsx`: ekraani muutus pärast kasutaja kerimist → `keepSheetInside`; õpetaja vaate jälgimine töölehel: õpilane sobitab lehe oma laiusele, õpetajalt tuleb ainult rida (ülaserv), mitte õpetaja suum ja külgnihe.
 - Kontroll: `npx vitest run src/features/board src/features/live-classroom` 65 faili, 482/482; uus `sheetFit.test.js` (iPhone 390, iPad 1180 + videoplaat, nihke parandus, suumi säilimine). Seadmel kontrollimata.
 - Järgmine samm: omaniku „да” → ühenda; järgmises tunnis iPadis ja telefonis üle vaadata.
+
+### 2026-12-21 — avalik sait: tasemekursuste hinnad Eesti keskmise järgi (PR #1882)
+- Omanik: kursuste hinnad liiga madalad, „võta Eesti keskmine”. Allikad (grupikursused, 12/2026): ABC Keeltekool A1 900 €, A2 1800 €, B1 2000 €; AE Keeltekool A2 1680 €, B1 1595 €; Vikool B1 2500 €; Tallinna Keeltekool moodul ~969 € (2 moodulit tasemel), C1.1 1246 €.
+- Uued hinnad: A1 1400 €, A2 1800 €, B1 2000 €, B2 2000 €, C1 2500 € (index, kursused, KKK, RU vasted, JSON-LD). Kalkulaator liidab nüüd kursuste hinnad (0→A2 3200 €, A2→B1 2000 €, B1→B2 2000 €, B2→C1 2500 €); tundide/kuude hinnang endine. Tunni hind (25/30/35 €) muutmata.
+- Kontroll: kalkulaatori skript `node --check` OK (ET+RU). Järgmine samm: omaniku „jah” → merge + vercel deploy.
