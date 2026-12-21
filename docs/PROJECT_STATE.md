@@ -1,3 +1,25 @@
+## 2026-12-21 — Profiil: „Järgmine tund” üleval, „Kirjandi areng” selle all, telefonis loetav (agent/profiil-next-lesson)
+
+- **Main:** `7e43a13` (21.12.2026). **Haru:** `agent/profiil-next-lesson`, PR #1811 (base → `main`, review'ks valmis); ühendamata, deploy'ta.
+- **Taust:** makett 5 (omanik OK 2026-12-18) jõudis main'i juba #1814 kaudu (sama commit `e32bc1d`). See PR on
+  ülevaatus ekraanipiltide järgi ja parandused.
+- **Tehtud:** „Kirjandi areng” (#1897) ei ole enam Profiili kõige ülemine plokk: `KokkuvoteTab` sai `afterNext`
+  pesa, mis tuleb kohe „Järgmine tund” järel (järjekord: 1 Järgmine tund, 2 Kirjandi areng, 3 tase + osaoskused,
+  4 ratas, sujuvus, „Rohkem”); ilma Profiili ülaosata (mitte eesti keel L2) avab plokk vahekaardi nagu enne.
+  Kirjandi kaart on Profiilis täislaiuses (pere kabinetis jääb 820 px). „Rohkem” kaardil polnud raami ega tausta
+  (CSS-muutujad olid väljaspool skoopi) — parandatud. Telefonis (≤ 560 px) „Järgmine tund” plokis tekst ≥ 14 px,
+  nupud, lingid ja märkeruutude read ≥ 44 px. Ratta rida ei lõpe enam „sõna?.”-ga.
+- **Failid:** `students/KokkuvoteTab.jsx` (+ test), `students/StudentProfilePage.jsx`, `learner/profiil.css`,
+  `learner/vocabWheel.js` (+ test), labor `src/test/kokkuvoteLab/main.jsx` (`&essay=1`, `&sub=1`). Andmeid ega
+  reegleid ei muudetud.
+- **Kontroll:** `npx vitest run src/features/students src/features/learner src/features/lesson-recording
+  src/features/essay-growth` — 126 faili, 998 testi läbi; `npm run lint` 0 viga (143 vana hoiatust); `npm run build` OK.
+  Ekraanipildid väljamõeldud õppijaga (`kokkuvote-lab.html?essay=1&sub=1`) 1440 ja 390 px:
+  `printimiseks/profiil-top/` (repost väljas).
+- **Piirangud:** „Enne tundi” nuppu Profiilis pole (sisu on „Järgmine tund” plokis). Ratta sisemus ja „Rohkem” sisu
+  on telefonis veel 12–13 px tekstiga ja < 44 px nuppudega (teised komponendid, eraldi töö).
+- **Järgmine ohutu samm:** omanik vaatab ekraanipildid ja ühendab PR #1811.
+
 ## 2026-12-21 — 9. klassi emakeel, moodul 4 „Lauseõpetus ja kirjavahemärgid” (agent/ek9-m04)
 
 - **Main:** `a7caea3` (21.12.2026; haru tehtud `36097fe` pealt). **Haru:** `agent/ek9-m04`, PR vt allpool; ühendamata, deploy'ta.

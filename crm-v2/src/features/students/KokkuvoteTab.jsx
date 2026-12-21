@@ -66,7 +66,7 @@ const kokkuvoteRepository = {
 // the calendar weeks looked ahead for the next lesson and the next check
 const AHEAD_DAYS = 42;
 
-export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now, observationsApi = learnerObservationsService, goalWordsApi = null, vocabWheelApi = learnerVocabWheelService, handoverApi = handoverCardsService }) {
+export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now, observationsApi = learnerObservationsService, goalWordsApi = null, vocabWheelApi = learnerVocabWheelService, handoverApi = handoverCardsService, afterNext = null }) {
   const studentId = card?.id;
   // one subject at a time (kontrollija 2026-12-09, B3): the chosen one, or the main one of a card with several
   const subject = summarySubject(card, chosenSubject);
@@ -147,6 +147,8 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   // „Profiil” order (owner OK 2026-12-18, mockup 5): 1 „Järgmine tund” (goals to check + the wheel's next topic +
   // the handover card) — this replaces the „Enne tundi” button; 2 „Kus ta on” (level + skill tiles); 3 what he says
   // himself (wheel folded to one line, fluency); next steps, difficulties and the rest under „Rohkem”.
+  // `afterNext` („Kirjandi areng”, mother-tongue learners, 2026-12-21) comes right after „Järgmine tund”: the next
+  // lesson first, then the essays; without the Profiil top it opens the tab.
   const top = view.profile ? <>
     <section className="pf-next" aria-label="Järgmine tund">
       <div className="pf-next__head"><h2>Järgmine tund</h2><span>mida kontrollida ja mida tundi tuua</span></div>
@@ -158,6 +160,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
         </div>
       </div>
     </section>
+    {afterNext}
     <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} onGoal={onGoal} />
     <details className="pf-wheel-fold">
       <summary>Sõnavararatas — kaart kuuldust, kõik teemad</summary>
@@ -166,8 +169,8 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     {/* „Kõne sujuvus” (owner 2026-12-18): from the recordings read above; numbers for the admin only */}
     <FluencyBlock recordings={view.recordings} level={student?.level || ''} isAdmin={isAdmin} now={now ?? state.data.loadedAt} />
   </> : null;
-  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} top={top} vocabLine={vocabLine}
-    difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;
+  return <>{top ? null : afterNext}<KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} top={top} vocabLine={vocabLine}
+    difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} /></>;
 }
 
 const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };

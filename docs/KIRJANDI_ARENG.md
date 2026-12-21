@@ -38,7 +38,7 @@ Release = owner rule 2026-12-10 („families see only what we open”), mirrorin
 
 ## Views
 
-- **Staff** — `EssayGrowthBlock` at the top of the student card's „Profiil” tab (renders nothing for other learners):
+- **Staff** — `EssayGrowthBlock` in the student card's „Profiil” tab right under „Järgmine tund” (`KokkuvoteTab` `afterNext`; at the top when the tab has no Profiil top) (renders nothing for other learners):
   KPI tiles (last total, errors + first value, words vs target, count), error line chart with the Harno spelling
   bands (piecewise scale so every band is readable), last essay by criteria, goals traffic light from the learner's
   `learnerObservations` (skills kirjutamine / grammatika / õigekiri: mastered → Oskab, alone/with hint → Harjutab,

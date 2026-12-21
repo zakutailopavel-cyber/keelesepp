@@ -50,7 +50,8 @@
 .pf-more { justify-self: start; padding: 8px 14px; border: 1px solid var(--pf-ink); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .pf-fold { border-top: 1px solid var(--pf-line); padding-top: 10px; }
 .pf-fold > summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
-.pf-rest { border: 1px solid var(--pf-line); border-radius: 16px; padding: 10px 14px; background: var(--pf-surface); }
+/* .pf-rest sits outside the .pf-* variable scope (line 3): its own fallbacks, else the border and the card vanish */
+.pf-rest { border: 1px solid var(--border-cool, #e4e7ec); border-radius: 16px; padding: 10px 14px; background: var(--surface, #fff); }
 .pf-rest > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 .pf-rest[open] > summary { margin-bottom: 12px; }
 @media (max-width: 560px) { .pf-tiles { grid-template-columns: 1fr 1fr; } .pf-tile__lv { font-size: 18px; } .pf-err__top { flex-direction: column; gap: 2px; } }
@@ -129,3 +130,22 @@
 @media (max-width: 760px) { .pf-next__grid { grid-template-columns: 1fr; } }
 .pf-goal__ticks { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--pf-mut); }
 .pf-goal__ticks label { display: inline-flex; gap: 5px; align-items: center; }
+
+/* Profiil top on the full width: „Kirjandi areng” (essayGrowth.css, max 820 px for the family cabinet) under
+   „Järgmine tund” lines up with the blocks around it */
+.kokkuvote > .ka-card { max-width: none; }
+/* phone (style B, 2026-12-21 review at 390 px): the „Järgmine tund” block and the folds read at ≥ 14 px and every
+   control a teacher taps between lessons is ≥ 44 px tall */
+@media (max-width: 560px) {
+  .pf-next__head span, .pf-next__tile p, .pf-goal__ctx, .pf-goal__q, .pf-next .pf-ex, .pf-next .pf-step, .pf-next .pf-rule,
+  .pf-next .pf-goal__ticks, .pf-next .hc-sub, .pf-next .hc-state, .pf-tile__facts, .pf-tile__bad, .pf-tile__good, .pf-trend,
+  .pf-next .pf-goal__checks > span, .pf-hero__lv span, p.form-hint.pf-hint { font-size: 14px; }
+  .pf-next .pf-chip { font-size: 14px; padding: 1px 8px; }
+  .pf-next__eyebrow { font-size: 14px; letter-spacing: .03em; }
+  .pf-next .pf-obs-btn, .pf-next .hc-btn, .pf-next .fix-rule__open { min-height: 44px; font-size: 14px; }
+  .pf-next .pf-link { min-height: 44px; font-size: 14px; display: inline-flex; align-items: center; }
+  .pf-next .pf-goal__ticks label { min-height: 44px; }
+  .pf-next .pf-goal__ticks input { width: 20px; height: 20px; }
+  .pf-rest > summary, .pf-wheel-fold > summary { padding: 11px 0; }
+  .pf-next .pf-goal__ticks { row-gap: 0; }
+}
