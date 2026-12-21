@@ -23,8 +23,11 @@
   --rh-ink: #1b1b1f; --rh-body: #33333a; --rh-muted: #6b6b76; --rh-line: #888890; --rh-border: #ececf0; --rh-border-2: #d9d9e0;
   --rh-bg: #fafafa; --rh-paper: #fff; --rh-chip: #f4f4f6; --rh-blue: #2f55d4; --rh-blue-soft: #eef2ff; --rh-tint: #f2f5ff; --rh-tint-border: #e1e7ff;
   --rh-ok: #1f7a4d; --rh-bad: #b42318;
-  /* body size and line height by level (B1–B2 here; .lv-* below), on the canvas = paper ÷ .7776 */
-  --rh-fs: 15.4pt; --rh-lh: 1.55;
+  /* body size and line height by level (B1–B2 here; .lv-* below), on the canvas = paper ÷ .7776: B1–B2 ≈ 12 pt on
+     paper, A2 ≈ 13, A1 ≈ 14, kids ≈ 15, C1 ≈ 11.7 — the British Dyslexia Association range (docs/DESIGN_SYSTEM.md).
+     The sheet's own „Teksti suurus” (meta.textSize, textSize.js) multiplies the level's base: .ts-s × .88, .ts-l × 1.12
+     (Tavaline = this size); every size below is a calc() of --rh-fs, so titles, numbers, hints and answer lines follow */
+  --rh-fs-base: 15.4pt; --ws-text: 1; --rh-fs: calc(var(--rh-fs-base) * var(--ws-text)); --rh-lh: 1.55;
   --rh-r: 4.2mm; --rh-r-sm: 2.2mm; --rh-pad: 4mm 4.6mm 4.4mm;
   /* the generic tokens of sheet.css redrawn */
   --ks-navy: var(--rh-ink); --ks-navy-2: var(--rh-ink); --ks-ink: var(--rh-body); --ks-muted: var(--rh-muted); --ks-line: var(--rh-line);
@@ -37,10 +40,13 @@
   --ans-font: var(--font-body); --ans-weight: 500; --ans-line: var(--rh-fs); --ans-item: var(--rh-fs); --ans-ruled: var(--rh-fs); --ans-flow: 17px;
   --rh-ruled: 11.6mm; /* 9 mm on paper, the lower bound of DESIGN_SYSTEM.md */
 }
-.ws-root.theme-rahulik.lv-c1 { --rh-fs: 15.1pt; --rh-lh: 1.5; }
-.ws-root.theme-rahulik.lv-a2 { --rh-fs: 16.7pt; --rh-lh: 1.6; }
-.ws-root.theme-rahulik.lv-a1 { --rh-fs: 18pt; --rh-lh: 1.65; }
-.ws-root.theme-rahulik.lv-kids { --rh-fs: 19.3pt; --rh-lh: 1.7; --rh-ruled: 14mm; }
+.ws-root.theme-rahulik.lv-c1 { --rh-fs-base: 15.1pt; --rh-lh: 1.5; }
+.ws-root.theme-rahulik.lv-a2 { --rh-fs-base: 16.7pt; --rh-lh: 1.6; }
+.ws-root.theme-rahulik.lv-a1 { --rh-fs-base: 18pt; --rh-lh: 1.65; }
+.ws-root.theme-rahulik.lv-kids { --rh-fs-base: 19.3pt; --rh-lh: 1.7; --rh-ruled: 14mm; }
+/* „Teksti suurus” of the sheet (S / L; M = no class) */
+.ws-root.theme-rahulik.ts-s { --ws-text: .88; }
+.ws-root.theme-rahulik.ts-l { --ws-text: 1.12; }
 
 /* ---- the page ---- */
 .ws-root.theme-rahulik :is(.ws-page, .ws-page-measure) {
@@ -251,11 +257,12 @@
 /* ---- the phone / tablet column (sheetFlow.css .ws-narrow): px, 16 px side padding, one column ---- */
 @media screen {
   /* on a screen column the body size is in px (by level); every calc() above follows it */
-  .ws-narrow .ws-root.theme-rahulik { --rh-fs: 16px; --rh-lh: 1.55; --ans-flow: 16px; }
-  .ws-narrow .ws-root.theme-rahulik.lv-c1 { --rh-fs: 16px; --rh-lh: 1.5; }
-  .ws-narrow .ws-root.theme-rahulik.lv-a2 { --rh-fs: 17px; --rh-lh: 1.6; --ans-flow: 17px; }
-  .ws-narrow .ws-root.theme-rahulik.lv-a1 { --rh-fs: 18px; --rh-lh: 1.65; --ans-flow: 18px; }
-  .ws-narrow .ws-root.theme-rahulik.lv-kids { --rh-fs: 20px; --rh-lh: 1.7; --ans-flow: 20px; }
+  /* the sheet's „Teksti suurus” scales the column too, never under the 14 px floor (fields stay ≥ 16 px: --ans-flow) */
+  .ws-narrow .ws-root.theme-rahulik { --rh-fs-base: 16px; --rh-fs: max(14px, calc(var(--rh-fs-base) * var(--ws-text))); --rh-lh: 1.55; --ans-flow: 16px; }
+  .ws-narrow .ws-root.theme-rahulik.lv-c1 { --rh-fs-base: 16px; --rh-lh: 1.5; }
+  .ws-narrow .ws-root.theme-rahulik.lv-a2 { --rh-fs-base: 17px; --rh-lh: 1.6; --ans-flow: 17px; }
+  .ws-narrow .ws-root.theme-rahulik.lv-a1 { --rh-fs-base: 18px; --rh-lh: 1.65; --ans-flow: 18px; }
+  .ws-narrow .ws-root.theme-rahulik.lv-kids { --rh-fs-base: 20px; --rh-lh: 1.7; --ans-flow: 20px; }
   .ws-narrow .ws-root.theme-rahulik .ws-page { background: var(--rh-bg); box-shadow: none; border-radius: 0; padding: 16px; gap: 12px; font-size: var(--rh-fs); line-height: var(--rh-lh); }
   .ws-narrow .ws-root.theme-rahulik :is(.ws-flow, .ws-row) { gap: 12px; }
   .ws-narrow .ws-root.theme-rahulik .ws-hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

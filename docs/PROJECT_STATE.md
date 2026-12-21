@@ -1,3 +1,37 @@
+## 2026-12-21 — Töölehe teksti suurus (S/M/L) ja konstruktori suurendus (agent/sheet-text-size)
+
+- **Main:** `36097fe` (21.12.2026). **Haru:** `agent/sheet-text-size`, PR #1898; ühendamata, deploy'ta.
+- **Probleem (omanik 21.12):** konstruktoris pole suurendust ja Rahuliku tekst on liiga suur; vaja kirjasuurust muuta.
+  „Aa” nupp ülaribal lülitas ainult üheveerulise vaate („Suur tekst”) ja paistis teksti suuruse nupuna.
+- **Omaniku otsus (koordinaatori kaudu, 21.12):** suurused paberil British Dyslexia Association'i stiilijuhise järgi
+  (sans-serif, 12–14 pt, reavahe ≈ 1,5). Senised Rahuliku suurused juba vastavad (lõuendil 15,4 pt ≈ 12 pt paberil;
+  A2 ≈ 13, A1 ≈ 14, lapsed ≈ 15, C1 ≈ 11,7), seega **„Tavaline” = senine suurus**, muutmata; vahepeal proovitud
+  väiksemad lõuendiväärtused (12,5–17 pt, alla BDA paberil) võeti tagasi, `lv-b2` klassi ei lisatud. Telefonil jäävad
+  `max(14px, …)` põrandad ja vastuseväljad ≥ 16 px.
+- **Tehtud:** `engine/textSize.js` (`meta.textSize` 'S' | 'L', Tavaline = välja pole; `.ts-s` × 0,88 / `.ts-l` × 1,12,
+  ainult Rahulik); `Sheet.jsx` paneb klassi `.ws-root`-ile (konstruktor, õpilase vaade, tund, trükk, PDF);
+  `themeRahulik.css` `--rh-fs = --rh-fs-base × --ws-text` (taseme baasid samad mis enne).
+  Uus „Aa” menüü `editor/SheetViewMenu.jsx`: Teksti suurus Väike/Tavaline/Suur (lehe osa, võetav tagasi, salvestub),
+  Suurendus − % + / „Mahuta laiusesse” (`editor/editorZoom.js`, ainult selles brauseris, `ks-studio-zoom`, 100 % = A4
+  päris suurus), Vaade A4 leht / Üks veerg (tahvel) (endine „Suur tekst”). Leht-paneelis ka „Teksti suurus” valik.
+  Sheet lab: `&textsize=S|L` ja `&view=studio` (terve konstruktor võltsrepoga).
+- **Failid:** uued `crm-v2/src/features/worksheet-studio/engine/textSize.js`, `editor/SheetViewMenu.jsx`,
+  `editor/editorZoom.js`, `textSize.test.jsx`; muudetud `engine/Sheet.jsx`, `engine/themeRahulik.css`, `WorksheetStudioPage.jsx`, `editor/Inspector.jsx`, `worksheetStudio.css`,
+  `touchEditing.test.jsx`, `src/test/sheetLab/main.jsx`, `src/test/sheetLab/studioLab.jsx`,
+  `docs/WORKSHEET_STUDIO_V1.md`, `docs/DESIGN_SYSTEM.md`, see kirje. Andmeskeem: uus valikuline väli `meta.textSize`
+  (vanad lehed = Tavaline). `firestore.rules`, `functions/` muutmata.
+- **Lehekülgi (s08 Harjuta / a2-012 Harjuta / a2-005 Avasta / kataloog):** Tavaline 3 / 3 / 6 / 27 (= enne),
+  Väike 3 / 2 / 5 / 23, Suur 3 / 3 / 6 / 29 (sheet lab, Playwright, trükivaade).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 113 faili, 941 testi läbi; `npx vitest run
+  src/features/worksheet-generator src/features/live-classroom src/test` — 166 faili läbi (1 vahele), 3182 testi läbi,
+  13 vahele; `npm run lint` 0 viga (143 hoiatust, eelnevad); `npm run build` OK; `cd e2e && npx playwright test -c
+  playwright.layout.config.cjs` — 46/46 läbi. Pildid: `printimiseks/teksti-suurus/` (konstruktor enne/pärast, menüü
+  avatud, S/M/L A4 lk 1 + PDF, telefon 320/390 Väike).
+- **Riskid / piirangud:** olemasolevad lehed ei muutu (Tavaline = senine). Grammatikaskeemi silt („Skeem”, „Puuduta — suurem”) on telefonil juba enne alla 14 px (`sheet.css`
+  `.ws-scheme__label` .64em), Väike teeb selle veel ~12 % väiksemaks — eelnev, eraldi parandus. Vanad teemad
+  (Moodne, Klassika, …) teksti suurust ei toeta (menüü ütleb seda).
+- **Lõpetamata:** midagi selle ülesande piires; skeemi sildi põrand on eraldi töö.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/teksti-suurus/` pildid üle ja annab PR-ile jah/ei.
 ## 2026-12-21 — „Kirjandi areng”: emakeele õppija kirjandite tulemused profiilis ja pere kabinetis (agent/kirjandi-areng)
 
 - **Main:** `36097fe` (21.12.2026). **Haru:** `agent/kirjandi-areng`, PR (mitte-draft) `main` vastu; ühendamata, deploy'ta.
