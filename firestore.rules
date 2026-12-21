@@ -19,6 +19,17 @@ service cloud.firestore {
       return request.auth.uid;
     }
 
+    // The written document (request.resource.data) and the stored one (resource.data). Short on purpose: the compiled
+    // ruleset has a hard 256 000 B limit and counts every spelled-out `request.resource.data` (~33 B more than `nd()`);
+    // 1 258 uses → ~37.5 KB (2026-12-20, measured in rules-size-probe-c1939a, docs/DEPLOY_LEDGER.md). Same values.
+    function nd() {
+      return request.resource.data;
+    }
+
+    function od() {
+      return resource.data;
+    }
+
     // a school account: signed in AND has a users profile (audit 2026-12-01: a bare Auth sign-up read exercises).
     // signedIn() alone stays for profile-less Live guests and the owner.
     function member() {
@@ -231,7 +242,7 @@ service cloud.firestore {
 
     match /users/{userId} {
       function safeSelfUserFields() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        return nd().diff(od()).affectedKeys().hasOnly([
           'displayName',
           'email',
           'childName',
@@ -248,14 +259,14 @@ service cloud.firestore {
           'calendarColors',
           'deviceCheck'
         ])
-          && validTermsAcceptance(request.resource.data)
-          && validDeviceCheck(request.resource.data)
-          && validCalendarColors(request.resource.data)
-          && validPet(request.resource.data)
-          && validPresence(request.resource.data)
+          && validTermsAcceptance(nd())
+          && validDeviceCheck(nd())
+          && validCalendarColors(nd())
+          && validPet(nd())
+          && validPresence(nd())
           // stars spent on outfits never go back down, bought items are never lost
-          && request.resource.data.get('pet', {}).get('spentStars', 0) >= resource.data.get('pet', {}).get('spentStars', 0)
-          && request.resource.data.get('pet', {}).get('owned', []).hasAll(resource.data.get('pet', {}).get('owned', []));
+          && nd().get('pet', {}).get('spentStars', 0) >= od().get('pet', {}).get('spentStars', 0)
+          && nd().get('pet', {}).get('owned', []).hasAll(od().get('pet', {}).get('owned', []));
       }
 
       // „Seadme kontroll” (/kontroll, owner 2026-11-04): the student's last device check, read by staff before a lesson.
@@ -296,7 +307,7 @@ service cloud.firestore {
       function validPresence(data) {
         return (
             !('lastSeenAt' in data)
-            || data.lastSeenAt == resource.data.get('lastSeenAt', null)
+            || data.lastSeenAt == od().get('lastSeenAt', null)
             || data.lastSeenAt == request.time
           )
           && (
@@ -317,7 +328,7 @@ service cloud.firestore {
       // A day gives at most 30 XP; the total only grows, and by no more than today's XP grew. `day` is the UTC day number
       // of the student's date: never earlier than the stored one, never more than a day ahead of the server.
       function validPracticeToday(practice) {
-        let before = resource.data.get('practice', {});
+        let before = od().get('practice', {});
         let beforeToday = before.get('today', {});
         let today = practice.get('today', {});
         let gain = today.get('xp', 0) - (beforeToday.get('day', -1) == today.get('day', -2) ? beforeToday.get('xp', 0) : 0);
@@ -382,7 +393,7 @@ service cloud.firestore {
       }
 
       function safeSelfUserCreate() {
-        return request.resource.data.keys().hasOnly([
+        return nd().keys().hasOnly([
             'role',
             'displayName',
             'email',
@@ -398,31 +409,31 @@ service cloud.firestore {
             'termsVersion',
             'approvalStatus'
           ])
-          && request.resource.data.keys().hasAll([
+          && nd().keys().hasAll([
             'role',
             'displayName',
             'email',
             'createdAt',
             'approvalStatus'
           ])
-          && request.resource.data.approvalStatus == 'pending'
-          && request.resource.data.role in ['parent', 'student']
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() > 0
-          && request.resource.data.displayName.size() <= 160
-          && request.resource.data.email is string
-          && request.resource.data.email.size() > 0
-          && request.resource.data.email.size() <= 320
-          && validTermsAcceptance(request.resource.data);
+          && nd().approvalStatus == 'pending'
+          && nd().role in ['parent', 'student']
+          && nd().displayName is string
+          && nd().displayName.size() > 0
+          && nd().displayName.size() <= 160
+          && nd().email is string
+          && nd().email.size() > 0
+          && nd().email.size() <= 320
+          && validTermsAcceptance(nd());
       }
 
       // A waiting account may read its own profile (to show "waiting for approval"), nothing else; disabled ones not even that.
       // a new account reads its profile before it exists (registration): that read is allowed, not an evaluation error
       // Staff: the administrator reads every account. A teacher reads staff accounts (role admin / teacher) and the
       // student / parent accounts whose staffUids (server-written: functions/staff-uids-core.js) has his uid. 2026-12-18.
-      allow read: if (request.auth != null && uid() == userId && (resource == null || resource.data.get('disabled', false) != true))
+      allow read: if (request.auth != null && uid() == userId && (resource == null || od().get('disabled', false) != true))
         || isAdmin()
-        || (isTeacher() && (resource.data.role in ['admin', 'teacher'] || uid() in resource.data.get('staffUids', [])));
+        || (isTeacher() && (od().role in ['admin', 'teacher'] || uid() in od().get('staffUids', [])));
       allow create: if signedIn()
         && uid() == userId
         && safeSelfUserCreate();
@@ -434,29 +445,29 @@ service cloud.firestore {
       // List queries must be provable from the candidate document itself. Calling
       // ownsStudent(studentId) here performs a get() and makes an otherwise safe
       // `where('linkedUserId', '==', uid)` query fail as permission-denied.
-      allow read: if isAdmin() || teacherCanRead(resource.data) || ownsStudentProfile(studentId, resource.data);
+      allow read: if isAdmin() || teacherCanRead(od()) || ownsStudentProfile(studentId, od());
       // Student and parent onboarding is performed by the protected server
       // bootstrap so an old cached browser cannot create duplicate cards.
-      allow create: if isAdmin() || teacherCanCreate(request.resource.data);
+      allow create: if isAdmin() || teacherCanCreate(nd());
       // the tariff source fields are written by the server only (functions), never by a browser
       allow update: if (
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          !nd().diff(od()).affectedKeys().hasAny([
             'latestTariffAssignmentId', 'latestTariffId', 'latestTariffName', 'latestTariffUnitPriceCents',
             'latestTariffUnitPrice', 'latestTariffEffectiveFrom', 'tariffUpdatedAt'])
           && (isAdmin() || (
-          teacherCanUpdate(resource.data, request.resource.data)
-          && resource.data.get('deletedAt', null) == null
+          teacherCanUpdate(od(), nd())
+          && od().get('deletedAt', null) == null
           // one list: the card's owners and accounts; the trash fields („Prügikast” 2026-11-03: only the administrator,
           // through staffOperationsApi, puts a card in the trash or takes it out); the student's Facebook / Instagram
           // contact and the parent's e-mails (they link a parent's account to the child, owner 2026-12-01)
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          && !nd().diff(od()).affectedKeys().hasAny([
             'teacher', 'linkedUserId', 'studentUid', 'linkedUserIds', 'linkedParentId', 'parentUid', 'guardianUid', 'linkedParentIds',
             'deletedAt', 'deletedBy', 'purgeAfter', 'trashState', 'purgeBlocked', 'purgeBlockedAt', 'purgedAt', 'anonymised', 'restoredFromTrashAt',
             'facebook', 'instagram', 'testStudent', 'parentEmail', 'guardianEmail', 'parentContacts'])
         )))
         || (
           ownsStudent(studentId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          && nd().diff(od()).affectedKeys().hasOnly([
             'email',
             'phone',
             'parentName',
@@ -471,17 +482,17 @@ service cloud.firestore {
         // their own uid; they can change it later. Staff keep setting it from the student card.
         || (
           ownsStudent(studentId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          && nd().diff(od()).affectedKeys().hasOnly([
             'recordingConsent',
             'recordingConsentAt',
             'recordingConsentBy',
             'recordingConsentByUid'
           ])
-          && request.resource.data.recordingConsent is bool
-          && request.resource.data.recordingConsentByUid == uid()
-          && request.resource.data.recordingConsentAt is string
-          && request.resource.data.recordingConsentBy is string
-          && request.resource.data.recordingConsentBy.size() <= 200
+          && nd().recordingConsent is bool
+          && nd().recordingConsentByUid == uid()
+          && nd().recordingConsentAt is string
+          && nd().recordingConsentBy is string
+          && nd().recordingConsentBy.size() <= 200
         );
       allow delete: if isAdmin();
     }
@@ -565,7 +576,7 @@ service cloud.firestore {
           && teacherCanRead(studentDoc(studentId))
         )
         || ownsStudent(studentId);
-      allow create: if validInitialAssessment(request.resource.data, studentId)
+      allow create: if validInitialAssessment(nd(), studentId)
         && (
           isAdmin()
           || (
@@ -574,10 +585,10 @@ service cloud.firestore {
             && teacherCanRead(studentDoc(studentId))
           )
         );
-      allow update: if validInitialAssessment(request.resource.data, studentId)
-        && request.resource.data.studentId == resource.data.studentId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.createdByUid == resource.data.createdByUid
+      allow update: if validInitialAssessment(nd(), studentId)
+        && nd().studentId == od().studentId
+        && nd().createdAt == od().createdAt
+        && nd().createdByUid == od().createdByUid
         && (
           isAdmin()
           || (
@@ -609,14 +620,14 @@ service cloud.firestore {
     }
 
     function keepsStudent(ref) {
-      return request.resource.data.get('studentId', '') == resource.data.get('studentId', '') || mayTeach(request.resource.data, ref);
+      return nd().get('studentId', '') == od().get('studentId', '') || mayTeach(nd(), ref);
     }
 
     match /schedule/{scheduleId} {
-      allow read: if isAdmin() || teacherCanRead(resource.data) || ownsStudent(resource.data.studentId);
-      allow create: if isAdmin() || (teacherCanCreate(request.resource.data) && mayTeach(request.resource.data, request.resource.data.get('movedFromSeriesId', '')));
-      allow update: if isAdmin() || (teacherCanUpdate(resource.data, request.resource.data) && keepsStudent(''));
-      allow delete: if isAdmin() || teacherCanUpdate(resource.data, resource.data);
+      allow read: if isAdmin() || teacherCanRead(od()) || ownsStudent(od().studentId);
+      allow create: if isAdmin() || (teacherCanCreate(nd()) && mayTeach(nd(), nd().get('movedFromSeriesId', '')));
+      allow update: if isAdmin() || (teacherCanUpdate(od(), nd()) && keepsStudent(''));
+      allow delete: if isAdmin() || teacherCanUpdate(od(), od());
     }
 
     // the administrator's note on a calendar lesson (Oleksiy 2026-10-15): the administrator writes, the administrator
@@ -626,10 +637,10 @@ service cloud.firestore {
     match /classrooms/{roomId} {
       allow read: if isStaff();
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['name', 'active', 'order', 'updatedAt', 'updatedBy'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 60;
+        && nd().keys().hasOnly(['name', 'active', 'order', 'updatedAt', 'updatedBy'])
+        && nd().name is string
+        && nd().name.size() > 0
+        && nd().name.size() <= 60;
     }
     match /roomBookings/{scheduleId} {
       allow read: if isStaff();
@@ -637,19 +648,19 @@ service cloud.firestore {
     }
 
     match /lessonNotes/{noteId} {
-      allow read: if isAdmin() || (isStaff() && resource.data.teacherUid == uid());
+      allow read: if isAdmin() || (isStaff() && od().teacherUid == uid());
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['scheduleId', 'date', 'teacherUid', 'studentName', 'text', 'updatedAt', 'updatedBy', 'updatedByName'])
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0
-        && request.resource.data.text.size() <= 1000
-        && request.resource.data.updatedBy == uid();
+        && nd().keys().hasOnly(['scheduleId', 'date', 'teacherUid', 'studentName', 'text', 'updatedAt', 'updatedBy', 'updatedByName'])
+        && nd().text is string
+        && nd().text.size() > 0
+        && nd().text.size() <= 1000
+        && nd().updatedBy == uid();
       allow delete: if isAdmin();
     }
 
     match /lessons/{lessonId} {
       function changesLessonBillingSource() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        return nd().diff(od()).affectedKeys().hasAny([
           'billingStatus',
           'invoiceId',
           'invoiceNum',
@@ -683,7 +694,7 @@ service cloud.firestore {
       // the same keys as changesLessonBillingSource (except cashPaid, checked on its own): no lesson is created already
       // billed, invoiced, credited or paid — only the server (Admin SDK) writes them
       function createsNoLessonBillingSource() {
-        return !request.resource.data.keys().hasAny([
+        return !nd().keys().hasAny([
           'billingStatus',
           'invoiceId',
           'invoiceNum',
@@ -713,7 +724,7 @@ service cloud.firestore {
       }
 
       function changesLessonBillingBasis() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        return nd().diff(od()).affectedKeys().hasAny([
           'studentId',
           'date',
           'duration',
@@ -722,7 +733,7 @@ service cloud.firestore {
       }
 
       function createsNoLessonPackageSource() {
-        return !request.resource.data.keys().hasAny([
+        return !nd().keys().hasAny([
           'packageAccountingSource',
           'packageConsumptionStatus',
           'packageStudentPackageId',
@@ -736,7 +747,7 @@ service cloud.firestore {
       }
 
       function changesLessonPackageSource() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        return nd().diff(od()).affectedKeys().hasAny([
           'packageAccountingSource',
           'packageConsumptionStatus',
           'packageStudentPackageId',
@@ -751,68 +762,68 @@ service cloud.firestore {
 
       // marking a lesson first reads its id (the transaction makes sure it is not marked twice): a teacher reading a
       // lesson that does not exist yet is allowed, not an evaluation error (owner 2026-10-14, Teacher Y)
-      allow read: if isAdmin() || (resource == null && isStaff()) || teacherCanRead(resource.data) || ownsStudent(resource.data.studentId);
-      allow create: if (isAdmin() || (teacherCanCreate(request.resource.data) && mayTeach(request.resource.data, request.resource.data.get('scheduleId', ''))))
+      allow read: if isAdmin() || (resource == null && isStaff()) || teacherCanRead(od()) || ownsStudent(od().studentId);
+      allow create: if (isAdmin() || (teacherCanCreate(nd()) && mayTeach(nd(), nd().get('scheduleId', ''))))
         && createsNoLessonPackageSource()
         // „Makstud sularahas”: only the server marks a lesson paid in cash
-        && !request.resource.data.keys().hasAny(['cashPaid'])
+        && !nd().keys().hasAny(['cashPaid'])
         // the billing fields that an update may not change may not be preset on create either (review 2026-11-11);
         // „don't charge” and „held and checked” are admin decisions on create as on update
         && createsNoLessonBillingSource()
-        && (isAdmin() || !request.resource.data.keys().hasAny(['billingWaived', 'billingWaivedBy', 'billingWaivedAt', 'verified', 'verifiedAt', 'verifiedByUid', 'verifiedByName']))
-        && financialDateOpen(request.resource.data.get('date', ''));
-      allow update: if (isAdmin() || (teacherCanUpdate(resource.data, request.resource.data) && keepsStudent(request.resource.data.get('scheduleId', ''))))
-        && financialDateOpen(resource.data.get('date', ''))
-        && financialDateOpen(request.resource.data.get('date', ''))
+        && (isAdmin() || !nd().keys().hasAny(['billingWaived', 'billingWaivedBy', 'billingWaivedAt', 'verified', 'verifiedAt', 'verifiedByUid', 'verifiedByName']))
+        && financialDateOpen(nd().get('date', ''));
+      allow update: if (isAdmin() || (teacherCanUpdate(od(), nd()) && keepsStudent(nd().get('scheduleId', ''))))
+        && financialDateOpen(od().get('date', ''))
+        && financialDateOpen(nd().get('date', ''))
         && !changesLessonBillingSource()
         && !changesLessonPackageSource()
         && (
-          resource.data.get('accountingSource', '') == 'crm_v2'
-          || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status'])
+          od().get('accountingSource', '') == 'crm_v2'
+          || !nd().diff(od()).affectedKeys().hasAny(['status'])
         )
         // Finance v2: "don't charge this no-show" is an admin decision
-        && (isAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['billingWaived', 'billingWaivedBy', 'billingWaivedAt']))
+        && (isAdmin() || !nd().diff(od()).affectedKeys().hasAny(['billingWaived', 'billingWaivedBy', 'billingWaivedAt']))
         // "held and checked" is set and cleared only by an admin
-        && (isAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified', 'verifiedAt', 'verifiedByUid', 'verifiedByName']))
+        && (isAdmin() || !nd().diff(od()).affectedKeys().hasAny(['verified', 'verifiedAt', 'verifiedByUid', 'verifiedByName']))
         && (
           !changesLessonBillingBasis()
           || (
             (
-              !resource.data.keys().hasAny(['invoiceId'])
-              || resource.data.invoiceId == ''
+              !od().keys().hasAny(['invoiceId'])
+              || od().invoiceId == ''
             )
             && (
-              !resource.data.keys().hasAny(['billingStatus'])
-              || resource.data.billingStatus == ''
+              !od().keys().hasAny(['billingStatus'])
+              || od().billingStatus == ''
             )
             // a lesson paid in cash keeps its mark until the cash mark is taken back (financeApi /cash/lesson/undo)
-            && !resource.data.keys().hasAny(['cashPaid'])
+            && !od().keys().hasAny(['cashPaid'])
           )
         );
-      allow delete: if (isAdmin() || teacherCanUpdate(resource.data, resource.data))
-        && financialDateOpen(resource.data.get('date', ''))
-        && !resource.data.keys().hasAny(['cashPaid'])
+      allow delete: if (isAdmin() || teacherCanUpdate(od(), od()))
+        && financialDateOpen(od().get('date', ''))
+        && !od().keys().hasAny(['cashPaid'])
         && (
-          !resource.data.keys().hasAny(['invoiceId'])
-          || resource.data.invoiceId == ''
+          !od().keys().hasAny(['invoiceId'])
+          || od().invoiceId == ''
         )
         && (
-          !resource.data.keys().hasAny(['billingStatus'])
-          || resource.data.billingStatus == ''
+          !od().keys().hasAny(['billingStatus'])
+          || od().billingStatus == ''
         )
         && (
-          !resource.data.keys().hasAny(['packageConsumptionStatus'])
-          || resource.data.packageConsumptionStatus != 'consumed'
+          !od().keys().hasAny(['packageConsumptionStatus'])
+          || od().packageConsumptionStatus != 'consumed'
         );
     }
 
     match /homework/{homeworkId} {
-      allow read: if staffCanAccessStudent(resource.data.studentId) || ownsStudent(resource.data.studentId);
-      allow create: if staffCanAccessStudent(request.resource.data.get('studentId', ''));
-      allow update: if (staffCanAccessStudent(resource.data.studentId) && staffCanAccessStudent(request.resource.data.get('studentId', '')))
+      allow read: if staffCanAccessStudent(od().studentId) || ownsStudent(od().studentId);
+      allow create: if staffCanAccessStudent(nd().get('studentId', ''));
+      allow update: if (staffCanAccessStudent(od().studentId) && staffCanAccessStudent(nd().get('studentId', '')))
         || (
-          ownsStudent(resource.data.studentId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          ownsStudent(od().studentId)
+          && nd().diff(od()).affectedKeys().hasOnly([
             'status',
             'fileUrl',
             'fileName',
@@ -825,16 +836,16 @@ service cloud.firestore {
             'studentFiles'
           ])
           // the student's answer with „Tehtud”: a short text and up to 10 files
-          && (!('studentAnswer' in request.resource.data) || (request.resource.data.studentAnswer is string && request.resource.data.studentAnswer.size() <= 4000))
-          && (!('studentFiles' in request.resource.data) || (request.resource.data.studentFiles is list && request.resource.data.studentFiles.size() <= 10))
-          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['status']) || request.resource.data.status in ['Ootel', 'Tehtud'])
+          && (!('studentAnswer' in nd()) || (nd().studentAnswer is string && nd().studentAnswer.size() <= 4000))
+          && (!('studentFiles' in nd()) || (nd().studentFiles is list && nd().studentFiles.size() <= 10))
+          && (!nd().diff(od()).affectedKeys().hasAny(['status']) || nd().status in ['Ootel', 'Tehtud'])
         );
-      allow delete: if staffCanAccessStudent(resource.data.studentId);
+      allow delete: if staffCanAccessStudent(od().studentId);
     }
 
     match /invoices/{invoiceId} {
       function changesInvoiceFinancialSource() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        return nd().diff(od()).affectedKeys().hasAny([
           'accountingExcluded',
           'accountingExcludedReason',
           'accountingExcludedAt',
@@ -870,32 +881,32 @@ service cloud.firestore {
       // Teachers only mark lessons; money is the administrator's and the bookkeeper's (owner decision 2026-10-11).
       // FIE invoices: the owner and the invoice's family only (companyInvoice above).
       allow get: if superAdmin()
-        || ((isAdmin() || isFinance()) && companyInvoice(resource.data))
-        || ownsInvoice(resource.data);
+        || ((isAdmin() || isFinance()) && companyInvoice(od()))
+        || ownsInvoice(od());
       allow list: if superAdmin()
-        || ((isAdmin() || isFinance()) && resource.data.issuer == 'company')
-        || ownsInvoice(resource.data);
+        || ((isAdmin() || isFinance()) && od().issuer == 'company')
+        || ownsInvoice(od());
       // invoices are made by the finance functions (CRM v2); a direct create is left to the administrator (old haldus),
       // and only as a company invoice (an FIE invoice comes only from the functions, with its own number series)
       allow create: if isAdmin()
-        && request.resource.data.get('issuer', 'company') == 'company'
-        && !('issuerDetails' in request.resource.data)
-        && financialDateOpen(request.resource.data.get('date', ''));
+        && nd().get('issuer', 'company') == 'company'
+        && !('issuerDetails' in nd())
+        && financialDateOpen(nd().get('date', ''));
       allow update: if isAdmin()
-        && (superAdmin() || companyInvoice(resource.data))
+        && (superAdmin() || companyInvoice(od()))
         && !changesInvoiceFinancialSource()
-        && financialDateOpen(resource.data.get('date', ''))
-        && financialDateOpen(request.resource.data.get('date', ''));
+        && financialDateOpen(od().get('date', ''))
+        && financialDateOpen(nd().get('date', ''));
       allow delete: if isAdmin()
-        && (superAdmin() || companyInvoice(resource.data))
-        && financialDateOpen(resource.data.get('date', ''))
+        && (superAdmin() || companyInvoice(od()))
+        && financialDateOpen(od().get('date', ''))
         && (
-          !resource.data.keys().hasAny(['paymentCount'])
-          || resource.data.paymentCount == 0
+          !od().keys().hasAny(['paymentCount'])
+          || od().paymentCount == 0
         )
         && (
-          !resource.data.keys().hasAny(['lessonIds'])
-          || resource.data.lessonIds.size() == 0
+          !od().keys().hasAny(['lessonIds'])
+          || od().lessonIds.size() == 0
         );
     }
 
@@ -910,15 +921,15 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/invoices/$(invoiceId))
         // no internal notes on an FIE invoice: this collection is read by every administrator and the bookkeeper
         && companyInvoice(get(/databases/$(database)/documents/invoices/$(invoiceId)).data)
-        && request.resource.data.keys().hasOnly(['invoiceId', 'text', 'updatedAt', 'updatedByUid', 'updatedByName'])
-        && request.resource.data.invoiceId == invoiceId
-        && request.resource.data.text is string
-        && request.resource.data.text.size() <= 1000
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedAt.size() <= 40
-        && request.resource.data.updatedByUid == uid()
-        && request.resource.data.updatedByName is string
-        && request.resource.data.updatedByName.size() <= 160;
+        && nd().keys().hasOnly(['invoiceId', 'text', 'updatedAt', 'updatedByUid', 'updatedByName'])
+        && nd().invoiceId == invoiceId
+        && nd().text is string
+        && nd().text.size() <= 1000
+        && nd().updatedAt is string
+        && nd().updatedAt.size() <= 40
+        && nd().updatedByUid == uid()
+        && nd().updatedByName is string
+        && nd().updatedByName.size() <= 160;
       allow delete: if false;
     }
 
@@ -939,15 +950,15 @@ service cloud.firestore {
         // an FIE invoice's notice goes to fieInvoicePaymentClaims (the owner's own)
         && companyInvoice(get(/databases/$(database)/documents/invoices/$(invoiceId)).data)
         && get(/databases/$(database)/documents/invoices/$(invoiceId)).data.get('status', '') != 'Tühistatud'
-        && request.resource.data.keys().hasOnly(['invoiceId', 'claimedByUid', 'claimedByName', 'claimedAt', 'note'])
-        && request.resource.data.keys().hasAll(['invoiceId', 'claimedByUid', 'claimedAt'])
-        && request.resource.data.invoiceId == invoiceId
-        && request.resource.data.claimedByUid == uid()
-        && request.resource.data.claimedAt == request.time
-        && request.resource.data.get('claimedByName', '') is string
-        && request.resource.data.get('claimedByName', '').size() <= 160
-        && request.resource.data.get('note', '') is string
-        && request.resource.data.get('note', '').size() <= 300;
+        && nd().keys().hasOnly(['invoiceId', 'claimedByUid', 'claimedByName', 'claimedAt', 'note'])
+        && nd().keys().hasAll(['invoiceId', 'claimedByUid', 'claimedAt'])
+        && nd().invoiceId == invoiceId
+        && nd().claimedByUid == uid()
+        && nd().claimedAt == request.time
+        && nd().get('claimedByName', '') is string
+        && nd().get('claimedByName', '').size() <= 160
+        && nd().get('note', '') is string
+        && nd().get('note', '').size() <= 300;
       allow update: if false;
       allow delete: if isAdmin();
     }
@@ -964,15 +975,15 @@ service cloud.firestore {
         && ownsInvoice(get(/databases/$(database)/documents/invoices/$(invoiceId)).data)
         && get(/databases/$(database)/documents/invoices/$(invoiceId)).data.get('issuer', 'company') == 'fie'
         && get(/databases/$(database)/documents/invoices/$(invoiceId)).data.get('status', '') != 'Tühistatud'
-        && request.resource.data.keys().hasOnly(['invoiceId', 'claimedByUid', 'claimedByName', 'claimedAt', 'note'])
-        && request.resource.data.keys().hasAll(['invoiceId', 'claimedByUid', 'claimedAt'])
-        && request.resource.data.invoiceId == invoiceId
-        && request.resource.data.claimedByUid == uid()
-        && request.resource.data.claimedAt == request.time
-        && request.resource.data.get('claimedByName', '') is string
-        && request.resource.data.get('claimedByName', '').size() <= 160
-        && request.resource.data.get('note', '') is string
-        && request.resource.data.get('note', '').size() <= 300;
+        && nd().keys().hasOnly(['invoiceId', 'claimedByUid', 'claimedByName', 'claimedAt', 'note'])
+        && nd().keys().hasAll(['invoiceId', 'claimedByUid', 'claimedAt'])
+        && nd().invoiceId == invoiceId
+        && nd().claimedByUid == uid()
+        && nd().claimedAt == request.time
+        && nd().get('claimedByName', '') is string
+        && nd().get('claimedByName', '').size() <= 160
+        && nd().get('note', '') is string
+        && nd().get('note', '').size() <= 300;
       allow update: if false;
       allow delete: if superAdmin();
     }
@@ -1056,9 +1067,9 @@ service cloud.firestore {
     match /cashLedger/{entryId} {
       allow read: if isAdmin()
         || (isStaff() && (
-          resource.data.get('holderUid', '') == uid()
-          || resource.data.get('fromUid', '') == uid()
-          || resource.data.get('toUid', '') == uid()
+          od().get('holderUid', '') == uid()
+          || od().get('fromUid', '') == uid()
+          || od().get('toUid', '') == uid()
         ));
       allow create, update, delete: if false;
     }
@@ -1132,7 +1143,7 @@ service cloud.firestore {
     match /studentRevenuePlans/{studentId} {
       allow read: if isAdmin() || isFinance();
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly([
+        && nd().keys().hasOnly([
           'studentId',
           'studentName',
           'lessonPriceCents',
@@ -1160,32 +1171,32 @@ service cloud.firestore {
           'priceTermsChangedByUid'
         ])
         // price terms (2026-10-29): „Üldtingimused” (standard hourly rate) or „Soodustus” (own rate + a reason, ≤ 300)
-        && (!('priceTerms' in request.resource.data) || (
-          request.resource.data.priceTerms in ['general', 'discount']
-          && request.resource.data.hourlyRateCents is int
-          && request.resource.data.hourlyRateCents > 0
-          && request.resource.data.hourlyRateCents <= 1000000
-          && request.resource.data.discountReason is string
-          && request.resource.data.discountReason.size() <= 300
-          && (request.resource.data.priceTerms == 'general'
-            ? request.resource.data.discountReason.size() == 0
-            : request.resource.data.discountReason.trim().size() > 0)
-          && request.resource.data.priceTermsChangedAt is string
-          && request.resource.data.priceTermsChangedBy is string
-          && request.resource.data.priceTermsChangedBy.size() <= 160
-          && request.resource.data.priceTermsChangedByUid is string))
+        && (!('priceTerms' in nd()) || (
+          nd().priceTerms in ['general', 'discount']
+          && nd().hourlyRateCents is int
+          && nd().hourlyRateCents > 0
+          && nd().hourlyRateCents <= 1000000
+          && nd().discountReason is string
+          && nd().discountReason.size() <= 300
+          && (nd().priceTerms == 'general'
+            ? nd().discountReason.size() == 0
+            : nd().discountReason.trim().size() > 0)
+          && nd().priceTermsChangedAt is string
+          && nd().priceTermsChangedBy is string
+          && nd().priceTermsChangedBy.size() <= 160
+          && nd().priceTermsChangedByUid is string))
         // the price of a second subject of the card (owner 2026-10-20): { "Matemaatika": { lessonPriceCents, lessonMinutes } }
-        && (!('subjectPrices' in request.resource.data) || (request.resource.data.subjectPrices is map && request.resource.data.subjectPrices.size() <= 8))
+        && (!('subjectPrices' in nd()) || (nd().subjectPrices is map && nd().subjectPrices.size() <= 8))
         // the group price of a subject (2026-11-18, „Õppesuunad: individuaalne / grupp”): { "Eesti keel": { lessonPriceCents,
         // lessonMinutes } }; a group lesson without it is billed at the subject's individual price (direction-format-core.js)
-        && (!('groupPrices' in request.resource.data) || (request.resource.data.groupPrices is map && request.resource.data.groupPrices.size() <= 8))
+        && (!('groupPrices' in nd()) || (nd().groupPrices is map && nd().groupPrices.size() <= 8))
         // billing per subject (owner 2026-11-06): { "Inglise keel": { billingMode, weeklyLessons, chargeNoShow } }; a field
         // left out is the card's value. The invoices read it with functions/subject-billing-core.js (invalid values = card's)
-        && (!('subjectBilling' in request.resource.data) || (request.resource.data.subjectBilling is map && request.resource.data.subjectBilling.size() <= 8))
+        && (!('subjectBilling' in nd()) || (nd().subjectBilling is map && nd().subjectBilling.size() <= 8))
         // „Maksab sularahas” (owner 2026-11-11): the subjects paid in cash at the lesson, ["*"] = every subject; the
         // server reads it (functions/cash-core.js paysCashFor) for the teacher's „Toimus · makstud sularahas”
-        && (!('cashSubjects' in request.resource.data) || (request.resource.data.cashSubjects is list && request.resource.data.cashSubjects.size() <= 9))
-        && request.resource.data.keys().hasAll([
+        && (!('cashSubjects' in nd()) || (nd().cashSubjects is list && nd().cashSubjects.size() <= 9))
+        && nd().keys().hasAll([
           'studentId',
           'studentName',
           'lessonPriceCents',
@@ -1195,27 +1206,27 @@ service cloud.firestore {
           'updatedAt',
           'updatedByUid'
         ])
-        && request.resource.data.studentId == studentId
-        && request.resource.data.studentName is string
-        && request.resource.data.studentName.size() > 0
-        && request.resource.data.studentName.size() <= 160
-        && request.resource.data.lessonPriceCents is int
-        && request.resource.data.lessonPriceCents > 0
-        && request.resource.data.lessonPriceCents <= 1000000
-        && request.resource.data.weeklyLessons is number
-        && request.resource.data.weeklyLessons >= 0.5
-        && request.resource.data.weeklyLessons <= 50
-        && request.resource.data.currency == 'EUR'
-        && request.resource.data.active == true
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedByUid == uid()
+        && nd().studentId == studentId
+        && nd().studentName is string
+        && nd().studentName.size() > 0
+        && nd().studentName.size() <= 160
+        && nd().lessonPriceCents is int
+        && nd().lessonPriceCents > 0
+        && nd().lessonPriceCents <= 1000000
+        && nd().weeklyLessons is number
+        && nd().weeklyLessons >= 0.5
+        && nd().weeklyLessons <= 50
+        && nd().currency == 'EUR'
+        && nd().active == true
+        && nd().updatedAt is string
+        && nd().updatedByUid == uid()
         // billing settings (Finance v2): lesson length, advance / current-month billing, no-show charge, price history
-        && (!('lessonMinutes' in request.resource.data) || request.resource.data.lessonMinutes in [30, 45, 60, 75, 90, 120])
-        && (!('billingMode' in request.resource.data) || request.resource.data.billingMode in ['advance', 'current', 'actual', 'package'])
-        && (!('chargeNoShow' in request.resource.data) || request.resource.data.chargeNoShow is bool)
-        && (!('paysOwnerDirectly' in request.resource.data) || request.resource.data.paysOwnerDirectly is bool)
-        && (!('validFrom' in request.resource.data) || (request.resource.data.validFrom is string && request.resource.data.validFrom.size() == 10))
-        && (!('priceHistory' in request.resource.data) || (request.resource.data.priceHistory is list && request.resource.data.priceHistory.size() <= 60));
+        && (!('lessonMinutes' in nd()) || nd().lessonMinutes in [30, 45, 60, 75, 90, 120])
+        && (!('billingMode' in nd()) || nd().billingMode in ['advance', 'current', 'actual', 'package'])
+        && (!('chargeNoShow' in nd()) || nd().chargeNoShow is bool)
+        && (!('paysOwnerDirectly' in nd()) || nd().paysOwnerDirectly is bool)
+        && (!('validFrom' in nd()) || (nd().validFrom is string && nd().validFrom.size() == 10))
+        && (!('priceHistory' in nd()) || (nd().priceHistory is list && nd().priceHistory.size() <= 60));
       allow delete: if isAdmin();
     }
 
@@ -1244,17 +1255,17 @@ service cloud.firestore {
     }
 
     match /messages/{messageId} {
-      allow read: if staffCanAccessStudent(resource.data.get('studentId', '')) || ownsStudent(resource.data.studentId);
-      allow create: if staffCanAccessStudent(request.resource.data.get('studentId', ''))
+      allow read: if staffCanAccessStudent(od().get('studentId', '')) || ownsStudent(od().studentId);
+      allow create: if staffCanAccessStudent(nd().get('studentId', ''))
         || (
-          ownsStudent(request.resource.data.studentId)
-          && request.resource.data.get('fromUid', '') == uid()
-          && request.resource.data.get('fromRole', '') in ['', 'student', 'parent']
+          ownsStudent(nd().studentId)
+          && nd().get('fromUid', '') == uid()
+          && nd().get('fromRole', '') in ['', 'student', 'parent']
         );
-      allow update: if (staffCanAccessStudent(resource.data.get('studentId', '')) && request.resource.data.get('studentId', '') == resource.data.get('studentId', ''))
+      allow update: if (staffCanAccessStudent(od().get('studentId', '')) && nd().get('studentId', '') == od().get('studentId', ''))
         || (
-          ownsStudent(resource.data.studentId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          ownsStudent(od().studentId)
+          && nd().diff(od()).affectedKeys().hasOnly(['read'])
         );
       allow delete: if isAdmin();
     }
@@ -1278,13 +1289,13 @@ service cloud.firestore {
       }
 
       allow read: if isAdmin() || staffCanAccessStudent(studentId) || ownsStudent(studentId);
-      allow create: if availabilityValid(request.resource.data, studentId)
-        && (isAdmin() || (ownsStudent(studentId) && !request.resource.data.keys().hasAny(['reviewedAt', 'reviewedByName'])
-          && request.resource.data.changedByUid == uid()));
-      allow update: if availabilityValid(request.resource.data, studentId)
+      allow create: if availabilityValid(nd(), studentId)
+        && (isAdmin() || (ownsStudent(studentId) && !nd().keys().hasAny(['reviewedAt', 'reviewedByName'])
+          && nd().changedByUid == uid()));
+      allow update: if availabilityValid(nd(), studentId)
         && (isAdmin() || (ownsStudent(studentId)
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['reviewedAt', 'reviewedByName'])
-          && request.resource.data.changedByUid == uid()));
+          && !nd().diff(od()).affectedKeys().hasAny(['reviewedAt', 'reviewedByName'])
+          && nd().changedByUid == uid()));
       allow delete: if isAdmin();
     }
 
@@ -1316,9 +1327,9 @@ service cloud.firestore {
       }
 
       allow read: if isAdmin();
-      allow create: if isAdmin() && announcementValid(request.resource.data) && request.resource.data.createdByUid == uid();
-      allow update: if isAdmin() && announcementValid(request.resource.data)
-        && request.resource.data.createdByUid == resource.data.createdByUid;
+      allow create: if isAdmin() && announcementValid(nd()) && nd().createdByUid == uid();
+      allow update: if isAdmin() && announcementValid(nd())
+        && nd().createdByUid == od().createdByUid;
       // archived, never deleted: the answers keep pointing to it
       allow delete: if false;
     }
@@ -1338,32 +1349,32 @@ service cloud.firestore {
 
       allow read: if isAdmin();
       allow create, update: if isAdmin() && settingId == 'current'
-        && request.resource.data.keys().hasOnly(['items', 'updatedAt', 'updatedByUid'])
-        && request.resource.data.items is map
-        && request.resource.data.items.keys().hasOnly(['availability', 'email', 'phone', 'parentName', 'language', 'grade'])
-        && missingDataModeValid(request.resource.data.items, 'availability')
-        && missingDataModeValid(request.resource.data.items, 'email')
-        && missingDataModeValid(request.resource.data.items, 'phone')
-        && missingDataModeValid(request.resource.data.items, 'parentName')
-        && missingDataModeValid(request.resource.data.items, 'language')
-        && missingDataModeValid(request.resource.data.items, 'grade')
-        && request.resource.data.updatedByUid == uid();
+        && nd().keys().hasOnly(['items', 'updatedAt', 'updatedByUid'])
+        && nd().items is map
+        && nd().items.keys().hasOnly(['availability', 'email', 'phone', 'parentName', 'language', 'grade'])
+        && missingDataModeValid(nd().items, 'availability')
+        && missingDataModeValid(nd().items, 'email')
+        && missingDataModeValid(nd().items, 'phone')
+        && missingDataModeValid(nd().items, 'parentName')
+        && missingDataModeValid(nd().items, 'language')
+        && missingDataModeValid(nd().items, 'grade')
+        && nd().updatedByUid == uid();
       allow delete: if false;
     }
     match /missingDataSubmissions/{submissionId} {
       allow read: if isAdmin();
       // the administrator only marks a submission as seen; the record itself is written by the server
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reviewedAt', 'reviewedByUid', 'reviewedByName'])
-        && request.resource.data.reviewedByUid == uid()
-        && request.resource.data.reviewedAt is string && request.resource.data.reviewedAt.size() > 0;
+        && nd().diff(od()).affectedKeys().hasOnly(['reviewedAt', 'reviewedByUid', 'reviewedByName'])
+        && nd().reviewedByUid == uid()
+        && nd().reviewedAt is string && nd().reviewedAt.size() > 0;
       allow create, delete: if false;
     }
 
     match /websiteLeads/{leadId} {
       allow read: if isStaff();
       allow update: if isStaff()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'contactOwner', 'contactLastAt', 'contactNotes']);
+        && nd().diff(od()).affectedKeys().hasOnly(['status', 'contactOwner', 'contactLastAt', 'contactNotes']);
       allow create, delete: if false;
     }
 
@@ -1373,15 +1384,15 @@ service cloud.firestore {
     match /studentFollowups/{followupId} {
       allow read: if isAdmin();
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['studentId', 'studentName', 'note', 'reasons', 'byUid', 'byName', 'at'])
-        && request.resource.data.keys().hasAll(['studentId', 'note', 'byUid', 'at'])
-        && request.resource.data.studentId is string && request.resource.data.studentId.size() > 0 && request.resource.data.studentId.size() <= 200
-        && request.resource.data.get('studentName', '') is string && request.resource.data.get('studentName', '').size() <= 200
-        && request.resource.data.note is string && request.resource.data.note.size() <= 300
-        && request.resource.data.get('reasons', []) is list && request.resource.data.get('reasons', []).size() <= 6
-        && request.resource.data.byUid == uid()
-        && request.resource.data.get('byName', '') is string && request.resource.data.get('byName', '').size() <= 120
-        && request.resource.data.at == request.time;
+        && nd().keys().hasOnly(['studentId', 'studentName', 'note', 'reasons', 'byUid', 'byName', 'at'])
+        && nd().keys().hasAll(['studentId', 'note', 'byUid', 'at'])
+        && nd().studentId is string && nd().studentId.size() > 0 && nd().studentId.size() <= 200
+        && nd().get('studentName', '') is string && nd().get('studentName', '').size() <= 200
+        && nd().note is string && nd().note.size() <= 300
+        && nd().get('reasons', []) is list && nd().get('reasons', []).size() <= 6
+        && nd().byUid == uid()
+        && nd().get('byName', '') is string && nd().get('byName', '').size() <= 120
+        && nd().at == request.time;
       allow update: if false;
       allow delete: if isAdmin();
     }
@@ -1416,10 +1427,10 @@ service cloud.firestore {
       }
 
       allow read: if isAdmin();
-      allow create: if signedIn() && clientErrorReporterOk() && validClientError(request.resource.data);
+      allow create: if signedIn() && clientErrorReporterOk() && validClientError(nd());
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['new', 'ack', 'fixed'];
+        && nd().diff(od()).affectedKeys().hasOnly(['status'])
+        && nd().status in ['new', 'ack', 'fixed'];
       allow delete: if isAdmin();
     }
 
@@ -1454,21 +1465,21 @@ service cloud.firestore {
           && data.worksheetDoc == get(/databases/$(database)/documents/curriculumLessons/$(data.lessonId)/worksheets/$(data.phase)).data.publishedWorksheetDoc;
       }
 
-      allow read: if staffCanAccessStudent(resource.data.studentId) || ownsStudent(resource.data.studentId) || liveGuestRoomSheet(resource.data);
-      allow create: if (staffCanAccessStudent(request.resource.data.get('studentId', ''))
+      allow read: if staffCanAccessStudent(od().studentId) || ownsStudent(od().studentId) || liveGuestRoomSheet(od());
+      allow create: if (staffCanAccessStudent(nd().get('studentId', ''))
         && (
-          request.resource.data.get('source', '') != 'student_private_worksheet'
+          nd().get('source', '') != 'student_private_worksheet'
           || (
-            getAfter(/databases/$(database)/documents/studentWorksheetDrafts/$(assignmentId)).data.studentId == request.resource.data.studentId
+            getAfter(/databases/$(database)/documents/studentWorksheetDrafts/$(assignmentId)).data.studentId == nd().studentId
           )
         ))
-        || selfStudySheet(request.resource.data);
-      allow delete: if staffCanAccessStudent(resource.data.studentId);
-      allow update: if request.resource.data.studentId == resource.data.studentId
-        && (staffCanAccessStudent(resource.data.studentId)
+        || selfStudySheet(nd());
+      allow delete: if staffCanAccessStudent(od().studentId);
+      allow update: if nd().studentId == od().studentId
+        && (staffCanAccessStudent(od().studentId)
         || (
-          (ownsStudent(resource.data.studentId) || liveGuestRoomSheet(resource.data))
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          (ownsStudent(od().studentId) || liveGuestRoomSheet(od()))
+          && nd().diff(od()).affectedKeys().hasOnly([
             'status',
             'answers',
             'score',
@@ -1479,29 +1490,29 @@ service cloud.firestore {
             'updatedAt'
           ])
           // a learner's own copy (V7 pair tasks): only the server hands it in and scores it (/worksheet/submit)
-          && (resource.data.get('learnerCopy', 0) == 0
-            || (request.resource.data.get('status', '') != 'done'
-              && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['score', 'errorLog', 'completedAt'])))
+          && (od().get('learnerCopy', 0) == 0
+            || (nd().get('status', '') != 'done'
+              && !nd().diff(od()).affectedKeys().hasAny(['score', 'errorLog', 'completedAt'])))
         ));
     }
 
     // The full sheet of a learner's own copy (V7 pair tasks: the other role's card), its seed and the roles: staff only
     match /worksheetAssignmentKeys/{assignmentId} {
-      allow read, delete: if staffCanAccessStudent(resource.data.studentId);
-      allow create: if staffCanAccessStudent(request.resource.data.get('studentId', ''));
-      allow update: if request.resource.data.studentId == resource.data.studentId && staffCanAccessStudent(resource.data.studentId);
+      allow read, delete: if staffCanAccessStudent(od().studentId);
+      allow create: if staffCanAccessStudent(nd().get('studentId', ''));
+      allow update: if nd().studentId == od().studentId && staffCanAccessStudent(od().studentId);
     }
 
     // Personal Worksheet Studio drafts stay outside the shared curriculum library.
     // The student sees only the published snapshot in worksheetAssignments.
     match /studentWorksheetDrafts/{draftId} {
-      allow read: if isAdmin() || (isTeacher() && teacherCanRead(studentDoc(resource.data.studentId)));
-      allow create: if request.resource.data.studentId is string
-        && exists(studentPath(request.resource.data.studentId))
-        && (isAdmin() || (isTeacher() && teacherCanRead(studentDoc(request.resource.data.studentId))));
-      allow update: if request.resource.data.studentId == resource.data.studentId
-        && (isAdmin() || (isTeacher() && teacherCanRead(studentDoc(resource.data.studentId))));
-      allow delete: if isAdmin() || (isTeacher() && teacherCanRead(studentDoc(resource.data.studentId)));
+      allow read: if isAdmin() || (isTeacher() && teacherCanRead(studentDoc(od().studentId)));
+      allow create: if nd().studentId is string
+        && exists(studentPath(nd().studentId))
+        && (isAdmin() || (isTeacher() && teacherCanRead(studentDoc(nd().studentId))));
+      allow update: if nd().studentId == od().studentId
+        && (isAdmin() || (isTeacher() && teacherCanRead(studentDoc(od().studentId))));
+      allow delete: if isAdmin() || (isTeacher() && teacherCanRead(studentDoc(od().studentId)));
     }
 
     match /exerciseResults/{resultId} {
@@ -1511,19 +1522,19 @@ service cloud.firestore {
           'skillGrades', 'skillDeltas', 'skillCreated', 'seenByTeacher', 'annotations'];
       }
 
-      allow read: if staffCanAccessStudent(resource.data.get('studentId', '')) || ownsStudent(resource.data.studentId);
-      allow create: if staffCanAccessStudent(request.resource.data.get('studentId', ''))
+      allow read: if staffCanAccessStudent(od().get('studentId', '')) || ownsStudent(od().studentId);
+      allow create: if staffCanAccessStudent(nd().get('studentId', ''))
         || (
-          ownsStudent(request.resource.data.studentId)
-          && !request.resource.data.keys().hasAny(teacherReviewFields())
-          && request.resource.data.get('reviewStatus', 'pending') == 'pending'
+          ownsStudent(nd().studentId)
+          && !nd().keys().hasAny(teacherReviewFields())
+          && nd().get('reviewStatus', 'pending') == 'pending'
         );
-      allow update: if (staffCanAccessStudent(resource.data.get('studentId', '')) && request.resource.data.get('studentId', '') == resource.data.get('studentId', ''))
+      allow update: if (staffCanAccessStudent(od().get('studentId', '')) && nd().get('studentId', '') == od().get('studentId', ''))
         || (
-          ownsStudent(resource.data.studentId)
-          && request.resource.data.studentId == resource.data.studentId
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(teacherReviewFields())
-          && request.resource.data.get('reviewStatus', 'pending') == 'pending'
+          ownsStudent(od().studentId)
+          && nd().studentId == od().studentId
+          && !nd().diff(od()).affectedKeys().hasAny(teacherReviewFields())
+          && nd().get('reviewStatus', 'pending') == 'pending'
         );
       allow delete: if isAdmin();
     }
@@ -1535,18 +1546,18 @@ service cloud.firestore {
     match /mediaAssets/{assetId} {
       allow read: if isStaff();
       allow create, update: if isStaff()
-        && request.resource.data.keys().hasOnly([
+        && nd().keys().hasOnly([
           'kind', 'level', 'topic', 'sheetTitle', 'lessonId', 'phase', 'tags', 'source',
           'src', 'storagePath', 'width', 'height', 'caption', 'credit',
           'title', 'text', 'words', 'textType',
           'createdAt', 'createdBy', 'createdByName', 'updatedAt'
         ])
-        && request.resource.data.kind in ['image', 'text', 'audio', 'video']
-        && request.resource.data.level in ['', 'A1', 'A2', 'B1', 'B2', 'C1']
-        && request.resource.data.tags is list && request.resource.data.tags.size() <= 60
-        && (request.resource.data.kind == 'text' || (request.resource.data.src is string && request.resource.data.src.size() > 0 && request.resource.data.src.size() <= 2000))
-        && (request.resource.data.kind != 'text' || (request.resource.data.text is string && request.resource.data.text.size() <= 6000));
-      allow delete: if isAdmin() || (isStaff() && resource.data.createdBy == uid());
+        && nd().kind in ['image', 'text', 'audio', 'video']
+        && nd().level in ['', 'A1', 'A2', 'B1', 'B2', 'C1']
+        && nd().tags is list && nd().tags.size() <= 60
+        && (nd().kind == 'text' || (nd().src is string && nd().src.size() > 0 && nd().src.size() <= 2000))
+        && (nd().kind != 'text' || (nd().text is string && nd().text.size() <= 6000));
+      allow delete: if isAdmin() || (isStaff() && od().createdBy == uid());
     }
 
     // „Mis oli raske?” (owner 2026-12-13/14): what the teacher marks about a lesson for staff eyes only — the lesson
@@ -1555,16 +1566,16 @@ service cloud.firestore {
       function markLesson() {
         return get(/databases/$(database)/documents/lessons/$(markId)).data;
       }
-      allow read: if isAdmin() || teacherCanRead(resource.data) || (isTeacher() && staffCanAccessStudent(resource.data.studentId));
+      allow read: if isAdmin() || teacherCanRead(od()) || (isTeacher() && staffCanAccessStudent(od().studentId));
       allow create, update: if isStaff()
-        && request.resource.data.keys().hasOnly(['studentId', 'teacherUid', 'date', 'time', 'difficulties', 'noteSource', 'updatedAt', 'updatedByUid'])
-        && request.resource.data.difficulties is list && request.resource.data.difficulties.size() <= 7
-        && request.resource.data.get('noteSource', '') in ['', 'draft']
-        && request.resource.data.updatedByUid == uid()
-        && request.resource.data.studentId == markLesson().studentId
-        && request.resource.data.teacherUid == markLesson().get('teacherUid', '')
+        && nd().keys().hasOnly(['studentId', 'teacherUid', 'date', 'time', 'difficulties', 'noteSource', 'updatedAt', 'updatedByUid'])
+        && nd().difficulties is list && nd().difficulties.size() <= 7
+        && nd().get('noteSource', '') in ['', 'draft']
+        && nd().updatedByUid == uid()
+        && nd().studentId == markLesson().studentId
+        && nd().teacherUid == markLesson().get('teacherUid', '')
         && (isAdmin() || teacherCanRead(markLesson()));
-      allow delete: if isAdmin() || teacherCanRead(resource.data);
+      allow delete: if isAdmin() || teacherCanRead(od());
     }
 
     // what „Harjuta” may know of those marks: only weights of the three grammar topics, per student card — no lesson,
@@ -1572,13 +1583,13 @@ service cloud.firestore {
     match /practiceFocus/{studentId} {
       allow read: if staffCanAccessStudent(studentId) || ownsStudent(studentId);
       allow create, update: if staffCanAccessStudent(studentId)
-        && request.resource.data.keys().hasOnly(['topics', 'updatedAt', 'updatedByUid'])
-        && request.resource.data.topics is map
-        && request.resource.data.topics.keys().hasOnly(['cases', 'order', 'verb'])
-        && request.resource.data.topics.get('cases', 0) is int
-        && request.resource.data.topics.get('order', 0) is int
-        && request.resource.data.topics.get('verb', 0) is int
-        && request.resource.data.updatedByUid == uid();
+        && nd().keys().hasOnly(['topics', 'updatedAt', 'updatedByUid'])
+        && nd().topics is map
+        && nd().topics.keys().hasOnly(['cases', 'order', 'verb'])
+        && nd().topics.get('cases', 0) is int
+        && nd().topics.get('order', 0) is int
+        && nd().topics.get('verb', 0) is int
+        && nd().updatedByUid == uid();
       allow delete: if false;
     }
 
@@ -1597,58 +1608,58 @@ service cloud.firestore {
       // the student only sees that a lesson is being recorded right now (the room's indicator); the finished
       // recording and its transcript are for the teacher and admins only (owner, 2026-10-04)
       allow read: if isAdmin()
-        || (signedIn() && resource.data.teacherUid == uid())
-        || (signedIn() && resource.data.studentUid == uid() && resource.data.status == 'recording');
+        || (signedIn() && od().teacherUid == uid())
+        || (signedIn() && od().studentUid == uid() && od().status == 'recording');
       // „Salvesta tund klassis” (2026-12-11): a classroom lesson on the teacher's device, no invitation — one track
       // `room`, the card's own teacher (or an admin), `studentUid` empty so the student never reads it; „Salvesta
       // Meet-tund” (2026-12-15) the same with mode 'meet' and the tracks teacher + student
       allow create: if isStaff()
-        && request.resource.data.keys().hasOnly([
+        && nd().keys().hasOnly([
           'invitationId', 'teacherUid', 'teacherName', 'studentId', 'studentUid', 'studentName',
           'title', 'language', 'status', 'segments', 'startedAt', 'updatedAt', 'mode', 'tracks', 'scheduleId', 'occurrenceDate'
         ])
-        && request.resource.data.teacherUid == uid()
-        && request.resource.data.status == 'recording'
-        && request.resource.data.segments == []
-        && request.resource.data.language in ['et', 'en']
+        && nd().teacherUid == uid()
+        && nd().status == 'recording'
+        && nd().segments == []
+        && nd().language in ['et', 'en']
         && (
-          (((request.resource.data.get('mode', '') == 'classroom' && request.resource.data.tracks == ['room'])
-              || (request.resource.data.get('mode', '') == 'meet' && request.resource.data.tracks == ['teacher', 'student']))
-            && request.resource.data.studentUid == ''
-            && !('invitationId' in request.resource.data)
-            && request.resource.data.get('scheduleId', '').size() <= 200
-            && recordingId.matches('^class_' + request.resource.data.studentId + '_[0-9]+$')
-            && recordingTeacherOwnsCard(request.resource.data.studentId))
-          || (!('mode' in request.resource.data)
-            && recordingId.matches('^' + request.resource.data.invitationId + '_[0-9]+$')
-            && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.teacherUid == uid()
-            && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.status == 'accepted'
-            && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.studentId == request.resource.data.studentId
-            && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.studentUid == request.resource.data.studentUid)
+          (((nd().get('mode', '') == 'classroom' && nd().tracks == ['room'])
+              || (nd().get('mode', '') == 'meet' && nd().tracks == ['teacher', 'student']))
+            && nd().studentUid == ''
+            && !('invitationId' in nd())
+            && nd().get('scheduleId', '').size() <= 200
+            && recordingId.matches('^class_' + nd().studentId + '_[0-9]+$')
+            && recordingTeacherOwnsCard(nd().studentId))
+          || (!('mode' in nd())
+            && recordingId.matches('^' + nd().invitationId + '_[0-9]+$')
+            && get(/databases/$(database)/documents/liveLessonInvitations/$(nd().invitationId)).data.teacherUid == uid()
+            && get(/databases/$(database)/documents/liveLessonInvitations/$(nd().invitationId)).data.status == 'accepted'
+            && get(/databases/$(database)/documents/liveLessonInvitations/$(nd().invitationId)).data.studentId == nd().studentId
+            && get(/databases/$(database)/documents/liveLessonInvitations/$(nd().invitationId)).data.studentUid == nd().studentUid)
         )
-        && exists(studentPath(request.resource.data.studentId))
-        && studentDoc(request.resource.data.studentId).get('recordingConsent', false) == true;
+        && exists(studentPath(nd().studentId))
+        && studentDoc(nd().studentId).get('recordingConsent', false) == true;
       allow update: if (isStaff()
-        && resource.data.teacherUid == uid()
-        && resource.data.status == 'recording'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt', 'segments', 'updatedAt', 'textRequestedAt'])
-        && (!('textRequestedAt' in request.resource.data) || (request.resource.data.textRequestedAt is string && request.resource.data.textRequestedAt.size() <= 40))
-        && request.resource.data.status in ['recording', 'uploaded']
-        && request.resource.data.segments is list
-        && request.resource.data.segments.size() <= 240)
+        && od().teacherUid == uid()
+        && od().status == 'recording'
+        && nd().diff(od()).affectedKeys().hasOnly(['status', 'endedAt', 'segments', 'updatedAt', 'textRequestedAt'])
+        && (!('textRequestedAt' in nd()) || (nd().textRequestedAt is string && nd().textRequestedAt.size() <= 40))
+        && nd().status in ['recording', 'uploaded']
+        && nd().segments is list
+        && nd().segments.size() <= 240)
         // „Pole viga”: the recording's teacher or an admin marks flagged errors (only `errorReview`, any status)
-        || ((isAdmin() || (isStaff() && resource.data.teacherUid == uid()))
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['errorReview'])
-          && request.resource.data.errorReview is map
-          && request.resource.data.errorReview.size() <= 300);
+        || ((isAdmin() || (isStaff() && od().teacherUid == uid()))
+          && nd().diff(od()).affectedKeys().hasOnly(['errorReview'])
+          && nd().errorReview is map
+          && nd().errorReview.size() <= 300);
       allow delete: if isAdmin();
     }
 
     // teacher line corrections (LESSON_RECORDING.md § Täpsus): written only by the recording's teacher, no delete.
     // Kept minimal for the 256 KB compiled limit; the Mac checks types and applies only when `original` matches.
     match /transcriptCorrections/{id} {
-      allow read: if isAdmin() || resource.data.teacherUid == uid();
-      allow create, update: if tcOk(request.resource.data, id);
+      allow read: if isAdmin() || od().teacherUid == uid();
+      allow create, update: if tcOk(nd(), id);
       function tcOk(d, id) {
         return id == d.recordingId + '_' + string(d.lineIdx) && d.byUid == uid() && d.teacherUid == uid()
           && get(/databases/$(database)/documents/lessonRecordings/$(d.recordingId)).data.teacherUid == uid();
@@ -1680,11 +1691,11 @@ service cloud.firestore {
 
       allow read: if isAdmin();
       allow create, update: if isStaff()
-        && analyzerFeedbackValid(request.resource.data)
-        && feedbackId.matches('^' + request.resource.data.recordingId + '_[0-9a-z]+$')
-        && (isAdmin() || teachesRecording(request.resource.data.recordingId));
+        && analyzerFeedbackValid(nd())
+        && feedbackId.matches('^' + nd().recordingId + '_[0-9a-z]+$')
+        && (isAdmin() || teachesRecording(nd().recordingId));
       // an undo deletes the copy (also when it is already gone)
-      allow delete: if isAdmin() || (isStaff() && (resource == null || resource.data.byUid == uid() || teachesRecording(resource.data.recordingId)));
+      allow delete: if isAdmin() || (isStaff() && (resource == null || od().byUid == uid() || teachesRecording(od().recordingId)));
     }
 
     match /lessonMoments/{momentId} {
@@ -1717,18 +1728,18 @@ service cloud.firestore {
             && get(liveGroupRoomPath(data.groupRoomId)).data.teacherUid == data.teacherUid);
       }
 
-      allow read: if isAdmin() || (isStaff() && resource.data.teacherUid == uid());
+      allow read: if isAdmin() || (isStaff() && od().teacherUid == uid());
       allow create: if isStaff()
-        && lessonMomentValid(request.resource.data)
-        && (isAdmin() || request.resource.data.teacherUid == uid())
-        && exists(liveLessonInvitationPath(request.resource.data.invitationId))
-        && get(liveLessonInvitationPath(request.resource.data.invitationId)).data.teacherUid == request.resource.data.teacherUid
-        && get(liveLessonInvitationPath(request.resource.data.invitationId)).data.studentId == request.resource.data.studentId
-        && lessonMomentRoomValid(request.resource.data);
-      allow update: if (isAdmin() || (isStaff() && resource.data.teacherUid == uid()))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['label'])
-        && request.resource.data.label is string && request.resource.data.label.size() <= 80;
-      allow delete: if isAdmin() || (isStaff() && resource.data.teacherUid == uid());
+        && lessonMomentValid(nd())
+        && (isAdmin() || nd().teacherUid == uid())
+        && exists(liveLessonInvitationPath(nd().invitationId))
+        && get(liveLessonInvitationPath(nd().invitationId)).data.teacherUid == nd().teacherUid
+        && get(liveLessonInvitationPath(nd().invitationId)).data.studentId == nd().studentId
+        && lessonMomentRoomValid(nd());
+      allow update: if (isAdmin() || (isStaff() && od().teacherUid == uid()))
+        && nd().diff(od()).affectedKeys().hasOnly(['label'])
+        && nd().label is string && nd().label.size() <= 80;
+      allow delete: if isAdmin() || (isStaff() && od().teacherUid == uid());
     }
 
     match /studentWords/{wordId} {
@@ -1767,36 +1778,36 @@ service cloud.firestore {
           && (!('p' in data.srs) || studentWordSrsSideValid(data.srs.p)));
       }
 
-      allow read: if isStaff() || ownsStudent(resource.data.studentId);
+      allow read: if isStaff() || ownsStudent(od().studentId);
       // staff in lessons; the student (or a linked parent) from the course decks of „Sõnavara” and „Lisa oma sõna”
-      allow create: if (isStaff() || ownsStudent(request.resource.data.studentId))
-        && request.resource.data.keys().hasOnly(['studentId', 'invitationId', 'word', 'translation', 'example',
+      allow create: if (isStaff() || ownsStudent(nd().studentId))
+        && nd().keys().hasOnly(['studentId', 'invitationId', 'word', 'translation', 'example',
           'forms', 'formItems', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt', 'box', 'dueAt', 'source', 'checked'])
-        && request.resource.data.keys().hasAll(['studentId', 'word', 'createdByUid', 'createdAt', 'box'])
-        && request.resource.data.createdByUid == uid()
-        && request.resource.data.get('createdByName', '') is string
-        && request.resource.data.get('createdByName', '').size() <= 160
-        && request.resource.data.get('invitationId', '') is string
-        && request.resource.data.get('invitationId', '').size() <= 200
-        && request.resource.data.box == 0
+        && nd().keys().hasAll(['studentId', 'word', 'createdByUid', 'createdAt', 'box'])
+        && nd().createdByUid == uid()
+        && nd().get('createdByName', '') is string
+        && nd().get('createdByName', '').size() <= 160
+        && nd().get('invitationId', '') is string
+        && nd().get('invitationId', '').size() <= 200
+        && nd().box == 0
         // a lesson link (invitationId) is only set by the teacher of the lesson
-        && (isStaff() || request.resource.data.get('invitationId', '') == '')
-        && studentWordTextValid(request.resource.data)
-        && exists(studentPath(request.resource.data.studentId));
+        && (isStaff() || nd().get('invitationId', '') == '')
+        && studentWordTextValid(nd())
+        && exists(studentPath(nd().studentId));
       allow update: if (isStaff()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['word', 'translation', 'example', 'forms', 'formItems', 'updatedAt', 'checked'])
-          && studentWordTextValid(request.resource.data))
+          && nd().diff(od()).affectedKeys().hasOnly(['word', 'translation', 'example', 'forms', 'formItems', 'updatedAt', 'checked'])
+          && studentWordTextValid(nd()))
         // the student (or parent) edits the text of a word they added themselves; teacher's words stay as they are
-        || (ownsStudent(resource.data.studentId) && resource.data.createdByUid == uid()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['word', 'translation', 'example', 'forms', 'formItems', 'updatedAt', 'checked'])
-          && studentWordTextValid(request.resource.data))
-        || (ownsStudent(resource.data.studentId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['box', 'dueAt', 'reviewedAt', 'reviews', 'srs'])
-          && request.resource.data.box is int && request.resource.data.box >= 0 && request.resource.data.box <= 5
-          && request.resource.data.dueAt is string && request.resource.data.dueAt.size() <= 40
-          && request.resource.data.get('reviewedAt', '') is string
-          && request.resource.data.get('reviews', 0) is int
-          && studentWordSrsValid(request.resource.data));
+        || (ownsStudent(od().studentId) && od().createdByUid == uid()
+          && nd().diff(od()).affectedKeys().hasOnly(['word', 'translation', 'example', 'forms', 'formItems', 'updatedAt', 'checked'])
+          && studentWordTextValid(nd()))
+        || (ownsStudent(od().studentId)
+          && nd().diff(od()).affectedKeys().hasOnly(['box', 'dueAt', 'reviewedAt', 'reviews', 'srs'])
+          && nd().box is int && nd().box >= 0 && nd().box <= 5
+          && nd().dueAt is string && nd().dueAt.size() <= 40
+          && nd().get('reviewedAt', '') is string
+          && nd().get('reviews', 0) is int
+          && studentWordSrsValid(nd()));
       allow delete: if isStaff();
     }
 
@@ -1834,11 +1845,11 @@ service cloud.firestore {
           && d.checks is list && d.checks.size() <= 20 && d.nextCheck is string && d.nextCheck.size() <= 10
           && d.get('sheetIds', []) is list && d.get('sheetIds', []).size() <= 20;
       }
-      allow read, delete: if staffCanAccessStudent(resource.data.studentId);
-      allow create: if staffCanAccessStudent(request.resource.data.studentId) && obsValid(request.resource.data)
-        && request.resource.data.createdByUid == uid();
-      allow update: if staffCanAccessStudent(resource.data.studentId) && obsValid(request.resource.data)
-        && request.resource.data.studentId == resource.data.studentId && request.resource.data.createdByUid == resource.data.createdByUid;
+      allow read, delete: if staffCanAccessStudent(od().studentId);
+      allow create: if staffCanAccessStudent(nd().studentId) && obsValid(nd())
+        && nd().createdByUid == uid();
+      allow update: if staffCanAccessStudent(od().studentId) && obsValid(nd())
+        && nd().studentId == od().studentId && nd().createdByUid == od().createdByUid;
     }
     match /handoverCards/{cardId} {
       // „Üleandmiskaart” (docs/HANDOVER_CARD.md): admin + the card's teachers; the substitute of that lesson reads a
@@ -1854,13 +1865,13 @@ service cloud.firestore {
           && cardId == d.scheduleId + '_' + d.date && d.status in ['draft', 'confirmed'] && d.expiresAt is timestamp
           && d.hints is list && d.hints.size() <= 3 && d.goal is map && d.situation is map;
       }
-      allow read: if staffCanAccessStudent(resource.data.studentId) || hcSub(resource.data);
-      allow create: if staffCanAccessStudent(request.resource.data.studentId) && hcValid(request.resource.data);
-      allow update: if (staffCanAccessStudent(resource.data.studentId) && hcValid(request.resource.data)
-          && request.resource.data.studentId == resource.data.studentId)
-        || (hcSub(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['result', 'enough', 'updatedAt'])
-          && request.resource.data.result.byUid == uid());
-      allow delete: if staffCanAccessStudent(resource.data.studentId);
+      allow read: if staffCanAccessStudent(od().studentId) || hcSub(od());
+      allow create: if staffCanAccessStudent(nd().studentId) && hcValid(nd());
+      allow update: if (staffCanAccessStudent(od().studentId) && hcValid(nd())
+          && nd().studentId == od().studentId)
+        || (hcSub(od()) && nd().diff(od()).affectedKeys().hasOnly(['result', 'enough', 'updatedAt'])
+          && nd().result.byUid == uid());
+      allow delete: if staffCanAccessStudent(od().studentId);
     }
     // the pilot and its blind rating (docs/PEDAGOGY_PILOT.md „Piloot”): admin; the two raters read their set and its
     // clips, write only their own ratings while the set is open, and see the other's only after the admin reveals
@@ -1868,16 +1879,16 @@ service cloud.firestore {
     match /ratingKeys/{id} { allow read, write: if isAdmin(); }
     match /ratingSets/{setId} {
       function rsSet() { return get(/databases/$(database)/documents/ratingSets/$(setId)).data; }
-      allow read: if isAdmin() || (isStaff() && uid() in resource.data.raterUids);
+      allow read: if isAdmin() || (isStaff() && uid() in od().raterUids);
       allow write: if isAdmin();
       match /clips/{code} {
         allow read: if isAdmin() || (isStaff() && uid() in rsSet().raterUids);
-        allow write: if isAdmin() && request.resource.data.keys().hasOnly(['audio']) && request.resource.data.audio.size() <= 900000;
+        allow write: if isAdmin() && nd().keys().hasOnly(['audio']) && nd().audio.size() <= 900000;
       }
       match /ratings/{raterUid} {
         allow read: if isAdmin() || (isStaff() && uid() in rsSet().raterUids && (raterUid == uid() || rsSet().status == 'revealed'));
         allow write: if raterUid == uid() && isStaff() && uid() in rsSet().raterUids && rsSet().status == 'open'
-          && request.resource.data.keys().hasOnly(['marks', 'doneAt', 'updatedAt']) && request.resource.data.marks.size() <= 12;
+          && nd().keys().hasOnly(['marks', 'doneAt', 'updatedAt']) && nd().marks.size() <= 12;
       }
     }
     match /learnerVocabWheel/{studentId} {
@@ -1893,27 +1904,27 @@ service cloud.firestore {
           && data.updatedAt is string && data.updatedAt.size() <= 40;
       }
 
-      allow read: if isStaff() || ownsStudent(resource.data.studentId);
-      allow create: if (isStaff() || ownsStudent(request.resource.data.studentId))
-        && request.resource.data.keys().hasOnly(['studentId', 'kind', 'text', 'ink', 'color', 'pageId', 'pageTitle', 'byStaff',
+      allow read: if isStaff() || ownsStudent(od().studentId);
+      allow create: if (isStaff() || ownsStudent(nd().studentId))
+        && nd().keys().hasOnly(['studentId', 'kind', 'text', 'ink', 'color', 'pageId', 'pageTitle', 'byStaff',
           'createdByUid', 'createdByName', 'createdAt', 'updatedAt', 'anchor', 'rule', 'gov'])
-        && (!('anchor' in request.resource.data) || bookmarkAnchorValid(request.resource.data.anchor))
-        && request.resource.data.keys().hasAll(['studentId', 'kind', 'text', 'ink', 'color', 'createdByUid', 'createdAt', 'updatedAt'])
-        && request.resource.data.kind == 'board'
-        && request.resource.data.createdByUid == uid()
-        && request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40
-        && request.resource.data.get('createdByName', '') is string && request.resource.data.get('createdByName', '').size() <= 160
-        && request.resource.data.get('pageId', '') is string && request.resource.data.get('pageId', '').size() <= 200
-        && request.resource.data.get('pageTitle', '') is string && request.resource.data.get('pageTitle', '').size() <= 200
-        && request.resource.data.get('byStaff', false) is bool
-        && (request.resource.data.get('byStaff', false) == false || isStaff())
-        && studentNoteFieldsValid(request.resource.data) && bookmarkRuleValid(request.resource.data)
-        && exists(studentPath(request.resource.data.studentId));
-      allow update: if (isStaff() || resource.data.createdByUid == uid())
-        && (isStaff() || ownsStudent(resource.data.studentId))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'ink', 'color', 'updatedAt', 'rule', 'gov'])
-        && studentNoteFieldsValid(request.resource.data) && bookmarkRuleValid(request.resource.data);
-      allow delete: if isStaff() || (resource.data.createdByUid == uid() && ownsStudent(resource.data.studentId));
+        && (!('anchor' in nd()) || bookmarkAnchorValid(nd().anchor))
+        && nd().keys().hasAll(['studentId', 'kind', 'text', 'ink', 'color', 'createdByUid', 'createdAt', 'updatedAt'])
+        && nd().kind == 'board'
+        && nd().createdByUid == uid()
+        && nd().createdAt is string && nd().createdAt.size() <= 40
+        && nd().get('createdByName', '') is string && nd().get('createdByName', '').size() <= 160
+        && nd().get('pageId', '') is string && nd().get('pageId', '').size() <= 200
+        && nd().get('pageTitle', '') is string && nd().get('pageTitle', '').size() <= 200
+        && nd().get('byStaff', false) is bool
+        && (nd().get('byStaff', false) == false || isStaff())
+        && studentNoteFieldsValid(nd()) && bookmarkRuleValid(nd())
+        && exists(studentPath(nd().studentId));
+      allow update: if (isStaff() || od().createdByUid == uid())
+        && (isStaff() || ownsStudent(od().studentId))
+        && nd().diff(od()).affectedKeys().hasOnly(['text', 'ink', 'color', 'updatedAt', 'rule', 'gov'])
+        && studentNoteFieldsValid(nd()) && bookmarkRuleValid(nd());
+      allow delete: if isStaff() || (od().createdByUid == uid() && ownsStudent(od().studentId));
     }
 
     match /livePolls/{pollId} {
@@ -1981,39 +1992,39 @@ service cloud.firestore {
       }
 
       // a doc that does not exist yet is readable (the room's screens listen before the first question)
-      allow read: if signedIn() && (resource == null || resource.data.teacherUid == uid() || resource.data.participantUids.hasAny([uid()]) || isAdmin());
-      allow create: if isStaff() && livePollNewRound(request.resource.data, pollId);
-      allow update: if signedIn() && resource.data.teacherUid == uid()
-        && request.resource.data.kind == resource.data.kind
-        && request.resource.data.roomId == resource.data.roomId
+      allow read: if signedIn() && (resource == null || od().teacherUid == uid() || od().participantUids.hasAny([uid()]) || isAdmin());
+      allow create: if isStaff() && livePollNewRound(nd(), pollId);
+      allow update: if signedIn() && od().teacherUid == uid()
+        && nd().kind == od().kind
+        && nd().roomId == od().roomId
         && (
           // the next question
-          (request.resource.data.round == resource.data.round + 1 && livePollNewRound(request.resource.data, pollId))
+          (nd().round == od().round + 1 && livePollNewRound(nd(), pollId))
           // „Näita vastust”: the right option from the teacher's key of this round; or „Lõpeta”
           || (
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'correctIndex', 'updatedAt'])
-            && livePollValid(request.resource.data, pollId)
+            nd().diff(od()).affectedKeys().hasOnly(['status', 'correctIndex', 'updatedAt'])
+            && livePollValid(nd(), pollId)
             && (
-              (request.resource.data.status == 'revealed'
+              (nd().status == 'revealed'
                 && exists(/databases/$(database)/documents/livePolls/$(pollId)/key/current)
-                && get(/databases/$(database)/documents/livePolls/$(pollId)/key/current).data.round == resource.data.round
-                && get(/databases/$(database)/documents/livePolls/$(pollId)/key/current).data.correctIndex == request.resource.data.correctIndex)
-              || (request.resource.data.status == 'closed' && request.resource.data.correctIndex == resource.data.correctIndex)
+                && get(/databases/$(database)/documents/livePolls/$(pollId)/key/current).data.round == od().round
+                && get(/databases/$(database)/documents/livePolls/$(pollId)/key/current).data.correctIndex == nd().correctIndex)
+              || (nd().status == 'closed' && nd().correctIndex == od().correctIndex)
             )
           )
         );
-      allow delete: if isAdmin() || (signedIn() && resource.data.teacherUid == uid());
+      allow delete: if isAdmin() || (signedIn() && od().teacherUid == uid());
 
       match /key/{keyId} {
-        allow read: if signedIn() && (resource == null || resource.data.teacherUid == uid());
+        allow read: if signedIn() && (resource == null || od().teacherUid == uid());
         allow create, update: if signedIn() && keyId == 'current'
-          && request.resource.data.keys().hasOnly(['teacherUid', 'round', 'correctIndex'])
-          && request.resource.data.keys().hasAll(['teacherUid', 'round', 'correctIndex'])
-          && request.resource.data.teacherUid == uid()
-          && request.resource.data.correctIndex is int && request.resource.data.correctIndex >= 0 && request.resource.data.correctIndex <= 3
+          && nd().keys().hasOnly(['teacherUid', 'round', 'correctIndex'])
+          && nd().keys().hasAll(['teacherUid', 'round', 'correctIndex'])
+          && nd().teacherUid == uid()
+          && nd().correctIndex is int && nd().correctIndex >= 0 && nd().correctIndex <= 3
           && getAfter(livePollPath(pollId)).data.teacherUid == uid()
-          && getAfter(livePollPath(pollId)).data.round == request.resource.data.round
-          && request.resource.data.correctIndex < getAfter(livePollPath(pollId)).data.options.size();
+          && getAfter(livePollPath(pollId)).data.round == nd().round
+          && nd().correctIndex < getAfter(livePollPath(pollId)).data.options.size();
         allow delete: if false;
       }
 
@@ -2027,14 +2038,14 @@ service cloud.firestore {
           && exists(livePollPath(pollId))
           && get(livePollPath(pollId)).data.participantUids.hasAny([uid()])
           && get(livePollPath(pollId)).data.status == 'open'
-          && request.resource.data.keys().hasOnly(['uid', 'name', 'round', 'choice', 'answeredAt'])
-          && request.resource.data.keys().hasAll(['uid', 'name', 'round', 'choice', 'answeredAt'])
-          && request.resource.data.uid == uid()
-          && request.resource.data.name is string && request.resource.data.name.size() <= 160
-          && request.resource.data.round == get(livePollPath(pollId)).data.round
-          && request.resource.data.choice is int && request.resource.data.choice >= 0
-          && request.resource.data.choice < get(livePollPath(pollId)).data.options.size()
-          && request.resource.data.answeredAt == request.time;
+          && nd().keys().hasOnly(['uid', 'name', 'round', 'choice', 'answeredAt'])
+          && nd().keys().hasAll(['uid', 'name', 'round', 'choice', 'answeredAt'])
+          && nd().uid == uid()
+          && nd().name is string && nd().name.size() <= 160
+          && nd().round == get(livePollPath(pollId)).data.round
+          && nd().choice is int && nd().choice >= 0
+          && nd().choice < get(livePollPath(pollId)).data.options.size()
+          && nd().answeredAt == request.time;
         allow delete: if false;
       }
     }
@@ -2043,13 +2054,13 @@ service cloud.firestore {
     // roles/{uid} and actions/{uid}; no living player's role is ever public. Compact: rules size limit.
     match /liveGames/{roomId} {
       function lgT() { return get(/databases/$(database)/documents/liveGames/$(roomId)).data.teacherUid == uid(); }
-      allow read: if signedIn() && (resource == null || resource.data.teacherUid == uid() || uid() in resource.data.playerUids);
+      allow read: if signedIn() && (resource == null || od().teacherUid == uid() || uid() in od().playerUids);
       allow write: if signedIn() && get(liveGroupRoomPath(roomId)).data.teacherUid == uid() && get(liveGroupRoomPath(roomId)).data.status == 'open' && (request.resource == null
-        || (request.resource.data.teacherUid == uid() && (request.resource.data.phase == 'end' || !request.resource.data.revealed.keys().hasAny(request.resource.data.alive))));
+        || (nd().teacherUid == uid() && (nd().phase == 'end' || !nd().revealed.keys().hasAny(nd().alive))));
       match /{part}/{docId} {
         allow read: if signedIn() && ((part != 'key' && docId == uid()) || lgT());
         allow write: if signedIn() && getAfter(/databases/$(database)/documents/liveGames/$(roomId)).data.teacherUid == uid();
-        allow create, update: if signedIn() && part == 'actions' && docId == uid() && request.resource.data.uid == uid();
+        allow create, update: if signedIn() && part == 'actions' && docId == uid() && nd().uid == uid();
       }
     }
 
@@ -2083,26 +2094,26 @@ service cloud.firestore {
           && data.updatedAt is string && data.updatedAt.size() <= 40;
       }
 
-      allow read: if staffCanAccessStudent(resource.data.studentId)
-        || monologueStudent(resource.data.studentId);
-      allow create: if request.resource.data.keys().hasOnly(['studentId', 'studentUid', 'month', 'promptId', 'level', 'audioPath',
+      allow read: if staffCanAccessStudent(od().studentId)
+        || monologueStudent(od().studentId);
+      allow create: if nd().keys().hasOnly(['studentId', 'studentUid', 'month', 'promptId', 'level', 'audioPath',
           'contentType', 'seconds', 'createdAt', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['studentId', 'studentUid', 'month', 'promptId', 'level', 'audioPath',
+        && nd().keys().hasAll(['studentId', 'studentUid', 'month', 'promptId', 'level', 'audioPath',
           'contentType', 'seconds', 'createdAt', 'updatedAt'])
-        && request.resource.data.studentId is string && request.resource.data.studentId.matches('^[A-Za-z0-9_-]{1,128}$')
-        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
-        && monologueId == request.resource.data.studentId + '_' + request.resource.data.month
-        && request.resource.data.studentUid == uid()
-        && monologueStudent(request.resource.data.studentId)
-        && monologueMonthNow(request.resource.data.month)
-        && request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40
-        && monologueTakeValid(request.resource.data);
+        && nd().studentId is string && nd().studentId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && nd().month is string && nd().month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && monologueId == nd().studentId + '_' + nd().month
+        && nd().studentUid == uid()
+        && monologueStudent(nd().studentId)
+        && monologueMonthNow(nd().month)
+        && nd().createdAt is string && nd().createdAt.size() <= 40
+        && monologueTakeValid(nd());
       // a new take in the same month: only the take's fields change
-      allow update: if resource.data.studentUid == uid()
-        && monologueStudent(resource.data.studentId)
-        && monologueMonthNow(resource.data.month)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['audioPath', 'contentType', 'seconds', 'promptId', 'level', 'updatedAt'])
-        && monologueTakeValid(request.resource.data);
+      allow update: if od().studentUid == uid()
+        && monologueStudent(od().studentId)
+        && monologueMonthNow(od().month)
+        && nd().diff(od()).affectedKeys().hasOnly(['audioPath', 'contentType', 'seconds', 'promptId', 'level', 'updatedAt'])
+        && monologueTakeValid(nd());
       allow delete: if isAdmin();
     }
 
@@ -2110,7 +2121,7 @@ service cloud.firestore {
     // the student or parents. `studentMonologueAnalysis/{monologueId}` { studentId, monologueId, month, take, errors,
     // checked, focus, models, analyzedAt }, written only by the school Mac's transcriber (Admin SDK).
     match /studentMonologueAnalysis/{monologueId} {
-      allow read: if staffCanAccessStudent(resource.data.studentId);
+      allow read: if staffCanAccessStudent(od().studentId);
       allow write: if false;
     }
 
@@ -2130,12 +2141,12 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/studentMonologues/$(monologueIdArg)).data.studentId == data.studentId;
       }
 
-      allow read: if staffCanAccessStudent(resource.data.studentId);
-      allow create: if monologueNoteValid(request.resource.data, monologueId);
-      allow update: if staffCanAccessStudent(resource.data.studentId)
-        && request.resource.data.studentId == resource.data.studentId
-        && monologueNoteValid(request.resource.data, monologueId);
-      allow delete: if staffCanAccessStudent(resource.data.studentId);
+      allow read: if staffCanAccessStudent(od().studentId);
+      allow create: if monologueNoteValid(nd(), monologueId);
+      allow update: if staffCanAccessStudent(od().studentId)
+        && nd().studentId == od().studentId
+        && monologueNoteValid(nd(), monologueId);
+      allow delete: if staffCanAccessStudent(od().studentId);
     }
 
     // „Kuu kokkuvõte vanemale” marked as sent by an admin (the text he sent himself, when, by whom): admins only,
@@ -2143,16 +2154,16 @@ service cloud.firestore {
     match /parentReports/{reportId} {
       allow read: if isAdmin();
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['studentId', 'month', 'language', 'text', 'channel', 'sentAt', 'byUid', 'byName'])
-        && request.resource.data.keys().hasAll(['studentId', 'month', 'language', 'text', 'channel', 'sentAt', 'byUid', 'byName'])
-        && request.resource.data.studentId is string && request.resource.data.studentId.size() > 0 && request.resource.data.studentId.size() <= 200
-        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$')
-        && request.resource.data.language in ['ru', 'et', 'en', 'uk']
-        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
-        && request.resource.data.channel in ['copy', 'conversation']
-        && request.resource.data.sentAt is string && request.resource.data.sentAt.size() <= 40
-        && request.resource.data.byUid == uid()
-        && request.resource.data.byName is string && request.resource.data.byName.size() <= 160;
+        && nd().keys().hasOnly(['studentId', 'month', 'language', 'text', 'channel', 'sentAt', 'byUid', 'byName'])
+        && nd().keys().hasAll(['studentId', 'month', 'language', 'text', 'channel', 'sentAt', 'byUid', 'byName'])
+        && nd().studentId is string && nd().studentId.size() > 0 && nd().studentId.size() <= 200
+        && nd().month is string && nd().month.matches('^[0-9]{4}-[0-9]{2}$')
+        && nd().language in ['ru', 'et', 'en', 'uk']
+        && nd().text is string && nd().text.size() > 0 && nd().text.size() <= 4000
+        && nd().channel in ['copy', 'conversation']
+        && nd().sentAt is string && nd().sentAt.size() <= 40
+        && nd().byUid == uid()
+        && nd().byName is string && nd().byName.size() <= 160;
       allow update: if false;
       allow delete: if isAdmin();
     }
@@ -2173,17 +2184,17 @@ service cloud.firestore {
 
       allow read: if isAdmin() || parentOfStudent(studentId);
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['studentId', 'month', 'language', 'speech', 'changes', 'sentAt', 'byUid', 'byName'])
-        && request.resource.data.keys().hasAll(['studentId', 'month', 'language', 'speech', 'changes', 'sentAt', 'byUid'])
-        && request.resource.data.studentId == studentId
-        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$')
-        && request.resource.data.language in ['et', 'ru']
-        && request.resource.data.speech is map && request.resource.data.speech.keys().hasOnly(['v', 'month', 'thin', 'lessons', 'now', 'target', 'months'])
-        && (!('months' in request.resource.data.speech) || (request.resource.data.speech.months is list && request.resource.data.speech.months.size() <= 6))
-        && request.resource.data.changes is list && request.resource.data.changes.size() <= 3
-        && request.resource.data.sentAt is string && request.resource.data.sentAt.size() <= 40
-        && request.resource.data.byUid == uid()
-        && request.resource.data.get('byName', '') is string && request.resource.data.get('byName', '').size() <= 160;
+        && nd().keys().hasOnly(['studentId', 'month', 'language', 'speech', 'changes', 'sentAt', 'byUid', 'byName'])
+        && nd().keys().hasAll(['studentId', 'month', 'language', 'speech', 'changes', 'sentAt', 'byUid'])
+        && nd().studentId == studentId
+        && nd().month is string && nd().month.matches('^[0-9]{4}-[0-9]{2}$')
+        && nd().language in ['et', 'ru']
+        && nd().speech is map && nd().speech.keys().hasOnly(['v', 'month', 'thin', 'lessons', 'now', 'target', 'months'])
+        && (!('months' in nd().speech) || (nd().speech.months is list && nd().speech.months.size() <= 6))
+        && nd().changes is list && nd().changes.size() <= 3
+        && nd().sentAt is string && nd().sentAt.size() <= 40
+        && nd().byUid == uid()
+        && nd().get('byName', '') is string && nd().get('byName', '').size() <= 160;
       allow delete: if isAdmin();
     }
 
@@ -2191,22 +2202,22 @@ service cloud.firestore {
     // (algus / keskel / lopp) of one subject. Only the card's staff read the points; the student reads only the colours
     // in `levelSignals` (no numbers, not even over the network), the parents nothing. Never deleted.
     // update: studentId / subject / point stay, so a teacher cannot pull another card's document over to his own
-    function lvKeep(k) { return resource == null || !request.resource.data.diff(resource.data).affectedKeys().hasAny(k); }
+    function lvKeep(k) { return resource == null || !nd().diff(od()).affectedKeys().hasAny(k); }
     match /levelMeasurements/{id} {
-      allow read: if staffCanAccessStudent(resource.data.studentId);
-      allow create, update: if staffCanAccessStudent(request.resource.data.studentId) && lvKeep(['studentId', 'subject', 'point'])
-        && request.resource.data.keys().hasOnly(['studentId', 'subject', 'level', 'point', 'date', 'scores', 'by', 'byName', 'at'])
-        && request.resource.data.point in ['algus', 'keskel', 'lopp']
-        && request.resource.data.scores.size() == 4 && request.resource.data.scores.hasOnly([0, 1, 2, 3, 4, 5])
-        && request.resource.data.by == uid();
+      allow read: if staffCanAccessStudent(od().studentId);
+      allow create, update: if staffCanAccessStudent(nd().studentId) && lvKeep(['studentId', 'subject', 'point'])
+        && nd().keys().hasOnly(['studentId', 'subject', 'level', 'point', 'date', 'scores', 'by', 'byName', 'at'])
+        && nd().point in ['algus', 'keskel', 'lopp']
+        && nd().scores.size() == 4 && nd().scores.hasOnly([0, 1, 2, 3, 4, 5])
+        && nd().by == uid();
     }
     // one per card and subject: `lights` = algus, keskel, lopp as r / y / g / -, `months` = 'YYYY-MM,YYYY-MM,' (3 slots)
     match /levelSignals/{id} {
-      allow read: if staffCanAccessStudent(resource.data.studentId) || studentAccountOwns(resource.data.studentId, uid());
-      allow create, update: if staffCanAccessStudent(request.resource.data.studentId) && lvKeep(['studentId', 'subject'])
-        && request.resource.data.keys().hasOnly(['studentId', 'subject', 'lights', 'months', 'at'])
-        && request.resource.data.lights.matches('^[-ryg]{3}$')
-        && request.resource.data.months.matches('^[0-9,-]{2,23}$');
+      allow read: if staffCanAccessStudent(od().studentId) || studentAccountOwns(od().studentId, uid());
+      allow create, update: if staffCanAccessStudent(nd().studentId) && lvKeep(['studentId', 'subject'])
+        && nd().keys().hasOnly(['studentId', 'subject', 'lights', 'months', 'at'])
+        && nd().lights.matches('^[-ryg]{3}$')
+        && nd().months.matches('^[0-9,-]{2,23}$');
     }
 
     match /progressPoints/{pointId} {
@@ -2230,14 +2241,14 @@ service cloud.firestore {
           && staffCanAccessStudent(data.studentId);
       }
 
-      allow read: if staffCanAccessStudent(resource.data.studentId) || ownsStudent(resource.data.studentId);
-      allow create: if progressPointValid(request.resource.data) && request.resource.data.createdBy == uid();
-      allow update: if staffCanAccessStudent(resource.data.studentId)
-        && (isAdmin() || resource.data.createdBy == uid())
-        && request.resource.data.studentId == resource.data.studentId
-        && request.resource.data.createdBy == resource.data.createdBy
-        && progressPointValid(request.resource.data);
-      allow delete: if staffCanAccessStudent(resource.data.studentId) && (isAdmin() || resource.data.createdBy == uid());
+      allow read: if staffCanAccessStudent(od().studentId) || ownsStudent(od().studentId);
+      allow create: if progressPointValid(nd()) && nd().createdBy == uid();
+      allow update: if staffCanAccessStudent(od().studentId)
+        && (isAdmin() || od().createdBy == uid())
+        && nd().studentId == od().studentId
+        && nd().createdBy == od().createdBy
+        && progressPointValid(nd());
+      allow delete: if staffCanAccessStudent(od().studentId) && (isAdmin() || od().createdBy == uid());
     }
 
     match /lessonSummaries/{invitationId} {
@@ -2258,29 +2269,29 @@ service cloud.firestore {
           && invitation.studentId == data.studentId;
       }
 
-      allow read: if isStaff() || ownsStudent(resource.data.studentId);
+      allow read: if isStaff() || ownsStudent(od().studentId);
       allow create: if isStaff()
         && exists(/databases/$(database)/documents/liveLessonInvitations/$(invitationId))
-        && lessonSummaryValid(request.resource.data, invitationId);
+        && lessonSummaryValid(nd(), invitationId);
       allow update: if isStaff()
-        && resource.data.teacherUid == uid()
-        && lessonSummaryValid(request.resource.data, invitationId);
+        && od().teacherUid == uid()
+        && lessonSummaryValid(nd(), invitationId);
       allow delete: if isAdmin();
     }
 
     // Public copy of a student's pet (kind, name, outfit) for the teacher and parents; written only by the student
     // themselves and only pointing at their own student card.
     match /petProfiles/{petUid} {
-      allow read: if isStaff() || (signedIn() && uid() == petUid) || ownsStudent(resource.data.studentId);
+      allow read: if isStaff() || (signedIn() && uid() == petUid) || ownsStudent(od().studentId);
       allow create, update: if signedIn() && uid() == petUid
-        && request.resource.data.keys().hasOnly(['uid', 'studentId', 'kind', 'name', 'wearing', 'updatedAt'])
-        && request.resource.data.uid == petUid
-        && request.resource.data.studentId is string
-        && ownsStudent(request.resource.data.studentId)
-        && request.resource.data.kind in ['siil', 'rebane', 'kakk', 'draakon']
-        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 24
-        && request.resource.data.wearing is map && request.resource.data.wearing.keys().hasOnly(['bg', 'hat', 'glasses', 'neck'])
-        && request.resource.data.updatedAt is string;
+        && nd().keys().hasOnly(['uid', 'studentId', 'kind', 'name', 'wearing', 'updatedAt'])
+        && nd().uid == petUid
+        && nd().studentId is string
+        && ownsStudent(nd().studentId)
+        && nd().kind in ['siil', 'rebane', 'kakk', 'draakon']
+        && nd().name is string && nd().name.size() > 0 && nd().name.size() <= 24
+        && nd().wearing is map && nd().wearing.keys().hasOnly(['bg', 'hat', 'glasses', 'neck'])
+        && nd().updatedAt is string;
       allow delete: if signedIn() && uid() == petUid;
     }
 
@@ -2288,19 +2299,19 @@ service cloud.firestore {
     // „Paku laused” in the constructor: a teacher asks the school Mac (local models, nothing leaves the Mac) for
     // sentences; the Mac answers with the Admin SDK. Only the asker and admins read the answer.
     match /aiRequests/{requestId} {
-      allow read: if isAdmin() || (isStaff() && resource.data.createdBy == uid());
+      allow read: if isAdmin() || (isStaff() && od().createdBy == uid());
       allow create: if isStaff()
-        && request.resource.data.keys().hasOnly(['kind', 'topic', 'level', 'grammar', 'count', 'words', 'text', 'createdBy', 'createdAt', 'status'])
-        && request.resource.data.kind in ['sentences', 'reading', 'evaluate', 'learnerText']
-        && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 8000))
-        && (!('words' in request.resource.data) || (request.resource.data.words is int && request.resource.data.words >= 0 && request.resource.data.words <= 1000))
-        && request.resource.data.status == 'new'
-        && request.resource.data.createdBy == uid()
-        && request.resource.data.topic is string && request.resource.data.topic.size() <= 120
-        && request.resource.data.level is string && request.resource.data.level.size() <= 10
-        && request.resource.data.grammar is string && request.resource.data.grammar.size() <= 120
-        && request.resource.data.count is int && request.resource.data.count >= 1 && request.resource.data.count <= 12
-        && request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40;
+        && nd().keys().hasOnly(['kind', 'topic', 'level', 'grammar', 'count', 'words', 'text', 'createdBy', 'createdAt', 'status'])
+        && nd().kind in ['sentences', 'reading', 'evaluate', 'learnerText']
+        && (!('text' in nd()) || (nd().text is string && nd().text.size() <= 8000))
+        && (!('words' in nd()) || (nd().words is int && nd().words >= 0 && nd().words <= 1000))
+        && nd().status == 'new'
+        && nd().createdBy == uid()
+        && nd().topic is string && nd().topic.size() <= 120
+        && nd().level is string && nd().level.size() <= 10
+        && nd().grammar is string && nd().grammar.size() <= 120
+        && nd().count is int && nd().count >= 1 && nd().count <= 12
+        && nd().createdAt is string && nd().createdAt.size() <= 40;
       allow update, delete: if false;
     }
 
@@ -2313,12 +2324,12 @@ service cloud.firestore {
           && after.values().hasOnly(before.values().concat([{ 'byUid': uid(), 'at': request.time }]));
       }
 
-      allow read: if isStaff() || (signedIn() && resource.data.studentUid == uid());
+      allow read: if isStaff() || (signedIn() && od().studentUid == uid());
       // „Harjutusse lähevad” (owner 2026-12-09): the admin or the lesson's teacher turns a sentence off or on.
       // Only `hidden` { key: { byUid, at } } (≤ 10) changes; a new value is the writer's uid + serverTimestamp().
-      allow update: if (isAdmin() || (isTeacher() && resource.data.get('teacherUid', '') == uid()))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
-        && hiddenOk(request.resource.data.get('hidden', {}), resource.data.get('hidden', {}));
+      allow update: if (isAdmin() || (isTeacher() && od().get('teacherUid', '') == uid()))
+        && nd().diff(od()).affectedKeys().hasOnly(['hidden'])
+        && hiddenOk(nd().get('hidden', {}), od().get('hidden', {}));
       allow create, delete: if false;
     }
 
@@ -2326,13 +2337,13 @@ service cloud.firestore {
     match /generatorFlags/{flagId} {
       allow read: if isStaff();
       allow create: if isStaff()
-        && request.resource.data.keys().hasOnly(['text', 'lessonId', 'blockType', 'createdBy', 'createdByName', 'createdAt'])
-        && request.resource.data.createdBy == uid()
-        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
-        && request.resource.data.lessonId is string && request.resource.data.lessonId.size() <= 120
-        && request.resource.data.blockType is string && request.resource.data.blockType.size() <= 40
-        && request.resource.data.createdByName is string && request.resource.data.createdByName.size() <= 120
-        && request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40;
+        && nd().keys().hasOnly(['text', 'lessonId', 'blockType', 'createdBy', 'createdByName', 'createdAt'])
+        && nd().createdBy == uid()
+        && nd().text is string && nd().text.size() > 0 && nd().text.size() <= 300
+        && nd().lessonId is string && nd().lessonId.size() <= 120
+        && nd().blockType is string && nd().blockType.size() <= 40
+        && nd().createdByName is string && nd().createdByName.size() <= 120
+        && nd().createdAt is string && nd().createdAt.size() <= 40;
       allow delete: if isAdmin();
       allow update: if false;
     }
@@ -2356,49 +2367,49 @@ service cloud.firestore {
       }
 
       allow read: if isAdmin()
-        || (signedIn() && resource.data.teacherUid == uid())
-        || (signedIn() && resource.data.memberUids.hasAny([uid()]));
+        || (signedIn() && od().teacherUid == uid())
+        || (signedIn() && od().memberUids.hasAny([uid()]));
       allow create: if isStaff()
-        && request.resource.data.keys().hasOnly(['teacherUid', 'teacherName', 'title', 'memberUids', 'members', 'status', 'createdAt', 'closedAt'])
-        && request.resource.data.keys().hasAll(['teacherUid', 'teacherName', 'title', 'memberUids', 'members', 'status', 'createdAt', 'closedAt'])
-        && request.resource.data.teacherUid == uid()
-        && request.resource.data.teacherName is string && request.resource.data.teacherName.size() <= 160
-        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 160
-        && validLiveGroupMembers(request.resource.data)
-        && request.resource.data.status == 'open'
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.closedAt == null;
+        && nd().keys().hasOnly(['teacherUid', 'teacherName', 'title', 'memberUids', 'members', 'status', 'createdAt', 'closedAt'])
+        && nd().keys().hasAll(['teacherUid', 'teacherName', 'title', 'memberUids', 'members', 'status', 'createdAt', 'closedAt'])
+        && nd().teacherUid == uid()
+        && nd().teacherName is string && nd().teacherName.size() <= 160
+        && nd().title is string && nd().title.size() > 0 && nd().title.size() <= 160
+        && validLiveGroupMembers(nd())
+        && nd().status == 'open'
+        && nd().createdAt == request.time
+        && nd().closedAt == null;
       // the teacher changes the members while the room is open, or closes it
-      allow update: if (isAdmin() || (signedIn() && resource.data.teacherUid == uid()))
-        && resource.data.status == 'open'
-        && request.resource.data.teacherUid == resource.data.teacherUid
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'members', 'status', 'closedAt', 'title'])
-        && validLiveGroupMembers(request.resource.data)
+      allow update: if (isAdmin() || (signedIn() && od().teacherUid == uid()))
+        && od().status == 'open'
+        && nd().teacherUid == od().teacherUid
+        && nd().createdAt == od().createdAt
+        && nd().diff(od()).affectedKeys().hasOnly(['memberUids', 'members', 'status', 'closedAt', 'title'])
+        && validLiveGroupMembers(nd())
         && (
-          (request.resource.data.status == 'open' && request.resource.data.closedAt == null)
-          || (request.resource.data.status == 'closed' && request.resource.data.closedAt == request.time)
+          (nd().status == 'open' && nd().closedAt == null)
+          || (nd().status == 'closed' && nd().closedAt == request.time)
         );
       // the teacher's countdown timer: only that one field, while the room is open
-      allow update: if signedIn() && resource.data.teacherUid == uid()
-        && resource.data.status == 'open'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['countdown'])
-        && liveCountdownValid(request.resource.data);
+      allow update: if signedIn() && od().teacherUid == uid()
+        && od().status == 'open'
+        && nd().diff(od()).affectedKeys().hasOnly(['countdown'])
+        && liveCountdownValid(nd());
       allow delete: if isAdmin();
 
       // WebRTC mesh: every signal goes from one participant to one other participant
       match /signals/{signalId} {
         allow read: if liveGroupParticipant(roomId);
         allow create: if liveGroupOpenParticipant(roomId)
-          && request.resource.data.keys().hasOnly(['type', 'sessionId', 'fromUid', 'toUid', 'payload', 'createdAt', 'createdAtIso'])
-          && request.resource.data.keys().hasAll(['type', 'sessionId', 'fromUid', 'toUid', 'payload', 'createdAt', 'createdAtIso'])
-          && request.resource.data.type in ['offer', 'answer', 'candidate', 'hangup']
-          && request.resource.data.sessionId is string && request.resource.data.sessionId.size() > 0 && request.resource.data.sessionId.size() <= 120
-          && request.resource.data.fromUid == uid()
-          && request.resource.data.toUid is string && request.resource.data.toUid.size() > 0 && request.resource.data.toUid != uid()
-          && request.resource.data.payload is string && request.resource.data.payload.size() <= 64000
-          && request.resource.data.createdAt == request.time
-          && request.resource.data.createdAtIso is string;
+          && nd().keys().hasOnly(['type', 'sessionId', 'fromUid', 'toUid', 'payload', 'createdAt', 'createdAtIso'])
+          && nd().keys().hasAll(['type', 'sessionId', 'fromUid', 'toUid', 'payload', 'createdAt', 'createdAtIso'])
+          && nd().type in ['offer', 'answer', 'candidate', 'hangup']
+          && nd().sessionId is string && nd().sessionId.size() > 0 && nd().sessionId.size() <= 120
+          && nd().fromUid == uid()
+          && nd().toUid is string && nd().toUid.size() > 0 && nd().toUid != uid()
+          && nd().payload is string && nd().payload.size() <= 64000
+          && nd().createdAt == request.time
+          && nd().createdAtIso is string;
         allow update, delete: if false;
       }
 
@@ -2406,13 +2417,13 @@ service cloud.firestore {
       match /messages/{messageId} {
         allow read: if liveGroupParticipant(roomId);
         allow create: if liveGroupOpenParticipant(roomId)
-          && request.resource.data.keys().hasOnly(['fromUid', 'fromName', 'text', 'createdAt', 'createdAtIso'])
-          && request.resource.data.keys().hasAll(['fromUid', 'fromName', 'text', 'createdAt', 'createdAtIso'])
-          && request.resource.data.fromUid == uid()
-          && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 160
-          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
-          && request.resource.data.createdAt == request.time
-          && request.resource.data.createdAtIso is string;
+          && nd().keys().hasOnly(['fromUid', 'fromName', 'text', 'createdAt', 'createdAtIso'])
+          && nd().keys().hasAll(['fromUid', 'fromName', 'text', 'createdAt', 'createdAtIso'])
+          && nd().fromUid == uid()
+          && nd().fromName is string && nd().fromName.size() <= 160
+          && nd().text is string && nd().text.size() > 0 && nd().text.size() <= 2000
+          && nd().createdAt == request.time
+          && nd().createdAtIso is string;
         allow update, delete: if false;
       }
 
@@ -2420,17 +2431,17 @@ service cloud.firestore {
         allow read: if liveGroupParticipant(roomId);
         allow create, update: if liveGroupOpenParticipant(roomId)
           && presenceId == uid()
-          && request.resource.data.keys().hasOnly(['uid', 'role', 'displayName', 'online', 'lastSeen', 'lastSeenIso'])
-          && request.resource.data.keys().hasAll(['uid', 'role', 'displayName', 'online', 'lastSeen', 'lastSeenIso'])
-          && request.resource.data.uid == uid()
+          && nd().keys().hasOnly(['uid', 'role', 'displayName', 'online', 'lastSeen', 'lastSeenIso'])
+          && nd().keys().hasAll(['uid', 'role', 'displayName', 'online', 'lastSeen', 'lastSeenIso'])
+          && nd().uid == uid()
           && (
-            (request.resource.data.role == 'teacher' && get(liveGroupRoomPath(roomId)).data.teacherUid == uid())
-            || (request.resource.data.role == 'student' && get(liveGroupRoomPath(roomId)).data.memberUids.hasAny([uid()]))
+            (nd().role == 'teacher' && get(liveGroupRoomPath(roomId)).data.teacherUid == uid())
+            || (nd().role == 'student' && get(liveGroupRoomPath(roomId)).data.memberUids.hasAny([uid()]))
           )
-          && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 160
-          && request.resource.data.online is bool
-          && request.resource.data.lastSeen == request.time
-          && request.resource.data.lastSeenIso is string;
+          && nd().displayName is string && nd().displayName.size() <= 160
+          && nd().online is bool
+          && nd().lastSeen == request.time
+          && nd().lastSeenIso is string;
         allow delete: if false;
       }
     }
@@ -2447,35 +2458,35 @@ service cloud.firestore {
 
       allow read: if liveGroupParticipant(roomId);
       allow create, update: if liveGroupParticipant(roomId)
-        && request.resource.data.updatedByUid == uid()
-        && request.resource.data.keys().hasOnly(['schemaVersion', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'backgrounds'])
-        && (!('backgrounds' in request.resource.data) || (request.resource.data.backgrounds is map && request.resource.data.backgrounds.size() <= 300));
+        && nd().updatedByUid == uid()
+        && nd().keys().hasOnly(['schemaVersion', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'backgrounds'])
+        && (!('backgrounds' in nd()) || (nd().backgrounds is map && nd().backgrounds.size() <= 300));
       allow delete: if isAdmin();
 
       match /elements/{elementId} {
         allow read: if liveGroupParticipant(roomId);
-        allow create: if liveGroupParticipant(roomId) && whiteboardElementCreateValid(request.resource.data);
-        allow update: if liveGroupParticipant(roomId) && whiteboardElementUpdateValid(resource.data, request.resource.data, isAdmin() || isTeacher());
-        allow delete: if liveGroupParticipant(roomId) && resource.data.get('locked', false) != true && whiteboardMaterialStaffOnly(resource.data);
+        allow create: if liveGroupParticipant(roomId) && whiteboardElementCreateValid(nd());
+        allow update: if liveGroupParticipant(roomId) && whiteboardElementUpdateValid(od(), nd(), isAdmin() || isTeacher());
+        allow delete: if liveGroupParticipant(roomId) && od().get('locked', false) != true && whiteboardMaterialStaffOnly(od());
       }
 
       match /lessonPages/{pageId} {
         allow read: if liveGroupParticipant(roomId);
         allow create: if liveGroupParticipant(roomId)
-          && validLessonPage(request.resource.data)
-          && request.resource.data.status == 'active'
-          && request.resource.data.isSnapshot == false;
+          && validLessonPage(nd())
+          && nd().status == 'active'
+          && nd().isSnapshot == false;
         allow update: if liveGroupParticipant(roomId)
-          && resource.data.isSnapshot == false
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'updatedAt', 'updatedByUid', 'updatedByName'])
-          && validLessonPage(request.resource.data);
+          && od().isSnapshot == false
+          && nd().diff(od()).affectedKeys().hasOnly(['title', 'updatedAt', 'updatedByUid', 'updatedByName'])
+          && validLessonPage(nd());
         allow delete: if liveGroupParticipant(roomId) && (isAdmin() || isTeacher());
 
         match /elements/{elementId} {
           allow read: if liveGroupParticipant(roomId);
-          allow create: if liveGroupParticipant(roomId) && whiteboardElementCreateValid(request.resource.data);
-          allow update: if liveGroupParticipant(roomId) && whiteboardElementUpdateValid(resource.data, request.resource.data, isAdmin() || isTeacher());
-          allow delete: if liveGroupParticipant(roomId) && resource.data.get('locked', false) != true && whiteboardMaterialStaffOnly(resource.data);
+          allow create: if liveGroupParticipant(roomId) && whiteboardElementCreateValid(nd());
+          allow update: if liveGroupParticipant(roomId) && whiteboardElementUpdateValid(od(), nd(), isAdmin() || isTeacher());
+          allow delete: if liveGroupParticipant(roomId) && od().get('locked', false) != true && whiteboardMaterialStaffOnly(od());
         }
       }
     }
@@ -2501,9 +2512,9 @@ service cloud.firestore {
           && data.attendance is map && data.attendance.size() <= 8
           && data.updatedAt is string && data.updatedAt.size() <= 40;
       }
-      allow read: if isAdmin() || (isStaff() && (resource == null || resource.data.teacherUid == uid()));
-      allow create: if isStaff() && liveLessonPlanRoomTeacher() && liveLessonPlanValid(request.resource.data);
-      allow update: if isStaff() && resource.data.teacherUid == uid() && liveLessonPlanValid(request.resource.data);
+      allow read: if isAdmin() || (isStaff() && (resource == null || od().teacherUid == uid()));
+      allow create: if isStaff() && liveLessonPlanRoomTeacher() && liveLessonPlanValid(nd());
+      allow update: if isStaff() && od().teacherUid == uid() && liveLessonPlanValid(nd());
       allow delete: if isAdmin();
     }
 
@@ -2603,10 +2614,10 @@ service cloud.firestore {
       }
 
       allow read: if isAdmin()
-        || (signedIn() && resource.data.teacherUid == uid())
-        || (signedIn() && resource.data.studentUid == uid());
+        || (signedIn() && od().teacherUid == uid())
+        || (signedIn() && od().studentUid == uid());
       allow create: if isStaff()
-        && request.resource.data.keys().hasOnly([
+        && nd().keys().hasOnly([
           'teacherUid',
           'teacherName',
           'studentId',
@@ -2626,46 +2637,46 @@ service cloud.firestore {
           'scheduleId',
           'occurrenceDate'
         ])
-        && request.resource.data.get('scheduleId', '') is string
-        && request.resource.data.get('scheduleId', '').size() <= 200
+        && nd().get('scheduleId', '') is string
+        && nd().get('scheduleId', '').size() <= 200
         && (
-          request.resource.data.get('occurrenceDate', '') == ''
-          || request.resource.data.get('occurrenceDate', '').matches('^\\d{4}-\\d{2}-\\d{2}$')
+          nd().get('occurrenceDate', '') == ''
+          || nd().get('occurrenceDate', '').matches('^\\d{4}-\\d{2}-\\d{2}$')
         )
-        && request.resource.data.teacherUid == uid()
-        && teacherCanInviteStudent(request.resource.data.studentId)
+        && nd().teacherUid == uid()
+        && teacherCanInviteStudent(nd().studentId)
         && studentAccountOwns(
-          request.resource.data.studentId,
-          request.resource.data.studentUid
+          nd().studentId,
+          nd().studentUid
         )
-        && request.resource.data.teacherName is string
-        && request.resource.data.teacherName.size() > 0
-        && request.resource.data.teacherName.size() <= 160
-        && request.resource.data.studentName is string
-        && request.resource.data.studentName.size() > 0
-        && request.resource.data.studentName.size() <= 160
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 160
-        && request.resource.data.status == 'pending'
+        && nd().teacherName is string
+        && nd().teacherName.size() > 0
+        && nd().teacherName.size() <= 160
+        && nd().studentName is string
+        && nd().studentName.size() > 0
+        && nd().studentName.size() <= 160
+        && nd().title is string
+        && nd().title.size() > 0
+        && nd().title.size() <= 160
+        && nd().status == 'pending'
         && (
-          request.resource.data.roomKey == invitationId
-          || liveGroupInvites(request.resource.data.roomKey, request.resource.data.studentUid)
+          nd().roomKey == invitationId
+          || liveGroupInvites(nd().roomKey, nd().studentUid)
         )
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.createdAtIso is string
-        && request.resource.data.createdAtIso.size() <= 40
-        && request.resource.data.expiresAt is timestamp
-        && request.resource.data.expiresAt > request.time
-        && request.resource.data.expiresAt <= request.time + duration.value(5, 'm')
-        && request.resource.data.respondedAt == null
-        && request.resource.data.cancelledAt == null
-        && request.resource.data.closedAt == null;
-      allow update: if request.resource.data.teacherUid == resource.data.teacherUid
-        && request.resource.data.studentUid == resource.data.studentUid
-        && request.resource.data.studentId == resource.data.studentId
-        && request.resource.data.roomKey == resource.data.roomKey
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        && nd().createdAt == request.time
+        && nd().createdAtIso is string
+        && nd().createdAtIso.size() <= 40
+        && nd().expiresAt is timestamp
+        && nd().expiresAt > request.time
+        && nd().expiresAt <= request.time + duration.value(5, 'm')
+        && nd().respondedAt == null
+        && nd().cancelledAt == null
+        && nd().closedAt == null;
+      allow update: if nd().teacherUid == od().teacherUid
+        && nd().studentUid == od().studentUid
+        && nd().studentId == od().studentId
+        && nd().roomKey == od().roomKey
+        && nd().diff(od()).affectedKeys().hasOnly([
           'status',
           'respondedAt',
           'cancelledAt',
@@ -2675,66 +2686,66 @@ service cloud.firestore {
         // the teacher's „märgi tund toimunuks” on closing ('held' → the server marks the lesson, 'skip' → it does not);
         // set only together with the close
         && (
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['endMark'])
+          !nd().diff(od()).affectedKeys().hasAny(['endMark'])
           || (
-            resource.data.status == 'accepted'
-            && request.resource.data.status == 'closed'
-            && request.resource.data.endMark in ['held', 'skip']
+            od().status == 'accepted'
+            && nd().status == 'closed'
+            && nd().endMark in ['held', 'skip']
           )
         )
         && (
           (
-            resource.data.status == 'pending'
+            od().status == 'pending'
             && (
               (
                 signedIn()
-                && resource.data.studentUid == uid()
-                && request.time < resource.data.expiresAt
-                && request.resource.data.status in ['accepted', 'declined']
-                && request.resource.data.respondedAt == request.time
-                && request.resource.data.cancelledAt == null
-                && request.resource.data.closedAt == null
+                && od().studentUid == uid()
+                && request.time < od().expiresAt
+                && nd().status in ['accepted', 'declined']
+                && nd().respondedAt == request.time
+                && nd().cancelledAt == null
+                && nd().closedAt == null
               )
               // a test student (testStudent on the card) cannot answer: the inviting teacher or an admin accepts for them
               || (
-                (isAdmin() || (signedIn() && resource.data.teacherUid == uid()))
-                && request.time < resource.data.expiresAt
-                && exists(studentPath(resource.data.studentId))
-                && studentDoc(resource.data.studentId).get('testStudent', false) == true
-                && request.resource.data.status == 'accepted'
-                && request.resource.data.respondedAt == request.time
-                && request.resource.data.cancelledAt == null
-                && request.resource.data.closedAt == null
+                (isAdmin() || (signedIn() && od().teacherUid == uid()))
+                && request.time < od().expiresAt
+                && exists(studentPath(od().studentId))
+                && studentDoc(od().studentId).get('testStudent', false) == true
+                && nd().status == 'accepted'
+                && nd().respondedAt == request.time
+                && nd().cancelledAt == null
+                && nd().closedAt == null
               )
               || (
-                (isAdmin() || (signedIn() && resource.data.teacherUid == uid()))
-                && request.resource.data.status == 'cancelled'
-                && request.resource.data.cancelledAt == request.time
-                && request.resource.data.respondedAt == null
-                && request.resource.data.closedAt == null
+                (isAdmin() || (signedIn() && od().teacherUid == uid()))
+                && nd().status == 'cancelled'
+                && nd().cancelledAt == request.time
+                && nd().respondedAt == null
+                && nd().closedAt == null
               )
             )
           )
           || (
-            resource.data.status == 'accepted'
-            && (isAdmin() || (signedIn() && resource.data.teacherUid == uid()))
-            && request.resource.data.status == 'closed'
-            && request.resource.data.respondedAt == resource.data.respondedAt
-            && request.resource.data.cancelledAt == resource.data.cancelledAt
-            && request.resource.data.closedAt == request.time
+            od().status == 'accepted'
+            && (isAdmin() || (signedIn() && od().teacherUid == uid()))
+            && nd().status == 'closed'
+            && nd().respondedAt == od().respondedAt
+            && nd().cancelledAt == od().cancelledAt
+            && nd().closedAt == request.time
           )
         );
       // the teacher's countdown timer (1:1 room): only that one field, while the lesson is accepted
-      allow update: if signedIn() && resource.data.teacherUid == uid()
-        && resource.data.status == 'accepted'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['countdown'])
-        && liveCountdownValid(request.resource.data);
+      allow update: if signedIn() && od().teacherUid == uid()
+        && od().status == 'accepted'
+        && nd().diff(od()).affectedKeys().hasOnly(['countdown'])
+        && liveCountdownValid(nd());
       allow delete: if isAdmin();
 
       match /signals/{signalId} {
         allow read: if canUseLiveLessonInvitation(invitationId);
         allow create: if canUseLiveLessonInvitation(invitationId)
-          && request.resource.data.keys().hasOnly([
+          && nd().keys().hasOnly([
             'type',
             'sessionId',
             'senderUid',
@@ -2743,7 +2754,7 @@ service cloud.firestore {
             'createdAt',
             'createdAtIso'
           ])
-          && request.resource.data.keys().hasAll([
+          && nd().keys().hasAll([
             'type',
             'sessionId',
             'senderUid',
@@ -2752,18 +2763,18 @@ service cloud.firestore {
             'createdAt',
             'createdAtIso'
           ])
-          && request.resource.data.type in ['offer', 'answer', 'candidate', 'hangup']
-          && request.resource.data.sessionId is string
-          && request.resource.data.sessionId.size() > 0
-          && request.resource.data.sessionId.size() <= 120
-          && request.resource.data.senderUid == uid()
-          && request.resource.data.senderRole in ['teacher', 'student']
-          && liveLessonSignalRoleMatches(invitationId, request.resource.data.senderRole)
-          && request.resource.data.payload is string
-          && request.resource.data.payload.size() <= 64000
-          && request.resource.data.createdAt == request.time
-          && request.resource.data.createdAtIso is string
-          && request.resource.data.createdAtIso.size() <= 40;
+          && nd().type in ['offer', 'answer', 'candidate', 'hangup']
+          && nd().sessionId is string
+          && nd().sessionId.size() > 0
+          && nd().sessionId.size() <= 120
+          && nd().senderUid == uid()
+          && nd().senderRole in ['teacher', 'student']
+          && liveLessonSignalRoleMatches(invitationId, nd().senderRole)
+          && nd().payload is string
+          && nd().payload.size() <= 64000
+          && nd().createdAt == request.time
+          && nd().createdAtIso is string
+          && nd().createdAtIso.size() <= 40;
         allow update: if false;
         allow delete: if isAdmin();
       }
@@ -2772,7 +2783,7 @@ service cloud.firestore {
         allow read: if canUseLiveLessonInvitation(invitationId);
         allow create, update: if canUseLiveLessonInvitation(invitationId)
           && presenceId == uid()
-          && request.resource.data.keys().hasOnly([
+          && nd().keys().hasOnly([
             'uid',
             'role',
             'displayName',
@@ -2780,7 +2791,7 @@ service cloud.firestore {
             'lastSeen',
             'lastSeenIso'
           ])
-          && request.resource.data.keys().hasAll([
+          && nd().keys().hasAll([
             'uid',
             'role',
             'displayName',
@@ -2788,21 +2799,21 @@ service cloud.firestore {
             'lastSeen',
             'lastSeenIso'
           ])
-          && request.resource.data.uid == uid()
-          && request.resource.data.role in ['teacher', 'student']
-          && liveLessonSignalRoleMatches(invitationId, request.resource.data.role)
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() <= 160
-          && request.resource.data.online is bool
-          && request.resource.data.lastSeen == request.time
-          && request.resource.data.lastSeenIso is string
-          && request.resource.data.lastSeenIso.size() <= 40
+          && nd().uid == uid()
+          && nd().role in ['teacher', 'student']
+          && liveLessonSignalRoleMatches(invitationId, nd().role)
+          && nd().displayName is string
+          && nd().displayName.size() <= 160
+          && nd().online is bool
+          && nd().lastSeen == request.time
+          && nd().lastSeenIso is string
+          && nd().lastSeenIso.size() <= 40
           && (
             !exists(/databases/$(database)/documents/liveLessonInvitations/$(invitationId)/presence/$(presenceId))
             || (
-              request.resource.data.uid == resource.data.uid
-              && request.resource.data.role == resource.data.role
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              nd().uid == od().uid
+              && nd().role == od().role
+              && nd().diff(od()).affectedKeys().hasOnly([
                 'displayName',
                 'online',
                 'lastSeen',
@@ -2821,50 +2832,50 @@ service cloud.firestore {
         allow create, update: if isAdmin()
           && observerUid == uid()
           && get(liveLessonInvitationPath(invitationId)).data.status == 'accepted'
-          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'active', 'joinedAt', 'lastSeen', 'lastSeenIso'])
-          && request.resource.data.keys().hasAll(['uid', 'displayName', 'active', 'lastSeen', 'lastSeenIso'])
-          && request.resource.data.uid == uid()
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() <= 160
-          && request.resource.data.active is bool
-          && request.resource.data.lastSeen == request.time
-          && request.resource.data.lastSeenIso is string
-          && request.resource.data.lastSeenIso.size() <= 40;
+          && nd().keys().hasOnly(['uid', 'displayName', 'active', 'joinedAt', 'lastSeen', 'lastSeenIso'])
+          && nd().keys().hasAll(['uid', 'displayName', 'active', 'lastSeen', 'lastSeenIso'])
+          && nd().uid == uid()
+          && nd().displayName is string
+          && nd().displayName.size() <= 160
+          && nd().active is bool
+          && nd().lastSeen == request.time
+          && nd().lastSeenIso is string
+          && nd().lastSeenIso.size() <= 40;
         allow delete: if isAdmin();
       }
 
       match /observerSignals/{signalId} {
         allow read: if signedIn()
-          && resource.data.toUid == uid()
+          && od().toUid == uid()
           && (isAdmin() || canUseLiveLessonInvitation(invitationId));
         allow create: if signedIn()
           && get(liveLessonInvitationPath(invitationId)).data.status == 'accepted'
-          && request.resource.data.keys().hasOnly(['type', 'sessionId', 'observerUid', 'fromUid', 'toUid', 'payload', 'createdAt', 'createdAtIso'])
-          && request.resource.data.keys().hasAll(['type', 'sessionId', 'observerUid', 'fromUid', 'toUid', 'payload', 'createdAt', 'createdAtIso'])
-          && request.resource.data.type in ['offer', 'answer', 'candidate', 'hangup']
-          && request.resource.data.sessionId is string
-          && request.resource.data.sessionId.size() > 0
-          && request.resource.data.sessionId.size() <= 120
-          && request.resource.data.fromUid == uid()
-          && request.resource.data.payload is string
-          && request.resource.data.payload.size() <= 64000
-          && request.resource.data.createdAt == request.time
-          && request.resource.data.createdAtIso is string
-          && request.resource.data.createdAtIso.size() <= 40
+          && nd().keys().hasOnly(['type', 'sessionId', 'observerUid', 'fromUid', 'toUid', 'payload', 'createdAt', 'createdAtIso'])
+          && nd().keys().hasAll(['type', 'sessionId', 'observerUid', 'fromUid', 'toUid', 'payload', 'createdAt', 'createdAtIso'])
+          && nd().type in ['offer', 'answer', 'candidate', 'hangup']
+          && nd().sessionId is string
+          && nd().sessionId.size() > 0
+          && nd().sessionId.size() <= 120
+          && nd().fromUid == uid()
+          && nd().payload is string
+          && nd().payload.size() <= 64000
+          && nd().createdAt == request.time
+          && nd().createdAtIso is string
+          && nd().createdAtIso.size() <= 40
           && (
             (
               isAdmin()
-              && request.resource.data.observerUid == uid()
-              && request.resource.data.toUid in [
+              && nd().observerUid == uid()
+              && nd().toUid in [
                 get(liveLessonInvitationPath(invitationId)).data.teacherUid,
                 get(liveLessonInvitationPath(invitationId)).data.studentUid
               ]
             )
             || (
               canUseLiveLessonInvitation(invitationId)
-              && request.resource.data.toUid == request.resource.data.observerUid
-              && exists(/databases/$(database)/documents/liveLessonInvitations/$(invitationId)/observers/$(request.resource.data.observerUid))
-              && get(/databases/$(database)/documents/liveLessonInvitations/$(invitationId)/observers/$(request.resource.data.observerUid)).data.active == true
+              && nd().toUid == nd().observerUid
+              && exists(/databases/$(database)/documents/liveLessonInvitations/$(invitationId)/observers/$(nd().observerUid))
+              && get(/databases/$(database)/documents/liveLessonInvitations/$(invitationId)/observers/$(nd().observerUid)).data.active == true
             )
           );
         allow update: if false;
@@ -2874,11 +2885,11 @@ service cloud.firestore {
       match /whiteboardElements/{elementId} {
         allow read: if canReadLiveLessonRoom(invitationId);
         allow create: if canUseLiveLessonInvitation(invitationId)
-          && validLiveLessonWhiteboardStroke(request.resource.data);
+          && validLiveLessonWhiteboardStroke(nd());
         allow update: if false;
         allow delete: if canUseLiveLessonInvitation(invitationId)
           && (
-            resource.data.updatedByUid == uid()
+            od().updatedByUid == uid()
             || get(liveLessonInvitationPath(invitationId)).data.teacherUid == uid()
           );
       }
@@ -2906,56 +2917,56 @@ service cloud.firestore {
     match /tsdPayees/{payeeId} {
       allow read: if isAdmin() || isFinance();
       allow create, update: if (isAdmin() || isFinance())
-        && request.resource.data.keys().hasOnly(['name', 'idCode', 'code', 'exemptionApplied', 'exemptionCents', 'pensionAge', 'pensionRate', 'minimumExempt', 'staffUid', 'active', 'note', 'history', 'updatedAt', 'updatedByUid'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 120
-        && request.resource.data.idCode is string
-        && request.resource.data.idCode.size() <= 20
-        && request.resource.data.code is string
-        && request.resource.data.code.size() <= 12
-        && (request.resource.data.exemptionApplied == null || request.resource.data.exemptionApplied is bool)
-        && request.resource.data.exemptionCents is int
-        && request.resource.data.exemptionCents >= 0
-        && request.resource.data.exemptionCents <= 1000000
-        && request.resource.data.pensionAge is bool
-        && (request.resource.data.pensionRate == null || request.resource.data.pensionRate in [0, 2, 4, 6])
-        && request.resource.data.minimumExempt is bool
-        && request.resource.data.active is bool
-        && request.resource.data.history is list
-        && request.resource.data.history.size() <= 200
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedByUid == uid();
+        && nd().keys().hasOnly(['name', 'idCode', 'code', 'exemptionApplied', 'exemptionCents', 'pensionAge', 'pensionRate', 'minimumExempt', 'staffUid', 'active', 'note', 'history', 'updatedAt', 'updatedByUid'])
+        && nd().name is string
+        && nd().name.size() > 0
+        && nd().name.size() <= 120
+        && nd().idCode is string
+        && nd().idCode.size() <= 20
+        && nd().code is string
+        && nd().code.size() <= 12
+        && (nd().exemptionApplied == null || nd().exemptionApplied is bool)
+        && nd().exemptionCents is int
+        && nd().exemptionCents >= 0
+        && nd().exemptionCents <= 1000000
+        && nd().pensionAge is bool
+        && (nd().pensionRate == null || nd().pensionRate in [0, 2, 4, 6])
+        && nd().minimumExempt is bool
+        && nd().active is bool
+        && nd().history is list
+        && nd().history.size() <= 200
+        && nd().updatedAt is string
+        && nd().updatedByUid == uid();
       allow delete: if false;
     }
     match /tsdMonths/{month} {
       allow read: if isAdmin() || isFinance();
       allow create, update: if (isAdmin() || isFinance())
         && month.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')
-        && request.resource.data.keys().hasOnly(['sourceMonth', 'lines', 'history', 'updatedAt', 'updatedByUid'])
-        && request.resource.data.sourceMonth.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')
-        && request.resource.data.lines is list
-        && request.resource.data.lines.size() <= 300
-        && request.resource.data.history is list
-        && request.resource.data.history.size() <= 200
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedByUid == uid();
+        && nd().keys().hasOnly(['sourceMonth', 'lines', 'history', 'updatedAt', 'updatedByUid'])
+        && nd().sourceMonth.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')
+        && nd().lines is list
+        && nd().lines.size() <= 300
+        && nd().history is list
+        && nd().history.size() <= 200
+        && nd().updatedAt is string
+        && nd().updatedByUid == uid();
       allow delete: if false;
     }
     match /tsdSettings/{year} {
       allow read: if isAdmin() || isFinance();
       allow create, update: if (isAdmin() || isFinance())
         && year.matches('^20[0-9]{2}$')
-        && request.resource.data.keys().hasOnly(['incomeTaxBps', 'socialTaxBps', 'socialMinBaseCents', 'unemploymentEmployeeBps', 'unemploymentEmployerBps', 'exemptionGeneralCents', 'exemptionPensionAgeCents', 'updatedAt', 'updatedByUid'])
-        && request.resource.data.incomeTaxBps is int && request.resource.data.incomeTaxBps >= 0 && request.resource.data.incomeTaxBps <= 10000
-        && request.resource.data.socialTaxBps is int && request.resource.data.socialTaxBps >= 0 && request.resource.data.socialTaxBps <= 10000
-        && request.resource.data.unemploymentEmployeeBps is int && request.resource.data.unemploymentEmployeeBps >= 0 && request.resource.data.unemploymentEmployeeBps <= 10000
-        && request.resource.data.unemploymentEmployerBps is int && request.resource.data.unemploymentEmployerBps >= 0 && request.resource.data.unemploymentEmployerBps <= 10000
-        && request.resource.data.socialMinBaseCents is int && request.resource.data.socialMinBaseCents >= 0
-        && request.resource.data.exemptionGeneralCents is int && request.resource.data.exemptionGeneralCents >= 0
-        && request.resource.data.exemptionPensionAgeCents is int && request.resource.data.exemptionPensionAgeCents >= 0
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedByUid == uid();
+        && nd().keys().hasOnly(['incomeTaxBps', 'socialTaxBps', 'socialMinBaseCents', 'unemploymentEmployeeBps', 'unemploymentEmployerBps', 'exemptionGeneralCents', 'exemptionPensionAgeCents', 'updatedAt', 'updatedByUid'])
+        && nd().incomeTaxBps is int && nd().incomeTaxBps >= 0 && nd().incomeTaxBps <= 10000
+        && nd().socialTaxBps is int && nd().socialTaxBps >= 0 && nd().socialTaxBps <= 10000
+        && nd().unemploymentEmployeeBps is int && nd().unemploymentEmployeeBps >= 0 && nd().unemploymentEmployeeBps <= 10000
+        && nd().unemploymentEmployerBps is int && nd().unemploymentEmployerBps >= 0 && nd().unemploymentEmployerBps <= 10000
+        && nd().socialMinBaseCents is int && nd().socialMinBaseCents >= 0
+        && nd().exemptionGeneralCents is int && nd().exemptionGeneralCents >= 0
+        && nd().exemptionPensionAgeCents is int && nd().exemptionPensionAgeCents >= 0
+        && nd().updatedAt is string
+        && nd().updatedByUid == uid();
       allow delete: if false;
     }
     // „Firma kuu” (owner 2026-12-04: „только для меня и никого больше”): the owner's own cost lines, the teachers he pays
@@ -2966,22 +2977,22 @@ service cloud.firestore {
     match /ownerFinanceEntries/{entryId} {
       allow read: if superAdmin();
       allow create: if superAdmin()
-        && request.resource.data.keys().hasOnly(['date', 'month', 'label', 'amountCents', 'kind', 'method', 'scope', 'void', 'createdAt', 'createdByUid'])
-        && (!('scope' in request.resource.data) || request.resource.data.scope in ['firm', 'personal'])
-        && request.resource.data.date is string && request.resource.data.date.size() == 10
-        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$')
-        && request.resource.data.date.matches('^' + request.resource.data.month + '-[0-9]{2}$')
-        && request.resource.data.label is string && request.resource.data.label.size() > 0 && request.resource.data.label.size() <= 120
-        && request.resource.data.amountCents is int && request.resource.data.amountCents > 0 && request.resource.data.amountCents <= 100000000
-        && request.resource.data.kind in ['in', 'out']
-        && request.resource.data.method in ['cash', 'bank']
-        && request.resource.data.void == false
-        && request.resource.data.createdAt is string
-        && request.resource.data.createdByUid == uid();
+        && nd().keys().hasOnly(['date', 'month', 'label', 'amountCents', 'kind', 'method', 'scope', 'void', 'createdAt', 'createdByUid'])
+        && (!('scope' in nd()) || nd().scope in ['firm', 'personal'])
+        && nd().date is string && nd().date.size() == 10
+        && nd().month is string && nd().month.matches('^[0-9]{4}-[0-9]{2}$')
+        && nd().date.matches('^' + nd().month + '-[0-9]{2}$')
+        && nd().label is string && nd().label.size() > 0 && nd().label.size() <= 120
+        && nd().amountCents is int && nd().amountCents > 0 && nd().amountCents <= 100000000
+        && nd().kind in ['in', 'out']
+        && nd().method in ['cash', 'bank']
+        && nd().void == false
+        && nd().createdAt is string
+        && nd().createdByUid == uid();
       allow update: if superAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['void', 'voidedAt', 'voidedByUid'])
-        && request.resource.data.void == true
-        && request.resource.data.voidedByUid == uid();
+        && nd().diff(od()).affectedKeys().hasOnly(['void', 'voidedAt', 'voidedByUid'])
+        && nd().void == true
+        && nd().voidedByUid == uid();
       allow delete: if false;
     }
     // ownerBankLines (owner 2026-12-05): every line of the firm's and the owner's own bank statement — the owner only.
@@ -2989,62 +3000,62 @@ service cloud.firestore {
     match /ownerBankLines/{lineId} {
       allow read: if superAdmin();
       allow create: if superAdmin()
-        && request.resource.data.keys().hasOnly(['scope', 'date', 'month', 'amountCents', 'counterparty', 'account', 'description', 'reference', 'archiveId', 'category', 'categoryBy', 'importedAt', 'importedByUid'])
-        && request.resource.data.scope in ['firm', 'personal']
-        && lineId.matches('^' + request.resource.data.scope + '-[A-Za-z0-9_-]{1,110}$')
-        && request.resource.data.date is string && request.resource.data.date.size() == 10
-        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$')
-        && request.resource.data.date.matches('^' + request.resource.data.month + '-[0-9]{2}$')
-        && request.resource.data.amountCents is int && request.resource.data.amountCents != 0
-        && request.resource.data.amountCents >= -100000000 && request.resource.data.amountCents <= 100000000
-        && request.resource.data.counterparty is string && request.resource.data.counterparty.size() <= 120
-        && request.resource.data.account is string && request.resource.data.account.size() <= 34
-        && request.resource.data.description is string && request.resource.data.description.size() <= 240
-        && request.resource.data.reference is string && request.resource.data.reference.size() <= 40
-        && request.resource.data.archiveId is string && request.resource.data.archiveId.size() <= 60
-        && request.resource.data.category == '' && request.resource.data.categoryBy == 'auto'
-        && request.resource.data.importedAt is string
-        && request.resource.data.importedByUid == uid();
+        && nd().keys().hasOnly(['scope', 'date', 'month', 'amountCents', 'counterparty', 'account', 'description', 'reference', 'archiveId', 'category', 'categoryBy', 'importedAt', 'importedByUid'])
+        && nd().scope in ['firm', 'personal']
+        && lineId.matches('^' + nd().scope + '-[A-Za-z0-9_-]{1,110}$')
+        && nd().date is string && nd().date.size() == 10
+        && nd().month is string && nd().month.matches('^[0-9]{4}-[0-9]{2}$')
+        && nd().date.matches('^' + nd().month + '-[0-9]{2}$')
+        && nd().amountCents is int && nd().amountCents != 0
+        && nd().amountCents >= -100000000 && nd().amountCents <= 100000000
+        && nd().counterparty is string && nd().counterparty.size() <= 120
+        && nd().account is string && nd().account.size() <= 34
+        && nd().description is string && nd().description.size() <= 240
+        && nd().reference is string && nd().reference.size() <= 40
+        && nd().archiveId is string && nd().archiveId.size() <= 60
+        && nd().category == '' && nd().categoryBy == 'auto'
+        && nd().importedAt is string
+        && nd().importedByUid == uid();
       allow update: if superAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['category', 'categoryBy', 'categorizedAt', 'categorizedByUid'])
-        && request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 20
-        && request.resource.data.categoryBy == 'owner'
-        && request.resource.data.categorizedByUid == uid();
+        && nd().diff(od()).affectedKeys().hasOnly(['category', 'categoryBy', 'categorizedAt', 'categorizedByUid'])
+        && nd().category is string && nd().category.size() > 0 && nd().category.size() <= 20
+        && nd().categoryBy == 'owner'
+        && nd().categorizedByUid == uid();
       allow delete: if false;
     }
     match /ownerFinance/{settingId} {
       allow read: if superAdmin();
       allow create, update: if superAdmin() && settingId == 'settings'
-        && request.resource.data.keys().hasOnly(['extraCosts', 'cashTeachers', 'bankBalanceCents', 'bankBalanceDate', 'personalCosts', 'personalBalanceCents', 'personalBalanceDate', 'personalBankCents', 'personalBankDate', 'personalCashCents', 'updatedAt', 'updatedByUid'])
-        && (!('personalCosts' in request.resource.data) || (request.resource.data.personalCosts is list && request.resource.data.personalCosts.size() <= 30))
-        && (!('personalBalanceCents' in request.resource.data) || request.resource.data.personalBalanceCents is int)
-        && (!('personalBalanceDate' in request.resource.data) || (request.resource.data.personalBalanceDate is string && request.resource.data.personalBalanceDate.size() <= 10))
-        && (!('personalBankCents' in request.resource.data) || request.resource.data.personalBankCents is int)
-        && (!('personalBankDate' in request.resource.data) || (request.resource.data.personalBankDate is string && request.resource.data.personalBankDate.size() <= 10))
-        && (!('personalCashCents' in request.resource.data) || request.resource.data.personalCashCents is int)
-        && request.resource.data.extraCosts is list
-        && request.resource.data.extraCosts.size() <= 30
-        && request.resource.data.cashTeachers is list
-        && request.resource.data.cashTeachers.size() <= 30
-        && (!('bankBalanceCents' in request.resource.data) || request.resource.data.bankBalanceCents is int)
-        && (!('bankBalanceDate' in request.resource.data) || (request.resource.data.bankBalanceDate is string && request.resource.data.bankBalanceDate.size() <= 10))
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedByUid == uid();
+        && nd().keys().hasOnly(['extraCosts', 'cashTeachers', 'bankBalanceCents', 'bankBalanceDate', 'personalCosts', 'personalBalanceCents', 'personalBalanceDate', 'personalBankCents', 'personalBankDate', 'personalCashCents', 'updatedAt', 'updatedByUid'])
+        && (!('personalCosts' in nd()) || (nd().personalCosts is list && nd().personalCosts.size() <= 30))
+        && (!('personalBalanceCents' in nd()) || nd().personalBalanceCents is int)
+        && (!('personalBalanceDate' in nd()) || (nd().personalBalanceDate is string && nd().personalBalanceDate.size() <= 10))
+        && (!('personalBankCents' in nd()) || nd().personalBankCents is int)
+        && (!('personalBankDate' in nd()) || (nd().personalBankDate is string && nd().personalBankDate.size() <= 10))
+        && (!('personalCashCents' in nd()) || nd().personalCashCents is int)
+        && nd().extraCosts is list
+        && nd().extraCosts.size() <= 30
+        && nd().cashTeachers is list
+        && nd().cashTeachers.size() <= 30
+        && (!('bankBalanceCents' in nd()) || nd().bankBalanceCents is int)
+        && (!('bankBalanceDate' in nd()) || (nd().bankBalanceDate is string && nd().bankBalanceDate.size() <= 10))
+        && nd().updatedAt is string
+        && nd().updatedByUid == uid();
       allow delete: if false;
     }
     match /businessSettings/{settingId} {
       allow read: if isAdmin();
       allow create, update: if isAdmin() && settingId == 'current'
-        && request.resource.data.keys().hasOnly(['fixedCosts', 'ownerTeacher', 'ownerRateCents', 'updatedAt', 'updatedByUid'])
-        && request.resource.data.fixedCosts is list
-        && request.resource.data.fixedCosts.size() <= 20
-        && request.resource.data.ownerTeacher is string
-        && request.resource.data.ownerTeacher.size() <= 80
-        && request.resource.data.ownerRateCents is int
-        && request.resource.data.ownerRateCents >= 0
-        && request.resource.data.ownerRateCents <= 100000
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedByUid == uid();
+        && nd().keys().hasOnly(['fixedCosts', 'ownerTeacher', 'ownerRateCents', 'updatedAt', 'updatedByUid'])
+        && nd().fixedCosts is list
+        && nd().fixedCosts.size() <= 20
+        && nd().ownerTeacher is string
+        && nd().ownerTeacher.size() <= 80
+        && nd().ownerRateCents is int
+        && nd().ownerRateCents >= 0
+        && nd().ownerRateCents <= 100000
+        && nd().updatedAt is string
+        && nd().updatedByUid == uid();
       allow delete: if false;
     }
     match /campaigns/{campaignId} {
@@ -3073,10 +3084,10 @@ service cloud.firestore {
       }
 
       allow read: if isAdmin();
-      allow create: if isAdmin() && campaignValid(request.resource.data) && request.resource.data.createdByUid == uid();
-      allow update: if isAdmin() && campaignValid(request.resource.data)
-        && request.resource.data.createdByUid == resource.data.createdByUid
-        && request.resource.data.createdAt == resource.data.createdAt;
+      allow create: if isAdmin() && campaignValid(nd()) && nd().createdByUid == uid();
+      allow update: if isAdmin() && campaignValid(nd())
+        && nd().createdByUid == od().createdByUid
+        && nd().createdAt == od().createdAt;
       allow delete: if false;
     }
     // „Kursused ja EHIS” (owner 2026-11-27): course runs, participants' results and numbered certificates. Admin only;
@@ -3091,15 +3102,15 @@ service cloud.firestore {
     match /plannerBatches/{batchId} {
       allow read: if isAdmin();
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['createdAt', 'createdBy', 'lessonIds', 'studentIds', 'status'])
-        && request.resource.data.createdBy == uid()
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.lessonIds is list
-        && request.resource.data.lessonIds.size() > 0
-        && request.resource.data.lessonIds.size() <= 500
-        && request.resource.data.studentIds is list
-        && request.resource.data.studentIds.size() <= 500
-        && request.resource.data.status == 'confirmed';
+        && nd().keys().hasOnly(['createdAt', 'createdBy', 'lessonIds', 'studentIds', 'status'])
+        && nd().createdBy == uid()
+        && nd().createdAt == request.time
+        && nd().lessonIds is list
+        && nd().lessonIds.size() > 0
+        && nd().lessonIds.size() <= 500
+        && nd().studentIds is list
+        && nd().studentIds.size() <= 500
+        && nd().status == 'confirmed';
       allow update, delete: if false;
     }
 
@@ -3120,7 +3131,7 @@ service cloud.firestore {
       }
 
       allow read: if isStaff() || isFinance();
-      allow create, update: if isAdmin() && studyDirectionValid(request.resource.data);
+      allow create, update: if isAdmin() && studyDirectionValid(nd());
       allow delete: if false;
     }
 
@@ -3151,8 +3162,8 @@ service cloud.firestore {
           && data.history.size() <= 100
           && (resource == null
             ? data.history.size() == 1
-            : (data.history.size() == resource.data.history.size() + 1
-              && data.history[0:resource.data.history.size()] == resource.data.history))
+            : (data.history.size() == od().history.size() + 1
+              && data.history[0:od().history.size()] == od().history))
           && data.history[data.history.size() - 1] is map
           && data.history[data.history.size() - 1].keys().hasOnly(['action', 'amountCents', 'paidAt', 'method', 'note', 'byUid', 'byName', 'atIso'])
           && data.history[data.history.size() - 1].action == action
@@ -3165,10 +3176,10 @@ service cloud.firestore {
       }
 
       function validPayoutMark(payoutIdArg) {
-        let data = request.resource.data;
+        let data = nd();
         return data.keys().hasOnly(['teacherUid', 'teacherName', 'month', 'status', 'amountCents', 'paidAt', 'method', 'note', 'markedBy', 'markedAtIso', 'history'])
           && data.keys().hasAll(['teacherUid', 'month', 'status', 'amountCents', 'paidAt', 'markedBy', 'markedAtIso', 'history'])
-          && (resource == null || resource.data.status == 'cancelled')
+          && (resource == null || od().status == 'cancelled')
           && data.status == 'paid'
           && data.teacherUid is string
           && data.teacherUid.size() > 0
@@ -3193,11 +3204,11 @@ service cloud.firestore {
       }
 
       function validPayoutUndo() {
-        let data = request.resource.data;
+        let data = nd();
         return resource != null
-          && resource.data.status == 'paid'
+          && od().status == 'paid'
           && data.status == 'cancelled'
-          && data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledBy', 'cancelledAtIso', 'cancelReason', 'history'])
+          && data.diff(od()).affectedKeys().hasOnly(['status', 'cancelledBy', 'cancelledAtIso', 'cancelReason', 'history'])
           && payoutActor(data.cancelledBy)
           && data.cancelledAtIso is string
           && data.cancelledAtIso.size() <= 40
@@ -3215,14 +3226,14 @@ service cloud.firestore {
     // Payroll evidence is created and changed only by trusted Cloud Functions.
     // Staff can see their own sessions; owners can review every session.
     match /workSessions/{sessionId} {
-      allow read: if isAdmin() || (signedIn() && resource.data.staffUid == uid());
+      allow read: if isAdmin() || (signedIn() && od().staffUid == uid());
       allow create, update, delete: if false;
     }
 
     // Active program time is measured by a trusted heartbeat endpoint. The
     // browser never submits a duration and cannot edit payroll evidence.
     match /staffProgramDays/{dayId} {
-      allow read: if isAdmin() || (signedIn() && resource.data.staffUid == uid());
+      allow read: if isAdmin() || (signedIn() && od().staffUid == uid());
       allow create, update, delete: if false;
     }
 
@@ -3235,34 +3246,34 @@ service cloud.firestore {
           && data.get('type', '').matches('^(finance|invoice|payment|expense|accounting)[.].*');
       }
 
-      allow read: if isAdmin() || (isFinance() && financeActivity(resource.data)) || (isStaff() && !financeActivity(resource.data));
+      allow read: if isAdmin() || (isFinance() && financeActivity(od())) || (isStaff() && !financeActivity(od()));
       allow create: if member()
-        && request.resource.data.byUid == uid()
-        && request.resource.data.type is string
-        && request.resource.data.type.size() > 0
-        && request.resource.data.type.size() <= 120
-        && request.resource.data.label is string
-        && request.resource.data.label.size() > 0
-        && request.resource.data.label.size() <= 300
-        && request.resource.data.createdAt is string
-        && request.resource.data.date is string
+        && nd().byUid == uid()
+        && nd().type is string
+        && nd().type.size() > 0
+        && nd().type.size() <= 120
+        && nd().label is string
+        && nd().label.size() > 0
+        && nd().label.size() <= 300
+        && nd().createdAt is string
+        && nd().date is string
         && (
           isStaff()
-          || !request.resource.data.type.matches('^(lesson|invoice|finance|payment|schedule|group|parent|students?|task|curriculum|live_lesson|account|learning_material|learning_exercise|worksheet_doc|expense|accounting|homework)[.].*')
+          || !nd().type.matches('^(lesson|invoice|finance|payment|schedule|group|parent|students?|task|curriculum|live_lesson|account|learning_material|learning_exercise|worksheet_doc|expense|accounting|homework)[.].*')
         );
       allow update, delete: if isAdmin();
     }
 
     match /curriculumProgressEvents/{eventId} {
-      allow read: if isStaff() || ownsStudent(resource.data.studentId);
+      allow read: if isStaff() || ownsStudent(od().studentId);
       allow create: if isStaff()
-        && request.resource.data.studentId is string
-        && request.resource.data.studentId.size() > 0
-        && request.resource.data.actorUid == uid()
-        && request.resource.data.action in ['credit_awarded', 'credit_revoked']
-        && request.resource.data.reason is string
-        && request.resource.data.reason.size() >= 5
-        && request.resource.data.reason.size() <= 500;
+        && nd().studentId is string
+        && nd().studentId.size() > 0
+        && nd().actorUid == uid()
+        && nd().action in ['credit_awarded', 'credit_revoked']
+        && nd().reason is string
+        && nd().reason.size() >= 5
+        && nd().reason.size() <= 500;
       allow update, delete: if false;
     }
 
@@ -3280,8 +3291,8 @@ service cloud.firestore {
       // a teacher's save of the Õpik page: a draft waiting for the admin („Ootab avaldamist”); what students see (the
       // published copy) stays exactly as it was, and only an admin can mark a change turned down
       function opikTeacherSave() {
-        let next = request.resource.data;
-        let before = resource == null ? {} : resource.data;
+        let next = nd();
+        let before = resource == null ? {} : od();
         return next.get('worksheetDocStatus', 'draft') == 'draft'
           && next.get('publishedWorksheetDoc', null) == before.get('publishedWorksheetDoc', null)
           && next.get('publishedWorksheetDocVersion', null) == before.get('publishedWorksheetDocVersion', null)
@@ -3318,33 +3329,33 @@ service cloud.firestore {
     // itself is the teacher's normal schedule write.
     match /lessonChangeRequests/{requestId} {
       allow read: if isAdmin()
-        || (isStaff() && resource.data.teacherUid == uid())
-        || ownsStudent(resource.data.studentId);
+        || (isStaff() && od().teacherUid == uid())
+        || ownsStudent(od().studentId);
       allow create: if signedIn()
-        && ownsStudent(request.resource.data.studentId)
-        && request.resource.data.keys().hasOnly(['scheduleId', 'occurrenceDate', 'occurrenceTime', 'duration', 'studentId',
+        && ownsStudent(nd().studentId)
+        && nd().keys().hasOnly(['scheduleId', 'occurrenceDate', 'occurrenceTime', 'duration', 'studentId',
           'studentName', 'teacherUid', 'teacherName', 'requestedByUid', 'requestedByName', 'requestedByRole', 'proposals',
           'other', 'reason', 'late', 'status', 'createdAt'])
-        && request.resource.data.status == 'pending'
-        && request.resource.data.requestedByUid == uid()
-        && request.resource.data.scheduleId is string
-        && exists(/databases/$(database)/documents/schedule/$(request.resource.data.scheduleId))
-        && get(/databases/$(database)/documents/schedule/$(request.resource.data.scheduleId)).data.get('studentId', '') == request.resource.data.studentId
-        && get(/databases/$(database)/documents/schedule/$(request.resource.data.scheduleId)).data.get('teacherUid', '') == request.resource.data.teacherUid
-        && request.resource.data.proposals is list && request.resource.data.proposals.size() <= 3
-        && request.resource.data.other is string && request.resource.data.other.size() <= 300
-        && request.resource.data.reason is string && request.resource.data.reason.size() <= 300;
-      allow update: if resource.data.status == 'pending'
+        && nd().status == 'pending'
+        && nd().requestedByUid == uid()
+        && nd().scheduleId is string
+        && exists(/databases/$(database)/documents/schedule/$(nd().scheduleId))
+        && get(/databases/$(database)/documents/schedule/$(nd().scheduleId)).data.get('studentId', '') == nd().studentId
+        && get(/databases/$(database)/documents/schedule/$(nd().scheduleId)).data.get('teacherUid', '') == nd().teacherUid
+        && nd().proposals is list && nd().proposals.size() <= 3
+        && nd().other is string && nd().other.size() <= 300
+        && nd().reason is string && nd().reason.size() <= 300;
+      allow update: if od().status == 'pending'
         && (
           (
-            (isAdmin() || (isStaff() && resource.data.teacherUid == uid()))
-            && request.resource.data.status in ['accepted', 'declined']
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'chosen', 'teacherNote', 'decidedAt', 'decidedByUid'])
+            (isAdmin() || (isStaff() && od().teacherUid == uid()))
+            && nd().status in ['accepted', 'declined']
+            && nd().diff(od()).affectedKeys().hasOnly(['status', 'chosen', 'teacherNote', 'decidedAt', 'decidedByUid'])
           )
           || (
-            ownsStudent(resource.data.studentId)
-            && request.resource.data.status == 'cancelled'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt'])
+            ownsStudent(od().studentId)
+            && nd().status == 'cancelled'
+            && nd().diff(od()).affectedKeys().hasOnly(['status', 'cancelledAt'])
           )
         );
       allow delete: if false;
@@ -3356,11 +3367,11 @@ service cloud.firestore {
       allow read: if isStaff()
         || (signedIn() && hasUserDoc(uid()) && get(userPath(uid())).data.get('role', '') in ['student', 'parent']);
       allow write: if (isAdmin() || (isStaff() && teacherUid == uid()))
-        && request.resource.data.keys().hasOnly(['teacherUid', 'teacherName', 'slots', 'updatedAt', 'updatedBy'])
-        && request.resource.data.teacherUid == teacherUid
-        && request.resource.data.updatedBy == uid()
-        && request.resource.data.slots is list
-        && request.resource.data.slots.size() <= 200;
+        && nd().keys().hasOnly(['teacherUid', 'teacherName', 'slots', 'updatedAt', 'updatedBy'])
+        && nd().teacherUid == teacherUid
+        && nd().updatedBy == uid()
+        && nd().slots is list
+        && nd().slots.size() <= 200;
     }
 
     // Worksheet constructor: blocks a teacher saved as a template, shared with all staff; only the author or an admin
@@ -3368,16 +3379,16 @@ service cloud.firestore {
     match /worksheetBlockTemplates/{templateId} {
       allow read: if isStaff();
       allow create: if isStaff()
-        && request.resource.data.keys().hasOnly(['title', 'block', 'ownerUid', 'ownerName', 'createdAt'])
-        && request.resource.data.ownerUid == uid()
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 120
-        && request.resource.data.block is map
-        && request.resource.data.ownerName is string
-        && request.resource.data.createdAt is string;
+        && nd().keys().hasOnly(['title', 'block', 'ownerUid', 'ownerName', 'createdAt'])
+        && nd().ownerUid == uid()
+        && nd().title is string
+        && nd().title.size() > 0
+        && nd().title.size() <= 120
+        && nd().block is map
+        && nd().ownerName is string
+        && nd().createdAt is string;
       allow update: if false;
-      allow delete: if isAdmin() || (isStaff() && resource.data.ownerUid == uid());
+      allow delete: if isAdmin() || (isStaff() && od().ownerUid == uid());
     }
 
     // Worksheet constructor whole-sheet and whole-lesson templates („Salvesta mallina”, „Uus mallist”;
@@ -3386,27 +3397,27 @@ service cloud.firestore {
     match /worksheetTemplates/{templateId} {
       allow read: if isStaff();
       allow create: if isStaff()
-        && request.resource.data.keys().hasOnly(['kind', 'title', 'level', 'sheets', 'ownerUid', 'ownerName', 'createdAt', 'updatedAt', 'archived'])
-        && request.resource.data.ownerUid == uid()
-        && request.resource.data.kind in ['sheet', 'lesson']
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 120
-        && request.resource.data.level is string
-        && request.resource.data.level.size() <= 20
-        && request.resource.data.sheets is list
-        && request.resource.data.sheets.size() > 0
-        && request.resource.data.sheets.size() <= 6
-        && request.resource.data.ownerName is string
-        && request.resource.data.createdAt is string
-        && request.resource.data.updatedAt is string
-        && request.resource.data.archived == false;
-      allow update: if (isAdmin() || (isStaff() && resource.data.ownerUid == uid()))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'archived', 'archivedAt', 'archivedBy', 'updatedAt'])
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 120
-        && request.resource.data.archived is bool;
+        && nd().keys().hasOnly(['kind', 'title', 'level', 'sheets', 'ownerUid', 'ownerName', 'createdAt', 'updatedAt', 'archived'])
+        && nd().ownerUid == uid()
+        && nd().kind in ['sheet', 'lesson']
+        && nd().title is string
+        && nd().title.size() > 0
+        && nd().title.size() <= 120
+        && nd().level is string
+        && nd().level.size() <= 20
+        && nd().sheets is list
+        && nd().sheets.size() > 0
+        && nd().sheets.size() <= 6
+        && nd().ownerName is string
+        && nd().createdAt is string
+        && nd().updatedAt is string
+        && nd().archived == false;
+      allow update: if (isAdmin() || (isStaff() && od().ownerUid == uid()))
+        && nd().diff(od()).affectedKeys().hasOnly(['title', 'archived', 'archivedAt', 'archivedBy', 'updatedAt'])
+        && nd().title is string
+        && nd().title.size() > 0
+        && nd().title.size() <= 120
+        && nd().archived is bool;
       allow delete: if false;
     }
 
@@ -3720,23 +3731,23 @@ service cloud.firestore {
       // idempotent migration on first open — not deleted automatically.
       allow read: if whiteboardAccessAllowed(studentId);
       allow create, update: if whiteboardAccessAllowed(studentId)
-        && request.resource.data.updatedByUid == uid()
-        && request.resource.data.keys().hasOnly([
+        && nd().updatedByUid == uid()
+        && nd().keys().hasOnly([
           'schemaVersion', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'elements', 'backgrounds'
         ])
         // the paper of each page (dots, grid, lines, plain), keyed by page ('board' or a lesson page id)
-        && (!('backgrounds' in request.resource.data) || (request.resource.data.backgrounds is map && request.resource.data.backgrounds.size() <= 300))
+        && (!('backgrounds' in nd()) || (nd().backgrounds is map && nd().backgrounds.size() <= 300))
         && (
-          !('elements' in request.resource.data)
-          || (request.resource.data.elements is list && request.resource.data.elements.size() <= 800)
+          !('elements' in nd())
+          || (nd().elements is list && nd().elements.size() <= 800)
         );
       allow delete: if isAdmin();
 
       match /elements/{elementId} {
         allow read: if whiteboardAccessAllowed(studentId);
-        allow create: if whiteboardElementCreateAllowed(studentId, request.resource.data);
-        allow update: if whiteboardElementUpdateAllowed(studentId, resource.data, request.resource.data);
-        allow delete: if whiteboardElementDeleteAllowed(studentId, resource.data);
+        allow create: if whiteboardElementCreateAllowed(studentId, nd());
+        allow update: if whiteboardElementUpdateAllowed(studentId, od(), nd());
+        allow delete: if whiteboardElementDeleteAllowed(studentId, od());
       }
 
       match /lessonPages/{pageId} {
@@ -3744,38 +3755,38 @@ service cloud.firestore {
         // Staff create any page; the board's own student/parent may add an ordinary sheet (not a snapshot), e.g. a
         // separate page for an explanation or homework (owner, 2026-10-04).
         allow create: if whiteboardAccessAllowed(studentId)
-          && validLessonPage(request.resource.data)
-          && request.resource.data.status == 'active'
-          && (isAdmin() || isTeacher() || request.resource.data.isSnapshot == false);
+          && validLessonPage(nd())
+          && nd().status == 'active'
+          && (isAdmin() || isTeacher() || nd().isSnapshot == false);
         allow update: if (
             whiteboardStaffAction(studentId)
-            && validLessonPage(request.resource.data)
-            && request.resource.data.createdAt == resource.data.createdAt
-            && request.resource.data.isSnapshot == resource.data.isSnapshot
-            && request.resource.data.snapshotOf == resource.data.snapshotOf
-            && (resource.data.status != 'completed' || request.resource.data.status == 'completed')
+            && validLessonPage(nd())
+            && nd().createdAt == od().createdAt
+            && nd().isSnapshot == od().isSnapshot
+            && nd().snapshotOf == od().snapshotOf
+            && (od().status != 'completed' || nd().status == 'completed')
           )
           // everyone with the board renames an ordinary, active sheet (title only, signed)
           || (
             whiteboardAccessAllowed(studentId)
-            && resource.data.isSnapshot == false
-            && resource.data.status == 'active'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'updatedAt', 'updatedByUid', 'updatedByName'])
-            && validLessonPage(request.resource.data)
+            && od().isSnapshot == false
+            && od().status == 'active'
+            && nd().diff(od()).affectedKeys().hasOnly(['title', 'updatedAt', 'updatedByUid', 'updatedByName'])
+            && validLessonPage(nd())
           );
         // Completed lesson records and snapshots are historical evidence.
-        allow delete: if whiteboardStaffAction(studentId) && resource.data.status != 'completed';
+        allow delete: if whiteboardStaffAction(studentId) && od().status != 'completed';
 
         match /elements/{elementId} {
           allow read: if whiteboardAccessAllowed(studentId);
           // A snapshot accepts one staff-authored initial copy while its
           // parent page is active. Once the parent becomes completed, the
           // element set is immutable, even through a direct page URL.
-          allow create: if whiteboardPageElementCreateAllowed(studentId, pageId, request.resource.data);
-          allow update: if whiteboardPageElementUpdateAllowed(studentId, pageId, resource.data, request.resource.data);
+          allow create: if whiteboardPageElementCreateAllowed(studentId, pageId, nd());
+          allow update: if whiteboardPageElementUpdateAllowed(studentId, pageId, od(), nd());
           allow delete: if whiteboardAccessAllowed(studentId)
             && (
-              (lessonPageLive(studentId, pageId) && resource.data.get('locked', false) != true && whiteboardMaterialStaffOnly(resource.data))
+              (lessonPageLive(studentId, pageId) && od().get('locked', false) != true && whiteboardMaterialStaffOnly(od()))
               || ((isAdmin() || isTeacher()) && snapshotPageActive(studentId, pageId))
             );
         }
@@ -3817,14 +3828,14 @@ service cloud.firestore {
       }
 
       allow read: if isAdmin();
-      allow create, update: if isAdmin() && settingsId == 'learner' && learnerEmailSettingsOk(request.resource.data);
+      allow create, update: if isAdmin() && settingsId == 'learner' && learnerEmailSettingsOk(nd());
       allow delete: if false;
     }
     // Weekly „Märkimata tunnid” e-mail to teachers (functions/teacher-unmarked-digest-service.js): one marker per
     // teacher and ISO week, written only by the scheduled function. The teacher reads his own (the bell notice), the
     // administrator all. Counts only (no names, no addresses).
     match /teacherUnmarkedDigests/{markerId} {
-      allow get: if isAdmin() || (isStaff() && resource.data.teacherUid == uid());
+      allow get: if isAdmin() || (isStaff() && od().teacherUid == uid());
       allow list: if isAdmin();
       allow create, update, delete: if false;
     }
