@@ -248,3 +248,23 @@ function verdictOf(items, tokens, policy) {
 // every position the sheet-wide check underlines: [{ start, end, level, verdict, base }] of one text
 export const markRanges = (analysis) => analysis.items.filter((x) => x.verdict === 'above' || x.verdict === 'unknown')
   .flatMap((x) => x.parts.map((p) => ({ start: p.start, end: p.end, level: x.level, verdict: x.verdict, base: x.base })));
+
+// The whole sheet against its level (the constructor's sheet-wide warning, 3/3): every block's learner text
+// (sheetText.js sheetTextParts) through analyzeText. → { policy, hard[], advice[], byBlock: { blockId: items[] } }
+// hard = above the course ceiling or unknown to the lists (not on C1), unique by base form, each with its first blockId.
+export function sheetLevelWords(parts, lex, { level = 'A2', free = [] } = {}) {
+  const policy = levelPolicy(level);
+  const byBlock = {};
+  const hard = [];
+  const advice = [];
+  const seen = new Set();
+  const seenAdvice = new Set();
+  for (const { blockId, text } of parts) {
+    const a = analyzeText(text, lex, { level, free });
+    const items = a.items.filter((x) => x.verdict === 'above' || (x.verdict === 'unknown' && policy.key !== 'C1'));
+    if (items.length) byBlock[blockId] = items;
+    items.forEach((x) => { const k = lower(x.base); if (!seen.has(k)) { seen.add(k); hard.push({ ...x, blockId }); } });
+    a.items.filter((x) => x.verdict === 'advice').forEach((x) => { const k = lower(x.base); if (!seenAdvice.has(k)) { seenAdvice.add(k); advice.push({ ...x, blockId }); } });
+  }
+  return { policy, hard, advice, byBlock };
+}

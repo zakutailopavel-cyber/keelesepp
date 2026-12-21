@@ -531,6 +531,28 @@ once in `WorksheetStudioPage` (state `levelPanel`):
   **Lisa „Tunni sõnadesse”** appends to the first `vocab` box, or opens the sheet with a new „Tunni sõnad” box.
 - Lab: `sheet-lab.html?set=sonatase&view=studio` (the Martin text, B1). Tests: `editor/wordLevelTools.test.jsx`.
 
+**Sheet-wide warning (3/3)** — `quality.js` (`analyzeWorksheet(doc, { lex })`), `editor/LevelWordsIssue.jsx`,
+`editor/LevelMarks.jsx`, `editor/levelRanges.js`, `didactics/sheetText.js sheetTextParts`, `wordLevels.js sheetLevelWords`:
+- The constructor loads all five levels while editing (`useLevelLexicon(mode === 'edit')`) and the quality list gets
+  **`level-words`** (level `warning`, never `error`): „N sõna üle kursuse taseme (tase B1, lubatud A1–B1): …” with
+  `words[]` (text, base, level, first `blockId`), and on A1/A2 sheets **`level-advice`** (a tip). Counted over the
+  learner's text of every block (`sheetTextParts`: reading title + passage, text blocks, solved task sentences; not
+  the „Tunni sõnad” boxes). Skipped on English sheets and exam sheets (as the vocabulary check). `quality.ready` and
+  „Avalda” are never affected.
+- In the popover the warning shows the words as chips with their level: a chip **brings the word into view** on the sheet
+  and marks it (light blue), „Ava „Täpsemalt”" opens the panel for the whole sheet (at the picked word), „Jäta see sõna
+  lubatuks (sellel lehel)” writes it to `meta.allowedWords`, „Märgi tekstis” switches the underline.
+- **Underline** („Märgi tekstis sõnad üle taseme”, top bar from 1500 px wide and in the warning; on by default, kept per
+  browser in `localStorage` `ws-mark-level`): dotted blue = above the ceiling (B2), solid blue = C1, grey dotted = not
+  in the EKI lists. Drawn with the CSS Custom Highlight API (`CSS.highlights`, `::highlight(ws-level-*)` in
+  `@media screen`) — the sheet's DOM is never changed, so the **student view, print, PDF and saved sheets never show it**
+  (checked: 0 highlights in „Õpilase vaade” and „Trükivaade”). Redrawn on every sheet change (MutationObserver, 150 ms).
+  A click on an underlined word opens „Täpsemalt” for that block at the word. Browsers without the API show no
+  underline (the warning list still works).
+- Tests: `editor/levelWarning.test.jsx`. Screenshots: `printimiseks/sona-tase-built/c-hoiatus.png`,
+  `c0-allajoonimine.png`, `c2-klops-sonal.png`, `d-opilase-vaade.png`, `d-trukivaade.png`, `phone-hoiatus.png`
+  (outside the repo).
+
 ## Not in this slice
 
 1. (done in slice 2)

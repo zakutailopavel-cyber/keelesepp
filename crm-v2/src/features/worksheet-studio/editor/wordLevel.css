@@ -1,6 +1,6 @@
 /* „Sõnade tase” (WordLevelTools.jsx): the constructor's right-click menu and the „Täpsemalt” panel. Rahulik tokens
    (docs/DESIGN_SYSTEM.md): Geist, white bordered cards without shadow, grey chips, brand blue for actions only. */
-.wl-menu, .wl-panel {
+.wl-menu, .wl-panel, .wl-issue, .wl-topswitch {
   --wl-ink: #1B1B1F; --wl-body: #33333A; --wl-sec: #6B6B76; --wl-line: #888890; --wl-border: #ECECF0; --wl-chip: #F4F4F6;
   --wl-blue: #2F55D4; --wl-blue-soft: #EEF2FF; --wl-blue-tint: #F2F5FF; --wl-blue-border: #E1E7FF; --wl-ok: #1F7A4D; --wl-bad: #B42318;
   font-family: Geist, Inter, system-ui, sans-serif; color: var(--wl-body); font-size: 14px; line-height: 1.5;
@@ -73,4 +73,24 @@
   .wl-menu > button, .wl-btn, .wl-link, .wl-x { min-height: 44px; font-size: 14px; }
   .wl-muted, .wl-legend, .wl-mean, .wl-source, .wl-chip, .wl-lv, .wl-wchip { font-size: 14px; }
 }
-@media print { .wl-menu, .wl-panel { display: none !important; } }
+/* 3/3: the warning in the quality list, the top-bar switch and the underline (edit mode, screen only) */
+.wl-issue p { margin: 0 0 6px; }
+.wl-issue-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+.wl-issue-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--wl-border); background: #fff; border-radius: 8px; padding: 3px 8px; font: 500 12.5px Geist, Inter, system-ui, sans-serif; color: var(--wl-ink); cursor: pointer; }
+.wl-issue-chip.is-on { border-color: var(--wl-blue); box-shadow: inset 0 0 0 1px var(--wl-blue); }
+.wl-issue-chip i { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--wl-blue); }
+.wl-issue-chip i.lv-c1 { color: var(--wl-ink); }
+.wl-issue-chip i.lv-unk { color: var(--wl-sec); }
+.wl-issue-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wl-issue-acts .wl-btn { margin-left: 0; }
+.wl-switch, .wl-topswitch { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--wl-body); cursor: pointer; }
+.wl-switch input, .wl-topswitch input { accent-color: var(--wl-blue); width: 16px; height: 16px; margin: 0; }
+.wl-topswitch { font-size: 13px; white-space: nowrap; padding: 0 6px; }
+@media (max-width: 1500px) { .wl-topswitch { display: none; } }
+@media screen {
+  ::highlight(ws-level-b2) { text-decoration: underline dotted #2F55D4; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  ::highlight(ws-level-c1) { text-decoration: underline solid #2F55D4; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  ::highlight(ws-level-unk) { text-decoration: underline dotted #888890; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  ::highlight(ws-level-focus) { background-color: #DCE4FF; }
+}
+@media print { .wl-menu, .wl-panel, .wl-topswitch { display: none !important; } }

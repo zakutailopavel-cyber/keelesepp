@@ -56,6 +56,11 @@ import { setPath } from './engine/inlineEdit.js';
 import { emptyHistory, isTextTarget, parseWorksheetFile, pushHistory, redoHistory, undoHistory, useUnsavedGuard } from './editorHistory.js';
 import { analyzeWorksheet } from './quality.js';
 import WordLevelTools from './editor/WordLevelTools.jsx';
+import LevelMarks from './editor/LevelMarks.jsx';
+import LevelWordsIssue from './editor/LevelWordsIssue.jsx';
+import { useLevelLexicon } from './editor/useLevelLexicon.js';
+import { allowWords } from './editor/wordLevelEdit.js';
+import { sheetTextParts } from './didactics/sheetText.js';
 import { SHEET_MINUTES } from './didactics/timeEstimate.js';
 import TextToTasks from './editor/TextToTasks.jsx';
 import SheetViewMenu from './editor/SheetViewMenu.jsx';
@@ -263,9 +268,15 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const [levelForms, setLevelForms] = useState(null);
   // „Täpsemalt: sõnade tase” (editor/WordLevelTools.jsx): { text, blockId, scope, focus } or null
   const [levelPanel, setLevelPanel] = useState(null);
+  // the words above the course level (3/3): underlined while editing (saved per browser), the word picked in the warning
+  const [markLevel, setMarkLevel] = useState(() => { try { return globalThis.localStorage?.getItem('ws-mark-level') !== '0'; } catch { return true; } });
+  const chooseMarkLevel = (on) => { setMarkLevel(on); try { globalThis.localStorage?.setItem('ws-mark-level', on ? '1' : '0'); } catch { /* private mode */ } };
+  const [levelFocus, setLevelFocus] = useState(null);
   // the multi-word verbs („hakkama saama”), one word in the vocabulary check (didactics/wordLevels.js)
   const [phrasal, setPhrasal] = useState(null);
   useEffect(() => { let alive = true; loadPhrasal().then((data) => { if (alive) setPhrasal(data); }); return () => { alive = false; }; }, []);
+  // all five EKI levels for the sheet-wide „N sõna üle kursuse taseme” (≈ 750 kB gz, once, only while editing)
+  const levelLex = useLevelLexicon(mode === 'edit');
   // only the vocabulary levels the sheet's level may use (A2: A1 + A2)
   const vocabularyLevels = (VOCABULARY_FOR[levelKey(doc?.meta?.level)] || []).join(',');
   useEffect(() => { let alive = true; loadLevelForms(vocabularyLevels ? vocabularyLevels.split(',') : []).then((forms) => { if (alive) setLevelForms(forms); }); return () => { alive = false; }; }, [vocabularyLevels]);
@@ -401,7 +412,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
 
   const palette = useMemo(() => { const all = paletteEntries(); return GROUPS.map((g) => [g, all.filter((b) => b.group === g)]); }, []);
   const filteredPalette = useMemo(() => palette.map(([group, defs]) => [group, defs.filter((def) => !paletteQuery.trim() || `${def.label} ${def.hint || ''} ${def.group}`.toLocaleLowerCase('et').includes(paletteQuery.trim().toLocaleLowerCase('et')))]).filter(([, defs]) => defs.length), [palette, paletteQuery]);
-  const quality = useMemo(() => analyzeWorksheet(doc || newDocument(), { forms: levelForms, phrasal }), [doc, levelForms, phrasal]);
+  const quality = useMemo(() => analyzeWorksheet(doc || newDocument(), { forms: levelForms, phrasal, lex: levelLex || null }), [doc, levelForms, phrasal, levelLex]);
 
   useEffect(() => {
     if (!doc || !focusBlockId || focusedBlock.current === focusBlockId) return undefined;
@@ -929,6 +940,14 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     globalThis.setTimeout(() => searchRef.current?.focus(), 0);
   };
   // a quality issue clicked: select its block (or the sheet data) and bring it into view
+  // the level warning: a word chip brings it into view (marked), „Ava „Täpsemalt”” opens the panel for the whole sheet
+  const levelTextOf = (blockId) => sheetTextParts(doc).filter((p) => !blockId || p.blockId === blockId).map((p) => p.text).join('\n');
+  const focusLevelWord = (target) => {
+    if (mode !== 'edit') switchMode('edit');
+    if (!markLevel) chooseMarkLevel(true);
+    setLevelFocus({ ...target });
+  };
+  const openLevelSheet = (picked) => setLevelPanel({ text: levelTextOf(''), blockId: '', scope: 'sheet', focus: picked?.base || null });
   const showIssue = (issue) => {
     const blockId = String(issue.code || '').split(':')[0];
     const block = doc.blocks.find((b) => b.id === blockId);
@@ -1192,13 +1211,14 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
             {mode !== 'edit' && <button type="button" className="st-btn st-edit" onClick={() => switchMode('edit')}><Icons.PenLine size={16} aria-hidden="true" /> Muuda lehte</button>}
             {mode === 'interactive' && <button type="button" className="st-btn primary" onClick={check}>Kontrolli vastuseid</button>}
             {mode === 'interactive' && <button type="button" className="st-btn" onClick={() => { setAnswers({}); setResults({}); setEvidence(null); }}>Tühjenda</button>}
+            {mode === 'edit' && quality.levelWords?.hard.length ? <label className="wl-topswitch" title="Allajoonimine ainult toimetamisel — õpilase vaates ja printimisel seda pole"><input type="checkbox" checked={markLevel} onChange={(e) => chooseMarkLevel(e.target.checked)} /> Märgi tekstis sõnad üle taseme</label> : null}
             <details className={`st-quality ${quality.ready ? 'ready' : ''}`}>
               <summary className="st-chip" title="Kvaliteedikontroll">{quality.ready ? <Icons.CircleCheck size={15} aria-hidden="true" /> : <Icons.CircleAlert size={15} aria-hidden="true" />}<span className="st-chip-text">{quality.ready ? 'Avaldamiseks valmis' : `${quality.errors.length} viga · ${quality.warnings.length} hoiatust`}</span>{quality.tips.length ? <em>{quality.tips.length}</em> : null}</summary>
               <div className="st-quality-pop">
                 <b>{quality.ready ? `Avaldamiseks valmis · versioon ${version || 'uus'} · ${worksheetStatus === 'published' ? 'avaldatud' : 'mustand'}` : 'Kvaliteedikontroll'}</b>
                 {quality.didactics ? <p className="st-didactic"><span>Didaktika · tase {quality.didactics.label}</span><b>{quality.didactics.score}%</b><i style={{ width: `${quality.didactics.score}%` }} /></p> : null}
                 {quality.minutes ? <p className="st-didactic"><span>Tööaeg · terve tund {SHEET_MINUTES.min}–{SHEET_MINUTES.max} min</span><b>≈ {quality.minutes} min</b><i style={{ width: `${Math.min(100, Math.round((quality.minutes / SHEET_MINUTES.min) * 100))}%` }} /></p> : null}
-                {quality.issues.length ? <ul>{quality.issues.map((issue) => <li className={issue.level} key={issue.code}><button type="button" className="st-issue" onClick={() => showIssue(issue)}>{issue.text}</button></li>)}</ul> : <p>Kõik kohustuslikud kontrollid on läbitud.</p>}
+                {quality.issues.length ? <ul>{quality.issues.map((issue) => <li className={issue.level} key={issue.code}>{issue.words ? <LevelWordsIssue issue={issue} focus={levelFocus} onFocus={focusLevelWord} onOpen={openLevelSheet} onAllow={(base) => { change(allowWords(doc, [base])); setLevelFocus(null); setNotice(`„${base}” on sellel lehel lubatud.`); }} mark={markLevel} onMark={chooseMarkLevel} /> : <button type="button" className="st-issue" onClick={() => showIssue(issue)}>{issue.text}</button>}</li>)}</ul> : <p>Kõik kohustuslikud kontrollid on läbitud.</p>}
               </div>
             </details>
             {/* „Aa”: the sheet's text size (saved with it), the editor's zoom (this screen) and the column view */}
@@ -1390,6 +1410,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
           {dragging ? <div className="st-drag-ghost"><Icons.GripVertical size={16} aria-hidden="true" /><span>{dragLabel}</span></div> : null}
         </DragOverlay>
         </DndContext>
+        <LevelMarks canvasRef={canvasRef} active={mode === 'edit' && markLevel} byBlock={quality.levelWords?.byBlock} focus={levelFocus}
+          onPick={(item, blockId) => { setLevelFocus({ base: item.base, blockId }); setLevelPanel({ text: levelTextOf(blockId), blockId, scope: 'block', focus: item.base }); }} />
         <WordLevelTools canvasRef={canvasRef} active={mode === 'edit'} doc={doc} onChange={change} speech={speech} notify={setNotice} panel={mode === 'edit' ? levelPanel : null} setPanel={setLevelPanel} />
         {copying ? <CopyMoveDialog block={copying} doc={doc} lessonId={isNew ? '' : lessonId} worksheetId={worksheetId || ''} reuse={reuse} user={user} onClose={() => setCopying(null)} onDone={copyDone} /> : null}
         {pickTemplate ? <TemplateDialog service={sheetTemplates} user={user} builtIns={BUILT_IN_TEMPLATES} lessonPage={isLessonPage} onClose={() => setPickTemplate(false)} onUseSheet={takeSheetTemplate} onUseLesson={takeLessonTemplate} /> : null}
