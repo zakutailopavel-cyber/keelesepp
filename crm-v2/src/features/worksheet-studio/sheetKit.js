@@ -18,7 +18,8 @@ export const PHASES = ['discover', 'practice', 'transfer', 'opik'];
 const plain = (value) => JSON.parse(JSON.stringify(value ?? null));
 
 export function blockCatalog() {
-  return Object.values(BLOCKS).filter((def) => !def.hidden).map((def) => ({
+  // a palette alias („Põhitekst” = a text block, def.saveAs) is no stored type of its own
+  return Object.values(BLOCKS).filter((def) => !def.hidden && !def.saveAs).map((def) => ({
     type: def.type,
     label: def.label,
     group: def.group || '',
@@ -31,7 +32,7 @@ export function blockCatalog() {
   }));
 }
 
-export const blockTypes = () => Object.keys(BLOCKS).sort();
+export const blockTypes = () => Object.keys(BLOCKS).filter((type) => !BLOCKS[type].saveAs).sort();
 export const sampleSheet = () => plain(sampleDocument());
 export const tones = () => Object.keys(TONES);
 
@@ -69,7 +70,7 @@ export function checkSheet(doc) {
   if (!String(doc?.meta?.title || '').trim()) errors.push('meta.title puudub.');
   if (!Array.isArray(doc?.blocks) || !doc.blocks.length) errors.push('blocks on tühi.');
   if ((doc?.blocks || []).length > MAX_BLOCKS) errors.push(`Kuni ${MAX_BLOCKS} plokki.`);
-  (doc?.blocks || []).forEach((block, index) => { if (!BLOCKS[block?.type]) errors.push(`blocks[${index}]: tundmatu tüüp "${block?.type}". Lubatud: ${blockTypes().join(', ')}.`); });
+  (doc?.blocks || []).forEach((block, index) => { if (!BLOCKS[block?.type] || BLOCKS[block?.type].saveAs) errors.push(`blocks[${index}]: tundmatu tüüp "${block?.type}". Lubatud: ${blockTypes().join(', ')}.`); });
   const json = JSON.stringify(doc || {});
   if (json.includes('"data:')) errors.push('Pilte ja heli ei saa lisada data:-aadressina; jäta pilt tühjaks, õpetaja lisab selle konstruktoris.');
   if (new globalThis.TextEncoder().encode(json).length > MAX_DOC_BYTES) errors.push('Tööleht on liiga suur; jaga see kaheks.');

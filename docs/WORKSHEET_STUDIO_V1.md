@@ -33,8 +33,18 @@ header button "Töölehe konstruktor" and "Ava konstruktoris" in the material di
 
 `tone` (owner 2026-12-13): every card is drawn **white** on screen and in print (`engine/look.js` `PAPER`), and so are
 the notice / tip / reading boxes inside it (a thin grey rule). The stored `tone` is kept and only colours the number,
-heading and frame (`--ws-badge`); the editor's „Värv → Taust” buttons now change just that colour. A notice or tip whose
-title starts „Õpetajale” gets a blue left edge (`.is-teacher`).
+heading and frame (`--ws-badge`). A notice or tip whose title starts „Õpetajale” gets a blue left edge (`.is-teacher`).
+
+`look.bg` (owner bug 2026-12-21, „the colour menu does nothing”): a background the teacher picks by hand in
+„Värv → Taust” is stored as `block.look.bg` (a tone key; `look.withBackground`) and the card is painted with
+`TONES[bg].card` (`look.cardBackground`, class `.has-bg`, wins over themes that clear cards, prints with
+`print-color-adjust: exact`); the swatch also sets `tone` as before. „Valge” or the same swatch again removes it. Only
+`look.bg` paints — a block with just a `tone` (every generated / older sheet) stays white, markup unchanged. A plain
+non-task block (text, notice …) with `look.bg` becomes a padded card instead of `.plain`. „Pealkiri ja raam”
+(`look.accent`) on a non-task block colours its `h4` heading (`.has-accent`) and, without a frame, draws a thin left
+edge on the body (`.has-edge`); with a frame it colours the frame. The accent goes through the sheet theme like task
+headings (in „Moodne” it is a brand blue). `styleOf` / `withStyle` (Kopeeri / Kleebi stiil, „Kõigile sama tüüpi”)
+carry `look.bg`; the presets set none, so their samples show the white card. Lab: `/sheet-lab.html?set=colours`.
 
 Sheet theme (`meta.theme`, 2026-12-21): no stored theme = the house theme **Rahulik** (`engine/look.js` `DEFAULT_THEME`,
 `themeClass`; CSS `engine/themeRahulik.css`, imported at the top of `sheet.css`, every rule scoped by `.theme-rahulik`).
@@ -64,6 +74,14 @@ Validation before save: known block types only, ≤ 150 blocks, ≤ 800 KB JSON,
 - Speaking & writing: speaking (voice recording with target duration), writing (lined, live sentence and keyword
   counters), self-check "Kas ma oskan?".
 - Layout: text, "Märka!" notice, tip, vocabulary box.
+- Text block instruction + „Põhitekst” (2026-12-21, agent/text-instruction-block): the `text` block has an optional
+  `data.instruction` („Juhis (algus, valikuline)” in the inspector, first field) drawn at the top as
+  `p.ws-text-instr` (the look of a task instruction, Md formatting; edited in place like heading/text), then the
+  heading, then the paragraphs. Without `instruction` the output is unchanged. Palette entry „Põhitekst” (group
+  „Tekst ja heli”, icon FileText) is an alias def `pohitekst` with `saveAs: 'text'`: `createBlock('pohitekst')` makes a
+  plain `text` block, `width: 'half'` (beside a half-width picture), data `{ instruction: 'Loe teksti.', heading:
+  'Marko', text: … }`. So pictures-in-text, gates, media bank etc. need no change. `sheetKit` hides aliases from the
+  block catalogue/types and rejects a stored `pohitekst` type. A text block stays a non-task (no number).
 
 Authors choose tones only from the brand palette; photos are downscaled (1600 px, JPEG) and shown in fixed-aspect
 slots with an author-set focal point, so any photo fits the layout.

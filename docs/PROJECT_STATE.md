@@ -45,6 +45,85 @@
 - **Lõpetamata:** Õpiku raamatu (`BookPages.jsx`) Rahulik-kujundus; trükitihedus, kui omanik soovib vähem lehti.
 - **Järgmine ohutu samm:** omanik vaatab `printimiseks/teema-rahulik/` pildid üle (eriti lehekülgede arvu kasvu) ja
   annab PR-ile jah/ei.
+## 2026-12-21 — Tunniplaan tahvli lehe järgi: suuline tund saab monoloogiplaani (agent/plan-from-sheet)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/plan-from-sheet`, draft-PR #1890; ühendamata, deploy'ta.
+- **Probleem (omanik, tänane tund):** tahvlil oli üks leht — „Suuline osa” b1b2-s08 „Majandus ja tarbimine”, Harjuta
+  (skeem, näidis, väited „Mõtle 1 minut, räägi 2–3 minutit”) —, aga „Tund” paneel näitas üldist plaani Soojendus 5 /
+  Avasta 15 / Harjuta 20 / Kasuta 15 / Kokkuvõte 5, „Ütle: Vaata veel kord. Mis vorm siia sobib?” ja Abiline
+  „…Mida sa eile tegid?”. Põhjus: `lessonPlan.js defaultPlanSteps` + `liveLayers.js DEFAULT_FLOW`; tuba võttis lehe
+  plaani ainult siis, kui lehel oli `meta.teacherPage` minutiplaan (V7 / jaamad), suulisel lehel seda pole; plaan
+  salvestati ja kell käivitus juba õpilase liitumisel, enne kui leht tahvlile tuli.
+- **Tehtud:** uus `live-classroom/sheetLessonPlan.js` — plaan tahvli lehtedest (suuline tund → Soojendus · Skeem ja
+  näidis · Monoloog 1…n · Tagasiside, monoloogi read; muu tund → ainult olemasolevad etapid lehtede ajahinnanguga;
+  muidu endine vaikeplaan). `LiveRoom.jsx`: `teacherPlan` = lehe minutiplaan või lehe järgi ehitatud plaan.
+  `useLessonPlan.js useAdoptTeacherPlan`: lehe plaan asendab ise ainult käivitamata toa plaani; `LessonLayer.jsx
+  NowCard`: käivas tunnis „Kohanda plaan lehe järgi” (üks klõps, kell jookseb edasi). `teacherPlanSteps.js
+  stepForFocus`: esile tõstetud väide → oma monoloogi samm. `liveLayers.js`: `nowStep().kind`, `MONOLOGUE_MOVES`
+  (otse-kõne vihjed monoloogi ajal). Doc: `docs/LIVE_CLASSROOM_SHEET.md` → „Plaan lehe järgi”.
+- **Failid:** uued `crm-v2/src/features/live-classroom/{sheetLessonPlan.js, sheetLessonPlan.test.js,
+  sheetLessonPlan.now.test.jsx}`; muudetud `LiveRoom.jsx`, `LessonLayer.jsx`, `liveLayers.js`, `useLessonPlan.js`,
+  `teacherPlanSteps.js`, `docs/LIVE_CLASSROOM_SHEET.md`, see kirje. `liveLessonPlans` skeem, `firestore.rules`,
+  `functions/` — muutmata (sammud on sama kujuga, id `ls_…`).
+- **Kontroll:** `npx vitest run src/features/live-classroom src/features/worksheet-studio` — 173 faili, 1341/1341 läbi
+  (uued 15); üks jooks enne seda: `freeStudio.test.jsx` 20 s ajalõpp koormuse all, eraldi 13/13 läbi. `npm run build`
+  OK; eslint muudetud failid 0 viga. Labor `sheet-lab.html?set=course:b1b2-s08:practice&live=1&liveRole=teacher&plan=1`:
+  `printimiseks/plan-from-sheet/before.png` (üldine plaan + „Kohanda” rida) ja `built.png` (Monoloog 1, 3/7).
+  Päris tunniruumi ega production'it EI kasutatud.
+- **Riskid / piirangud:** päris tunnis proovimata; tavalise kursusetunni (Avasta/Harjuta/Kasuta) leht teeb nüüd samuti
+  lehe plaani (tavaliselt samad sammud, minutid lehe ajahinnangust) ja avab „Tund praegu” vahekaardi; grupiruum jääb
+  vaikeplaanile; monoloogide arv tuleb tunni pikkusest (kalendri tund), mitte õpetaja valikust.
+- **Lõpetamata:** grupiruumi lehe plaan; õpetaja valik „mitu väidet täna”.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/plan-from-sheet/built.png` ja proovib järgmises suulises tunnis
+  „Kohanda plaan lehe järgi”.
+## 2026-12-21 — Töölehe ploki värvimenüü parandus: „Taust” ja „Pealkiri ja raam” on nähtavad (agent/block-colour-fix)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/block-colour-fix`, PR `main` vastu; ühendamata, deploy'ta.
+- **Viga (omaniku ekraanipilt):** konstruktoris tavalise „Tekst / juhis” ploki värvimenüüs ei muutnud ükski värv midagi.
+- **Põhjus (kinnitatud):** „Taust” kirjutas ainult `block.tone`, aga `engine/Sheet.jsx` joonistab 13.12 otsusest alates
+  iga kaardi valgeks (`PAPER`); tavaline tekstiplokk (`plain` = mitte-ülesanne ilma raamita) ei kasutanud ka `look.accent`-i
+  (pealkirja/numbrit pole). Seega „Taust” oli surnud kõigil plokkidel, „Pealkiri ja raam” tekstiplokil.
+- **Tehtud:** käsitsi valitud taust salvestub `block.look.bg` (toonivõti, `look.withBackground`; „Valge” või sama
+  värv uuesti eemaldab), kaart värvitakse `TONES[bg].card` (`.has-bg`, ka Selge/Klassika teemas ja printimisel); tooni
+  seatakse nagu enne. Ilma `look.bg`-ta plokk (kõik genereeritud/vanad lehed) jääb valgeks — 67 kursuse-/näidislehe
+  märgistus 3 režiimis on enne ja pärast identne (ühekordne võrdlus). Tekstiplokk `look.bg`-ga saab kaardi (polsterdus,
+  ümarad nurgad). „Pealkiri ja raam” mitte-ülesandel: `h4` pealkiri aktsendivärvi + õhuke vasak serv (raami puudumisel;
+  raamiga värvub raam). Aktsent käib läbi lehe teema (Moodne → brändisinine), nagu ülesannete pealkirjadel. Kopeeri/
+  Kleebi stiil ja „Kõigile sama tüüpi” kannavad `look.bg`-d; valmis stiilide näidised näitavad valget kaarti.
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{Sheet.jsx, look.js, sheet.css (3 rida lõpus),
+  blockColour.test.jsx (uus)}`, `editor/BlockBar.jsx`, `WorksheetStudioPage.test.jsx` (test kinnitas viga: valge kaart
+  pärast „Roheline” klõpsu → nüüd roheline), `crm-v2/src/test/sheetLab/{samples.js, main.jsx}` (`?set=colours`),
+  `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Andmeskeem: uus valikuline väli `block.look.bg`; reeglid/functions muutmata.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio src/features/worksheet-generator` — 212 faili, 3671 läbi,
+  13 vahele jäetud, 0 viga (uued 6 testi); `npm run build` OK; eslint muudetud failid 0 viga. Ekraanipilt
+  `printimiseks/block-colour/built.png` (laborileht `sheet-lab.html?set=colours`); kontrollitud ka `view=print`, Selge, Klassika.
+- **Riskid:** PR #1888 (`agent/text-instruction-block`) muudab ka `sheet.css`-i — siin ainult 3 rida faili lõpus,
+  võimalik lihtne konflikt. Moodne teemas on aktsendivärvid brändisinised (roheline → tumesinine), menüü ruudud näitavad
+  algvärve. Päris konstruktoris käsitsi proovimata.
+- **Järgmine ohutu samm:** omanik vaatab `built.png` üle ja ühendab PR-i; siis proovib konstruktoris ühe tekstiploki peal.
+## 2026-12-21 — Tekstiplokk: „Juhis” rida + uus „Põhitekst” plokk (agent/text-instruction-block)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/text-instruction-block`, draft-PR #1888; ühendamata, deploy'ta.
+- **Eesmärk:** omanik 21.12.2026: pildi (Marko bussis, leht „MINA”) kõrvale tekstiplokk — alguses alati juhis, siis
+  põhitekst, millega klass edasi töötab.
+- **Tehtud:** `text` plokil („Tekst / juhis”) on valikuline `data.instruction` — inspektoris esimene väli „Juhis (algus,
+  valikuline)”, lehel üleval ülesande juhise stiilis (`p.ws-text-instr`, Md), siis pealkiri, siis lõigud; topeltklõps
+  muudab juhist kohapeal nagu pealkirja/teksti. Vana plokk ilma juhiseta näeb välja täpselt nagu enne. Uus paleti kirje
+  „Põhitekst” (rühm „Tekst ja heli”) = alias `pohitekst` (`saveAs: 'text'`): loob tavalise `text` ploki, laius pool
+  lehte, andmed juhis + pealkiri + tekst. Ülesanne see ei ole (numbrit pole).
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{blocks/content.jsx, registry.js (createBlock: saveAs),
+  sheet.css, sheetFlow.css, engine.test.jsx (73→74), textInstruction.test.jsx (uus)}`, `worksheet-studio/sheetKit.js`
+  (alias kataloogist välja), `worksheet-generator/admin/course/stations.test.js` (alias ei ole NOT_TASKS tüüp),
+  `crm-v2/src/test/sheetLab/main.jsx` (`?set=pohitekst`), `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Skeem, reeglid,
+  functions — muutmata (uus väli on valikuline).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 110 faili, 917/917 läbi (uued 5);
+  `npx vitest run src/features/worksheet-generator src/test` — 102 faili läbi (1 vahele jäetud), 2753 läbi, 13 vahele;
+  `npm run build` OK. Ekraanipilt `printimiseks/pohitekst/built.png` (labor `sheet-lab.html?set=pohitekst&view=print`,
+  pilt kohatäitjana `bussipeatus.webp` — Marko bussis pilti main'is veel pole).
+- **Riskid / piirangud:** päris konstruktoris käsitsi proovimata (ainult labor + testid); juhis on `moodne` teemas hall
+  nagu ülesannete juhised.
+- **Järgmine ohutu samm:** omanik vaatab `built.png` ja PR-i üle; pärast ühendamist lisab lehele „MINA” pildi kõrvale
+  „Põhitekst” ploki.
 
 ## 2026-12-21 — PR #1883 (agent/group-room-layers): `main` ühendatud, CI test parandatud
 
@@ -15114,3 +15193,11 @@ required corners — see below why module 18 cannot close it).
 - `firestore.rules` lessonRecordings create: `get('recordingConsent', null) != false` (vastuseta kaart = lepingu „jah”; ainult `false` keelab). Kommentaar uuendatud.
 - Kontroll: emulaator (auth+firestore+storage, demo-keelesepp-finance) lesson-recording + storage-rules + transcript-corrections + rules-shorthand: 19/19; vitest lesson-recording + live-classroom 648/648.
 - Järgmine samm: merge → `firebase deploy --only firestore:rules` → DEPLOY_LEDGER → release → Maci transkriberi rsync + kickstart.
+
+## 2026-12-21 — Sõnavara plokk: sõna vormid ja tõlge ühel real (agent/vocab-rows)
+
+- Omaniku tagasiside: sõnavara „sõbralik, sõbraliku, sõbralikku – дружелюбный” jagunes komade järgi tükkideks ja oli raske lugeda.
+- `vocab` plokk (`engine/blocks/content.jsx`): kui ridades on kriips enne tõlget (` – `, ` — `, ` - `), joonistatakse tabel — üks sõna ühel real, vormid vasakult paremale (põhivorm paksult), siis tõlge hallilt. Ilma kriipsuta loend jääb vanaks voolavaks veerunimekirjaks.
+- CSS `.ws-vocab-rows` `engine/sheet.css`-is; sheet lab `?set=vocabrows`; test `engine/vocabRows.test.jsx` (3).
+- Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
+- Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.

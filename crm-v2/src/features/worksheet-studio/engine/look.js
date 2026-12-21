@@ -1,3 +1,4 @@
+import { TONES } from './schema.js';
 // Block styling and joined blocks (owner, 2026-10-04: more flexible constructor). Colours stay inside the brand
 // palette (TONES); only frame, heading colour and a small icon are new.
 
@@ -113,6 +114,14 @@ export const STYLE_PRESETS = [
   { key: 'plain', label: 'Lihtne', tone: 'white', look: {} },
 ];
 
+// a „Taust” swatch: the tone becomes the card's background (look.bg) and, as before, the block's tone (heading /
+// number colour); 'white' or the same swatch again clears the background
+export function withBackground(block, key) {
+  const clear = key === 'white' || block.look?.bg === key;
+  const next = withLook(block, { bg: clear ? '' : key });
+  return clear ? next : { ...next, tone: key };
+}
+
 // the style part of a block (to copy it or apply a preset): tone + look
 export const styleOf = (block) => ({ tone: block.tone || 'white', look: { ...(block.look || {}) } });
 export function withStyle(block, style) {
@@ -167,6 +176,12 @@ export const themeOf = (key) => THEMES.find((theme) => theme.key === sheetTheme(
 // owner 2026-12-13 („белый фон для всех листов”): a block's card is always white, on screen and in print; the tone
 // (stored on the block, kept as data) still gives the heading, number and frame colour (badge)
 export const PAPER = '#ffffff';
+// owner bug 2026-12-21 („Taust” did nothing): a background the teacher picks by hand is stored as block.look.bg (a tone
+// key) and painted as that tone's card colour; no look.bg (every generated / older sheet) or 'white' → the white card
+export function cardBackground(look) {
+  const key = look?.bg;
+  return key && key !== 'white' && TONES[key] ? TONES[key].card : null;
+}
 // a tone as the sheet's theme draws it (falls back to the brand tone)
 export function themedTone(themeKey, tone, base) {
   const over = themeOf(themeKey).tones?.[tone];

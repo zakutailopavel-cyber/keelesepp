@@ -22,7 +22,7 @@ import FloatingNote from './FloatingNote.jsx';
 import { courseBadge } from '../../curriculum/courseNames.js';
 // Tiptap is loaded only when a teacher opens a text for formatting (students never download it)
 const RichInlineEditor = lazyComponent(() => import('./RichInlineEditor.jsx'));
-import { PAPER, levelClass, sheetTheme, themeClass, themedTone } from './look.js';
+import { PAPER, cardBackground, levelClass, sheetTheme, themeClass, themedTone } from './look.js';
 import { PRINT_FIT, SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
 import { focusNextField } from '../sheetFlow.js';
 import { answerFontClass, useAnswerFont } from '../answerFont.js';
@@ -92,7 +92,13 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
   const look = block.look || {};
   const accent = look.accent ? themedTone(theme, look.accent, TONES[look.accent] || tone).badge : null;
   const LookIcon = LOOK_ICON[look.icon] || null;
-  const plain = !def.task && !look.frame;
+  // the teacher's own background (look.bg, the „Taust” swatches, owner bug 2026-12-21): a block that carries it is drawn
+  // on that tint; every other block stays on the white card of 2026-12-13 — generated sheets never set look.bg
+  const bg = cardBackground(look);
+  const plain = !def.task && !look.frame && !bg;
+  // „Pealkiri ja raam” on a non-task block without a frame: its heading and a thin left edge take the colour
+  const accentNote = Boolean(accent) && !def.task;
+  const edge = accentNote && !look.frame;
   // a part of a task split over pages (pageSplit.js): only its items, answer keys shifted to the items' place
   const sliced = part ? sliceBlock(block, part.from, part.to) : null;
   const from = sliced?.start || 0;
@@ -129,10 +135,10 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
   // measuring copy, so a lookup by block id finds the drawn card
   return (
     <section
-      className={`ws-card ${plain ? 'plain' : ''} ${block.width === 'full' ? 'full' : ''} ${selected ? 'selected' : ''} ${focused ? 'focused' : ''} ${onPick ? 'pickable' : ''} ${hasExample ? 'has-example' : ''} ${block.minHeightMm && !flow ? 'is-tall' : ''} ${look.frame ? `frame-${look.frame}` : ''} ${joinedBefore && !flow ? 'joined-before' : ''} ${joinedAbove && !flow ? 'joined-above' : ''} ${joinedAfter && !flow ? 'joined-after' : ''} ${hovered && !selected ? 'hovered' : ''} ${dropHint ? `drop-${dropHint}` : ''} ${dragging ? 'is-dragging' : ''} ${part ? (continued ? 'is-part-cont' : 'is-part-first') : ''} ${part && SPLITTABLE[block.type]?.stacked ? 'is-part-stack' : ''} ${look.head ? `head-${look.head}` : ''} ${look.num ? `num-${look.num}` : ''} ${written ? 'is-written' : ''} ${extraClass}`}
+      className={`ws-card ${plain ? 'plain' : ''} ${block.width === 'full' ? 'full' : ''} ${selected ? 'selected' : ''} ${focused ? 'focused' : ''} ${onPick ? 'pickable' : ''} ${hasExample ? 'has-example' : ''} ${block.minHeightMm && !flow ? 'is-tall' : ''} ${look.frame ? `frame-${look.frame}` : ''} ${joinedBefore && !flow ? 'joined-before' : ''} ${joinedAbove && !flow ? 'joined-above' : ''} ${joinedAfter && !flow ? 'joined-after' : ''} ${hovered && !selected ? 'hovered' : ''} ${dropHint ? `drop-${dropHint}` : ''} ${dragging ? 'is-dragging' : ''} ${part ? (continued ? 'is-part-cont' : 'is-part-first') : ''} ${part && SPLITTABLE[block.type]?.stacked ? 'is-part-stack' : ''} ${look.head ? `head-${look.head}` : ''} ${look.num ? `num-${look.num}` : ''} ${written ? 'is-written' : ''} ${bg ? 'has-bg' : ''} ${accentNote ? 'has-accent' : ''} ${edge ? 'has-edge' : ''} ${extraClass}`}
       data-cols={opts.cols > 1 && !flow ? opts.cols : undefined}
       data-size={flow ? undefined : opts.size || undefined}
-      style={{ ...(plain ? {} : { background: PAPER }), ...(flow ? {} : { gridColumn: `span ${spanOf(block)}` }), ...(block.minHeightMm && !flow ? { minHeight: `${block.minHeightMm}mm` } : {}), ...(accent ? { '--ws-accent': accent } : {}), '--ws-badge': accent || tone.badge }}
+      style={{ ...(plain ? {} : { background: bg || PAPER }), ...(bg ? { '--ws-bg': bg } : {}), ...(flow ? {} : { gridColumn: `span ${spanOf(block)}` }), ...(block.minHeightMm && !flow ? { minHeight: `${block.minHeightMm}mm` } : {}), ...(accent ? { '--ws-accent': accent } : {}), '--ws-badge': accent || tone.badge }}
       data-block={block.id}
       data-type={block.type}
       data-entity={entity ? 'block' : undefined}
