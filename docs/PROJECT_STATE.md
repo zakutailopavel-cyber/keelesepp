@@ -1,3 +1,27 @@
+## 2026-12-21 — Tekstiplokk: „Juhis” rida + uus „Põhitekst” plokk (agent/text-instruction-block)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/text-instruction-block`, draft-PR (vt PR-i); ühendamata, deploy'ta.
+- **Eesmärk:** omanik 21.12.2026: pildi (Marko bussis, leht „MINA”) kõrvale tekstiplokk — alguses alati juhis, siis
+  põhitekst, millega klass edasi töötab.
+- **Tehtud:** `text` plokil („Tekst / juhis”) on valikuline `data.instruction` — inspektoris esimene väli „Juhis (algus,
+  valikuline)”, lehel üleval ülesande juhise stiilis (`p.ws-text-instr`, Md), siis pealkiri, siis lõigud; topeltklõps
+  muudab juhist kohapeal nagu pealkirja/teksti. Vana plokk ilma juhiseta näeb välja täpselt nagu enne. Uus paleti kirje
+  „Põhitekst” (rühm „Tekst ja heli”) = alias `pohitekst` (`saveAs: 'text'`): loob tavalise `text` ploki, laius pool
+  lehte, andmed juhis + pealkiri + tekst. Ülesanne see ei ole (numbrit pole).
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{blocks/content.jsx, registry.js (createBlock: saveAs),
+  sheet.css, sheetFlow.css, engine.test.jsx (73→74), textInstruction.test.jsx (uus)}`, `worksheet-studio/sheetKit.js`
+  (alias kataloogist välja), `worksheet-generator/admin/course/stations.test.js` (alias ei ole NOT_TASKS tüüp),
+  `crm-v2/src/test/sheetLab/main.jsx` (`?set=pohitekst`), `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Skeem, reeglid,
+  functions — muutmata (uus väli on valikuline).
+- **Kontroll:** `npx vitest run src/features/worksheet-studio` — 110 faili, 917/917 läbi (uued 5);
+  `npx vitest run src/features/worksheet-generator src/test` — 102 faili läbi (1 vahele jäetud), 2753 läbi, 13 vahele;
+  `npm run build` OK. Ekraanipilt `printimiseks/pohitekst/built.png` (labor `sheet-lab.html?set=pohitekst&view=print`,
+  pilt kohatäitjana `bussipeatus.webp` — Marko bussis pilti main'is veel pole).
+- **Riskid / piirangud:** päris konstruktoris käsitsi proovimata (ainult labor + testid); juhis on `moodne` teemas hall
+  nagu ülesannete juhised.
+- **Järgmine ohutu samm:** omanik vaatab `built.png` ja PR-i üle; pärast ühendamist lisab lehele „MINA” pildi kõrvale
+  „Põhitekst” ploki.
+
 ## 2026-12-21 — PR #1883 (agent/group-room-layers): `main` ühendatud, CI test parandatud
 
 - **Main:** `af1dffd` (21.12.2026). **Haru:** `agent/group-room-layers`, draft-PR #1883; ühendamata, deploy'ta.

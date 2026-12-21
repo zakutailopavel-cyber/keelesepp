@@ -10,20 +10,39 @@ import { NoticeScheme, SchemeField } from '../../../grammar-rules/NoticeScheme.j
 import { schemeRuleForNotice } from '../../../grammar-rules/sheetScheme.js';
 
 
+// `data.instruction` (optional, owner 2026-12-21): a „Juhis” line at the top, drawn like a task's instruction, then
+// the heading and the text — a main text the class works with in the tasks after it. A block without it looks as before.
+const textHead = (data) => (data.instruction || data.heading ? (
+  <>
+    {data.instruction ? <p className="ws-text-instr"><Md text={data.instruction} /></p> : null}
+    {data.heading ? <h4>{data.heading}</h4> : null}
+  </>
+) : null);
+
 export const text = {
   type: 'text', label: 'Tekst / juhis', group: 'Kujundus', icon: 'Type', task: false, width: 'full', tone: 'white',
   create: () => ({ heading: '', text: 'Kirjuta siia selgitus või juhis.' }),
   // `data.figures` (optional, older: `data.figure`): pictures the text wraps around, each before paragraph `at` (figureFloat.js)
   View: ({ data, ctx }) => (
-    <FigureFlow className="ws-textblock" heading={data.heading ? <h4>{data.heading}</h4> : null} paragraphs={String(data.text || '').split(/\n{2,}/)} data={data} patch={ctx?.patch || null} />
+    <FigureFlow className="ws-textblock" heading={textHead(data)} paragraphs={String(data.text || '').split(/\n{2,}/)} data={data} patch={ctx?.patch || null} />
   ),
   Editor: ({ data, set }) => (
     <>
+      <Text label="Juhis (algus, valikuline)" value={data.instruction} onChange={(v) => set({ instruction: v })} hint="nt „Loe teksti.”; *kaldkiri* tärnide vahel" />
       <Text label="Pealkiri (valikuline)" value={data.heading} onChange={(v) => set({ heading: v })} />
       <Area label="Tekst" rows={6} value={data.text} onChange={(v) => set({ text: v })} hint="*kaldkiri* tärnide vahel; tühi rida = uus lõik" />
       <TextFigureFields data={data} set={set} />
     </>
   ),
+};
+
+// „Põhitekst” (owner 2026-12-21: a main text beside a picture — instruction first, then the text the class works with):
+// only a palette entry. It makes a plain `text` block (saveAs), half the sheet wide, with the instruction filled in, so
+// everything that knows the text block (pictures in the text, the gates, the media bank) knows it too.
+export const pohitekst = {
+  ...text,
+  type: 'pohitekst', saveAs: 'text', label: 'Põhitekst', group: 'Tekst ja heli', icon: 'FileText', width: 'half',
+  create: () => ({ instruction: 'Loe teksti.', heading: 'Marko', text: 'Kirjuta siia põhitekst.' }),
 };
 
 // a box for the teacher (its title starts „Õpetajale”, e.g. the kids' lesson plan): on the white sheet it keeps a blue
