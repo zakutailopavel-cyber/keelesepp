@@ -61,13 +61,13 @@ export const EK9_MODULES = Object.freeze([
     ],
   },
   {
-    number: 6, title: 'Tekstiloome ja proovieksam', goal: 'Jutustava-arutleva lühikirjandi kirjutamine ja toimetamine ning kogu eksam ajaga.',
+    number: 6, title: 'Kirjutamine: jutustav-arutlev lühikirjand', goal: 'Jutustava-arutleva lühikirjandi kavandamine, arendatud lõigud, algus ja lõpp, enesekontroll hindamisjuhendiga ning kirjutamisosa ajaga.',
     lessons: [
-      ['Sõnavara ja stiil', 'Sünonüümid ja tähendusvarjundid, paronüümid, fraseologismid, stiilivärving, kirjakeel ja kõnekeel.'],
-      ['Lühikirjandi teema, peamõte ja kava', 'Teema avamine pealkirja, alusteksti või pildi põhjal; peamõte, kava ja mustand.'],
-      ['Arutlev tekstilõik ja sidusus', 'Väide, põhjendus, näide, järeldus; lõikude järjestus, sidesõnad, jutustava ja arutleva osa sidumine.'],
-      ['Lühikirjandi toimetamine ja hindamine', 'Sõnastus- ja lausestusvead, õigekirja kontroll, hindamine eksami skaala järgi.'],
-      ['Proovieksam', 'Kogu põhikooli lõpueksam ajaga: lugemisosa, keeleülesanded ja lühikirjand.'],
+      ['Teema mõistmine ja kava', 'Teema võtmesõnad, seisukoht, 2–3 mõtet ja iga mõtte juurde näide oma elust; kava 10 minutiga.'],
+      ['Arutlev lõik: väide, selgitus, näide, järeldus', 'Nimetatud mõttest arendatud lõiguks; jutustav näide ja arutlev järeldus; koma sidesõnade ees.'],
+      ['Algus, lõpp ja sidusus', 'Huvi äratav algus, lõpp ilma korduseta, sidesõnad, lausete vaheldus; tulevik ilma „saama”-ta.'],
+      ['Enesekontroll hindamisjuhendiga', 'Harno hindamisjuhend: sõnade ja õigekirjavigade lugemine, sisu, stiil ja ülesehitus; kolm ülelugemise ringi.'],
+      ['Mooduli 6 kontroll: kirjutamisosa eksami vormis', 'Keeleülesanded 40 minutiga ja lühikirjand 90 minutiga, hinnatud eksami hindamisjuhendi järgi.'],
     ],
   },
 ]);
