@@ -165,7 +165,9 @@ async function start() {
     // the constructor's views of the same sheet (studioLab.jsx): ?view=edit | print
     if (params.get('view')) {
       const { StudioLab } = await import('./studioLab.jsx');
-      createRoot(document.getElementById('root')).render(<StudioLab doc={doc} view={params.get('view')} pick={params.get('pick') || 'notice'} />);
+      // &theme=moodne: the same view in another sheet theme (before / after pictures)
+      const viewDoc = params.get('theme') ? { ...doc, meta: { ...doc.meta, theme: params.get('theme') } } : doc;
+      createRoot(document.getElementById('root')).render(<StudioLab doc={viewDoc} view={params.get('view')} pick={params.get('pick') || 'notice'} />);
       return;
     }
     const theme = params.get('theme');

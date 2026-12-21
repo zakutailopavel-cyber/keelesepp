@@ -1,0 +1,282 @@
+/* ===== „Rahulik” — the house look of every sheet since 2026-12-21 (owner chose direction B „Rahulik äpp”,
+   printimiseks/leht-moodne; tokens and the acceptance checklist: docs/DESIGN_SYSTEM.md).
+   Calm app page: Geist, one level of white cards with a thin grey border, a small black number square before a
+   sentence-case title, grey instructions, grey word chips, a pale-blue tint for „Märka!” boxes, brand blue only for
+   accents, focus and the learner's own answers. Scoped by .theme-rahulik (look.js themeClass); type size by level
+   (look.js levelClass: .lv-kids / .lv-a1 / .lv-a2 / .lv-c1, B1–B2 = the base). Imported at the top of sheet.css, so
+   every selector carries .theme-rahulik to win over the generic rules after it.
+   Units: the A4 page is a 270 mm canvas zoomed to 210 mm in print (× .7776), so a size here is the paper size / .7776
+   (15.4pt on the canvas = 12pt on paper). The phone column (.ws-narrow, sheetFlow.css) is sized in px below. ===== */
+
+/* Geist (SIL OFL 1.1, public/fonts/geist/OFL.txt), self-hosted: no font request leaves the app; the browser embeds it
+   in a printed / saved PDF like any page font */
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-cyrillic-wght-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Geist'; font-style: italic; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-latin-wght-italic.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: italic; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-latin-ext-wght-italic.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Geist'; font-style: italic; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-cyrillic-wght-italic.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+/* ---- tokens (docs/DESIGN_SYSTEM.md) ---- */
+.ws-root.theme-rahulik {
+  color-scheme: light; /* the sheet stays light paper in a dark app shell */
+  --rh-ink: #1b1b1f; --rh-body: #33333a; --rh-muted: #6b6b76; --rh-line: #888890; --rh-border: #ececf0; --rh-border-2: #d9d9e0;
+  --rh-bg: #fafafa; --rh-paper: #fff; --rh-chip: #f4f4f6; --rh-blue: #2f55d4; --rh-blue-soft: #eef2ff; --rh-tint: #f2f5ff; --rh-tint-border: #e1e7ff;
+  --rh-ok: #1f7a4d; --rh-bad: #b42318;
+  /* body size and line height by level (B1–B2 here; .lv-* below), on the canvas = paper ÷ .7776 */
+  --rh-fs: 15.4pt; --rh-lh: 1.55;
+  --rh-r: 4.2mm; --rh-r-sm: 2.2mm; --rh-pad: 4.6mm 5.2mm 5mm;
+  /* the generic tokens of sheet.css redrawn */
+  --ks-navy: var(--rh-ink); --ks-navy-2: var(--rh-ink); --ks-ink: var(--rh-body); --ks-muted: var(--rh-muted); --ks-line: var(--rh-line);
+  --ks-green: var(--rh-blue); --ks-green-2: var(--rh-blue); --ks-brown: var(--rh-muted); --notice: var(--rh-tint); --ok: var(--rh-ok); --bad: var(--rh-bad);
+  --md-blue: var(--rh-blue); --md-deep: var(--rh-blue); --md-soft: var(--rh-blue-soft);
+  --radius: var(--rh-r);
+  --font-head: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* the learner's typed answers: the body size, blue ink, handwriting lines 12 mm apart on the canvas (≈ 9.3 mm on paper) */
+  --ans-font: var(--font-body); --ans-weight: 500; --ans-line: var(--rh-fs); --ans-item: var(--rh-fs); --ans-ruled: var(--rh-fs); --ans-flow: 17px;
+  --rh-ruled: 12mm;
+}
+.ws-root.theme-rahulik.lv-c1 { --rh-fs: 15.1pt; --rh-lh: 1.5; }
+.ws-root.theme-rahulik.lv-a2 { --rh-fs: 16.7pt; --rh-lh: 1.6; }
+.ws-root.theme-rahulik.lv-a1 { --rh-fs: 18pt; --rh-lh: 1.65; }
+.ws-root.theme-rahulik.lv-kids { --rh-fs: 19.3pt; --rh-lh: 1.7; --rh-ruled: 14mm; }
+
+/* ---- the page ---- */
+.ws-root.theme-rahulik :is(.ws-page, .ws-page-measure) {
+  background: var(--rh-bg); color: var(--rh-body); font: 400 var(--rh-fs)/var(--rh-lh) var(--font-body);
+  padding: 15.5mm 16mm 12mm; gap: 4.2mm; -webkit-font-smoothing: antialiased; /* ≈ 12 / 12.4 / 9.3 mm on A4 */
+}
+.ws-root.theme-rahulik .ws-page { box-shadow: 0 1px 2px rgba(17, 17, 26, .06), 0 8px 28px rgba(17, 17, 26, .08); }
+.ws-root.theme-rahulik :is(.ws-flow, .ws-row) { gap: 4.2mm; }
+
+/* header: a pale-blue level pill · the can-do line · a small logo; the title under it, left, sentence case */
+.ws-root.theme-rahulik .ws-hdr { grid-template-columns: auto 1fr auto; align-items: center; gap: 4mm; }
+.ws-root.theme-rahulik .ws-lvl { grid-column: 1; grid-row: 1; background: var(--rh-blue-soft); color: var(--rh-blue); border-radius: 999px; padding: 1mm 3.6mm; display: flex; align-items: baseline; gap: 1.6mm; text-align: left; }
+.ws-root.theme-rahulik .ws-lvl .ws-big { font: 600 calc(var(--rh-fs) * .82)/1.2 var(--font-head); }
+.ws-root.theme-rahulik .ws-lvl .ws-t { display: none; }
+.ws-root.theme-rahulik .ws-hbox { grid-column: 2; grid-row: 1; background: transparent; padding: 0; border-radius: 0; }
+.ws-root.theme-rahulik .ws-hbox > b, .ws-root.theme-rahulik .ws-mod { display: none; }
+.ws-root.theme-rahulik .ws-cando { color: var(--rh-muted); font-size: calc(var(--rh-fs) * .82); line-height: 1.4; gap: 2mm; }
+.ws-root.theme-rahulik .ws-target { display: none; }
+.ws-root.theme-rahulik .ws-brand { grid-column: 3; grid-row: 1; justify-content: flex-end; gap: 0; }
+.ws-root.theme-rahulik .ws-logo { font: 600 calc(var(--rh-fs) * .9)/1 var(--font-head); color: var(--rh-ink); letter-spacing: -.01em; text-align: right; }
+.ws-root.theme-rahulik .ws-logo small { font: 400 calc(var(--rh-fs) * .62) var(--font-head); color: var(--rh-muted); margin-top: .8mm; }
+.ws-root.theme-rahulik .ws-slogan { display: none; }
+.ws-root.theme-rahulik .ws-title { text-align: left; padding: 1mm 0 1.5mm; border: 0; }
+.ws-root.theme-rahulik .ws-title h2 { font: 600 calc(var(--rh-fs) * 1.95)/1.12 var(--font-head); color: var(--rh-ink); letter-spacing: -.025em; text-transform: none; }
+.ws-root.theme-rahulik .ws-title p { color: var(--rh-muted); font: 400 calc(var(--rh-fs) * 1.02)/1.4 var(--font-body); margin-top: 1.6mm; }
+.ws-root.theme-rahulik .ws-when { justify-content: flex-start; gap: 3mm; font: 500 calc(var(--rh-fs) * .8) var(--font-body); color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-when-lesson { background: var(--rh-chip); color: var(--rh-ink); border-radius: 999px; padding: .4mm 3mm; text-transform: none; }
+.ws-root.theme-rahulik .ws-when-points, .ws-root.theme-rahulik .ws-points { color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-points { font: 600 calc(var(--rh-fs) * .8) var(--font-body); border: 1px solid var(--rh-border-2); }
+
+/* ---- cards: one level only. A task, a text, a vocabulary list = a white card; a „Märka!” box / tip = a tinted card.
+   Inside a card nothing draws a second card: spacing, thin rules and type do the grouping. ---- */
+.ws-root.theme-rahulik .ws-card:not(.plain),
+.ws-root.theme-rahulik .ws-card.plain:is([data-type="text"], [data-type="vocab"]) {
+  background: var(--rh-paper); border: 1px solid var(--rh-border); border-radius: var(--rh-r); padding: var(--rh-pad); box-shadow: none;
+}
+/* the teacher's own background (look.bg → .has-bg, inline background): a tinted card with a matching edge */
+.ws-root.theme-rahulik .ws-card.has-bg { border-color: color-mix(in srgb, var(--ws-bg, var(--rh-tint)) 70%, #1b1b1f 8%); }
+/* „Pealkiri ja raam” on a plain block without a frame (.has-edge), or an accent on a task: a 3 px brand edge on the left */
+.ws-root.theme-rahulik .ws-card.has-edge,
+.ws-root.theme-rahulik .ws-card:not(.plain)[style*="--ws-accent"]:not([class*="frame-"]) { border-left: 3px solid var(--ws-accent, var(--rh-blue)); }
+.ws-root.theme-rahulik .ws-card.frame-line { border: 1px solid var(--ws-accent, var(--rh-border-2)); }
+.ws-root.theme-rahulik .ws-card.frame-bold { border: 2px solid var(--ws-accent, var(--rh-ink)); }
+.ws-root.theme-rahulik .ws-card.frame-dashed { border: 1.5px dashed var(--ws-accent, var(--rh-border-2)); }
+.ws-root.theme-rahulik .ws-card.joined-before { box-shadow: none; border-left-color: var(--rh-border); }
+.ws-root.theme-rahulik .ws-card.joined-above { box-shadow: none; border-top-color: var(--rh-border); }
+
+/* task head: a small black rounded square, the title in sentence case, the instruction grey under the title */
+.ws-root.theme-rahulik .ws-ch { grid-template-columns: 7.6mm 1fr; gap: 0 3mm; align-items: start; margin-bottom: 3mm; }
+.ws-root.theme-rahulik .ws-num { width: 7.6mm; height: 7.6mm; border-radius: 2.4mm; background: var(--rh-ink) !important; color: #fff; font: 600 calc(var(--rh-fs) * .82)/1 var(--font-head); margin-top: calc((var(--rh-fs) * 1.2 * 1.3 - 7.6mm) / 2); }
+.ws-root.theme-rahulik .ws-ch h3 { font: 600 calc(var(--rh-fs) * 1.2)/1.3 var(--font-head); color: var(--rh-ink); letter-spacing: -.012em; text-transform: none; }
+.ws-root.theme-rahulik .ws-ch h3 span { font-weight: 500; font-size: 1em; color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-card[style*="--ws-accent"] .ws-ch h3 { color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-ch p { color: var(--rh-muted); font-size: var(--rh-fs); font-weight: 500; line-height: 1.45; margin-top: 1mm; }
+.ws-root.theme-rahulik .ws-look-icon { color: var(--rh-blue); }
+/* the ready-made heading looks keep working, drawn calmer */
+.ws-root.theme-rahulik .ws-card.head-band .ws-ch { margin: -4.6mm -5.2mm 3mm; padding: 3mm 5.2mm; border-radius: var(--rh-r) var(--rh-r) 0 0; }
+.ws-root.theme-rahulik .ws-card.head-band .ws-num { background: #fff !important; color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-card.head-tab .ws-ch h3 { border-radius: var(--rh-r-sm) var(--rh-r-sm) 0 0; }
+.ws-root.theme-rahulik .ws-card.head-line .ws-ch h3 { border-bottom-width: .5mm; }
+.ws-root.theme-rahulik .ws-card.num-square .ws-num { border-radius: 1.2mm; }
+.ws-root.theme-rahulik .ws-card.num-outline .ws-num { background: transparent !important; border: .5mm solid var(--rh-ink); color: var(--rh-ink); }
+
+/* ---- content boxes ---- */
+.ws-root.theme-rahulik .ws-textblock h4, .ws-root.theme-rahulik .ws-vocab h4 { font: 600 calc(var(--rh-fs) * 1.12)/1.3 var(--font-head); color: var(--rh-ink); margin-bottom: 1.6mm; }
+.ws-root.theme-rahulik .ws-card.has-accent .ws-textblock h4 { color: var(--ws-accent); }
+.ws-root.theme-rahulik .ws-textblock p { margin-bottom: 2.4mm; }
+.ws-root.theme-rahulik .ws-textblock p:last-child { margin-bottom: 0; }
+/* „Märka!” / tip on its own: the tinted card (no pastel yellow) */
+.ws-root.theme-rahulik .ws-card.plain > .ws-body > :is(.ws-notice, .ws-tip) { background: var(--rh-tint); border: 1px solid var(--rh-tint-border); border-radius: var(--rh-r); padding: 4.4mm 5.4mm; font-size: var(--rh-fs); line-height: var(--rh-lh); }
+.ws-root.theme-rahulik .ws-notice b, .ws-root.theme-rahulik .ws-tip b { font: 600 calc(var(--rh-fs) * 1.08)/1.3 var(--font-head); color: var(--rh-ink); gap: 2mm; margin-bottom: 1.6mm; }
+.ws-root.theme-rahulik .ws-notice b svg circle, .ws-root.theme-rahulik .ws-tip svg circle { fill: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-notice b svg rect { fill: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-notice div { margin-bottom: 1mm; }
+.ws-root.theme-rahulik .ws-notice.is-teacher, .ws-root.theme-rahulik .ws-tip.is-teacher { background: var(--rh-paper); border-left: 3px solid var(--rh-blue); }
+/* a tip inside a task card: no second card, a thin blue rule on the left */
+.ws-root.theme-rahulik .ws-card:not(.plain) :is(.ws-tip, .ws-notice, .ws-qr) { background: transparent; border: 0; border-left: 2px solid var(--rh-tint-border); border-radius: 0; padding: .5mm 0 .5mm 3.6mm; font-size: var(--rh-fs); }
+
+/* reading text inside a task: plain text with a light rule, not a box in the box */
+.ws-root.theme-rahulik .ws-passage { background: transparent; border: 0; border-left: 2px solid var(--rh-border); border-radius: 0; padding: .5mm 0 .5mm 4.4mm; font-size: var(--rh-fs); line-height: var(--rh-lh); color: var(--rh-body); }
+.ws-root.theme-rahulik .ws-passage h4 { font: 600 calc(var(--rh-fs) * 1.08)/1.3 var(--font-head); color: var(--rh-ink); text-transform: none; letter-spacing: 0; }
+.ws-root.theme-rahulik .ws-reading { gap: 6mm; }
+.ws-root.theme-rahulik :is(.ws-vocab-cols, .ws-self-items, .ws-q, .ws-hint, .ws-table, .ws-cat-g, .ws-who) { font-size: var(--rh-fs); }
+.ws-root.theme-rahulik :is(.ws-hint, .ws-cap, .ws-figure figcaption) { color: var(--rh-muted); font-size: calc(var(--rh-fs) * .875); }
+.ws-root.theme-rahulik .ws-q { font-weight: 500; color: var(--rh-ink); }
+
+/* ---- word bank, draggable words, answer fields: three different things ----
+   a word to read (print / teacher view): a grey chip, no border;
+   a word the learner moves or taps (interactive): a white key with a border and a heavier lower edge;
+   an answer field: an underlined writing place (a light grey well on screen), never a chip */
+.ws-root.theme-rahulik .ws-bank { background: transparent; padding: 0; justify-content: flex-start; gap: 2mm; margin-bottom: 3.4mm; border-radius: 0; }
+.ws-root.theme-rahulik .ws-bank-w { background: var(--rh-chip); color: var(--rh-ink); font: 500 calc(var(--rh-fs) * .94)/1.3 var(--font-body); border-radius: var(--rh-r-sm); padding: 1mm 3mm; border: 0; }
+.ws-root.theme-rahulik.mode-interactive .ws-bank-w,
+.ws-root.theme-rahulik :is(button.ws-chip, .ws-chip[role="button"], [draggable="true"].ws-bank-w) { background: #fff; border: 1px solid var(--rh-border-2); border-bottom-width: 2px; cursor: grab; }
+.ws-root.theme-rahulik.mode-interactive .ws-bank-w:hover { background: #fff; border-color: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-bank-w.sel { background: var(--rh-blue); border-color: var(--rh-blue); color: #fff; }
+.ws-root.theme-rahulik .ws-bank-w.placed { opacity: .4; }
+.ws-root.theme-rahulik .ws-chip { background: var(--rh-chip); border: 0; border-radius: var(--rh-r-sm); padding: .8mm 2.6mm; font-size: calc(var(--rh-fs) * .94); color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-line { border: 0; border-bottom: 1.5px solid var(--rh-line); border-radius: 1.2mm 1.2mm 0 0; background: transparent; color: var(--rh-blue); padding: 0 1.4mm; }
+.ws-root.theme-rahulik.mode-interactive .ws-line { background: #f6f6f8; }
+.ws-root.theme-rahulik .ws-line:focus, .ws-root.theme-rahulik .ws-line:focus-visible { border-bottom-color: var(--rh-blue); background: var(--rh-blue-soft); outline: 2px solid var(--rh-blue); outline-offset: 2px; }
+.ws-root.theme-rahulik .ws-gaps li, .ws-root.theme-rahulik .ws-match li, .ws-root.theme-rahulik .ws-many li { padding: 1.2mm 0; }
+.ws-root.theme-rahulik :is(.ws-letterbox, .ws-cat-line) { border-bottom: 1.5px solid var(--rh-line); }
+.ws-root.theme-rahulik .ws-sel { font: 500 var(--rh-fs) var(--font-body); border: 1px solid var(--rh-border-2); border-radius: var(--rh-r-sm); color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-ruled { font: var(--ans-weight) var(--ans-ruled)/var(--rh-ruled) var(--ans-font); color: var(--rh-blue);
+  background: transparent repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rh-ruled) - .4mm), var(--rh-line) calc(var(--rh-ruled) - .4mm), var(--rh-line) var(--rh-ruled)); }
+
+/* right / wrong: the colour is always doubled by a sign */
+.ws-root.theme-rahulik .is-ok { box-shadow: inset 0 -2px 0 var(--rh-ok) !important; color: var(--rh-ok) !important; }
+.ws-root.theme-rahulik .is-bad { box-shadow: inset 0 -2px 0 var(--rh-bad) !important; color: var(--rh-bad) !important; }
+.ws-root.theme-rahulik :is(.ws-opt, li, .ws-tf-row, .ws-bank-w, .ws-circ):is(.is-ok)::after { content: ' ✓ Õige'; font-weight: 600; font-size: .85em; }
+.ws-root.theme-rahulik :is(.ws-opt, li, .ws-tf-row, .ws-bank-w):is(.is-bad)::after { content: ' × Proovi uuesti'; font-weight: 600; font-size: .85em; }
+
+/* choice, true / false, matching */
+.ws-root.theme-rahulik :is(.ws-dot, .ws-box) { width: 4.6mm; height: 4.6mm; border: 1.5px solid var(--rh-line); }
+.ws-root.theme-rahulik .ws-box { border-radius: 1.2mm; }
+.ws-root.theme-rahulik .ws-opt { border-radius: var(--rh-r-sm); padding: .8mm 1.6mm; }
+/* short options side by side (a choice of one or two words took a line each); long ones still wrap to their own line */
+.ws-root.theme-rahulik .ws-opts { flex-direction: row; flex-wrap: wrap; gap: .6mm 5mm; }
+.ws-root.theme-rahulik.mode-interactive .ws-opt:hover { background: var(--rh-chip); }
+.ws-root.theme-rahulik .ws-opt.on :is(.ws-dot, .ws-box) { background: var(--rh-blue); border-color: var(--rh-blue); box-shadow: inset 0 0 0 1mm #fff; }
+.ws-root.theme-rahulik :is(.ws-opt, .ws-tfbox, .ws-bank-w, .ws-chip, .ws-circ):focus-visible { outline: 2px solid var(--rh-blue); outline-offset: 2px; }
+.ws-root.theme-rahulik .ws-tf-head b { font: 600 calc(var(--rh-fs) * .85) var(--font-head); color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-tf-row { border-bottom: 1px solid var(--rh-border); padding: 1.6mm 0; }
+.ws-root.theme-rahulik .ws-tfbox { width: 6.4mm; height: 6.4mm; border: 1.5px solid var(--rh-line); border-radius: 1.6mm; }
+.ws-root.theme-rahulik .ws-tfbox.on { background: var(--rh-blue); border-color: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-many li.sel { background: var(--rh-blue-soft); outline: 1px solid var(--rh-blue); }
+.ws-root.theme-rahulik .ws-tags { color: var(--rh-blue); }
+
+/* tables: thin rules, a quiet head */
+.ws-root.theme-rahulik .ws-table { background: #fff; border: 1px solid var(--rh-border); border-radius: var(--rh-r-sm); border-collapse: separate; border-spacing: 0; }
+.ws-root.theme-rahulik .ws-table th { background: var(--rh-chip); color: var(--rh-ink); font: 600 calc(var(--rh-fs) * .92) var(--font-head); padding: 2mm 3mm; }
+.ws-root.theme-rahulik .ws-table td { border-top: 1px solid var(--rh-border); padding: 2mm 3mm; }
+
+/* dialogue: speech bubbles without borders (grey for A, pale blue for B) */
+.ws-root.theme-rahulik .ws-who { font: 600 calc(var(--rh-fs) * .82) var(--font-head); color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-sayb { background: var(--rh-chip); border: 0; border-radius: 3.6mm; padding: 2mm 3.4mm; }
+.ws-root.theme-rahulik .ws-say.b .ws-sayb { background: var(--rh-tint); }
+.ws-root.theme-rahulik .ws-bubble { border: 1px solid var(--rh-border-2); font-family: var(--font-body); font-weight: 500; font-size: calc(var(--rh-fs) * .9); transform: none; border-radius: 4mm; color: var(--rh-ink); }
+
+/* categorize: groups as columns with a thin rule (no box in a box) */
+.ws-root.theme-rahulik .ws-cat-g { background: transparent; border: 0; border-top: 2px solid var(--rh-border); border-radius: 0; padding: 2.4mm 0 0; }
+.ws-root.theme-rahulik .ws-cat-g b { font: 600 var(--rh-fs) var(--font-head); color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-cat-item { color: var(--rh-blue); }
+
+/* pictures */
+.ws-root.theme-rahulik .ws-photo { border-radius: 3.6mm; background: var(--rh-chip); }
+.ws-root.theme-rahulik .ws-pics .ws-pic { border: 0; padding: 0; }
+.ws-root.theme-rahulik .ws-cap { font-weight: 500; color: var(--rh-body); }
+.ws-root.theme-rahulik .ws-circ { border: 1.5px solid var(--rh-line); color: var(--rh-ink); font-family: var(--font-head); font-weight: 600; }
+.ws-root.theme-rahulik .ws-wordstrip .ws-photo { border: 1px solid var(--rh-border); border-radius: 3mm; background: #fff; }
+.ws-root.theme-rahulik .ws-wordstrip span { color: var(--rh-ink); font-weight: 500; font-size: calc(var(--rh-fs) * .82); }
+.ws-root.theme-rahulik :is(.ws-pic-letter, .ws-picrow::before) { background: var(--rh-ink); }
+
+/* the audio of a task, the self check, the stamp */
+.ws-root.theme-rahulik .ws-audio { border: 1px solid var(--rh-border); box-shadow: none; background: #fff; }
+.ws-root.theme-rahulik .ws-audio-ico { background: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-audio b { color: var(--rh-ink); font-size: calc(var(--rh-fs) * .85); }
+.ws-root.theme-rahulik .ws-recbtn { font-family: var(--font-body); font-weight: 600; }
+.ws-root.theme-rahulik .ws-self input { accent-color: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-stamp { background: var(--rh-tint); transform: none; font: 600 calc(var(--rh-fs) * .95)/1.2 var(--font-body); color: var(--rh-ink); border-radius: var(--rh-r); }
+.ws-root.theme-rahulik .ws-stamp svg path, .ws-root.theme-rahulik .ws-stamp svg circle { stroke: var(--rh-blue); }
+
+/* diagrams (Skeem, steps, timeline, Venn, T-chart, mind map): the house green of the old look becomes ink / brand blue */
+.ws-root.theme-rahulik :is(.ws-dg-step, .ws-dg2-num) { background: var(--rh-ink); }
+.ws-root.theme-rahulik :is(.ws-dg2-steps li:not(:last-child))::after { color: var(--rh-muted); }
+.ws-root.theme-rahulik :is(.ws-dg2-again, .ws-dg-vt.is-b, .ws-dg-col.is-a .ws-dg-ch, .ws-math-letter) { color: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-dg2-dot { border-color: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-dg-venn circle.is-b { fill: rgba(47, 85, 212, .08); stroke: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-dg-col.is-b .ws-dg-ch { color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-dg-compare .ws-dg-list li::before { color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-audio.is-print svg, .ws-root.theme-rahulik .ws-video-paper b svg { color: var(--rh-ink); }
+
+/* running head and footer: quiet */
+.ws-root.theme-rahulik .ws-runhead { border-bottom: 1px solid var(--rh-border); color: var(--rh-muted); font: 500 calc(var(--rh-fs) * .75) var(--font-body); text-transform: none; letter-spacing: 0; }
+.ws-root.theme-rahulik .ws-ftr { font-size: calc(var(--rh-fs) * .72); color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-fl { font: 600 calc(var(--rh-fs) * .8) var(--font-head); color: var(--rh-ink); }
+.ws-root.theme-rahulik .ws-fl small { font: 400 calc(var(--rh-fs) * .72) var(--font-head); color: var(--rh-muted); }
+.ws-root.theme-rahulik .ws-url { color: var(--rh-muted); }
+
+/* the editor and the lesson room: blue, not green */
+.ws-root.theme-rahulik.mode-edit .ws-card:hover { outline-color: rgba(47, 85, 212, .35); }
+.ws-root.theme-rahulik.mode-edit .ws-card.selected { outline-color: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-card.focused { outline: .8mm solid var(--rh-blue); outline-offset: 1mm; }
+.ws-root.theme-rahulik .ws-page-tail { color: var(--rh-blue); }
+.ws-root.theme-rahulik .ws-page-tail.is-over { background: rgba(47, 85, 212, .06); outline-color: var(--rh-blue); }
+
+/* the lesson room (.is-live, no logo): the level pill, then the goal line in the rest of the row */
+.ws-root.theme-rahulik.is-live:not(.theme-selge) .ws-hdr { grid-template-columns: auto minmax(0, 1fr); }
+
+/* ---- print (A4, black-and-white safe): white paper, no fills and no shadows, gaps as lines ---- */
+@media print {
+  .ws-root.theme-rahulik :is(.ws-page, .ws-page-measure) { background: #fff; }
+  .ws-root.theme-rahulik .ws-page { box-shadow: none; }
+  .ws-root.theme-rahulik .ws-card:not(.plain),
+  .ws-root.theme-rahulik .ws-card.plain:is([data-type="text"], [data-type="vocab"]) { background: #fff !important; border-color: #d4d4da; }
+  .ws-root.theme-rahulik .ws-card.has-bg { border-color: #b9b9c2; border-left: 3px solid #6b6b76; }
+  .ws-root.theme-rahulik .ws-card.plain > .ws-body > :is(.ws-notice, .ws-tip) { background: #fff; border: 1px solid #b9b9c2; border-left: 3px solid #1b1b1f; }
+  .ws-root.theme-rahulik :is(.ws-lvl, .ws-when-lesson) { background: #fff; border: 1px solid #b9b9c2; color: #1b1b1f; }
+  .ws-root.theme-rahulik :is(.ws-bank-w, .ws-chip, .ws-sayb, .ws-say.b .ws-sayb, .ws-table th, .ws-photo, .ws-stamp) { background: #fff !important; }
+  .ws-root.theme-rahulik :is(.ws-bank-w, .ws-chip, .ws-sayb) { border: 1px solid #b9b9c2; }
+  .ws-root.theme-rahulik .ws-table th { border-bottom: 1px solid #b9b9c2; }
+  .ws-root.theme-rahulik .ws-line { background: transparent !important; border-bottom: 1px solid #6b6b76; }
+  .ws-root.theme-rahulik .ws-card { break-inside: avoid; }
+}
+
+/* ---- the phone / tablet column (sheetFlow.css .ws-narrow): px, 16 px side padding, one column ---- */
+@media screen {
+  /* on a screen column the body size is in px (by level); every calc() above follows it */
+  .ws-narrow .ws-root.theme-rahulik { --rh-fs: 16px; --rh-lh: 1.55; --ans-flow: 16px; }
+  .ws-narrow .ws-root.theme-rahulik.lv-c1 { --rh-fs: 16px; --rh-lh: 1.5; }
+  .ws-narrow .ws-root.theme-rahulik.lv-a2 { --rh-fs: 17px; --rh-lh: 1.6; --ans-flow: 17px; }
+  .ws-narrow .ws-root.theme-rahulik.lv-a1 { --rh-fs: 18px; --rh-lh: 1.65; --ans-flow: 18px; }
+  .ws-narrow .ws-root.theme-rahulik.lv-kids { --rh-fs: 20px; --rh-lh: 1.7; --ans-flow: 20px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-page { background: var(--rh-bg); box-shadow: none; border-radius: 0; padding: 16px; gap: 12px; font-size: var(--rh-fs); line-height: var(--rh-lh); }
+  .ws-narrow .ws-root.theme-rahulik :is(.ws-flow, .ws-row) { gap: 12px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-lvl { display: inline-flex; padding: 3px 10px; order: -1; }
+  .ws-narrow .ws-root.theme-rahulik .ws-lvl .ws-big { font-size: 13px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-hbox { padding: 0; flex: 1 1 100%; }
+  .ws-narrow .ws-root.theme-rahulik .ws-cando { font-size: 15px; color: var(--rh-muted); }
+  .ws-narrow .ws-root.theme-rahulik .ws-title h2 { font: 600 clamp(26px, 8cqw, 30px)/1.15 var(--font-head); letter-spacing: -.02em; }
+  .ws-narrow .ws-root.theme-rahulik .ws-title p { font-size: 16px; color: var(--rh-muted); }
+  .ws-narrow .ws-root.theme-rahulik .ws-card:not(.plain),
+  .ws-narrow .ws-root.theme-rahulik .ws-card.plain:is([data-type="text"], [data-type="vocab"]) { padding: 16px 14px; border-radius: 14px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-card.plain > .ws-body > :is(.ws-notice, .ws-tip) { padding: 14px; border-radius: 14px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-ch { grid-template-columns: 26px minmax(0, 1fr); gap: 0 10px; margin-bottom: 12px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-num { width: 26px; height: 26px; border-radius: 8px; font: 600 13px/1 var(--font-head); margin-top: 0; }
+  .ws-narrow .ws-root.theme-rahulik .ws-ch h3 { font-size: 19px; line-height: 1.35; }
+  .ws-narrow .ws-root.theme-rahulik .ws-ch p { font-size: 16px; font-weight: 500; }
+  .ws-narrow .ws-root.theme-rahulik .ws-card.head-band .ws-ch { margin: -16px -14px 12px; padding: 12px 14px; border-radius: 14px 14px 0 0; }
+  .ws-narrow .ws-root.theme-rahulik :is(.ws-passage, .ws-notice, .ws-tip, .ws-table, .ws-q, .ws-vocab-cols, .ws-self-items, .ws-textblock) { line-height: var(--rh-lh); }
+  .ws-narrow .ws-root.theme-rahulik :is(.ws-bank-w[role='button'], button.ws-chip, .ws-bank-w) { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 8px; font-size: 16px; }
+  .ws-narrow .ws-root.theme-rahulik:not(.mode-interactive) .ws-bank-w { min-height: 0; padding: 4px 11px; }
+  .ws-narrow .ws-root.theme-rahulik .ws-bank-w[role='button'], .ws-narrow .ws-root.theme-rahulik button.ws-chip { background: #fff; border: 1px solid var(--rh-border-2); border-bottom-width: 2px; color: var(--rh-ink); font-weight: 500; }
+  .ws-narrow .ws-root.theme-rahulik .ws-bank-w.sel { background: var(--rh-blue); border-color: var(--rh-blue); color: #fff; }
+  .ws-narrow .ws-root.theme-rahulik .ws-line { min-height: 44px; border: 0; border-bottom: 1.5px solid var(--rh-line); border-radius: 8px 8px 0 0; background: #f6f6f8; box-shadow: none; }
+  .ws-narrow .ws-root.theme-rahulik .ws-line:focus { background: var(--rh-blue-soft); border-bottom-color: var(--rh-blue); }
+}

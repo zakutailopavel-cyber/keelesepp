@@ -22,7 +22,7 @@ import FloatingNote from './FloatingNote.jsx';
 import { courseBadge } from '../../curriculum/courseNames.js';
 // Tiptap is loaded only when a teacher opens a text for formatting (students never download it)
 const RichInlineEditor = lazyComponent(() => import('./RichInlineEditor.jsx'));
-import { PAPER, themeClass, themedTone } from './look.js';
+import { PAPER, levelClass, themeClass, themedTone } from './look.js';
 import { PRINT_FIT, SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
 import { focusNextField } from '../sheetFlow.js';
 import { answerFontClass, useAnswerFont } from '../answerFont.js';
@@ -449,8 +449,12 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
       const headH = el.querySelector('.ws-measure-head').offsetHeight / mm;
       const rowEls = [...el.querySelectorAll('.ws-measure-row')];
       const gap = gapOf(doc.meta);
-      const firstCap = PAGE_H_MM - PAD_TOP - PAD_BOTTOM - FOOTER - headH - gap;
-      const nextCap = PAGE_H_MM - PAD_TOP - PAD_BOTTOM - FOOTER - RUNHEAD;
+      // the page's own padding (a theme may set it, themeRahulik.css); the house numbers when it cannot be read
+      const pageStyle = globalThis.getComputedStyle?.(el.querySelector('.ws-page-measure') || el);
+      const padMm = (value, fallback) => { const px = parseFloat(value); return Number.isFinite(px) && px > 0 ? px / mm : fallback; };
+      const pads = padMm(pageStyle?.paddingTop, PAD_TOP) + padMm(pageStyle?.paddingBottom, PAD_BOTTOM);
+      const firstCap = PAGE_H_MM - pads - FOOTER - headH - gap;
+      const nextCap = PAGE_H_MM - pads - FOOTER - RUNHEAD;
       // a list task alone in its row may continue on the next page (pageSplit.js); not while editing, where a text is
       // edited by its line number in the whole block
       const splitOf = (block, holder) => {
@@ -636,7 +640,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
   if (flow) {
     return (
       <TranscriptContext.Provider value={transcriptValue}>
-      <div ref={rootRef} className={`ws-root is-flow mode-${mode} ${themeClass(doc.meta.theme)} ${densityClass(doc.meta)} ${fontClass}${liveNow ? ` is-live is-live-${liveNow}` : ''}`} onKeyDown={mode === 'interactive' ? focusNextField : undefined} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
+      <div ref={rootRef} className={`ws-root is-flow mode-${mode} ${themeClass(doc.meta.theme)} ${levelClass(doc.meta.level)} ${densityClass(doc.meta)} ${fontClass}${liveNow ? ` is-live is-live-${liveNow}` : ''}`} onKeyDown={mode === 'interactive' ? focusNextField : undefined} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
         <div className="ws-page">
           {lead}
           <Header meta={doc.meta} points={headPoints} live={liveNow} />
@@ -651,7 +655,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
 
   return (
     <TranscriptContext.Provider value={transcriptValue}>
-    <div ref={rootRef} className={`ws-root mode-${mode} ${themeClass(doc.meta.theme)} ${densityClass(doc.meta)} ${fontClass}${liveNow ? ` is-live is-live-${liveNow}` : ''}`} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
+    <div ref={rootRef} className={`ws-root mode-${mode} ${themeClass(doc.meta.theme)} ${levelClass(doc.meta.level)} ${densityClass(doc.meta)} ${fontClass}${liveNow ? ` is-live is-live-${liveNow}` : ''}`} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
       {/* hidden measuring layer: a page of its own (same width, padding, font and theme as the real pages), grown to
           its content, so a row is measured exactly as it will be drawn */}
       {continuous ? null : <div className="ws-measure" ref={measureRef} aria-hidden="true"><div className="ws-page-measure">

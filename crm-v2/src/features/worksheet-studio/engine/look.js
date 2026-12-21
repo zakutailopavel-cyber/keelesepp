@@ -147,13 +147,20 @@ export const THEMES = [
   { key: 'moodne', label: 'Moodne', tones: {
     blue: { card: '#f5f7ff', badge: '#3859ff' }, green: { card: '#f2f4ff', badge: '#2a3fc0' }, peach: { card: '#fff7ec', badge: '#3859ff' },
     cream: { card: '#fff7ec', badge: '#2a3fc0' }, sky: { card: '#f0f7ff', badge: '#3859ff' }, white: { card: '#ffffff', badge: '#3859ff' } } },
+  // owner 2026-12-21 (direction B „Rahulik äpp”, docs/DESIGN_SYSTEM.md): a calm app page — white cards, a black number
+  // square, brand blue only for accents; the house look (DEFAULT_THEME). CSS: engine/themeRahulik.css
+  { key: 'rahulik', label: 'Rahulik', tones: {
+    blue: { card: '#ffffff', badge: '#2f55d4' }, green: { card: '#ffffff', badge: '#1b1b1f' }, peach: { card: '#ffffff', badge: '#1b1b1f' },
+    cream: { card: '#ffffff', badge: '#1b1b1f' }, sky: { card: '#ffffff', badge: '#2f55d4' }, white: { card: '#ffffff', badge: '#1b1b1f' } } },
   { key: 'klassika', label: 'Klassika', tones: {
     blue: { card: '#ffffff', badge: '#1d2b4a' }, green: { card: '#ffffff', badge: '#1d2b4a' }, peach: { card: '#ffffff', badge: '#1d2b4a' },
     cream: { card: '#ffffff', badge: '#1d2b4a' }, sky: { card: '#ffffff', badge: '#1d2b4a' }, white: { card: '#ffffff', badge: '#1d2b4a' } } },
 ];
-// owner 2026-10-10: Klassika (white) was the house look; 2026-12-03 the house look is „Moodne” (a sheet without a theme
-// is drawn in it); Klassika and the old textbook look „Õpik (vana)” stay selectable
-export const DEFAULT_THEME = 'moodne';
+// owner 2026-10-10: Klassika (white) was the house look; 2026-12-03 „Moodne”; since 2026-12-21 the house look is
+// „Rahulik” — every sheet without an explicit meta.theme (all generated course sheets, and every sheet saved while
+// Moodne was the default, since the Inspector stores the default as no theme) is drawn in it. A sheet that stored
+// another theme by hand (Moodne, Klassika, Selge, …) keeps it; all of them stay selectable.
+export const DEFAULT_THEME = 'rahulik';
 export const sheetTheme = (key) => key || DEFAULT_THEME;
 export const themeClass = (key) => (sheetTheme(key) === 'opik' ? '' : `theme-${sheetTheme(key)}`);
 export const themeOf = (key) => THEMES.find((theme) => theme.key === sheetTheme(key)) || THEMES[0];
@@ -164,4 +171,15 @@ export const PAPER = '#ffffff';
 export function themedTone(themeKey, tone, base) {
   const over = themeOf(themeKey).tones?.[tone];
   return over ? { ...base, ...over } : base;
+}
+
+// The sheet's type size follows the learner's level (docs/DESIGN_SYSTEM.md, Rahulik): children's programmes (an age or a
+// school class in the level, kids/*.js), A1, A2, C1; B1–B2 (and a sheet without a level) is the base size.
+export function levelClass(level) {
+  const value = String(level || '').trim();
+  if (!value) return '';
+  if (/\d\s*a\b|klass|klubi|eelkool|lastele/i.test(value)) return 'lv-kids';
+  const cefr = value.toUpperCase().match(/\b([ABC][12])/);
+  if (!cefr) return '';
+  return { A1: 'lv-a1', A2: 'lv-a2', C1: 'lv-c1', C2: 'lv-c1' }[cefr[1]] || '';
 }

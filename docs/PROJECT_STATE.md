@@ -1,3 +1,40 @@
+## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
+
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR; ühendamata, deploy'ta.
+- **Eesmärk:** omanik 21.12.2026: lehed näevad välja „nagu 2000ndatest”; valis suuna B „Rahulik äpp”
+  (`printimiseks/leht-moodne/index.html`, veerg B) ja tahab seda kõikjal. Disainiülevaate täpsustused (tasemepõhised
+  kirjasuurused, värvid, üks kaarditase, trükk, telefon) on võetud üle.
+- **Tehtud:** uus teema „Rahulik” (`engine/look.js` `THEMES`, `DEFAULT_THEME = 'rahulik'`) ja selle CSS
+  `engine/themeRahulik.css` (imporditud `sheet.css` algusesse, kõik reeglid `.theme-rahulik` all): Geist, hall leht
+  ekraanil / valge paber, ühe tasemega valged kaardid, must numbriruut + lausekirjas pealkiri + hall juhis, helesinine
+  taseme-pill, „Märka!”/vihje toonitud kaart (mitte kollane), hallid sõnakiibid ≠ valged lohistatavad klahvid ≠
+  allajoonitud vastuseväljad, õige/vale alati ka märgiga, diagrammide roheline → must/sinine, trükis täidisteta.
+  Kirjasuurus taseme järgi (`look.js` `levelClass`: `lv-kids`/`lv-a1`/`lv-a2`/`lv-c1`, B1–B2 alus). Geist
+  isemajutatud `crm-v2/public/fonts/geist/` (OFL 1.1, `OFL.txt`), Google Fonts'i päringut ei lisandunud. `Sheet.jsx`:
+  juure klass `levelClass(meta.level)`; lehtedeks jagamine loeb lehe tegeliku polsterduse (varem konstandid 11/9 mm).
+  Sheet lab: `?view=print|edit&theme=…` võtab teema (enne/pärast pildid).
+- **Vaikimisi vahetus:** `meta.theme` puudub → Rahulik. Inspektor salvestab vaiketeema kui „teemat pole”, seega kõik
+  Moodne-ajal salvestatud ja kõik genereeritud kursuselehed on nüüd Rahulik. Käsitsi valitud teemaga leht (Moodne,
+  Klassika, Selge, …) jääb oma teemasse; kõik teemad on valitavad. Kokkupandud Õpiku raamat (`BookPage`, `BOOK_THEME`)
+  jääb Klassikasse (oma kaane/sisukorra kujundus) — eraldi töö.
+- **Failid:** uued `crm-v2/src/features/worksheet-studio/engine/themeRahulik.css`, `crm-v2/public/fonts/geist/*`,
+  `docs/DESIGN_SYSTEM.md`; muudetud `engine/look.js`, `engine/Sheet.jsx`, `engine/sheet.css` (üks `@import`),
+  `engine/lookStyles.test.jsx`, `src/test/sheetLab/main.jsx`, `AGENTS.md` (viide disainisüsteemile),
+  `docs/TEXTBOOK_VISUAL_STYLE.md`, `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Andmeskeem, `firestore.rules`,
+  `functions/` muutmata.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio src/features/worksheet-generator src/features/live-classroom`
+  — 274 faili (1 vahele jäetud), 4081 testi läbi, 13 vahele jäetud; `npm run build` OK. Ekraanipildid (sheet lab,
+  Playwright): `printimiseks/teema-rahulik/` (B1→B2 s08 Harjuta, A2 a2-012 Harjuta, a2-005 Avasta, kataloog — A4 lehed,
+  PDF, must-valge A4, õpilase vaade, telefon 320/390, tahvelarvuti 768, konstruktor, tunni tahvel; `*-enne` = Moodne).
+- **Riskid / piirangud:** lehekülgi tuleb trükis rohkem (suurem kiri, 12 mm veerised): s08 2→3, a2-012 2→3, a2-005 4→6,
+  kataloog 18→27 (+50 %, üle 10 % piiri) — omaniku otsus, kas nii jääb. `look.bg` (#1889) värvid on endiselt TONES
+  pastellid; Rahulik annab neile ainult sobiva ääre. Lastekursuste mänguplokid (START/FINIŠ, lugemiskaardid) ja
+  harjutuskaardid (reklaamid) kannavad oma värve. Sisendväljad (`input`) ei saa „✓ Õige” märki (pseudoelement puudub),
+  neil jääb värv + joon. Sheet lab'i PDF annab iga lehe järel tühja lehe (sama Moodne'iga, eelnev).
+- **Lõpetamata:** Õpiku raamatu (`BookPages.jsx`) Rahulik-kujundus; trükitihedus, kui omanik soovib vähem lehti.
+- **Järgmine ohutu samm:** omanik vaatab `printimiseks/teema-rahulik/` pildid üle (eriti lehekülgede arvu kasvu) ja
+  annab PR-ile jah/ei.
+
 ## 2026-12-21 — PR #1883 (agent/group-room-layers): `main` ühendatud, CI test parandatud
 
 - **Main:** `af1dffd` (21.12.2026). **Haru:** `agent/group-room-layers`, draft-PR #1883; ühendamata, deploy'ta.
