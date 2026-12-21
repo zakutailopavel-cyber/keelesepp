@@ -1,6 +1,6 @@
 ## 2026-12-21 — Töölehe teema „Rahulik” (suund B) on maja vaikekujundus (agent/sheet-theme-calm)
 
-- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR; ühendamata, deploy'ta.
+- **Main:** `bfb449b` (21.12.2026). **Haru:** `agent/sheet-theme-calm`, draft-PR #1892; ühendamata, deploy'ta.
 - **Eesmärk:** omanik 21.12.2026: lehed näevad välja „nagu 2000ndatest”; valis suuna B „Rahulik äpp”
   (`printimiseks/leht-moodne/index.html`, veerg B) ja tahab seda kõikjal. Disainiülevaate täpsustused (tasemepõhised
   kirjasuurused, värvid, üks kaarditase, trükk, telefon) on võetud üle.
