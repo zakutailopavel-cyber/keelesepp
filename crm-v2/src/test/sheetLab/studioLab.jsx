@@ -24,3 +24,24 @@ export function StudioLab({ doc: initial, view, pick = 'notice' }) {
     {selected ? <aside className="lab-inspector" style={{ flex: '0 1 340px', minWidth: 0, padding: 12, border: '1px solid #d6d9e4', borderRadius: 12, background: '#fff' }}><BlockInspector key={selected.id} block={selected} doc={doc} update={update} /></aside> : null}
   </div>;
 }
+
+// sheet-lab.html?view=studio: the whole constructor (top bar, „Aa” menu, drawer, canvas) on a fake repository, for
+// screenshots of the editor (docs/WORKSHEET_STUDIO_V1.md); nothing is saved anywhere
+export async function renderStudioPage(root, doc, user) {
+  const [{ MemoryRouter, Route, Routes }, { AuthContext }, { default: WorksheetStudioPage }] = await Promise.all([
+    import('react-router-dom'), import('../../app/AuthContext.jsx'), import('../../features/worksheet-studio/WorksheetStudioPage.jsx'),
+  ]);
+  const repository = {
+    load: async () => ({ document: doc, source: 'worksheetDoc', lesson: { id: 'lab-lesson' }, status: 'draft' }),
+    save: async () => ({ id: 'lab-lesson', created: false, title: doc.meta?.title || '' }),
+    uploadImage: async () => null, uploadAudio: async () => null,
+  };
+  const empty = { list: async () => [], save: async () => ({}), create: async () => ({}), remove: async () => {} };
+  root.render(
+    <MemoryRouter initialEntries={['/library/worksheets/lab-lesson']}>
+      <AuthContext.Provider value={{ user }}>
+        <Routes><Route path="/library/worksheets/:lessonId" element={<WorksheetStudioPage repository={repository} templates={empty} mediaBank={empty} />} /></Routes>
+      </AuthContext.Provider>
+    </MemoryRouter>,
+  );
+}
