@@ -105,6 +105,22 @@ describe('page split', () => {
     expect(canStack([gaps, { ...choice, joined: true }])).toBe(false);
   });
 
+  // Rahulik (2026-12-21): any side-by-side row may stack except pictures, word strips, video, charts and drawings
+  it('loose stacking (Rahulik) takes a „Märka!” box beside a task, keeps picture rows; a word strip goes along', () => {
+    const notice = { id: 'n', type: 'notice', data: {} };
+    const choice = { id: 'b', type: 'choice', data: {} };
+    expect(canStack([notice, choice])).toBe(false);
+    expect(canStack([notice, choice], 'print', { loose: true })).toBe(true);
+    expect(canStack([notice, choice], 'edit', { loose: true })).toBe(false);
+    expect(canStack([{ id: 'i', type: 'image', data: {} }, notice], 'print', { loose: true })).toBe(false);
+    expect(canStack([{ id: 'w', type: 'wordstrip', data: {} }, choice], 'print', { loose: true })).toBe(false);
+    expect(canStack([notice, { ...choice, joined: true }], 'print', { loose: true })).toBe(false);
+    // 50 mm left after a strip of 10: the stacked row's first block (40) fits, so the strip stays and the row starts here
+    const stacked = { h: 120, stack: [{ h: 40 }, { h: 80 }] };
+    expect(packPages([{ h: 40 }, { h: 10, keepWithNext: true }, stacked], { firstCap: 100, nextCap: 100 }).pages)
+      .toEqual([[0, 1, { row: 2, member: 0 }], [{ row: 2, member: 1 }]]);
+  });
+
   it('draws a picture smaller when its row misses the page by a little', () => {
     // 60 mm left; the picture row is 70 mm, its photo 60 mm: at 5/6 of the width it is 60 mm high
     const pic = { h: 70, shrink: { photo: 60, others: 30 } };

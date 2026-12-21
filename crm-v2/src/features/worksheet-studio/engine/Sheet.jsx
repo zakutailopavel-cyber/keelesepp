@@ -22,7 +22,7 @@ import FloatingNote from './FloatingNote.jsx';
 import { courseBadge } from '../../curriculum/courseNames.js';
 // Tiptap is loaded only when a teacher opens a text for formatting (students never download it)
 const RichInlineEditor = lazyComponent(() => import('./RichInlineEditor.jsx'));
-import { PAPER, levelClass, themeClass, themedTone } from './look.js';
+import { PAPER, levelClass, sheetTheme, themeClass, themedTone } from './look.js';
 import { PRINT_FIT, SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
 import { focusNextField } from '../sheetFlow.js';
 import { answerFontClass, useAnswerFont } from '../answerFont.js';
@@ -40,8 +40,11 @@ import { BookOpen, CheckCircle2, Clock3, Headphones, Lightbulb, MessageCircle, P
 
 const PAGE_H_MM = 381.86;
 const PAD_TOP = 11, PAD_BOTTOM = 9, FOOTER = 12, GAP = 4, RUNHEAD = 12;
-// a compact sheet (meta.density) has 3 mm between rows (sheet.css .density-compact)
-const gapOf = (meta) => (meta?.density === 'compact' ? 3 : GAP);
+// a compact sheet (meta.density) has 3 mm between rows (sheet.css .density-compact); so has the house theme Rahulik
+// on its A4 pages (themeRahulik.css), which also lets any side-by-side row stack when it does not fit (pageSplit.js)
+const isRahulik = (meta) => sheetTheme(meta?.theme) === 'rahulik';
+const gapOf = (meta) => (meta?.density === 'compact' || isRahulik(meta) ? 3 : GAP);
+const stackOpts = (meta) => ({ loose: isRahulik(meta) });
 const densityClass = (meta) => (meta?.density === 'compact' ? 'density-compact' : '');
 
 // `live` (liveSheet.js): in the lesson room the logo and slogan are left out; the teacher's „Ma saan aru …” goal row is
@@ -474,7 +477,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
         const row = { h, breakBefore: Boolean(rows[i]?.[0]?.pageBreakBefore), keepWithNext: keepsWithNext({ meta: doc.meta }, rows[i], rows[i + 1]) };
         // side by side tasks: each also measured alone over the whole width, to be placed one under the other when
         // their row does not fit (pageSplit.js canStack)
-        if (canStack(rows[i], mode)) {
+        if (canStack(rows[i], mode, stackOpts(doc.meta))) {
           const stack = rows[i].map((b, k) => {
             const m = el.querySelector(`.ws-measure-member[data-row="${i}"][data-member="${k}"]`);
             if (!m) return null;
@@ -663,7 +666,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
         {rows.map((row, i) => <div className="ws-measure-row" key={i}>{rowView(row, i, true)}</div>)}
         {rows.map((row, i) => (row.length === 1 && SPLITTABLE[row[0].type]?.stacked && canSplit(row[0], mode)
           ? <div className="ws-measure-stack" data-row={i} key={`s${i}`}>{rowView(row, `s${i}`, true, { from: 0, to: itemCount(row[0]) })}</div> : null))}
-        {rows.map((row, i) => (canStack(row, mode) ? row.map((b, k) => <div className="ws-measure-member" data-row={i} data-member={k} key={`m${i}:${k}`}>{rowView([stackedBlock(b)], `m${i}:${k}`, true)}</div>) : null))}
+        {rows.map((row, i) => (canStack(row, mode, stackOpts(doc.meta)) ? row.map((b, k) => <div className="ws-measure-member" data-row={i} data-member={k} key={`m${i}:${k}`}>{rowView([stackedBlock(b)], `m${i}:${k}`, true)}</div>) : null))}
       </div></div>}
       {shownPages.map((idxs, p) => (
         <div className={`ws-page${shownTall[p] ? ' is-tall' : ''}${shownTight[p] ? ' is-tight' : ''}${continuous ? ' is-continuous' : ''}`} key={p}>

@@ -25,7 +25,7 @@
   --rh-ok: #1f7a4d; --rh-bad: #b42318;
   /* body size and line height by level (B1–B2 here; .lv-* below), on the canvas = paper ÷ .7776 */
   --rh-fs: 15.4pt; --rh-lh: 1.55;
-  --rh-r: 4.2mm; --rh-r-sm: 2.2mm; --rh-pad: 4.6mm 5.2mm 5mm;
+  --rh-r: 4.2mm; --rh-r-sm: 2.2mm; --rh-pad: 4mm 4.6mm 4.4mm;
   /* the generic tokens of sheet.css redrawn */
   --ks-navy: var(--rh-ink); --ks-navy-2: var(--rh-ink); --ks-ink: var(--rh-body); --ks-muted: var(--rh-muted); --ks-line: var(--rh-line);
   --ks-green: var(--rh-blue); --ks-green-2: var(--rh-blue); --ks-brown: var(--rh-muted); --notice: var(--rh-tint); --ok: var(--rh-ok); --bad: var(--rh-bad);
@@ -35,7 +35,7 @@
   --font-body: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* the learner's typed answers: the body size, blue ink, handwriting lines 12 mm apart on the canvas (≈ 9.3 mm on paper) */
   --ans-font: var(--font-body); --ans-weight: 500; --ans-line: var(--rh-fs); --ans-item: var(--rh-fs); --ans-ruled: var(--rh-fs); --ans-flow: 17px;
-  --rh-ruled: 12mm;
+  --rh-ruled: 11.6mm; /* 9 mm on paper, the lower bound of DESIGN_SYSTEM.md */
 }
 .ws-root.theme-rahulik.lv-c1 { --rh-fs: 15.1pt; --rh-lh: 1.5; }
 .ws-root.theme-rahulik.lv-a2 { --rh-fs: 16.7pt; --rh-lh: 1.6; }
@@ -45,10 +45,11 @@
 /* ---- the page ---- */
 .ws-root.theme-rahulik :is(.ws-page, .ws-page-measure) {
   background: var(--rh-bg); color: var(--rh-body); font: 400 var(--rh-fs)/var(--rh-lh) var(--font-body);
-  padding: 15.5mm 16mm 12mm; gap: 4.2mm; -webkit-font-smoothing: antialiased; /* ≈ 12 / 12.4 / 9.3 mm on A4 */
+  padding: 15.5mm 16mm 12mm; gap: 3mm; -webkit-font-smoothing: antialiased; /* ≈ 12 / 12.4 / 9.3 mm on A4 */
 }
 .ws-root.theme-rahulik .ws-page { box-shadow: 0 1px 2px rgba(17, 17, 26, .06), 0 8px 28px rgba(17, 17, 26, .08); }
-.ws-root.theme-rahulik :is(.ws-flow, .ws-row) { gap: 4.2mm; }
+/* 3 mm between rows on the A4 page (Sheet.jsx gapOf packs with the same 3 mm) */
+.ws-root.theme-rahulik :is(.ws-flow, .ws-row) { gap: 3mm; }
 
 /* header: a pale-blue level pill · the can-do line · a small logo; the title under it, left, sentence case */
 .ws-root.theme-rahulik .ws-hdr { grid-template-columns: auto 1fr auto; align-items: center; gap: 4mm; }
@@ -85,11 +86,11 @@
 .ws-root.theme-rahulik .ws-card.frame-line { border: 1px solid var(--ws-accent, var(--rh-border-2)); }
 .ws-root.theme-rahulik .ws-card.frame-bold { border: 2px solid var(--ws-accent, var(--rh-ink)); }
 .ws-root.theme-rahulik .ws-card.frame-dashed { border: 1.5px dashed var(--ws-accent, var(--rh-border-2)); }
-.ws-root.theme-rahulik .ws-card.joined-before { box-shadow: none; border-left-color: var(--rh-border); }
-.ws-root.theme-rahulik .ws-card.joined-above { box-shadow: none; border-top-color: var(--rh-border); }
+.ws-root.theme-rahulik .ws-card.joined-before { margin-left: -3mm; box-shadow: none; border-left-color: var(--rh-border); }
+.ws-root.theme-rahulik .ws-card.joined-above { margin-top: -3mm; box-shadow: none; border-top-color: var(--rh-border); }
 
 /* task head: a small black rounded square, the title in sentence case, the instruction grey under the title */
-.ws-root.theme-rahulik .ws-ch { grid-template-columns: 7.6mm 1fr; gap: 0 3mm; align-items: start; margin-bottom: 3mm; }
+.ws-root.theme-rahulik .ws-ch { grid-template-columns: 7.6mm 1fr; gap: 0 3mm; align-items: start; margin-bottom: 2.6mm; }
 .ws-root.theme-rahulik .ws-num { width: 7.6mm; height: 7.6mm; border-radius: 2.4mm; background: var(--rh-ink) !important; color: #fff; font: 600 calc(var(--rh-fs) * .82)/1 var(--font-head); margin-top: calc((var(--rh-fs) * 1.2 * 1.3 - 7.6mm) / 2); }
 .ws-root.theme-rahulik .ws-ch h3 { font: 600 calc(var(--rh-fs) * 1.2)/1.3 var(--font-head); color: var(--rh-ink); letter-spacing: -.012em; text-transform: none; }
 .ws-root.theme-rahulik .ws-ch h3 span { font-weight: 500; font-size: 1em; color: var(--rh-muted); }
@@ -97,7 +98,7 @@
 .ws-root.theme-rahulik .ws-ch p { color: var(--rh-muted); font-size: var(--rh-fs); font-weight: 500; line-height: 1.45; margin-top: 1mm; }
 .ws-root.theme-rahulik .ws-look-icon { color: var(--rh-blue); }
 /* the ready-made heading looks keep working, drawn calmer */
-.ws-root.theme-rahulik .ws-card.head-band .ws-ch { margin: -4.6mm -5.2mm 3mm; padding: 3mm 5.2mm; border-radius: var(--rh-r) var(--rh-r) 0 0; }
+.ws-root.theme-rahulik .ws-card.head-band .ws-ch { margin: -4mm -4.6mm 3mm; padding: 2.6mm 4.6mm; border-radius: var(--rh-r) var(--rh-r) 0 0; }
 .ws-root.theme-rahulik .ws-card.head-band .ws-num { background: #fff !important; color: var(--rh-ink); }
 .ws-root.theme-rahulik .ws-card.head-tab .ws-ch h3 { border-radius: var(--rh-r-sm) var(--rh-r-sm) 0 0; }
 .ws-root.theme-rahulik .ws-card.head-line .ws-ch h3 { border-bottom-width: .5mm; }

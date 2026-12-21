@@ -19,15 +19,26 @@
   jääb Klassikasse (oma kaane/sisukorra kujundus) — eraldi töö.
 - **Failid:** uued `crm-v2/src/features/worksheet-studio/engine/themeRahulik.css`, `crm-v2/public/fonts/geist/*`,
   `docs/DESIGN_SYSTEM.md`; muudetud `engine/look.js`, `engine/Sheet.jsx`, `engine/sheet.css` (üks `@import`),
-  `engine/lookStyles.test.jsx`, `src/test/sheetLab/main.jsx`, `AGENTS.md` (viide disainisüsteemile),
+  `engine/lookStyles.test.jsx`, `engine/pageSplit.js`, `engine/pageSplit.test.js`, `src/test/sheetLab/main.jsx`, `AGENTS.md` (viide disainisüsteemile),
   `docs/TEXTBOOK_VISUAL_STYLE.md`, `docs/WORKSHEET_STUDIO_V1.md`, see kirje. Andmeskeem, `firestore.rules`,
   `functions/` muutmata.
 - **Kontroll:** `npx vitest run src/features/worksheet-studio src/features/worksheet-generator src/features/live-classroom`
-  — 274 faili (1 vahele jäetud), 4081 testi läbi, 13 vahele jäetud; `npm run build` OK. Ekraanipildid (sheet lab,
+  — 274 faili (1 vahele jäetud), 4082 testi läbi, 13 vahele jäetud (uus test `pageSplit.test.js` loose stacking);
+  `npm run build` OK. Ekraanipildid (sheet lab,
   Playwright): `printimiseks/teema-rahulik/` (B1→B2 s08 Harjuta, A2 a2-012 Harjuta, a2-005 Avasta, kataloog — A4 lehed,
   PDF, must-valge A4, õpilase vaade, telefon 320/390, tahvelarvuti 768, konstruktor, tunni tahvel; `*-enne` = Moodne).
-- **Riskid / piirangud:** lehekülgi tuleb trükis rohkem (suurem kiri, 12 mm veerised): s08 2→3, a2-012 2→3, a2-005 4→6,
-  kataloog 18→27 (+50 %, üle 10 % piiri) — omaniku otsus, kas nii jääb. `look.bg` (#1889) värvid on endiselt TONES
+- **Lehtedeks jagamine (koordinaatori järelküsimus):** Rahulikus võib iga kõrvuti rida (v.a pilt, sõnariba, video,
+  diagramm, graafik) trükis üksteise alla minna, kui rida lehele ei mahu (`pageSplit.js canStack(…, { loose })`,
+  `Sheet.jsx stackOpts`); sõnariba jääb lehele, kui virnastatud rea esimene plokk mahub; ridade vahe 3 mm (JS ja CSS
+  samad), kaardi polsterdus 4 mm, kirjutusjooned 11,6 mm (= 9 mm paberil). Jagatavad ülesanded jätkuvad „(järg)” abil
+  nagu enne; pealkiri ei jää üksi lehe lõppu (vähemalt 2 punkti / 25 mm).
+- **Lehekülgede arv (Moodne → Rahulik):** s08 2→3, a2-012 2→3, a2-005 4→6, kataloog 18→27. **Siht +10–15 % ei ole
+  nende kirjasuurustega saavutatav:** mõõdetud variandid (s08 / a2-012 / a2-005 / kataloog): praegu 3/3/6/27;
+  B1–B2 11 pt + A2 12 pt → 3/3/5/24; lisaks reavahe 1,45/1,5 → 3/3/5/23; kõik leevendused korraga (11/12 pt, joon 7,5 mm
+  paberil, veerised 9 mm) → 3/2/5/23; isegi Moodne'i kirjasuurusega 9,8 pt → 3/2/4/21. Suurem osa kasvust tuleb
+  suuremast kirjast ja kaardi raamist/polsterdusest (Moodne'i valgetel kaartidel polnud kasti) ning jagamatutest
+  plokkidest (eksami kuulamine, rollikaardid, hindamistabel), mis lükkavad järgmisele lehele. Otsus omanikule:
+  kas jätta 12/13 pt (loetavus) või vähendada. `look.bg` (#1889) värvid on endiselt TONES
   pastellid; Rahulik annab neile ainult sobiva ääre. Lastekursuste mänguplokid (START/FINIŠ, lugemiskaardid) ja
   harjutuskaardid (reklaamid) kannavad oma värve. Sisendväljad (`input`) ei saa „✓ Õige” märki (pseudoelement puudub),
   neil jääb värv + joon. Sheet lab'i PDF annab iga lehe järel tühja lehe (sama Moodne'iga, eelnev).

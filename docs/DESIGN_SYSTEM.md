@@ -66,9 +66,12 @@ Spacing scale 4 / 8 / 12 / 16 / 24 / 32 / 48 px. Cards: radius 12–14 px, 1 px 
 
 White paper, no fills and no shadows (chips, wells, tints become white with a thin grey border; „Märka!” gets a dark
 left rule), gaps as lines, everything readable in black-and-white. Margins ≈ 12 mm (canvas padding 15.5 / 16 / 12 mm).
-Handwriting lines ≈ 9–12 mm apart on paper (canvas `--rh-ruled: 12mm`, kids 14 mm). A card never breaks across pages
-(`break-inside: avoid`); a long list task continues with its title „(järg)”. Fewer tasks per page rather than smaller
-type: with Rahulik a sheet prints on more pages than with Moodne (measured 2026-12-21: 2 → 3, 4 → 6, catalogue 18 → 27).
+Handwriting lines ≈ 9 mm apart on paper (canvas `--rh-ruled: 11.6mm`, kids 14 mm). Print rhythm: 3 mm between rows,
+4 mm card padding (canvas). A card never breaks across pages (`break-inside: avoid`); a long list task continues with
+its title „(järg)” and never leaves its title alone at the bottom; a side-by-side row that does not fit is placed one
+block under the other (`pageSplit.js canStack` `loose`, not for pictures, word strips, video, charts, drawings). Fewer
+tasks per page rather than smaller type: with Rahulik a sheet prints on more pages than with Moodne (measured
+2026-12-21: 2 → 3, 2 → 3, 4 → 6, catalogue 18 → 27; see PROJECT_STATE for the measured alternatives).
 
 ## 4. Phone and tablet
 
