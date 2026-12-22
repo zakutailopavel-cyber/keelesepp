@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Gate unit tests
-        run: node --test tools/deploy-status/
+        run: node --test tools/deploy-status/*.test.mjs
       - name: Rules and functions must be deployed before a [deploy] / [hotfix] merge
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}

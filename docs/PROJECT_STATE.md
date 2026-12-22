@@ -20,7 +20,7 @@
     muudatust ei sisalda → **peatab**; ainult testide muutus pärast deploy'd → **lubab**; HEAD täpselt deploy'tud
     commitil → **lubab** (hilisem rules-muudatus peatab); pealkirja tuvastus.
   - Dokumendid: `docs/DEPLOY_LEDGER.md` (kuidas värav otsustab + „[deploy]” PR-ide kontroll), `release.yml` kommentaar.
-- **Kontroll:** `node --test tools/deploy-status/` 14/14 rohelised; `node tools/deploy-status/release-deploy-gate.mjs`
+- **Kontroll:** `node --test tools/deploy-status/*.test.mjs` 14/14 rohelised; `node tools/deploy-status/release-deploy-gate.mjs`
   praegusel main'il `exit 0`; `b33f253` peal (ajutine worktree) `exit 1`, nimetab `d726d69`;
   `--pr-title "fix x"` → `exit 0` (märgist pole).
 - **Teadaolev / käsitsi värav:** kontroll pole veel *required status check* — selle lisab ainult omanik GitHubi branch
