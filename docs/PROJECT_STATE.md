@@ -16,6 +16,11 @@
   üle kuulatud whisperiga (inimene ei ole kuulanud). Pildid `printimiseks/raagi-built/` (omaniku Macis).
 - **Riskid:** Mac on üks (kinni → rakendus läheb skriptitud režiimi); 24 GB mälu (gemma4 ei mahu → gemma3:12b);
   kõnetuvastus „parandas” 1 testviga 4-st („Tallinna” → „Tallinnas”); õppija heli 14 päeva Storage'is.
+- **Piloot käima (omanik 22.12 „Голос нормальный, давай запускать пилот”):** esimesed õppijad on kaks adminit ilma
+  õpilase kaardita → nad õpivad päris režiimis id-ga `staff-<uid>` (reegel `raagiAdminLearner`, emulaatori testid),
+  sessioonid salvestuvad, avalehel „Viimased korrad”. `origin/main` `1e623dd` ühendatud kõigisse kolme harusse; PR-id
+  #1921–#1923 on ülevaatuseks valmis, CI roheline, #1923 pealkirjas `[deploy]`. Deploy: ainult `firestore:rules`
+  (functions'it, storage reegleid ega indekseid ei muudetud). Maci paigaldus: `tools/raagi-worker/install-mac.sh`.
 - **Õige lause kohe (omanik 22.12 „исправь чтобы правильные фразы засчитывались сразу”):** eessõnad („Praegu…”,
   „Jah, …”) ei peida vastust; küsimus Liisile igas sammus = õige (Liis vastab, samm jääb lahti); reeglitele tundmatu
   veata lause = õige; Maci mudel võib leida ainult päris parandusega vea. „Praegu ma olen kodus lastega.” ja „Kust sa
