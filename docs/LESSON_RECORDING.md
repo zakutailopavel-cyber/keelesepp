@@ -1270,6 +1270,30 @@ we cannot tell learner errors from recogniser mishearings, nor calibrate the xls
 - **Lab:** `/margistus-lab.html` (`?admin`), fictional data, vite dev only.
 - **Deploy:** rules only (#1877 first) → DEPLOY_LEDGER → site release. Nothing for the Mac, functions or Storage.
 
+### Kuldkogum telefonis: `/margistus/asr` (2026-12-22, PR „asr-review-mobile”)
+
+The recogniser's evaluation set (`tools/lesson-transcriber/asr-eval/`, PR #1918, section „Kõnetuvastuse kohandamine”) is
+checked by the owner on his phone. **Page** `/margistus/asr?set=eval60` (`AsrReviewPage.jsx`, `asrReview.js`, admin
+route): one clip at a time — a big ▶ (the next clip plays by itself after the first tap, the next file is fetched in
+advance), the production model's reading of the clip already in the box, three big answers **„Õige”** (the text as it
+stands; changed text = „Parandatud”), **„Paranda”** (opens the box; then „Salvesta”), **„Ei saa aru”**, plus „Pole eesti
+keel”, „Müra”, „Teised lugemised” (night text, xls-r, Whisper) and „Tagasi”. The header says „Kirjuta, mida õppija päriselt
+ütles — tema vead jäävad alles” (verbatim references). Order: **B1, then A2**, A1, B2; inside a level the clips where the
+readers disagree first. Progress „x / 639” + per level + minutes of audio left; the page continues at the first open clip.
+**Autosave:** every answer goes to the phone's localStorage at once and to Storage 0.6 s later (one JSON for the set;
+phone and server copies merge, the newer answer per clip wins); „Salvestan… / Salvestatud / Ei salvestunud…”.
+**Data** — Storage `asrReview/{set}/`: `clips/<id>.m4a` (AAC 48 kbit/s mono, plays in iPhone / iPad Safari) and
+`items.json` = `{ v, set, createdAt, items: [{ id, audio, level, durMs, status agreed|disputed|unclear, text, alts }] }`
+written only by the school Mac (`asr-eval/review-upload.js`, Admin SDK; ids are pseudonyms, no learner, no name);
+`answers.json` = `{ v, set, updatedAt, answers: { <id>: { status human|excluded, verdict ok|fixed|unclear|foreign|noise,
+text, why?, at, by } } }` written by the page. **storage.rules** `match /asrReview/{set}/{allPaths=**}`: read admins
+(superAdmin or role admin), write nobody; `match /asrReview/{set}/answers.json`: read + write admins, JSON < 3 MB.
+Teachers, students and parents read nothing. Emulator test in `functions/storage-rules-emulator.integration.js`. Back on
+the Mac: `asr-eval/review-pull.js --set eval60` → `sets/eval60/review.json` → `asr_eval.py apply-review`.
+**Deploy:** storage rules (`firebase deploy --only storage`) → DEPLOY_LEDGER row → site release; until then the page
+says the set cannot be loaded. Lab: `/asr-review-lab.html` (fictional sentences, vite dev only).
+**Limit:** iOS may refuse the automatic play of the next clip after an awaited URL; the big ▶ always works.
+
 ## Tunni tagasiside õpetajale (2026-12-20, PR „teacher-lesson-review”)
 
 After each fresh lesson's analysis the Mac also writes an Estonian review for the lesson's teacher (numbers from the

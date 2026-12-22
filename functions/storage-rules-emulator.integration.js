@@ -259,3 +259,32 @@ test('teacher review: only the lesson\'s teacher and the owner', async () => {
   assert.equal(await read(boss, 'teacherReviews/index.json'), 403);
   assert.equal(await read(teacher, 'teacherReviews/index.json'), 403);
 });
+
+test('ASR eval clips (asrReview/): admins only; the browser writes nothing but answers.json', async () => {
+  safe();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const owner = await ownerAccount();
+  const boss = await account('admin');
+  const teacher = await account('teacher');
+  const learner = await account('student');
+  const bucket = admin.storage().bucket(BUCKET);
+  const clip = 'asrReview/evaltest/clips/c-0001.m4a';
+  await bucket.file(clip).save('audio', { contentType: 'audio/mp4' });
+  await bucket.file('asrReview/evaltest/items.json').save(JSON.stringify({ v: 1, items: [] }), { contentType: 'application/json' });
+  for (const path of [clip, 'asrReview/evaltest/items.json']) {
+    assert.equal(await read(owner, path), 200, `${path}: the owner reads`);
+    assert.equal(await read(boss, path), 200, `${path}: an admin reads`);
+    assert.equal(await read(teacher, path), 403, `${path}: a teacher does not`);
+    assert.equal(await read(learner, path), 403, `${path}: a learner does not`);
+  }
+  assert.equal(await upload(boss, 'asrReview/evaltest/clips/x.m4a', 'audio/mp4'), 403, 'no clip from the browser');
+  assert.equal(await uploadJson(boss, 'asrReview/evaltest/items.json', { v: 1 }, {}), 403, 'no items from the browser');
+  const answers = 'asrReview/evaltest/answers.json';
+  assert.equal(await uploadJson(teacher, answers, { v: 1, answers: {} }, {}), 403, 'a teacher does not answer');
+  assert.equal(await uploadJson(learner, answers, { v: 1, answers: {} }, {}), 403, 'a learner does not');
+  assert.equal(await uploadJson(owner, answers, { v: 1, answers: { 'c-0001': { status: 'human', text: 'ma lähen koju' } } }, {}), 200, 'the owner saves answers');
+  assert.equal(await uploadJson(boss, answers, { v: 1, answers: {} }, {}), 200, 'an admin too');
+  assert.equal(await upload(owner, answers, 'image/png'), 403, 'answers are JSON only');
+  assert.equal(await read(owner, answers), 200);
+  assert.equal(await read(teacher, answers), 403);
+});
