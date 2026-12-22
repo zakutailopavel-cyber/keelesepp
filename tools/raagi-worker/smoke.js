@@ -26,14 +26,15 @@ async function main() {
   const { hear, llm } = require('./index');
   const engine = await loadEngine();
   const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
-  const clips = Object.entries(index).map(([key, v]) => ({ file: path.join(dir, `${key}.m4a`), text: v.text, step: (STEP_OF.find(([re]) => re.test(v.text)) || [null, 'elan'])[1] }));
+  // index.json: { key: { text, step? } } — `step` set by the topics smoke (clips of „Pere”, „Minu päev” …)
+  const clips = Object.entries(index).map(([key, v]) => ({ file: path.join(dir, `${key}.m4a`), text: v.text, step: v.step || (STEP_OF.find(([re]) => re.test(v.text)) || [null, 'elan'])[1] }));
   const ru = path.join(os.tmpdir(), 'raagi-ru.aiff');
   try { execFileSync('say', ['-v', 'Milena', '-o', ru, 'Я не знаю, как это сказать.']); clips.push({ file: ru, text: '(vene keel)', step: 'keeled' }); } catch { /* no Russian voice */ }
   const toWav = async (f) => { const w = `${f}.16k.wav`; execFileSync(process.env.FFMPEG_BIN || '/opt/homebrew/bin/ffmpeg', ['-loglevel', 'error', '-y', '-i', f, '-ar', '16000', '-ac', '1', w]); return w; };
   const rows = [];
   for (const [i, c] of clips.entries()) {
     const t = Date.now();
-    const out = await processTurn({ step: c.step, attempt: 0, audioPath: c.file }, { engine, hear, llm, llmModel: process.env.RAAGI_LLM_MODEL || 'gemma4:26b-a4b', download: async (p) => p, toWav, log: console.log });
+    const out = await processTurn({ step: c.step, attempt: 0, audioPath: c.file }, { engine, hear, llm, llmModel: process.env.RAAGI_LLM_MODEL || 'gemma3:12b', download: async (p) => p, toWav, log: console.log });
     rows.push({ n: i + 1, said: c.text, heard: out.heard, lang: out.lang, verdict: out.judgement?.verdict || '—', fixed: out.judgement?.corrected || '', ms: { ...out.ms, wall: Date.now() - t } });
     console.log(JSON.stringify(rows[rows.length - 1]));
   }

@@ -47,7 +47,7 @@ export default function AiTutorTab({ student, user, isAdmin = false, pilotApi = 
       ) : null}
       {state.error ? <p className="ait-empty" role="alert">{state.error}</p> : null}
       <div className="ait-head">
-        <div className="ait-mono">AI-õpetaja Liis · teema „Tutvumine” (A2)</div>
+        <div className="ait-mono">AI-õpetaja Liis · {s.topics?.length ? `teemad: ${s.topics.join(', ')}` : 'teema „Tutvumine”'} (A2)</div>
         <div className="ait-week">
           <div className="ait-mono">Viimased 7 päeva · minutid</div>
           <div className="ait-bars" aria-hidden="true">{s.perDay.map((d, i) => <i key={i} className={d.today ? 'today' : ''} style={{ height: d.minutes ? Math.max(6, Math.round((d.minutes / maxDay) * 34)) : 2 }} />)}</div>
@@ -69,7 +69,7 @@ export default function AiTutorTab({ student, user, isAdmin = false, pilotApi = 
                 <li key={r.id}>
                   <span className="ait-when">{r.when}</span>
                   <span className="ait-fmt"><i className={`ait-dot ${r.format}`} />{FORMAT_NAMES[r.format] || r.format}</span>
-                  <span>{r.summary}</span>
+                  <span>{r.topic !== 'Tutvumine' ? <b>{r.topic}: </b> : null}{r.summary}</span>
                   <span className="ait-min">{r.minutes} min</span>
                   <span className="ait-res">{r.result}</span>
                 </li>

@@ -96,6 +96,10 @@ test("raagiPilot + tutorSessions: pilot learner writes own sessions, staff of th
 
   assert.equal(await commit(student, [create(`tutorSessions/${id(1)}`, session())]), 200, "the pilot learner saves a session");
   assert.equal(await commit(student, [create(`tutorSessions/${id(2)}`, session({ format: "vihik", ok: 2, total: 3, score: 7 }))]), 200, "a notebook session");
+  // the A2 topics after „Tutvumine” (22.12.2026): Pere, Minu päev, Kodu, Kohvikus
+  for (const [n, topicId] of [[10, "pere"], [11, "paev"], [12, "kodu"], [13, "kohvik"]]) {
+    assert.equal(await commit(student, [create(`tutorSessions/${id(n)}`, session({ topicId }))]), 200, `a session of „${topicId}”`);
+  }
   assert.equal(await commit(student, [create(`tutorSessions/${id(3, offCard)}`, session({ studentId: offCard }))]), 403, "a card that is not in the pilot");
   assert.equal(await commit(parent, [create(`tutorSessions/${id(3)}`, session({ studentUid: parent.uid }))]), 403, "a parent");
   assert.equal(await commit(stranger, [create(`tutorSessions/${id(3)}`, session({ studentUid: stranger.uid }))]), 403, "another learner");

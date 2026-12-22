@@ -6,6 +6,8 @@ import { studentsService } from '../../../services/firebase/students.js';
 import { practiceErrorsService } from '../../../services/firebase/practiceErrors.js';
 import { tutorPilotService, tutorSessionsService } from '../../../services/firebase/tutorSessions.js';
 import { tutorTurnsService } from '../../../services/firebase/tutorTurns.js';
+import { lessonsService } from '../../../services/firebase/lessons.js';
+import { openTopics } from '../content/topics.js';
 
 export const todayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dayKeyOf = (iso) => (iso ? todayKey(Date.parse(iso)) : '');
@@ -33,7 +35,7 @@ export function rememberLocal(uid, record, storage = globalThis.localStorage) {
 
 export const adminLearnerId = (uid) => `staff-${uid}`;
 
-export async function loadProfile(user, api = { students: studentsService, pilot: tutorPilotService, sessions: tutorSessionsService, errors: practiceErrorsService, turns: tutorTurnsService }) {
+export async function loadProfile(user, api = { students: studentsService, pilot: tutorPilotService, sessions: tutorSessionsService, errors: practiceErrorsService, turns: tutorTurnsService, lessons: lessonsService }) {
   const roles = user?.roles || [];
   const isAdmin = roles.includes('admin');
   const cards = roles.includes('parent') ? [] : await api.students.listSelf(user.uid).catch(() => []);
@@ -42,10 +44,12 @@ export async function loadProfile(user, api = { students: studentsService, pilot
   if (!card && !isAdmin) return { allowed: false };
   // an admin without a pilot card learns for real under „staff-<uid>” (firestore.rules raagiAdminLearner)
   const studentId = card?.id || adminLearnerId(user.uid);
-  const [errors, sessions, mac] = await Promise.all([
+  const [errors, sessions, mac, lessons] = await Promise.all([
     card ? api.errors.listForStudent(card.id).catch(() => []) : [],
     api.sessions.listForStudent(studentId).catch(() => []),
     api.turns.macAlive().catch(() => false),
+    // his held lessons: the topics he has reached (self-practice repeats only what was had in lessons)
+    card && api.lessons?.listByStudent ? Promise.resolve().then(() => api.lessons.listByStudent(card.id)).catch(() => []) : [],
   ]);
   const today = todayKey();
   const saved = sessions.filter((s) => dayKeyOf(s.startedAt) === today);
@@ -58,6 +62,8 @@ export async function loadProfile(user, api = { students: studentsService, pilot
     allowed: true, demo: false, isAdmin, uid: user.uid, name: card?.name || user.displayName || '',
     studentId, level: String(card?.level || 'A2').toUpperCase().slice(0, 2), note,
     today: [...saved, ...local], mac,
+    // admins (also with a pilot card) see every topic
+    open: openTopics({ all: isAdmin || !card, lessons }),
     recent: [...sessions].sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt))).slice(0, 8),
   };
 }

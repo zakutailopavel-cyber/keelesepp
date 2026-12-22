@@ -10,7 +10,7 @@
 //   provider.speak(text, { rate })      → Promise<boolean>  (true = it was spoken aloud)
 // The school Mac provider (engine/macProvider.js) answers the same way; `respond()` below is also what the Mac worker
 // runs after its speech recognition (tools/raagi-worker), so both judge a sentence identically.
-import { ALMOST, LIIS_ANSWERS, PRAISE, RULES, TOGETHER, stepById } from '../content/tutvumine.js';
+import { ALL_RULES as RULES, ALMOST, PRAISE, TOGETHER, stepById, topicOfStep } from '../content/topics.js';
 import { askedBack, judge } from './match.js';
 
 // the device's own Estonian voice, when it has one (most phones do not): nothing is sent anywhere
@@ -50,17 +50,18 @@ export function createScriptedProvider({ speak = speakWithDevice } = {}) {
       let judgement = judge(stepId, text);
       turn += 1;
       // a question back to Liis inside an answer step: right; she answers it and asks again (the step stays open)
-      const back = stepId !== 'kysi' && judgement.verdict === 'unclear' ? askedBack(text) : null;
+      const answers = topicOfStep(stepId)?.LIIS_ANSWERS || {};
+      const back = step?.kind !== 'ask' && judgement.verdict === 'unclear' ? askedBack(text, stepId) : null;
       if (back) {
-        const answer = LIIS_ANSWERS[back.topic] || LIIS_ANSWERS.other;
+        const answer = answers[back.topic] || answers.other;
         return { judgement: { ...back, asked: true }, reply: { et: `${answer.et} ${step?.ask?.et || ''}`.trim(), ru: `${answer.ru} ${step?.ask?.ru || ''}`.trim() }, say: [answer.et, step?.ask?.et].filter(Boolean), advance: false, stay: true, answer: true };
       }
       if (judgement.verdict === 'unclear' && lenient && !/\p{Script=Cyrillic}/u.test(String(judgement.said)) && String(judgement.said).split(/\s+/).filter(Boolean).length >= 2) {
         judgement = { ...judgement, verdict: 'ok', lenient: true };
       }
       if (judgement.verdict === 'ok') {
-        if (stepId === 'kysi') {
-          const answer = LIIS_ANSWERS[judgement.topic] || LIIS_ANSWERS.other;
+        if (step?.kind === 'ask') {
+          const answer = answers[judgement.topic] || answers.other;
           return { judgement, reply: answer, say: [answer.et], advance: true, answer: true };
         }
         const praise = attempt > 0 ? { et: 'Nüüd on õige!', ru: 'Теперь правильно!' } : pick(PRAISE, turn);

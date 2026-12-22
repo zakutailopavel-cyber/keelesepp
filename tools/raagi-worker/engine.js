@@ -8,11 +8,11 @@ const ENGINE_DIR = process.env.RAAGI_ENGINE_DIR || path.join(__dirname, '..', '.
 
 async function loadEngine(dir = ENGINE_DIR) {
   const url = (p) => pathToFileURL(path.join(dir, p)).href;
-  const [{ createScriptedProvider }, { stepById, STEPS }, { diffSpan, judge }] = await Promise.all([
-    import(url('engine/scriptedProvider.js')), import(url('content/tutvumine.js')), import(url('engine/match.js')),
+  const [{ createScriptedProvider }, { stepById, TOPICS }, { diffSpan, judge }] = await Promise.all([
+    import(url('engine/scriptedProvider.js')), import(url('content/topics.js')), import(url('engine/match.js')),
   ]);
   const scripted = createScriptedProvider({ speak: async () => false });
-  return { respond: (args) => scripted.respond(args), stepById, STEPS, diffSpan, judge };
+  return { respond: (args) => scripted.respond(args), stepById, TOPICS, STEPS: TOPICS.flatMap((t) => t.STEPS), diffSpan, judge };
 }
 
 module.exports = { loadEngine, ENGINE_DIR };

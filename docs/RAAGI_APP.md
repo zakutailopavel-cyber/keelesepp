@@ -1,6 +1,7 @@
 # KeeleSepp · Räägi — AI-õpetaja Liis (piloot)
 
-Eraldi telefonirakendus (PWA) aadressil `crm.epkoolitus.ee/raagi`, õpetaja „Liis” ja üks teema „Tutvumine” (A2).
+Eraldi telefonirakendus (PWA) aadressil `crm.epkoolitus.ee/raagi`, õpetaja „Liis” ja viis A2 teemat: „Tutvumine”,
+„Pere”, „Minu päev”, „Kodu”, „Kohvikus” (vt „Teemad”).
 Omanik kiitis makett 22.12.2026 heaks („Да, очень нравится”); makett: `printimiseks/ai-opetaja-tutvumine/`
 (ei ole repos). Rakendus on **peidetud**: näevad ainult omanik/admin ja piloti õpilased; CRM-i menüüs linki ei ole.
 
@@ -17,6 +18,43 @@ Omanik kiitis makett 22.12.2026 heaks („Да, очень нравится”);
 
 Avaleht näitab eilse tunni ühte õpetaja märgitud viga (`practiceErrors`, ainult `visibleFrom` möödas — sama, mida
 õpilane juba oma kabinetis näeb) ja tänaseid tehtud vorminguid.
+
+## Teemad (22.12.2026, haru `agent/raagi-topics`)
+
+A2 kursuse järjekorras (`docs/A2_CURRICULUM_100.md`), igaüks oma sisupakett `content/<id>.js` sama kujuga
+(`TOPIC`, `STEPS`, `REVIEW_STEPS`, `NOTEBOOK`, `LIIS_ANSWERS`, `RULES`, `SKILLS`, `SUGGESTIONS`, `FINISH`); register
+`content/topics.js` (`TOPICS`, `topicById`, `stepById`, `topicOfStep`, `ALL_RULES`, `rulesOf`, `openTopics`). Sammude id-d
+on kõigi teemade peale unikaalsed (Mac saab ainult sammu id). Hindajad: Tutvumine `engine/match.js`, teised
+`engine/judges/<id>.js` + ühised plokid `engine/judges/common.js` (arv + osastav, „üks” + nimetav, „ei ole” + osastav,
+sihitis osastavas, pöördelõpud) ja sõnatabelid `content/words.js`.
+
+| Teema | Moodul / avaneb tunnist | Kõne sammud | Tüüpvead (vene/ukraina emakeelega) → reegel |
+|---|---|---|---|
+| Tutvumine | 1 / a2-001 | nimi, päritolu, elukoht, töö, keeled, pere, küsi | kus/kust, ma -n, keelt, kaks last |
+| Pere | 2 / a2-006 | õed-vennad, vanus, nimi, välimus, vanemad, küsi | kaks õed → õde, üks venda → vend, ei ole vend → venda, „Mina on” → Mul on, emal on 60 aastat → ema on 60 aastat vana, emal nimi → ema nimi, „on” puudub, vennad on pikk → pikad, vanemad elab → elavad, kas sul on lapsed → lapsi |
+| Minu päev | 3 / a2-011 | ärkan, hommikusöök, tööle, õhtu, sport, küsi | ma ärkab → ärkan, ärkan seitse/kella seitse → kell seitse, joon kohv → kohvi, ma minen → lähen, tööl/koolis → tööle/kooli, kaks kord nädal → kaks korda nädalas, mis kella → mis kell, sa ärkab → ärkad |
+| Kodu | 4 / a2-016 | korter/maja, toad, köök, korrus, meeldib, küsi | elan korter → korteris, kolm toad → tuba, „Minu korter on kaks tuba” → korteris on, neli toolid → tooli, kaks aken → akent, kolmandas korruses → kolmandal korrusel, ma meeldib → mulle meeldib |
+| Kohvikus | 6 / a2-026 | jook, söök, maitse, maksmine, küsi | üks kohvi → kohv, kaks kohv → kohvi, soovin tee → teed, on hästi → on hea, maitseb hea → hästi, maksan kaart → kaardiga, sularaha → sularahas, see maksad → maksab |
+
+**Mis teemad õppija näeb** (`openTopics`, omaniku reegel 2026-12-01: iseharjutus kordab ainult tunnis olnut):
+admin (ka piloti kaardiga) ja töötaja ilma kaardita → kõik; õppija → tema **toimunud** tunnid (`lessons`, `status`
+„Toimunud” või tühi, `topicLessonId`): kõige kaugem `a2-NNN` avab teemad, mille `fromLesson` ≤ see; hilisema kursuse
+tund (`a2b1-`, `b1b2-`, `est-c1-`) → kõik; kursuse tunde pole (rakendus ei tea kohta) või lugemine ebaõnnestub → kõik.
+„Tutvumine” on alati lahti. Planeeritud tund ei ava midagi.
+
+**Avaleht:** teemavalija „Teemad” (rida kiipe, ✓ = täna tehtud), valik jääb seadmesse (`localStorage
+raagi.topic.<uid>`); kõik kolm vormingut, eelvaated (`TOPIC.preview`), „Tänane tulemus” ja tehtud-märgid on teema kaupa.
+Vanad kirjed ilma `topicId`-ta loetakse „Tutvumine”-ks. CRM-i vahekaart näitab teemat sessiooni real („Pere: …”) ja
+päises kõiki harjutatud teemasid.
+
+**Andmed:** `tutorSessions.topicId` ∈ `tutvumine | pere | paev | kodu | kohvik` (reegel `firestore.rules`; uus teema =
+reeglisse lisada + rules deploy). Muud skeemi muutust pole.
+
+**Uue teema lisamine:** 1) `content/<id>.js` (sammud: `id` unikaalne, `rule`, `key` — subtiitri allajoonitud sõna, `own`
+— „Ütlesid oma …”, `kind: 'ask'` küsimussammul, `examples[0]` õige, `examples[1]` tüüpviga); 2) `engine/judges/<id>.js`
+(`STEP_JUDGES`, `ASK`) + `judges/index.js`; 3) `topics.js` registrisse; 4) iga reegli jaoks õige + vale lause
+`engine/topics.test.js`-is (test kontrollib, et igal reeglil on juhtum ja soovitus); 5) reeglisse `topicId`; 6) hääl
+(`lines.mjs` → `pregen.py`, ainult uued laused).
 
 ## Failid
 

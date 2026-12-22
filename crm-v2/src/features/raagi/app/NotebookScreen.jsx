@@ -3,7 +3,6 @@
 // blue or strikes it and writes the right one.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { NOTEBOOK } from '../content/tutvumine.js';
 import { judgeGap } from '../engine/match.js';
 import { notebookResult } from '../engine/session.js';
 import { sayLines, stopSaying } from './media.js';
@@ -41,8 +40,9 @@ function Gap({ check, value, onChange, verdict, index }) {
   );
 }
 
-export default function NotebookScreen({ finish }) {
+export default function NotebookScreen({ finish, topic }) {
   const navigate = useNavigate();
+  const NOTEBOOK = topic.NOTEBOOK;
   const [startedAt] = useState(() => Date.now());
   const [page, setPage] = useState(0);
   const [values, setValues] = useState(() => NOTEBOOK.map((p) => p.checks.map(() => '')));
@@ -68,13 +68,13 @@ export default function NotebookScreen({ finish }) {
   const next = () => {
     stopSaying();
     if (page < NOTEBOOK.length - 1) { setPage(page + 1); globalThis.scrollTo?.(0, 0); return; }
-    finish('vihik', notebookResult(answers.filter(Boolean)), startedAt, Date.now(), '/raagi/kone');
+    finish('vihik', notebookResult(answers.filter(Boolean), topic.id), startedAt, Date.now(), '/raagi/kone');
   };
 
   return (
     <main className="rg rg-paper">
       <header className="rg-rh rg-safe-top">
-        <button type="button" className="l" onClick={() => { stopSaying(); navigate('/raagi'); }} aria-label="Tagasi avalehele">← Tutvumine — Vihik</button>
+        <button type="button" className="l" onClick={() => { stopSaying(); navigate('/raagi'); }} aria-label="Tagasi avalehele">← {topic.TOPIC.title} — Vihik</button>
         <span className="rg-mono">{checked ? 'Kontroll' : 'Selgitus'} · {page + 1}/{NOTEBOOK.length}</span>
       </header>
       <section className="rg-vt" aria-label={sheet.title}>
@@ -97,7 +97,7 @@ export default function NotebookScreen({ finish }) {
         ))}
       </section>
       <section className="rg-remember">
-        <div className="hand">{sheet.remember[0]}<br />{page === 0 ? <>kus? <span className="rg-circ">-s</span> &nbsp;kust? <span className="rg-circ">-st</span></> : <>kaks <span className="rg-circ">last</span></>}<br />{sheet.remember[2]}</div>
+        <div className="hand">{sheet.remember[0]}<br />{sheet.marks ? sheet.marks.map(([word, mark], i) => <span key={i}>{i ? <>&nbsp; </> : null}{word} <span className="rg-circ">{mark}</span></span>) : sheet.remember[1]}<br />{sheet.remember[2]}</div>
         <div className="liis" aria-hidden="true"><img src={LIIS} alt="" /></div>
       </section>
       <footer className="rg-bar">
