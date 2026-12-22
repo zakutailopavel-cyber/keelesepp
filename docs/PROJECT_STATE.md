@@ -1,6 +1,6 @@
 ## 2026-12-22 — Lapsevanema kaartide ühendamine „Ühenda teise vanemaga” (agent/parent-merge)
 
-- **Main:** `4dc744f` (22.12.2026). **Haru:** `agent/parent-merge`, PR #PRNUM (ready for review), ühendamata.
+- **Main:** `4dc744f` (22.12.2026). **Haru:** `agent/parent-merge`, PR #1931 (ready for review), ühendamata.
   **Vajab enne release'i functions-deploy'd + rida `docs/DEPLOY_LEDGER.md`-is** (uued marsruudid `staffOperationsApi`-s).
 - **Eesmärk:** omanik kinnitas maketi `printimiseks/vanemate-duplikaadid` („Да, делай объединение родителей”): üks inimene
   = üks lapsevanema kaart; topeltkaart arhiveeritakse, midagi ei kustutata, ühendamise saab tagasi võtta.
