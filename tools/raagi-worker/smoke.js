@@ -1,7 +1,7 @@
 'use strict';
 // Local smoke test of the Mac tutor (no Firebase, no production): synthetic Estonian clips (made with the same local
 // TTS as the voice bank) and one Russian clip → hear (warm whisper servers) → the app's rules → the local model for an
-// answer outside the rules. Prints the time of every stage. Waits while a recorded lesson is running.
+// answer outside the rules. Prints the time of every stage. Waits for the evening and while a lesson is running.
 //   node smoke.js <clips-dir>     (clips-dir/index.json from tts/pregen.py: { key: { text } } + <key>.m4a)
 const fs = require('node:fs');
 const os = require('node:os');
@@ -13,6 +13,8 @@ const { loadEngine } = require('./engine');
 const FLAG = process.env.LESSON_GUARD_FLAG || path.join(os.homedir(), 'KeeleSeppTranscriber', 'lesson-active.json');
 const lessonRunning = () => { try { return Date.now() - fs.statSync(FLAG).mtimeMs <= 120000; } catch { return false; } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// owner 2026-12-22: heavy Mac work only in the evening (Europe/Tallinn) from RAAGI_HEAVY_FROM (20) until 06:00
+const tooEarly = () => { const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Tallinn' }).format(new Date())); return h >= 6 && h < Number(process.env.RAAGI_HEAVY_FROM || 20); };
 
 // which step each test sentence answers (the sentence decides the expected verdict through the app's rules)
 const STEP_OF = [[/elan/i, 'elan'], [/pärit/i, 'parit'], [/last|lapsed|lapsi/i, 'pere'], [/räägin|keel/i, 'keeled'], [/tööt|õpin/i, 'too'], [/^(kust|kus) sa/i, 'kysi'], [/nimi/i, 'nimi']];
@@ -20,7 +22,7 @@ const STEP_OF = [[/elan/i, 'elan'], [/pärit/i, 'parit'], [/last|lapsed|lapsi/i,
 async function main() {
   const dir = process.argv[2];
   if (!dir) throw new Error('usage: node smoke.js <clips-dir>');
-  while (lessonRunning()) { console.log('lesson running — waiting'); await sleep(60000); }
+  while (lessonRunning() || tooEarly()) { console.log('lesson hours or lesson running — waiting'); await sleep(60000); }
   const { hear, llm } = require('./index');
   const engine = await loadEngine();
   const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));

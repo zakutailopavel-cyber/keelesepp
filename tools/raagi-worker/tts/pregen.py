@@ -40,6 +40,17 @@ def lesson_running(max_age=120):
         return False
 
 
+HEAVY_FROM = int(os.environ.get("RAAGI_HEAVY_FROM", "20"))  # owner 2026-12-22: lessons run until 20:00
+
+
+def too_early():
+    """heavy Mac work only in the evening (Europe/Tallinn): from RAAGI_HEAVY_FROM until 06:00"""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    h = datetime.now(ZoneInfo("Europe/Tallinn")).hour
+    return 6 <= h < HEAVY_FROM
+
+
 def listen(wav16):
     out = subprocess.run([WHISPER, "-m", MODEL_ET, "-l", "et", "-nt", "-np", "-mc", "0", "-f", wav16], capture_output=True, text=True)
     return out.stdout.strip()
@@ -58,8 +69,8 @@ def main():
     ap.add_argument("--device", default="mps")
     a = ap.parse_args()
 
-    while lesson_running():  # never load the model while a recorded lesson needs the Mac
-        print("lesson running — waiting", flush=True)
+    while lesson_running() or too_early():  # never load the model during lesson hours or a recorded lesson
+        print("lesson hours or lesson running — waiting", flush=True)
         time.sleep(60)
     import torch, soundfile as sf
     from omnivoice import OmniVoice
