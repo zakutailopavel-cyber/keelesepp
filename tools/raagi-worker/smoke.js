@@ -13,8 +13,8 @@ const { loadEngine } = require('./engine');
 const FLAG = process.env.LESSON_GUARD_FLAG || path.join(os.homedir(), 'KeeleSeppTranscriber', 'lesson-active.json');
 const lessonRunning = () => { try { return Date.now() - fs.statSync(FLAG).mtimeMs <= 120000; } catch { return false; } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// owner 2026-12-22: heavy Mac work only in the evening (Europe/Tallinn) from RAAGI_HEAVY_FROM (20) until 06:00
-const tooEarly = () => { const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Tallinn' }).format(new Date())); return h >= 6 && h < Number(process.env.RAAGI_HEAVY_FROM || 20); };
+// never during a recorded lesson; optional RAAGI_HEAVY_FROM (e.g. 20) = only from that hour until 06:00 (Tallinn)
+const tooEarly = () => { if (!process.env.RAAGI_HEAVY_FROM) return false; const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Tallinn' }).format(new Date())); return h >= 6 && h < Number(process.env.RAAGI_HEAVY_FROM); };
 
 // which step each test sentence answers (the sentence decides the expected verdict through the app's rules)
 const STEP_OF = [[/elan/i, 'elan'], [/pärit/i, 'parit'], [/last|lapsed|lapsi/i, 'pere'], [/räägin|keel/i, 'keeled'], [/tööt|õpin/i, 'too'], [/^(kust|kus) sa/i, 'kysi'], [/nimi/i, 'nimi']];

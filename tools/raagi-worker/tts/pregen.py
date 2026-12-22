@@ -40,15 +40,17 @@ def lesson_running(max_age=120):
         return False
 
 
-HEAVY_FROM = int(os.environ.get("RAAGI_HEAVY_FROM", "20"))  # owner 2026-12-22: lessons run until 20:00
+HEAVY_FROM = os.environ.get("RAAGI_HEAVY_FROM", "")  # optional: e.g. 20 = heavy work only 20:00–06:00 (Tallinn)
 
 
 def too_early():
-    """heavy Mac work only in the evening (Europe/Tallinn): from RAAGI_HEAVY_FROM until 06:00"""
+    """only when RAAGI_HEAVY_FROM is set: wait for the evening (Europe/Tallinn) — by default the lesson guard alone"""
+    if not HEAVY_FROM:
+        return False
     from datetime import datetime
     from zoneinfo import ZoneInfo
     h = datetime.now(ZoneInfo("Europe/Tallinn")).hour
-    return 6 <= h < HEAVY_FROM
+    return 6 <= h < int(HEAVY_FROM)
 
 
 def listen(wav16):
