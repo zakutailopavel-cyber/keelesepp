@@ -1,6 +1,6 @@
 ## 2026-12-22 — Õpilase oma heli: õppija mikrofon 1-min failidena tema enda brauserist (agent/student-local-audio)
 
-- **Main:** `53bff2c` (21.12.2026). **Haru:** `agent/student-local-audio`, PR (vt GitHub), ühendamata; reeglite deploy ja
+- **Main:** `53bff2c` (21.12.2026). **Haru:** `agent/student-local-audio`, PR #1915 (draft), ühendamata; reeglite deploy ja
   Maci uuendus tegemata.
 - **Eesmärk:** omanik „улучшить звук ученика” — Mac kuuleb õppijat paremini.
 - **Mõõdetud (prod ainult lugemine, 5 eesti veebitundi 20.–21.12, 10 õppija + 10 õpetaja 5-min faili, heli kustutatud):**
