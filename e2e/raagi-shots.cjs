@@ -219,7 +219,7 @@ async function main() {
     for (const pick of ['Ma olen pärit Ukrainast.', 'Ma elan Tallinna.', 'Ma elan Tallinnas.', 'Ma räägin vene keelt ja eesti keelt.', 'Mul on kaks last.', 'Kust sa pärit oled?']) await asay(pick);
     await apage.getByRole('button', { name: /Vaata tulemust/ }).click();
     await apage.getByText('Tubli töö!').waitFor();
-    await apage.getByText('Salvestatud', { exact: true }).waitFor({ timeout: 15000 });
+    await apage.waitForTimeout(1500); await shot(apage, '8a-admin-tulemus'); await apage.getByText(/Salvestatud/).first().waitFor({ timeout: 15000 });
     const saved = await admin.firestore().collection('tutorSessions').where('studentId', '==', `staff-${A.uid}`).get();
     if (saved.size !== 1) throw new Error(`admin session not saved: ${saved.size}`);
     console.log('admin without a card: saved', saved.docs[0].id, JSON.stringify({ format: saved.docs[0].data().format, score: saved.docs[0].data().score }));
