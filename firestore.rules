@@ -1757,6 +1757,74 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // „KeeleSepp · Räägi” AI tutor pilot (docs/RAAGI_APP.md): raagiPilot/{studentId} = the card is in the pilot (admins
+    // write); tutorSessions/{studentId}_{startMs} = one finished session, created once by the learner's own account
+    // (never a parent) on a pilot card, never changed; the card's staff and the learner read; admins delete.
+    function raagiLearner(studentId) {
+      return signedIn() && userRole(uid()) != 'parent' && studentAccountOwns(studentId, uid());
+    }
+    // an admin without a student card (owner's pilot 22.12.2026) learns under the pseudo id „staff-<uid>”
+    function raagiAdminLearner(studentId) {
+      return isAdmin() && studentId == 'staff-' + uid();
+    }
+    function raagiMayWrite(studentId) {
+      return raagiAdminLearner(studentId)
+        || (raagiLearner(studentId) && get(/databases/$(database)/documents/raagiPilot/$(studentId)).data.on == true);
+    }
+
+    match /raagiPilot/{studentId} {
+      allow read: if staffCanAccessStudent(studentId) || raagiLearner(studentId);
+      allow create, update: if isAdmin() && nd().keys().hasOnly(['on', 'addedAt', 'addedBy']) && nd().on == true
+        && nd().addedBy == uid() && nd().addedAt is string && nd().addedAt.size() <= 40;
+      allow delete: if isAdmin();
+    }
+
+    match /tutorSessions/{sessionId} {
+      allow read: if staffCanAccessStudent(od().studentId) || raagiLearner(od().studentId);
+      allow create: if nd().keys().hasOnly(['studentId', 'studentUid', 'topicId', 'format', 'provider', 'version', 'startedAt',
+          'endedAt', 'createdAt', 'seconds', 'ok', 'total', 'score', 'summary', 'wins', 'errors', 'skills'])
+        && nd().keys().hasAll(['studentId', 'studentUid', 'topicId', 'format', 'provider', 'version', 'startedAt', 'endedAt',
+          'createdAt', 'seconds', 'ok', 'total', 'score', 'summary', 'wins', 'errors', 'skills'])
+        && nd().studentId is string && nd().studentId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && sessionId.matches('^' + nd().studentId + '_[0-9]{13}$')
+        && nd().studentUid == uid() && raagiMayWrite(nd().studentId)
+        && nd().topicId in ['tutvumine'] && nd().format in ['vihik', 'kone', 'vestlus']
+        && nd().provider in ['scripted', 'mac', 'server'] && nd().version == 1
+        && nd().startedAt is string && nd().startedAt.size() <= 40 && nd().endedAt is string && nd().endedAt.size() <= 40
+        && nd().createdAt is string && nd().createdAt.size() <= 40
+        && nd().seconds is int && nd().seconds >= 0 && nd().seconds <= 3600
+        && nd().ok is int && nd().total is int && nd().ok >= 0 && nd().ok <= nd().total && nd().total <= 50
+        && nd().score is int && nd().score >= 0 && nd().score <= 10
+        && nd().summary is string && nd().summary.size() <= 300
+        && nd().wins is list && nd().wins.size() <= 10 && nd().errors is list && nd().errors.size() <= 20
+        && nd().skills is map && nd().skills.size() <= 20;
+      allow delete: if isAdmin();
+    }
+
+    // the school Mac's tutor provider (tools/raagi-worker): one learner turn = tutorTurns/{studentId}_{ms}, created by
+    // the learner (pilot card) with his audio in Storage homework/{studentId}/raagi_<id>.webm or a typed text; the Mac
+    // (Admin SDK) answers in the same document. The learner and the card's staff read; nobody else.
+    match /tutorTurns/{turnId} {
+      allow read: if staffCanAccessStudent(od().studentId) || raagiLearner(od().studentId);
+      allow create: if nd().keys().hasOnly(['studentId', 'studentUid', 'session', 'format', 'step', 'attempt', 'audioPath',
+          'text', 'status', 'createdAt'])
+        && nd().keys().hasAll(['studentId', 'studentUid', 'session', 'format', 'step', 'attempt', 'status', 'createdAt'])
+        && nd().studentId is string && nd().studentId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && turnId.matches('^' + nd().studentId + '_[0-9]{13}$') && nd().session.matches('^' + nd().studentId + '_[0-9]{13}$')
+        && nd().studentUid == uid() && raagiMayWrite(nd().studentId)
+        && nd().status == 'new' && nd().format in ['kone', 'vestlus'] && nd().step is string && nd().step.size() <= 20
+        && nd().attempt is int && nd().attempt >= 0 && nd().attempt <= 3
+        && nd().get('audioPath', '').matches('^(homework/' + nd().studentId + '/raagi_' + turnId + '[.](webm|m4a|ogg|mp4))?$')
+        && nd().get('text', '') is string && nd().get('text', '').size() <= 300
+        && nd().createdAt is string && nd().createdAt.size() <= 40;
+      allow delete: if isAdmin();
+    }
+
+    // the Mac tutor's heartbeat (raagiWorker/mac: { at, model }): the app uses the Mac only when it is fresh
+    match /raagiWorker/{workerId} {
+      allow read: if member();
+    }
+
     match /lessonMoments/{momentId} {
       // „Hetk” (Live Classroom, owner 2026-11-04): the teacher's marks of moments in a lesson, with the offset in the
       // running recording (`atMs`, null without one) and the clock time. The lesson's teacher (the invitation's

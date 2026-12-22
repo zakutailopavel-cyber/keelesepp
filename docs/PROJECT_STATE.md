@@ -1,3 +1,34 @@
+## 2026-12-22 — „KeeleSepp · Räägi”: AI-õpetaja Liis, peidetud piloot (agent/raagi-pilot-data → -app → -crm)
+
+- **Main:** `5486a38` (22.12.2026). **Harud (virn):** `agent/raagi-pilot-data` (reeglid, andmed, mootor) →
+  `agent/raagi-pilot-app` (rakendus `/raagi`, Maci teenus, häälepank) → `agent/raagi-pilot-crm` (vahekaart
+  „AI-õpetaja”). Kolm draft-PR-i, ühendamata; reegleid/functions'it ei ole deploy'tud, Maci teenust ei ole paigaldatud.
+- **Eesmärk:** omanik kiitis makett heaks — eraldi telefonirakendus, õpetaja Liis, teema „Tutvumine” (A2), kolm vormingut
+  (Vihik / Kõne / Vestlus) ühe mootoriga; näevad ainult admin ja piloti õpilased. Omaniku otsus: pilve AI-d veel mitte,
+  „kõik peab TÖÖTAMA, testime Macis” → lisaks skriptitud pakkujale Maci pakkuja (kõnetuvastus + reeglid + kohalik mudel).
+- **Tehtud:** vt `docs/RAAGI_APP.md` (arhitektuur, lipp, andmemudel, mootori liides, Maci paigaldus, hääl, riskid).
+  Uued kogumid `raagiPilot`, `tutorSessions`, `tutorTurns`, `raagiWorker` + reeglid; `functions/raagi-tutor-core.js`
+  (pilve leping piirangutega, ei ole eksporditud); `tools/raagi-worker`; CRM-i vahekaart ainult töötajatele.
+- **Kontroll:** vitest `src/features/students src/features/raagi src/app` → 71 faili / 571 testi läbi; functions
+  `npm test` → 809/809; emulaator (`raagi-tutor-rules` + 2 naabrit) → 4/4; `tools/raagi-worker npm test` → 6/6; `vite
+  build` OK; reeglid kompileeruvad proovi projektis (suurust ei õnnestunud mõõta — proovi polsterdus ületas lähteteksti
+  piiri). Maci käik emulaatoriga mediaan 0,56 s (esimene 2,0 s), kohalik mudel + 0,6–1,3 s; häälepank 71 lauset
+  üle kuulatud whisperiga (inimene ei ole kuulanud). Pildid `printimiseks/raagi-built/` (omaniku Macis).
+- **Riskid:** Mac on üks (kinni → rakendus läheb skriptitud režiimi); 24 GB mälu (gemma4 ei mahu → gemma3:12b);
+  kõnetuvastus „parandas” 1 testviga 4-st („Tallinna” → „Tallinnas”); õppija heli 14 päeva Storage'is.
+- **Piloot käima (omanik 22.12 „Голос нормальный, давай запускать пилот”):** esimesed õppijad on kaks adminit ilma
+  õpilase kaardita → nad õpivad päris režiimis id-ga `staff-<uid>` (reegel `raagiAdminLearner`, emulaatori testid),
+  sessioonid salvestuvad, avalehel „Viimased korrad”. `origin/main` `1e623dd` ühendatud kõigisse kolme harusse; PR-id
+  #1921–#1923 on ülevaatuseks valmis, CI roheline, #1923 pealkirjas `[deploy]`. Deploy: ainult `firestore:rules`
+  (functions'it, storage reegleid ega indekseid ei muudetud). Maci paigaldus: `tools/raagi-worker/install-mac.sh`.
+- **Õige lause kohe (omanik 22.12 „исправь чтобы правильные фразы засчитывались сразу”):** eessõnad („Praegu…”,
+  „Jah, …”) ei peida vastust; küsimus Liisile igas sammus = õige (Liis vastab, samm jääb lahti); reeglitele tundmatu
+  veata lause = õige; Maci mudel võib leida ainult päris parandusega vea. „Praegu ma olen kodus lastega.” ja „Kust sa
+  pärit oled?” enne „ebaselge” ~6 s → nüüd õige < 5 ms; vead (Ukraina, kaks lapsed, Ma töötab) jäävad vigadeks.
+  Testid: vitest raagi 70/70, worker 7/7. „Tallinna” → „Tallinnas” on kõnetuvastuse viga → #1918.
+- **Lõpetamata:** pilve pakkuja (vajab omaniku luba ja võtmeid); teised teemad; „Lisa tunniplaani” nupp.
+- **Järgmine ohutu samm:** omanik vaatab pilte ja PR-e; pärast ühendamist reeglite deploy (DEPLOY_LEDGER), siis
+  `tools/raagi-worker/install-mac.sh` ja üks piloti õpilane („AI-õpetaja” → „Lisa piloti”).
 ## 2026-12-22 — Admin-leht „Puuduvad andmed” + vanema telefon + EHIS isikukood (agent/puuduvad-andmed)
 
 - **Main:** `eccbca8` (22.12.2026). **Haru:** `agent/puuduvad-andmed`, PR #1941 „[deploy]”, ühendamata.
