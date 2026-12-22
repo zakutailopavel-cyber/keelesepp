@@ -82,10 +82,12 @@ class Train(unittest.TestCase):
 
 
 class Promote(unittest.TestCase):
-    def report(self, base, cand):
+    def report(self, base, cand, kept=(80.0, 80.0)):
         lvl = lambda v: {'A2': {'wer': v, 'words': 100}}  # noqa: E731
-        return {'systems': {'base': {'wer': base, 'cer': base / 2, 'byLevel': lvl(base)},
-                            'cand': {'wer': cand, 'cer': cand / 2, 'byLevel': lvl(cand)}}}
+        lm = lambda k: {'errorSpots': 12, 'errorsKept': k, 'errorsSilentlyCorrected': 100 - k, 'endingAccuracy': 97.0,  # noqa: E731
+                        'inventedPer100': 1.0}
+        return {'systems': {'base': {'wer': base, 'cer': base / 2, 'byLevel': lvl(base), 'learner': lm(kept[0])},
+                            'cand': {'wer': cand, 'cer': cand / 2, 'byLevel': lvl(cand), 'learner': lm(kept[1])}}}
 
     def test_draft_refs_never_promote(self):
         pairs = [(w('a b c d'), w('a b x d'))] * 20
@@ -96,6 +98,31 @@ class Promote(unittest.TestCase):
         self.assertTrue(v['promote'], v)
         v = ae.promote_verdict(self.report(25, 30), {'base': good, 'cand': pairs}, 'base', 'cand', human_share=1.0)
         self.assertFalse(v['promote'])
+        # lower WER but it corrects the learners' errors: refused
+        v = ae.promote_verdict(self.report(25, 0, kept=(80.0, 60.0)), {'base': pairs, 'cand': good}, 'base', 'cand', human_share=1.0)
+        self.assertFalse(v['promote'])
+        self.assertTrue(any('corrects learners' in r for r in v['reasons']))
+
+
+class LearnerMetrics(unittest.TestCase):
+    def test_preservation(self):
+        m = ae.metrics
+        self.assertEqual(m.changed_words('Ma läheb koju.', 'Ma lähen koju.'), (['läheb'], ['lähen']))
+        errs = [{'said': 'Ma läheb koju.', 'corrected': 'Ma lähen koju.'}]
+        ref = w('ma läheb koju homme')
+        self.assertEqual(m.preservation(ref, w('ma läheb koju homme'), errs)['kept'], 1)
+        self.assertEqual(m.preservation(ref, w('ma lähen koju homme'), errs)['corrected'], 1)
+        self.assertEqual(m.preservation(ref, w('ma käin koju homme'), errs)['other'], 1)
+        # a person heard „lähen” (the analysis was wrong): not an error spot
+        self.assertEqual(m.preservation(w('ma lähen koju'), w('ma lähen koju'), errs)['spots'], 0)
+
+    @unittest.skipIf(ae.metrics.analyses('kool') is None, 'no EstNLTK / Vabamorf')
+    def test_morphology(self):
+        m = ae.metrics
+        self.assertEqual(m.ending_counts(w('ma olen koolis'), w('ma olen kooli')), {'correct': 1, 'ending': 1})
+        self.assertEqual(m.invented(w('ma olen koolis'), w('ma olen kvarbulis'))[0], 1)
+        self.assertTrue(m.looks_estonian(w('et saab kogu aeg')))
+        self.assertFalse(m.looks_estonian(w('vot tak nu')))
 
 
 class FakeTok:

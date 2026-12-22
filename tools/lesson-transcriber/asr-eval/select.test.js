@@ -92,3 +92,34 @@ test('opt-out sync drops only the opted-out learners\' clips', () => {
   assert.deepEqual([...droppedIds(m, new Set(['S-aaaa']))], ['c1', 'c3']);
   assert.equal(droppedIds(m, new Set()).size, 0);
 });
+
+test('adults only by positive evidence; minors and unknown are not trained on', () => {
+  const now = new Date('2026-12-22');
+  assert.equal(sel.isAdult({ grade: 'Täiskasvanu' }, now), true);
+  assert.equal(sel.isAdult({ grade: '9. klass', parentName: 'x' }, now), false);
+  assert.equal(sel.isAdult({ grade: '12. klass' }, now), false);
+  assert.equal(sel.isAdult({ grade: 'Eelkool' }, now), false);
+  assert.equal(sel.isAdult({}, now), false);
+  assert.equal(sel.isAdult({ birthYear: '1986', grade: '9. klass' }, now), true);
+  assert.equal(sel.isAdult({ birthYear: 2008 }, now), false);
+  assert.equal(sel.isAdult({ parentAsStudent: true }, now), true);
+});
+
+test('learner split: minors to eval, two adults to eval, the rest train; nobody moves', () => {
+  const L = [{ id: 'S-1', adult: false, level: 'A2' }, { id: 'S-2', adult: true, level: 'B1' }, { id: 'S-3', adult: true, level: 'B1' },
+    { id: 'S-4', adult: true, level: 'A2' }, { id: 'S-5', adult: true, level: 'B1' }];
+  const s = sel.splitLearners(L, { evalAdults: 2 });
+  assert.equal(s['S-1'], 'eval');
+  assert.deepEqual(['S-2', 'S-3', 'S-4', 'S-5'].map((k) => s[k]), ['eval', 'train', 'eval', 'train']); // one per level first
+  const again = sel.splitLearners([...L, { id: 'S-6', adult: true, level: 'A1' }], { previous: s, evalAdults: 2 });
+  assert.equal(again['S-6'], 'train');
+  ['S-1', 'S-2', 'S-3', 'S-4', 'S-5'].forEach((k) => assert.equal(again[k], s[k]));
+});
+
+test('line errors: only a one-part lesson, inside the line, not the teacher\'s recasts', () => {
+  const a = { errors: [{ startMs: 7200, said: 'ma läheb', corrected: 'ma lähen' }, { startMs: 7300, said: 'x y', corrected: 'x z', source: 'teacher' },
+    { startMs: 30000, said: 'a b', corrected: 'a c' }] };
+  assert.deepEqual(sel.lineErrors(a, { startMs: 7000, endMs: 10000 }), [{ said: 'ma läheb', corrected: 'ma lähen' }]);
+  assert.deepEqual(sel.lineErrors({ ...a, parts: ['p1', 'p2'] }, { startMs: 7000, endMs: 10000 }), []);
+  assert.deepEqual(sel.lineErrors(null, { startMs: 0, endMs: 1 }), []);
+});

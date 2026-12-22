@@ -4,8 +4,10 @@
 // the gold set for measuring the recogniser, or the candidate training set. READ-ONLY towards Firebase.
 // docs/LESSON_RECORDING.md „Kõnetuvastuse kohandamine (ASR fine-tune)”.
 //
-//   GOOGLE_APPLICATION_CREDENTIALS=… node asr-eval/cut.js --set gold --minutes 10
-//   … node asr-eval/cut.js --set train1 --minutes 600 --exclude gold --per-lesson 400 --format flac
+//   GOOGLE_APPLICATION_CREDENTIALS=… node asr-eval/cut.js --set eval60 --role eval --minutes 60 --per-lesson 4
+//   … node asr-eval/cut.js --set train2 --role train --minutes 100000 --per-lesson 100000 --format flac
+// --role (required): the learner split in <root>/split.json — learners who are not adults (minors / unknown) and
+// --eval-adults N adults (default 2) are eval learners, never trained on; the other adults are train learners.
 //
 // Options: --root (default ~/KeeleSeppTranscriber/asr-gold), --days 55 (lessons newer than this; audio lives 60 days),
 // --per-lesson 6, --seed <set name>, --format wav|flac, --exclude <set>[,<set>] (lessons of those sets are left out:
@@ -31,6 +33,7 @@ function args(argv) {
   const set = get('--set');
   if (!set || !/^[a-z0-9_-]+$/i.test(set)) throw new Error('--set <name> (letters, digits, - _)');
   if (!['nearby', 'lesson'].includes(get('--exclude-mode', 'nearby'))) throw new Error('--exclude-mode nearby|lesson');
+  if (!['eval', 'train'].includes(get('--role'))) throw new Error('--role eval|train (learner split: eval learners are never trained on)');
   if (argv.includes('--write')) throw new Error('cut.js is read-only towards Firebase');
   return {
     set,
@@ -43,6 +46,8 @@ function args(argv) {
     exclude: String(get('--exclude', '')).split(',').filter(Boolean),
     excludeMode: get('--exclude-mode', 'nearby'),
     limit: Number(get('--limit-recordings', '0')),
+    role: get('--role'),
+    evalAdults: Number(get('--eval-adults', '2')),
   };
 }
 
@@ -83,8 +88,18 @@ async function main() {
     const c = await db.collection('students').doc(sid).get();
     cards.set(sid, c.exists ? c.data() : null);
   }
-  const allowed = recs.filter((r) => sel.cardAllowed(cards.get(r.studentId)));
-  console.log(`recordings: ${snap.size} in ${o.days} days, usable ${recs.length}, after opt-out ${allowed.length}`);
+  // learner split, kept in <root>/split.json (pseudonyms only): a learner never moves between eval and train
+  const splitFile = path.join(o.root, 'split.json');
+  const previous = fs.existsSync(splitFile) ? JSON.parse(fs.readFileSync(splitFile, 'utf8')).learners || {} : {};
+  const learners = [...cards].filter(([, c]) => sel.cardAllowed(c)).map(([sid, c]) => ({ id: sel.pseudo('S', sid), adult: sel.isAdult(c),
+    level: (String(c.level || '').toUpperCase().match(/[ABC][12]/) || ['?'])[0] }));
+  const split = sel.splitLearners(learners, { previous, evalAdults: o.evalAdults });
+  fs.writeFileSync(splitFile, JSON.stringify({ rule: 'minors → eval only; adults → train except evalAdults', evalAdults: o.evalAdults,
+    updatedAt: new Date().toISOString(), learners: split }, null, 1));
+  const roleOk = (sid) => split[sel.pseudo('S', sid)] === o.role && (o.role === 'eval' || sel.isAdult(cards.get(sid)));
+  const allowed = recs.filter((r) => sel.cardAllowed(cards.get(r.studentId)) && roleOk(r.studentId));
+  const counts = Object.values(split).reduce((m, r) => ({ ...m, [r]: (m[r] || 0) + 1 }), {});
+  console.log(`recordings: ${snap.size} in ${o.days} days, usable ${recs.length}, ${o.role} learners' ${allowed.length}; split ${JSON.stringify(counts)}, adults ${learners.filter((l) => l.adult).length}/${learners.length}`);
 
   const corrections = new Map();
   const ids = allowed.map((r) => r.id);
@@ -96,7 +111,7 @@ async function main() {
   const pools = [];
   for (const r of allowed) {
     const full = await db.collection('lessonRecordings').doc(r.id).get();
-    const lines = sel.candidateLines({ ...r, transcript: full.get('transcript') || [] }, { corrections })
+    const lines = sel.candidateLines({ ...r, transcript: full.get('transcript') || [] }, { corrections, analysis: full.get('analysis') })
       .filter((l) => !sel.isNear(near, r.id, l));
     if (!lines.length) continue;
     pools.push({ recordingId: r.id, lesson: sel.lessonOf(r.id), student: sel.pseudo('S', r.studentId),
@@ -128,7 +143,7 @@ async function main() {
           '-i', src, '-ar', '16000', '-ac', '1', ...(o.format === 'wav' ? ['-c:a', 'pcm_s16le'] : []), out]);
         const row = { id, audio: `clips/${id}.${o.format}`, recordingId: l.recordingId, lesson: l.lesson, lineIdx: l.lineIdx, startMs: l.startMs,
           student: l.student, level: l.level, durMs: l.toMs - l.fromMs, night: l.night, unsure: l.unsure, asr2: l.asr2,
-          ...(l.corrected != null ? { corrected: l.corrected } : {}) };
+          ...(l.corrected != null ? { corrected: l.corrected } : {}), ...(l.errors?.length ? { errors: l.errors } : {}) };
         fs.appendFileSync(manifestFile, `${JSON.stringify(row)}\n`);
         n += 1; ms += row.durMs;
       }

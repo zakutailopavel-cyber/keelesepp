@@ -9,14 +9,14 @@
 #
 #   nohup tools/lesson-transcriber/asr-eval/night-run.sh r1 train1 >> ~/KeeleSeppTranscriber/asr-gold/runs/r1.log 2>&1 &
 #
-# Env: WINDOW (22-02), EPOCHS (2), LR (5e-5), BATCH (4), ACCUM (2), GOLD (gold). Run it again after a stop: every
+# Env: WINDOW (22-02), EPOCHS (2), LR (5e-5), BATCH (4), ACCUM (2), GOLD (eval60 — the eval learners' set). Run it again after a stop: every
 # step skips what is already done (hyps, train.jsonl, checkpoint, DONE, ggml).
 set -euo pipefail
 RUN="${1:?run name}"; SET="${2:?training set name}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${ASR_GOLD_ROOT:-$HOME/KeeleSeppTranscriber/asr-gold}"
 PY="${ASR_PY:-$ROOT/.venv/bin/python}"
-OUT="$ROOT/runs/$RUN"; GOLD="${GOLD:-gold}"
+OUT="$ROOT/runs/$RUN"; GOLD="${GOLD:-eval60}"
 mkdir -p "$OUT"
 export GOOGLE_APPLICATION_CREDENTIALS="${GOOGLE_APPLICATION_CREDENTIALS:-$HOME/KeeleSeppTranscriber/service-account.json}"
 say() { echo "$(date '+%F %T') night-run $RUN: $*"; }

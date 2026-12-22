@@ -31,6 +31,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # this folder's parent holds profile.py, which would hide the standard-library `profile` that torch imports
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or os.curdir) not in (HERE, os.path.dirname(HERE))]
 
+def _load_metrics():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('asr_metrics', os.path.join(HERE, 'metrics.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.ae = sys.modules[__name__]
+    return mod
+
+
 HOME = os.path.expanduser('~')
 ROOT = os.environ.get('ASR_GOLD_ROOT', os.path.join(HOME, 'KeeleSeppTranscriber', 'asr-gold'))
 MODELS = os.path.join(HOME, 'KeeleSeppTranscriber', 'models')
@@ -255,6 +264,9 @@ def clip_status(hyps, strong=STRONG, unclear_cer=UNCLEAR_CER):
 # ---------------------------------------------------------------- set files
 
 
+metrics = _load_metrics()
+
+
 def set_dir(name):
     d = os.path.join(ROOT, 'sets', name)
     if not os.path.isdir(d):
@@ -376,7 +388,13 @@ def cmd_recognise(a):
         have.update(got)
         write_jsonl(dest, [{'id': r['id'], **have[r['id']]} for r in rows if r['id'] in have])
         audio_s = sum(r['durMs'] for r in todo) / 1000
-        print(f'{name}: {len(got)} clips, {audio_s / 60:.1f} min audio in {time.time() - t0:.0f} s')
+        wall = time.time() - t0
+        print(f'{name}: {len(got)} clips, {audio_s / 60:.1f} min audio in {wall:.0f} s')
+        if kind != 'night' and got:
+            with open(os.path.join(d, 'hyps', f'{name}.meta.json'), 'w') as f:   # latency of this reader on this Mac
+                json.dump({'clips': len(got), 'audioSec': round(audio_s, 1), 'wallSec': round(wall, 1),
+                           'secPerAudioMin': round(wall / (audio_s / 60), 2), 'msPerClip': round(1000 * wall / len(got)),
+                           'at': time.strftime('%F %T')}, f)
 
 # ---------------------------------------------------------------- draft, review, apply
 
@@ -424,9 +442,10 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:6px;border:1px so
 <header><b>Kuldkogum: kuula ja paranda</b><span id="cnt"></span><div class="bar"><i id="prog"></i></div>
 <label><input type="checkbox" id="showAll"> näita ka kokkulangevaid (показать совпавшие)</label>
 <button class="p" id="dl">Laadi alla review.json (скачать)</button></header>
-<main><div class="help">Kirjuta nii, nagu õpilane <b>päriselt ütles</b> — ka vigadega, ilma kirjavahemärkideta muretsemata.
+<main><div class="help"><b>Sõna-sõnalt:</b> kirjuta nii, nagu õpilane <b>päriselt ütles</b> — tema vead, valed käänded ja
+pooleli sõnad jäävad alles (ära paranda!), kirjavahemärgid pole olulised. Pool lauset vene keeles → „Pole eesti keel”.
 Kollased sõnad = tuvastajad ei olnud ühel meelel. Klahvid: <b>Tühik</b> mängi, <b>Enter</b> salvesta ja järgmine,
-<b>Esc</b> „ei saa aru”. Пишите так, как ученик <b>реально сказал</b> — с ошибками. Жёлтые слова — распознаватели
+<b>Esc</b> „ei saa aru”. Пишите <b>дословно</b>, как ученик реально сказал — с его ошибками и неправильными окончаниями (не исправлять!). Жёлтые слова — распознаватели
 разошлись. Пробел — слушать, Enter — сохранить и дальше, Esc — «не разобрать». Valmis? Vajuta „Laadi alla” ja pane fail
 samasse kausta.</div><div id="list"></div></main>
 <script>
@@ -447,7 +466,7 @@ function render(){
       + '<div class="alts">' + Object.entries(x.alts).map(([k, v]) => '<div><em>' + esc(k) + '</em>' + esc(v) + '</div>').join('') + '</div>'
       + '<textarea>' + esc(ans ? ans.text : x.text) + '</textarea>'
       + '<div class="row"><button data-a="play">▶ Mängi</button><button class="p" data-a="ok">Salvesta (Enter)</button>'
-      + '<button data-a="unclear">Ei saa aru / не разобрать</button><button data-a="noise">Pole eesti keel / müra</button></div>';
+      + '<button data-a="unclear">Ei saa aru / не разобрать</button><button data-a="foreign">Pole eesti keel / не эстонский</button><button data-a="noise">Müra / шум</button></div>';
     el.addEventListener('click', ev => { const a = ev.target.dataset.a; if (!a) { cur = i; mark(); return; } cur = i; act(a); });
     list.appendChild(el);
   });
@@ -520,6 +539,8 @@ def cmd_apply_review(a):
         r['status'] = 'human' if ans['status'] == 'human' else 'excluded'
         r['text'] = ' '.join(et_norm(ans.get('text', ''), drop_fillers=False)) if r['status'] == 'human' else ''
         r['disputed'] = []
+        if r['status'] == 'excluded':
+            r['why'] = ans.get('why', '')
         n += 1
     write_jsonl(os.path.join(d, 'refs.jsonl'), refs)
     print(f'{n} answers applied')
@@ -548,6 +569,17 @@ def score_set(d, systems, statuses=None):
             sub = [(et_norm(r['text']), et_norm(hy.get(r['id'], ''))) for r in refs
                    if r['id'] in hy and rows[r['id']].get('level', '?') == lvl]
             res['byLevel'][lvl] = corpus_rates(sub)
+        res['learner'] = metrics.learner_metrics(
+            [{'ref': et_norm(r['text']), 'hyp': et_norm(hy.get(r['id'], '')), 'errors': rows[r['id']].get('errors')}
+             for r in refs if r['id'] in hy])
+        foreign = [r['id'] for r in read_jsonl(os.path.join(d, 'refs.jsonl'))
+                   if r['status'] == 'unclear' or (r['status'] == 'excluded' and r.get('why') == 'foreign')]
+        res['foreignInvention'] = metrics.foreign_invention([et_norm(hy[i]) for i in foreign if i in hy])
+        res['foreignClips'] = len(foreign)
+        meta = os.path.join(d, 'hyps', f'{s}.meta.json')
+        if os.path.exists(meta):
+            with open(meta) as f:
+                res['latency'] = json.load(f)
         res['byRefStatus'] = {}
         for st in sorted(report['refStatus']):
             sub = [(et_norm(r['text']), et_norm(hy.get(r['id'], ''))) for r in refs if r['id'] in hy and r['status'] == st]
@@ -570,6 +602,13 @@ def cmd_score(a):
     for s, r in report['systems'].items():
         lv = '  '.join(f"{k} {v['wer']}" for k, v in r['byLevel'].items())
         print(f"  {s:12s} WER {r['wer']:6} % [{r['ci95'][0]}–{r['ci95'][1]}]  CER {r['cer']:6} %  ({r['words']} words)  per level: {lv}")
+        lm = r['learner']
+        lat = r.get('latency', {})
+        print(f"  {'':12s} endings {lm['endingAccuracy']} % ({lm['endingErrors']}/{lm['endingWords']} wrong)  "
+              f"learner errors kept {lm['errorsKept']} % / silently corrected {lm['errorsSilentlyCorrected']} % "
+              f"of {lm['errorSpots']}  invented {lm['inventedPer100']}/100  "
+              f"foreign→Estonian {r['foreignInvention']} % of {r['foreignClips']}  "
+              f"{str(lat.get('msPerClip', '—')) + ' ms/clip' if lat else ''}")
     if a.json:
         with open(a.json, 'w', encoding='utf8') as f:
             json.dump(report, f, ensure_ascii=False, indent=1)
@@ -633,6 +672,20 @@ def promote_verdict(report, pairs_of, base, cand, human_share, min_gain=1.0, min
         reasons.append(f'bootstrap P(better) {p} < {min_p}')
     if c['cer'] > b['cer']:
         reasons.append(f'CER worse ({b["cer"]} → {c["cer"]})')
+    bl, cl = b.get('learner') or {}, c.get('learner') or {}
+    if (cl.get('errorSpots') or 0) >= 10:
+        if (cl.get('errorsKept') or 0) < (bl.get('errorsKept') or 0):
+            reasons.append(f'learner errors kept {bl.get("errorsKept")} → {cl.get("errorsKept")} % (it corrects learners)')
+        if (cl.get('errorsSilentlyCorrected') or 0) > (bl.get('errorsSilentlyCorrected') or 0):
+            reasons.append(f'silent corrections {bl.get("errorsSilentlyCorrected")} → {cl.get("errorsSilentlyCorrected")} %')
+    else:
+        reasons.append(f'only {cl.get("errorSpots", 0)} learner-error spots in the references (need ≥ 10 to check preservation)')
+    if cl.get('endingAccuracy') is not None and bl.get('endingAccuracy') is not None and cl['endingAccuracy'] < bl['endingAccuracy'] - 1.0:
+        reasons.append(f'case endings {bl["endingAccuracy"]} → {cl["endingAccuracy"]} %')
+    if cl.get('inventedPer100') is not None and bl.get('inventedPer100') is not None and cl['inventedPer100'] > bl['inventedPer100'] + 0.5:
+        reasons.append(f'invented words {bl["inventedPer100"]} → {cl["inventedPer100"]} per 100')
+    if c.get('foreignInvention') is not None and b.get('foreignInvention') is not None and c['foreignInvention'] > b['foreignInvention']:
+        reasons.append(f'Estonian invented over foreign speech {b["foreignInvention"]} → {c["foreignInvention"]} %')
     for lvl, r in c['byLevel'].items():
         rb = b['byLevel'].get(lvl, {})
         if r.get('wer') is not None and rb.get('wer') is not None and r['wer'] - rb['wer'] > max_level_loss and r['words'] >= 30:
@@ -647,8 +700,9 @@ def cmd_compare(a):
     need = [r for r in refs if r['status'] not in ('agreed',)]
     human_share = (sum(1 for r in need if r['status'] in ('human', 'teacher', 'excluded')) / len(need)) if need else 1.0
     v = promote_verdict(report, pairs_of, a.base, a.cand, human_share)
-    v.update({'base': {k: report['systems'][a.base][k] for k in ('wer', 'cer', 'ci95')},
-              'cand': {k: report['systems'][a.cand][k] for k in ('wer', 'cer', 'ci95')},
+    keys = ('wer', 'cer', 'ci95', 'learner', 'foreignInvention', 'latency')
+    v.update({'base': {k: report['systems'][a.base].get(k) for k in keys},
+              'cand': {k: report['systems'][a.cand].get(k) for k in keys},
               'byLevel': {lvl: [report['systems'][a.base]['byLevel'][lvl]['wer'], r['wer']]
                           for lvl, r in report['systems'][a.cand]['byLevel'].items()},
               'clips': report['clips'], 'humanShare': round(human_share, 3)})

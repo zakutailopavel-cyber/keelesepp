@@ -22,6 +22,50 @@ function cardAllowed(card) {
   return true;
 }
 
+// Training uses adults only (review 2026-12-22: minors — school pupils, the kids' club — are left out of training by
+// default). Positive evidence needed: birthYear ≥ 19 years back, the card's `grade` „Täiskasvanu”, or
+// `parentAsStudent`. A school grade („9. klass”, „Eelkool”), a parent link or nothing known → not an adult.
+function isAdult(card, now = new Date()) {
+  if (!card || typeof card !== 'object') return false;
+  const by = Number(card.birthYear);
+  if (Number.isInteger(by) && by > 1900) return now.getFullYear() - by >= 19;
+  if (card.parentAsStudent === true) return true;
+  return /täiskasvanu|adult|взросл/i.test(String(card.grade || ''));
+}
+
+/**
+ * Learner split (review 2026-12-22: the eval learners are never in training — split by learner, not by clip).
+ *   learners [{ id (pseudonym), adult, level }], previous { id: 'eval' | 'train' } (kept: a learner never moves)
+ * Not adults → eval (they may not be trained on anyway). Adults → train, except `evalAdults` of them (one per level
+ * while possible, by pseudonym order) so the eval set also has adult voices.
+ */
+function splitLearners(learners, { previous = {}, evalAdults = 2 } = {}) {
+  const out = { ...previous };
+  for (const l of learners) if (!out[l.id] && !l.adult) out[l.id] = 'eval';
+  const adults = learners.filter((l) => l.adult && !out[l.id]).sort((a, b) => a.id.localeCompare(b.id));
+  let have = Object.entries(out).filter(([id, r]) => r === 'eval' && learners.find((l) => l.id === id)?.adult).length;
+  const usedLevels = new Set();
+  for (const pass of [0, 1]) {
+    for (const l of adults) {
+      if (have >= evalAdults || out[l.id]) continue;
+      if (pass === 0 && usedLevels.has(l.level)) continue;
+      out[l.id] = 'eval'; usedLevels.add(l.level); have += 1;
+    }
+  }
+  for (const l of adults) if (!out[l.id]) out[l.id] = 'train';
+  return out;
+}
+
+// the lesson analysis' learner errors that fall on a line (said → corrected), for the error-preservation metric.
+// Only a one-part lesson: a joined lesson's error times are on the joined clock (as in retention.js).
+function lineErrors(analysis, line, slackMs = 500) {
+  if (!analysis || !Array.isArray(analysis.errors)) return [];
+  if (Array.isArray(analysis.parts) && analysis.parts.length > 1) return [];
+  return analysis.errors.filter((e) => e && e.source !== 'teacher' && typeof e.said === 'string' && typeof e.corrected === 'string'
+    && Number(e.startMs) >= line.startMs - slackMs && Number(e.startMs) <= line.endMs + slackMs)
+    .map((e) => ({ said: e.said, corrected: e.corrected, ...(e.unsure ? { unsure: true } : {}) }));
+}
+
 // a recording that can give learner clips: Estonian, transcribed, web lesson (own student track), audio still there
 function recordingUsable(rec) {
   if (!rec || rec.status !== 'done' || rec.audioDeletedAt) return false;
@@ -56,7 +100,7 @@ function correctionFor(corrections, recordingId, lineIdx, line) {
  *   rec: lessonRecordings doc ({ id, segments, transcript }), corrections: Map id → transcriptCorrections doc
  * → [{ lineIdx, startMs, endMs, file (Storage path), fileStartMs, fromMs, toMs, night, unsure, corrected? }]
  */
-function candidateLines(rec, { corrections = new Map(), minMs = MIN_MS, maxMs = MAX_MS, padMs = PAD_MS } = {}) {
+function candidateLines(rec, { corrections = new Map(), minMs = MIN_MS, maxMs = MAX_MS, padMs = PAD_MS, analysis = null } = {}) {
   const segs = (rec.segments || []).filter((s) => s && s.track === 'student' && s.path)
     .map((s) => ({ ...s, startMs: Number(s.startMs) || 0, durationMs: Number(s.durationMs) || 0 }));
   const out = [];
@@ -82,6 +126,7 @@ function candidateLines(rec, { corrections = new Map(), minMs = MIN_MS, maxMs = 
       unsure: Array.isArray(line.unsure) ? line.unsure.length : 0,
       asr2: !!line.asr2,
       ...(fixed != null ? { corrected: fixed } : {}),
+      errors: lineErrors(analysis, { startMs, endMs }),
     });
   });
   return out;
@@ -147,6 +192,7 @@ function isNear(index, recordingId, line) {
 }
 
 module.exports = {
+  isAdult, splitLearners, lineErrors,
   nearIndex, isNear, NEAR_LINES, NEAR_MS,
   OPT_OUT_FIELD, MIN_MS, MAX_MS, PAD_MS,
   cardAllowed, recordingUsable, lessonOf, pseudo, candidateLines, pickClips, shuffle, correctionFor,
