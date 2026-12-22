@@ -93,6 +93,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| `autoMarkLiveLesson` | 2026-12-22 22:15 UTC | `a15ea4f` (#1947: Live Classroomi automaatne märkimine — 20 min reegel, tunnid väljaspool kalendrit, taasühendused üheks sessiooniks). |
 | (none — no runtime change) | 2026-12-22 16:34 UTC | `5fc6a41` (#1945 muutis ainult `functions/raagi-tutor-rules-emulator.integration.js`). |
 | (none — no runtime change) | 2026-12-22 14:08 UTC | `1b51df1` (#1921 lisas `functions/raagi-tutor-core.js` ilma eksportita ja teste; ühtegi funktsiooni ei muudetud ega deploy'tud). |
 | (none — no runtime change) | 2026-12-22 12:22 UTC | `2441a82` (#1919, #1941 muutsid ainult `functions/package.json` test:emulator nimekirja ja emulaatori teste; funktsioonide koodi ei muudetud). |
