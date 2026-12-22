@@ -1,3 +1,34 @@
+## 2026-12-22 — Release'i deploy-värav ka „[deploy]” PR-idele (agent/release-gate-content)
+
+- **Main:** `31ed19d` (22.12.2026). **Haru:** `agent/release-gate-content`, draft-PR, ühendamata. Deploy'd pole vaja
+  (ainult tööriist, CI ja dokumendid).
+- **Probleem:** #1935 (`/live/parent-join`, `staffOperationsApi`) läks rakendusena välja enne functions-deploy'd.
+  Kahtlus oli, et `release-deploy-gate.mjs` võrdleb kuupäevi ja branch'i commit `d726d69` libises
+  „(none — no runtime change)” rea `f930b86` alt läbi. **Kontrollitud: ei libisenud.** Värav ei võrdle kuupäevi
+  (`git log -1` HEAD-ist tagasi + `merge-base --is-ancestor`); `b33f253` peal annab ta `exit 1` ja nimetab `d726d69`.
+  Tegelik põhjus: PR-i pealkiri „[deploy] …” → merge-commit `b33f253` sõnumis `[deploy]` → Vercel ehitas kohe
+  (`vercel-ignore.sh`), `release.yml` ei käinud üldse (tema jooks 10:59 UTC ütles „Nothing new for the app”, värava samm
+  vahele jäetud).
+- **Tehtud:**
+  - `.github/workflows/deploy-title-gate.yml` (uus): PR-il `main`-i vastu, kui pealkirjas on `[deploy]` / `[hotfix]`,
+    jookseb sama värav PR-i merge-ref'il (`fetch-depth: 0`) + värava ühiktestid; muidu roheline kohe. Jookseb uuesti ka
+    pealkirja muutmisel.
+  - `tools/deploy-status/release-deploy-gate.mjs`: `--pr-title "<pealkiri>"`, `buildsAtMerge()`, `gitAt(cwd)` (testid
+    päris git'iga); `*.md` välistus parandatud (`functions/**/*.md` ei sobinud `functions/README.md`-ga → `functions/*.md`;
+    praegu pole `functions/`-is ühtki `.md` faili, käitumine main'il sama).
+  - Testid `release-deploy-gate.test.mjs` (päris ajutine git-repo): #1935 kordus — kuupäevalt uuem ledger'i rida, mis
+    muudatust ei sisalda → **peatab**; ainult testide muutus pärast deploy'd → **lubab**; HEAD täpselt deploy'tud
+    commitil → **lubab** (hilisem rules-muudatus peatab); pealkirja tuvastus.
+  - Dokumendid: `docs/DEPLOY_LEDGER.md` (kuidas värav otsustab + „[deploy]” PR-ide kontroll), `release.yml` kommentaar.
+- **Kontroll:** `node --test tools/deploy-status/*.test.mjs` 14/14 rohelised; `node tools/deploy-status/release-deploy-gate.mjs`
+  praegusel main'il `exit 0`; `b33f253` peal (ajutine worktree) `exit 1`, nimetab `d726d69`;
+  `--pr-title "fix x"` → `exit 0` (märgist pole).
+- **Teadaolev / käsitsi värav:** kontroll pole veel *required status check* — selle lisab ainult omanik GitHubi branch
+  protection'is (Settings → Branches → `main` → „Deploy gate for [deploy] PRs / deploy-gate”). Seni: punase kontrolliga
+  „[deploy]” PR-i mitte ühendada. Muutmata: `vercel-ignore.sh` (Vercel'i ehituses värav ei jookse — seal pole kindlat
+  git-ajalugu ega võrgu-fetch'i).
+- **Järgmine ohutu samm:** omanik vaatab PR-i üle, ühendab ja lisab kontrolli `main`-i required checks'i hulka.
+
 ## 2026-12-22 — Laps ilma oma kontota liitub tunniga vanema konto kaudu (agent/parent-joins-lesson)
 
 - **Main:** `3e471b8` (22.12.2026). **Haru:** `agent/parent-joins-lesson`, PR „[deploy]” (ready for review), ühendamata.

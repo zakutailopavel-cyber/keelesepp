@@ -9,6 +9,18 @@ until it shows up here.
 `firestore.rules` / `storage.rules` on main differ from the commit in the table below, or the functions' source is
 newer than every commit in the „Cloud Functions” table. So the order is: deploy → this file updated and merged →
 release. The commit in the third column must stay the first thing in its cell, in backticks.
+It does not compare dates: it takes the newest commit touching the functions' runtime source on the way back from HEAD
+(tests `*.test.js` / `*.integration.js`, `test-fixtures/` and `*.md` excluded; `functions/package.json` counts) and
+asks git whether some commit in the „Cloud Functions” table already contains it. A branch commit dated before a
+„(none — no runtime change)” row but merged after it is therefore still caught (unit test with real git: #1935 replay).
+
+**[deploy] / [hotfix] PR titles (2026-12-22):** such a merge is built by Vercel at once and never passes `release.yml`.
+That is how #1935 („[deploy] Laps ilma oma kontota…”, merge `b33f253`) went live ~4 min before its `staffOperationsApi`
+deploy — the gate itself, run at `b33f253`, stops on `d726d69`; it was just never run. Now
+`.github/workflows/deploy-title-gate.yml` runs the same gate on the PR's merge ref when the title carries either tag
+(`release-deploy-gate.mjs --pr-title "<title>"`). Red there = deploy and merge the ledger row first, update the branch —
+or drop the tag from the title and let the batched release wait. The check is not a required status check yet
+(branch protection is the owner's setting): do not merge a `[deploy]` / `[hotfix]` PR while it is red.
 
 **Rule (AGENTS.md):** whoever deploys rules or functions updates this file in the same day — one row per target, the
 commit it was deployed from (`git rev-parse --short HEAD` of the checkout used, normally fresh `origin/main`) and the

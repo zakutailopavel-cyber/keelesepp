@@ -10,7 +10,8 @@ name: Release
 # credentials, it trusts the ledger). Order: deploy → ledger row merged → release. A hand-started run may skip it with
 # „skip_deploy_check” — only when the app change does not need the undeployed server change.
 # Not gated here: a merge whose own commit message carries „[deploy]” / „[hotfix]” — Vercel builds it at once
-# (crm-v2/scripts/vercel-ignore.sh), only the PR checks guard it. Safe hotfix: merge the PR, then run this workflow.
+# (crm-v2/scripts/vercel-ignore.sh). The same deploy gate runs for such a PR in deploy-title-gate.yml (since #1935 went
+# out that way before its functions deploy, 2026-12-22). Safe hotfix: merge the PR, then run this workflow.
 on:
   schedule:
     - cron: '0 5 * * *'   # 07:00 Tallinn in winter (08:00 in summer)
