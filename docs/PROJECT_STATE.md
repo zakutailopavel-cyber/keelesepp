@@ -18,8 +18,8 @@
   lisaks `trimmed`; `ImagePick onChange(img, { trim })` teine argument. Reeglid, functions, Storage-rajad muutmata.
 - **Kontroll:** `npx vitest run src/features/worksheet-studio/engine/imageMargins.test.js
   src/features/worksheet-studio/editor/imageTrim.test.jsx` → 20/20; `npx vitest run src/features/worksheet-studio
-  src/features/worksheet-generator` → vt PR (koormusega jooksul 20 aegumist suurtes lehe-testides, eraldi 9 faili
-  117/117 läbi); eslint muudetud failid 0 viga; build vt PR. Proov 211 õpikupildil: üleslaadimine lõikaks 3 (kõigil
+  src/features/worksheet-generator --maxWorkers=4` → 225 faili, 3 776 läbi, 13 vahele jäetud, 0 viga; eslint muudetud
+  failid 0 viga (2 vana hoiatust laborifailides); `npm run build` õnnestus. Proov 211 õpikupildil: üleslaadimine lõikaks 3 (kõigil
   päris valge riba laua / särgi all), ülejäänud puutumata. Pildid: `printimiseks/valged-aared/enne-parast.png`,
   `konstruktor-nupp.png`, `konstruktor-parast.png` (lokaalne, mitte repos).
 - **Riskid:** nupp vajab Storage CORS-i (nagu „Lõika / pööra”); käsitsi lõige muudab joonistuse kompositsiooni (undo
