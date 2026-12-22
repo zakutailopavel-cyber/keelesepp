@@ -15862,3 +15862,12 @@ required corners — see below why module 18 cannot close it).
 - **Tehtud:** valitud mulli/teksti tööribal nupp „✎ Tekst” (ja Enter) avab tekstivälja; mullil 6 saba suunda ↙↓↘↖↑↗ (`mark.tail`, vaikimisi `bl`, vanad mullid muutumatud). Failid: `worksheet-studio/engine/marksModel.js` (`NOTE_TAILS`, `tailOf`), `Marks.jsx`, `sheet.css`, test `marks.test.jsx`.
 - **Kontroll:** uus test läbib lokaalselt; täiskomplekt CI-s.
 - **Järgmine ohutu samm:** pärast väljalaset omanik kontrollib oma ülesandes.
+
+## 2026-12-22 — Avalik sait: 24 h reegel tingimustes, „tasuta” → „hinna sees” (agent/www-cancel-rule)
+- **Omaniku otsused 22.12:** tunnist teatamine vähemalt 24 h ette, muidu tund tasuline; kehtib ka rühmatundides; reegel peab olema saidi tingimustes (on ka lepingus). Sõna „tasuta / бесплатно” saidilt ära ka iseõppe ja Harjuta juurest.
+- **Tehtud:** `tingimused.html` §5 (24 h, individuaal + rühm); `info/2027-r8t4.html` + RU: „kehtib ka rühmatundides”; iseõpe/Harjuta „tasuta” → „hinna sees / входит в стоимость” (index, iseope, kkk, kursused, kursus-b1, RU vasted, JSON-LD). `oppematerjalid/` (päriselt tasuta avalikud materjalid) jäi muutmata.
+- **Avaldamine:** Vercel CLI pärast merge'i.
+## 2026-12-22 — Avalik sait: B1 kursuse leht 2000 € (agent/www-b1-price)
+- **Põhjus:** administraator leidis vastuolu: kataloog ja RU avaleht 2000 €, aga `kursus-b1.html` / `ru/kursus-b1.html` 1750 € (21.12 hinnatõstmisel jäi lehele vana hind).
+- **Tehtud:** mõlemal lehel 2000 € (omaniku 21.12 otsus: A1 1400, A2 1800, B1 2000, B2 2000, C1 2500 €). Avaldatud Vercel CLI-ga.
+- **Järgmine ohutu samm:** hinnamuutuse korral otsida `git grep` kõigist juur-HTML-idest, mitte ainult index/kursused/KKK.
