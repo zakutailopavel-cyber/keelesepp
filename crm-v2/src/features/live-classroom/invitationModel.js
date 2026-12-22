@@ -74,6 +74,29 @@ export function studentAccountUid(student = {}) {
   return clean(candidates.find((value) => clean(value)));
 }
 
+// the parents' accounts of a card (the rules' ownsStudentProfile, parent part); the first is the card's main parent —
+// the server sends the lesson invitation of a child without a login of their own there (functions/live-guest.js)
+export function parentAccountUids(student = {}) {
+  const candidates = [student.parentUid, student.linkedParentId, student.guardianUid, ...(Array.isArray(student.linkedParentIds) ? student.linkedParentIds : [])];
+  return [...new Set(candidates.map(clean).filter(Boolean))];
+}
+
+// a parent's open lesson of one child (owner 2026-12-22): the invitation the server addressed to the parent
+// (viaParent), pending for at most 30 minutes (an invitation the teacher forgot does not hang there all day) or
+// accepted in the last 3 hours (back into a running lesson)
+export const PARENT_INVITE_SHOWN_MS = 30 * 60_000;
+export function openChildLesson(invitations = [], studentIds = [], now = serverNow()) {
+  const ids = new Set(studentIds.map(clean).filter(Boolean));
+  const since = (item) => now - (timestampMillis(item.createdAt) || Date.parse(item.createdAtIso || '') || 0);
+  return [...invitations]
+    .filter((item) => ids.has(item.studentId) && (item.roomKey || item.id) === item.id && !item.expired)
+    .filter((item) => (item.status === INVITATION_STATUS.PENDING && since(item) < PARENT_INVITE_SHOWN_MS)
+      || (item.status === INVITATION_STATUS.ACCEPTED && since(item) < 3 * 3_600_000))
+    .sort((a, b) => since(a) - since(b))[0] || null;
+}
+
+export const firstName = (name) => clean(name).split(/\s+/)[0] || '';
+
 export function eligibleInvitationStudents(students = []) {
   return students
     .filter((student) => student?.id && student.active !== false && studentAccountUid(student))
@@ -86,7 +109,7 @@ export function eligibleInvitationStudents(students = []) {
 export function workspaceStudents(students = []) {
   return students
     .filter((student) => student?.id && student.active !== false)
-    .map((student) => ({ ...student, invitationStudentUid: studentAccountUid(student) }))
+    .map((student) => ({ ...student, invitationStudentUid: studentAccountUid(student), invitationParentUid: studentAccountUid(student) ? '' : (parentAccountUids(student)[0] || '') }))
     .sort((left, right) => clean(left.name).localeCompare(clean(right.name), 'et', { sensitivity: 'base' }));
 }
 

@@ -1,3 +1,36 @@
+## 2026-12-22 — Laps ilma oma kontota liitub tunniga vanema konto kaudu (agent/parent-joins-lesson)
+
+- **Main:** `3e471b8` (22.12.2026). **Haru:** `agent/parent-joins-lesson`, PR „[deploy]” (ready for review), ühendamata.
+  **Vajab enne release'i functions-deploy'd + rida `docs/DEPLOY_LEDGER.md`-is** (muutunud `/live/guest-link`, uus
+  `/live/parent-join` `staffOperationsApi`-s). Firestore rules **ei muutunud** — rules-deploy'd pole vaja.
+- **Probleem (omanik, 22.12):** 6-aastasel pole oma kontot (kaart seotud ainult vanemaga); õpetaja kutsus ta tundi, ema
+  logis vanema kontole, nägi „Järgmine tund”, kuid liituda ei saanud (kutse oli õpilasele/lingile) — tegi 6 külalise
+  sisselogimist, enne kui link töötas. Prod (ainult lugemine): kutse `guestLink: true`, `studentUid` = guest-uid;
+  aktiivseid kaarte ilma oma kontota 39, neist 19 vanemaga, 1 kahe vanemaga.
+- **Tehtud:**
+  - Server `functions/live-guest.js`: `createGuestLink` — kui kaardil pole õpilase kontot, kuid on vanem, saab kutse
+    `studentUid` = põhivanema uid (`parentUid` → `linkedParentId` → `guardianUid` → `linkedParentIds`) ja `viaParent: true`;
+    link jääb varuks. Uus `joinAsParent` + marsruut `/live/parent-join` (`requireActiveUser`): ainult kaardi vanem, ainult
+    kaart ilma lapse oma kontota, ainult avatud 1:1 kutse viimase 3 h jooksul; kirjutab kutsele `studentUid` = vanem
+    (pending → accepted); varasem külaline kaotab grandi (nagu teise seadme puhul).
+  - Klient: `LessonInvitationOverlay` ka vanemale („Õpetaja kutsub tundi: laps”, nupp „Liitu tunniga (laps)”, näidatakse
+    30 min); „Minu pere” sinine kast `JoinLessonBox.jsx` iga lapse kohta, kelle tund käib (−15 min … lõpp) või kelle kutse
+    on vanemal — nupp nimetab lapse; `LiveClassroomPage` käsitleb vanemat õppijana (nimi = laps, lemmikloom peidus);
+    `/live-classroom` lubatud ka vanemale (`ACCESS.LIVE_ROOM`), menüüs mitte. Õpetaja: „Kutsu tundi (vanema kaudu)”,
+    õpilaste loendis „vanema konto kaudu”, lingikastis selgitus; kalendri vihje.
+  - Andmed: väli `liveLessonInvitations.viaParent` (bool). Salvestus/analüüs jäävad `studentId` järgi lapse kaardile.
+- **Turvalisus:** vanem näeb ainult kutset, kus `studentUid` = tema; tahvel/töölehed `ownsStudent` (vanem juba omanik).
+  Lapsel oma kontoga: vanem ei saa tundi üle võtta (409).
+- **Kontroll:** `functions npm test` 816/816 (sh 5 uut `live-guest.test.js`-is); `vitest src/features/live-classroom
+  src/features/parents src/services src/components/layout src/app src/features/calendar src/features/students
+  src/features/learner` 287 faili / 1995 testi rohelised (sh uued: `ParentJoinLesson.test.jsx`,
+  `LessonInvitationOverlay.parent.test.jsx`, `invitationModel.test.js`, `LiveClassroomPage.test.jsx`); eslint 0 viga;
+  `npm run build` ok. Maketid (parent-lab `?live=1[&popup=1]`, väljamõeldud andmed): `printimiseks/vanem-liitub/`.
+- **Teadaolev:** kahe vanema puhul saab hüpikakna ainult põhivanem; teine kasutab kabineti nuppu. Grupitunde vanem ei
+  ava. Rules/emulaatori testi vanema vastuvõtule ei lisatud (rules muutmata, sama haru kui õpilasel).
+- **Järgmine ohutu samm:** functions-deploy + DEPLOY_LEDGER rida, siis release; omanik proovib testkaardiga
+  (vanemaga, ilma lapse kontota) „Kutsu tundi (vanema kaudu)” → vanema kontol „Liitu tunniga”.
+
 ## 2026-12-22 — Telefon tunniruumis: iOS-i suum valikus, töölehe sakk kokkuvolditud ribal (agent/phone-landscape-board)
 
 - **Main:** `e9959e5` (22.12.2026). **Haru:** `agent/phone-landscape-board`, PR „[deploy]” (ready for review), ühendamata.

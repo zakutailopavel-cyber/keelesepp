@@ -30,6 +30,11 @@ function guestExpiry(nowMs) {
 const accountIds = (s = {}) => [s.linkedUserId, s.studentUid, ...(Array.isArray(s.linkedUserIds) ? s.linkedUserIds : [])]
   .map((value) => String(value || "").trim()).filter(Boolean);
 
+// the parents' accounts of a card — the same fields as the rules' ownsStudentProfile (parent part); the first one is
+// the card's main parent (parentUid, then linkedParentId, …)
+const parentIds = (s = {}) => [...new Set([s.parentUid, s.linkedParentId, s.guardianUid, ...(Array.isArray(s.linkedParentIds) ? s.linkedParentIds : [])]
+  .map((value) => String(value || "").trim()).filter(Boolean))];
+
 function teacherMayInvite(student = {}, actor = {}) {
   if (actor.isAdmin) return true;
   const uid = actor.uid;
@@ -56,6 +61,10 @@ async function createGuestLink({ db, Timestamp, FieldValue, actor, studentId, ti
   if (!teacherMayInvite(student, actor)) throw Object.assign(new Error("Õpilane ei ole sulle määratud."), { status: 403 });
   const token = newToken();
   const expiresAt = Timestamp.fromMillis(guestExpiry(nowMs));
+  // a child without a login of their own (owner 2026-12-22, a 6-year-old): the invitation goes to the main parent's
+  // account — the parent's CRM shows „Liitu tunniga (laps)” and the room treats the parent's session as the child.
+  // The link stays as the fallback; another parent of the card joins from the cabinet (joinAsParent).
+  const parent = accountIds(student).length ? "" : (parentIds(student)[0] || "");
   const reference = db.collection("liveLessonInvitations").doc();
   const url = guestUrl(origin, token, originAllowed);
   const batch = db.batch();
@@ -63,7 +72,7 @@ async function createGuestLink({ db, Timestamp, FieldValue, actor, studentId, ti
     teacherUid: actor.uid,
     teacherName: cleanText(actor.name) || "Õpetaja",
     studentId: id,
-    studentUid: "",
+    studentUid: parent,
     studentName: cleanText(student.name) || "Õpilane",
     title: cleanText(title) || cleanText(student.subject) || "Tund",
     status: "pending",
@@ -76,6 +85,7 @@ async function createGuestLink({ db, Timestamp, FieldValue, actor, studentId, ti
     closedAt: null,
     guestLink: true,
     guestUrl: url,
+    ...(parent ? { viaParent: true } : {}),
   });
   batch.set(db.collection("liveGuestLinks").doc(tokenHash(token)), {
     invitationId: reference.id,
@@ -85,7 +95,54 @@ async function createGuestLink({ db, Timestamp, FieldValue, actor, studentId, ti
     createdAt: FieldValue.serverTimestamp(),
   });
   await batch.commit();
-  return { invitationId: reference.id, url, expiresAt: expiresAt.toMillis() };
+  return { invitationId: reference.id, url, expiresAt: expiresAt.toMillis(), viaParent: Boolean(parent) };
+}
+
+const PARENT_JOIN_WINDOW_MS = 3 * 3600_000;
+const millis = (value) => (value?.toMillis ? value.toMillis() : Date.parse(String(value || "")) || 0);
+
+// „Liitu tunniga (laps)” in the parent's cabinet (owner 2026-12-22): a parent of a card without the child's own login
+// joins the child's open one-to-one lesson as the child — the server writes the parent's uid into the invitation as
+// its studentUid (as joinGuestLink does for a guest), so the room's rules (studentUid == uid) let exactly this lesson
+// in; the card's board and worksheets the parent already reads and writes as its owner (rules ownsStudent). A guest
+// who had the lesson loses it (its grant is deleted), as when a second device opens the link.
+async function joinAsParent({ db, FieldValue, uid, studentId, invitationId = "", nowMs = Date.now() }) {
+  const id = cleanText(studentId, 200);
+  if (!uid) throw Object.assign(new Error("Logi uuesti sisse."), { status: 401 });
+  if (!id) throw Object.assign(new Error("Vali laps."), { status: 400 });
+  const snap = await db.collection("students").doc(id).get();
+  if (!snap.exists) throw Object.assign(new Error("Õpilast ei leitud."), { status: 404 });
+  const student = snap.data();
+  if (!parentIds(student).includes(uid)) throw Object.assign(new Error("See laps ei ole sinu kontoga seotud."), { status: 403 });
+  if (accountIds(student).length) throw Object.assign(new Error("Lapsel on oma konto: ta liitub tunniga oma kontolt."), { status: 409 });
+  let candidates;
+  if (invitationId) {
+    const one = await db.collection("liveLessonInvitations").doc(cleanText(invitationId, 200)).get();
+    candidates = one.exists ? [{ id: one.id, data: one.data() }] : [];
+  } else {
+    const found = await db.collection("liveLessonInvitations").where("studentId", "==", id).get();
+    candidates = found.docs.map((item) => ({ id: item.id, data: item.data() }));
+  }
+  const open = candidates
+    .filter(({ id: docId, data }) => data.studentId === id && USABLE.has(data.status) && (data.roomKey || docId) === docId)
+    .filter(({ data }) => !(data.status === "pending" && millis(data.expiresAt) && millis(data.expiresAt) <= nowMs))
+    .filter(({ data }) => nowMs - (millis(data.createdAt) || millis(data.createdAtIso)) < PARENT_JOIN_WINDOW_MS)
+    .sort((a, b) => (millis(b.data.createdAt) || millis(b.data.createdAtIso)) - (millis(a.data.createdAt) || millis(a.data.createdAtIso)));
+  if (!open.length) throw Object.assign(new Error("Õpetaja ei ole tundi veel alustanud. Proovi mõne minuti pärast uuesti."), { status: 404 });
+  const reference = db.collection("liveLessonInvitations").doc(open[0].id);
+  const invitation = await db.runTransaction(async (tx) => {
+    const current = await tx.get(reference);
+    if (!current.exists) throw Object.assign(new Error("Tundi ei leitud."), { status: 404 });
+    const data = current.data();
+    if (!USABLE.has(data.status)) throw Object.assign(new Error(data.status === "closed" ? "Tund on lõppenud." : "Õpetaja tühistas selle tunni."), { status: 410 });
+    const previous = String(data.studentUid || "");
+    const patch = { studentUid: uid, viaParent: true };
+    if (data.status === "pending") Object.assign(patch, { status: "accepted", respondedAt: FieldValue.serverTimestamp() });
+    tx.update(reference, patch);
+    if (previous && previous !== uid && previous.startsWith("guest_")) tx.delete(db.collection("liveGuestGrants").doc(previous));
+    return { ...data, ...patch };
+  });
+  return { invitationId: reference.id, studentId: id, studentName: cleanText(invitation.studentName) || "Õpilane", teacherName: cleanText(invitation.teacherName) || "Õpetaja", title: cleanText(invitation.title) || "Tund" };
 }
 
 // `guestUid`: the uid of an earlier guest sign-in on this browser (verified ID token) — the same browser keeps its uid
@@ -130,4 +187,4 @@ async function joinGuestLink({ db, Timestamp, FieldValue, auth, token, guestUid 
   };
 }
 
-module.exports = { accountIds, createGuestLink, guestExpiry, guestUrl, joinGuestLink, newToken, teacherMayInvite, tokenHash, validTokenShape };
+module.exports = { accountIds, parentIds, joinAsParent, createGuestLink, guestExpiry, guestUrl, joinGuestLink, newToken, teacherMayInvite, tokenHash, validTokenShape };

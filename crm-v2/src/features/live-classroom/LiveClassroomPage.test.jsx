@@ -127,16 +127,16 @@ describe('Live Classroom invitation lifecycle', () => {
     expect(screen.queryByRole('button', { name: 'Lõpeta tund' })).not.toBeInTheDocument();
   });
 
-  it('lists the teacher\'s student without a login account but explains that the invitation needs one', async () => {
+  it('a child without a login but with a parent: the invitation goes through the parent (owner 2026-12-22)', async () => {
     const invitationService = { subscribeOutgoing: vi.fn((uid, onChange) => { onChange([]); return vi.fn(); }) };
     const studentRepository = { list: vi.fn().mockResolvedValue({ items: [{ id: 'student-1', name: 'Mari', active: true, linkedParentId: 'parent-only' }] }) };
     renderPage({ user: { uid: 'teacher-1', displayName: 'Pavel', roles: ['teacher'] }, invitationService, studentRepository });
     const picker = await screen.findByRole('combobox', { name: 'Õpilane' });
     fireEvent.focus(picker);
-    expect(screen.getByRole('option', { name: /Mari.*konto puudub/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Mari.*vanema konto kaudu/ })).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole('option', { name: /Mari/ }));
     expect(screen.queryByRole('button', { name: /Kutsu õpilane tundi/ })).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: /Loo tunnilink/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Kutsu tundi \(vanema kaudu\)/ })).toBeInTheDocument();
   });
 
   it('makes a lesson link for a student without a login and shows it to copy while waiting', async () => {
@@ -171,6 +171,26 @@ describe('Live Classroom invitation lifecycle', () => {
     expect(screen.queryByRole('button', { name: /Materjalid/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lahku tunniruumist' }));
     expect(await screen.findByRole('region', { name: 'Tund' })).toBeInTheDocument();
+  });
+
+  it('a parent joins the lesson of a child without a login: the same learner room, as the child (owner 2026-12-22)', async () => {
+    const invitation = { id: 'invite-p', teacherName: 'Pavel', studentName: 'Nikita', studentId: 'child-1', studentUid: 'parent-1', title: 'Inglise keel', status: 'accepted', viaParent: true, createdAt: new Date().toISOString() };
+    const invitationService = { subscribeIncoming: vi.fn((uid, onChange) => { onChange([invitation]); return vi.fn(); }) };
+    renderPage({ user: { uid: 'parent-1', displayName: 'Ema', roles: ['parent'] }, invitationService, studentRepository: {}, path: '/live-classroom?invitation=invite-p' });
+    expect(await screen.findByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    expect(invitationService.subscribeIncoming).toHaveBeenCalledWith('parent-1', expect.any(Function), expect.any(Function));
+    expect(screen.queryByRole('button', { name: /Materjalid/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Tööruum: vali õpilane, valmista tund ette ja kutsu')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Lahku tunniruumist' }));
+    expect(await screen.findByRole('heading', { name: 'Tund käib: Nikita' })).toBeInTheDocument();
+  });
+
+  it('a parent without an open lesson sees where the button will be, not the student workspace', async () => {
+    const invitationService = { subscribeIncoming: vi.fn((uid, onChange) => { onChange([]); return vi.fn(); }) };
+    renderPage({ user: { uid: 'parent-1', displayName: 'Ema', roles: ['parent'] }, invitationService, studentRepository: {} });
+    expect(await screen.findByRole('heading', { name: 'Tund ei ole veel alanud' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Avalehele' }));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/parent'));
   });
 
   it('a failing invitation listener does not throw the student out of the room: it is opened again', async () => {

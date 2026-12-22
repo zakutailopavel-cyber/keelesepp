@@ -21,8 +21,8 @@ const roleCases = [
   },
   {
     role: ROLES.PARENT,
-    allowed: ['/parent', '/settings', '/homework', '/messages'],
-    denied: ['/', '/students', '/calendar', '/groups', '/parents', '/library', '/live-classroom', '/teachers', '/finance', '/finance/payroll', '/finance/expenses', '/student'],
+    allowed: ['/parent', '/settings', '/homework', '/messages', '/live-classroom'],
+    denied: ['/', '/students', '/calendar', '/groups', '/parents', '/library', '/teachers', '/finance', '/finance/payroll', '/finance/expenses', '/student'],
   },
   {
     role: ROLES.STUDENT,
@@ -43,7 +43,9 @@ describe('role acceptance policy', () => {
 
   it('keeps navigation roles aligned with route access', () => {
     [...navigation, settingsNavigation].forEach((item) => {
-      expect(item.roles, item.to).toEqual(ROUTE_ACCESS[item.to]);
+      // the Live Classroom room also opens for a parent joining a child's lesson, but parents get no menu item
+      if (item.to === '/live-classroom') expect(ROUTE_ACCESS[item.to]).toEqual([...item.roles, ROLES.PARENT]);
+      else expect(item.roles, item.to).toEqual(ROUTE_ACCESS[item.to]);
     });
   });
 
@@ -67,8 +69,8 @@ describe('role acceptance policy', () => {
     expect(rolesForRoute('/finance')).toContain(ROLES.FINANCE);
   });
 
-  it('shares Live Classroom only with staff and students', () => {
-    expect(rolesForRoute('/live-classroom')).toEqual([ROLES.ADMIN, ROLES.TEACHER, ROLES.STUDENT]);
-    expect(rolesForRoute('/live-classroom')).not.toContain(ROLES.PARENT);
+  it('shares Live Classroom with staff and students; a parent reaches only the room (child without a login), no menu item', () => {
+    expect(rolesForRoute('/live-classroom')).toEqual([ROLES.ADMIN, ROLES.TEACHER, ROLES.STUDENT, ROLES.PARENT]);
+    expect(ACCESS.LIVE_CLASSROOM).not.toContain(ROLES.PARENT);
   });
 });

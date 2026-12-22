@@ -71,3 +71,23 @@ describe('roomExitReason', () => {
     expect(roomExitReason({ before, now: before })).toBe('route lost ?invitation');
   });
 });
+
+describe('a child without a login joins through the parent (owner 2026-12-22)', () => {
+  it('finds the parents of a card, main parent first', async () => {
+    const { parentAccountUids, workspaceStudents } = await import('./invitationModel.js');
+    expect(parentAccountUids({ parentUid: 'p1', linkedParentId: 'p1', linkedParentIds: ['p1', 'p2'] })).toEqual(['p1', 'p2']);
+    expect(workspaceStudents([{ id: 'c', name: 'N', parentUid: 'p1' }])[0].invitationParentUid).toBe('p1');
+    expect(workspaceStudents([{ id: 'c', name: 'N', studentUid: 'kid', parentUid: 'p1' }])[0].invitationParentUid).toBe('');
+  });
+
+  it('openChildLesson: a pending invitation for 30 minutes, an accepted one for 3 hours, never another child or a group', async () => {
+    const { normalizeInvitation, openChildLesson } = await import('./invitationModel.js');
+    const now = Date.UTC(2026, 11, 22, 10, 0);
+    const make = (id, data) => normalizeInvitation(id, { roomKey: id, studentId: 'c1', expiresAt: new Date(now + 3600_000).toISOString(), ...data }, now);
+    expect(openChildLesson([make('a', { status: 'pending', createdAt: new Date(now - 5 * 60_000).toISOString() })], ['c1'], now)?.id).toBe('a');
+    expect(openChildLesson([make('a', { status: 'pending', createdAt: new Date(now - 45 * 60_000).toISOString() })], ['c1'], now)).toBeNull();
+    expect(openChildLesson([make('a', { status: 'accepted', createdAt: new Date(now - 2 * 3600_000).toISOString() })], ['c1'], now)?.id).toBe('a');
+    expect(openChildLesson([make('a', { status: 'accepted', createdAt: new Date(now - 60_000).toISOString() })], ['c2'], now)).toBeNull();
+    expect(openChildLesson([make('a', { status: 'accepted', roomKey: 'group-1', createdAt: new Date(now - 60_000).toISOString() })], ['c1'], now)).toBeNull();
+  });
+});
