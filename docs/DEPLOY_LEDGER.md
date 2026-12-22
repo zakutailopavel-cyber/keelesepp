@@ -89,6 +89,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| staffOperationsApi | 2026-12-22 09:59 UTC | `c5dd27b` (#1931 vanemate kaartide ühendamine: mergeParentAccounts + undo `parentMergeOperations`, abistav e-posti konflikt updateParentProfile'is, bootstrapCurrentAccount ei seo arhiveeritud vanemat uuesti). Fresh origin/main, „Deploy complete”. |
 | (none — no runtime change) | 2026-12-22 06:02 UTC | `2324575` (#1915 changed only `functions/storage-rules-emulator.integration.js`; no function code or dependency changed, nothing deployed. Row added so the release gate accepts main.) |
 | (none — no runtime change) | 2026-12-21 20:27 UTC | `69323d8` (#1881/#1880 changed only `functions/package.json` → the `test:emulator` list, `functions/firestore-rules-shorthand.test.js` and new `*.integration.js` tests; no function code or dependency changed, nothing deployed. Row added so the release gate accepts main.) |
 | (none — no runtime change) | 2026-12-21 12:05 UTC | `a7caea3` (#1897 Kirjandi areng changed only `functions/package.json` → the `test:emulator` script list and a new `*.integration.js` test; no function code or dependency changed, so nothing was deployed. Row added so the release gate accepts main.) |
