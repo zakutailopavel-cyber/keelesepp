@@ -830,6 +830,46 @@ The scheduled `refreshSchoolAssistant` function derives owner-only alerts from i
 work sessions and sanitized Google Calendar status. It runs without an external AI provider, so
 school and payroll records remain inside the Firebase project.
 
+### Parent card merge — „Ühenda teise vanemaga” (2026-12-22)
+
+One person = one parent card. Administrators only. UI: Lapsevanemad → „Võimalikud topeltkaardid” (pairs from
+`features/parents/parentDuplicates.js`: same e-mail, same name after transliteration, same phone (last 8 digits), or —
+only when one card is weak (placeholder name like „VALI”, or neither e-mail nor phone) — a shared child card or a child
+with the same first name and surname / initial; „Pole sama” → `users.notDuplicateParentIds` on both cards via
+`/parents/not-duplicate`), the card button „Ühenda teise vanemaga…”, the student card's „Lapsevanemad” → „Liida
+kaardid…” (search any parent card), and the edit dialog when the new e-mail is another account's. All open
+`ParentMergeDialog.jsx` → `staffOperationsApi /parents/merge-cards` → `functions/parent-merge.js` (rules in
+`functions/parent-merge-core.js`). Preview first; apply needs `confirmed: true` and an `operationId`
+(`parentMergeOperations/{operationId}`, idempotent). One Firestore transaction writes:
+
+- every `students` doc that names the archived parent in `linkedParentId`, `parentUid`, `guardianUid` or
+  `linkedParentIds` (the fields `firestore.rules ownsStudentProfile`, `studentsService.listOwned`, `linkpay` and
+  `staff-uids` read): the uid is replaced by the kept uid (list deduplicated; the kept uid is always in the list);
+  `parentName` / `parentEmail` become the kept parent's where the card was led by the archived parent and still shows
+  its name / e-mail (new invoices);
+- `users/{kept}`: `linkedStudentIds` (+ the moved cards and the archived card's list), `childName` united, `phone` when
+  empty, `parentContactNotes` (copied when empty, else a line „Ühendatud kaardilt „…”: e-post …, telefon …, notes”),
+  `mergedDuplicateParentIds`, `parentMergedAt/By`;
+- `users/{archived}`: the shape of the older client `parentsService.mergeDuplicates` — `active: false`,
+  `mergedIntoParentId`, `mergedIntoParentName`, `parentReviewStatus: 'merged'`, `parentMergedAt/By` — plus
+  `parentMergeOperationId` and `linkedStudentIds: []` (so the invoice-PDF check by `linkedStudentIds` no longer opens
+  the children's invoices for that login);
+- `parentMergeOperations/{operationId}` (`kind: 'parentCardMerge'`, `undoVersion: 1`, every write with its before
+  values and absent fields) and `activityLog/parent-merge-{operationId}`.
+
+Never written: issued invoices and payments (their `parentUid` / e-mail stay; the kept parent sees the children's
+invoices through the moved student links), Firebase Auth accounts (not deleted, not changed — the archived login still
+signs in but sees no child; `bootstrapCurrentAccount` returns `status: 'merged'` for it, so sign-in does not re-link
+children by e-mail / child name), history, per-account own documents. Staff accounts, trashed cards and cards already
+merged are refused (409). „Võta ühendamine tagasi” (Lapsevanemad → „Arhiiv: ühendatud kaardid”, `parentsService.listMerged`
+→ `/parents/unmerge-cards`): preview, then apply in one transaction; scalar fields return to the before value only when
+unchanged since the merge (else kept and reported as a conflict), list fields are reverted as a set difference (links
+added later stay); the operation becomes `status: 'undone'`. Merges made by the old client `mergeDuplicates` have no
+record and cannot be reversed here. No `firestore.rules` change: the server writes with the Admin SDK and the client
+only reads `users` (admin). `updateParentProfile` answers a taken e-mail with 409 + `details: { code: 'email_taken',
+other: { uid, displayName, isParent, role, childCount, createdAt, lastSignInAt, merged } }` (a staff account is named
+only); a card without a login whose new e-mail is taken gets „Sellel kaardil pole kontot. E-post kuulub …”.
+
 ### Card trash — „Prügikast” for student and teacher cards (2026-11-03)
 
 Administrator request (Oleksiy 2026-11-03): an administrator deletes student and teacher cards; a deleted card waits a

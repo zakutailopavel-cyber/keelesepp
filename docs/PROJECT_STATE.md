@@ -23,6 +23,70 @@
   kasti videoakende poole (oli ka enne). Tühja tahvli põhjus pole seadmes kinnitatud.
 - **Järgmine ohutu samm:** pärast väljalaset omanik avab iPhone'is tunni, valib „Varasemad tunnid” kaudu lehe rõhtsalt ja
   pöörab püsti; kui tahvel on ikka tühi, saata ekraanipilt + kas leht oli enne valikut suumitud.
+## 2026-12-22 — Lapsevanema kaartide ühendamine „Ühenda teise vanemaga” (agent/parent-merge)
+
+- **Main:** `4dc744f` (22.12.2026). **Haru:** `agent/parent-merge`, PR #1931 (ready for review), ühendamata.
+  **Vajab enne release'i functions-deploy'd + rida `docs/DEPLOY_LEDGER.md`-is** (uued marsruudid `staffOperationsApi`-s).
+- **Eesmärk:** omanik kinnitas maketi `printimiseks/vanemate-duplikaadid` („Да, делай объединение родителей”): üks inimene
+  = üks lapsevanema kaart; topeltkaart arhiveeritakse, midagi ei kustutata, ühendamise saab tagasi võtta.
+- **Tehtud:**
+  - Server: `functions/parent-merge-core.js` (puhtad reeglid) + `functions/parent-merge.js` (eelvaade → kinnitus, üks
+    transaktsioon; tagasivõtmine; „Pole sama”). Marsruudid `/parents/merge-cards`, `/parents/unmerge-cards`,
+    `/parents/not-duplicate` (ainult admin, `requireAdminUser`). Tagasivõtmise kirje `parentMergeOperations/{operationId}`
+    (`kind: parentCardMerge`, iga kirjutuse eelnevad väärtused), `activityLog/parent-merge-*`.
+  - Liiguvad kõik lapse ligipääsu andvad viited: `students.linkedParentId`, `parentUid`, `guardianUid`, `linkedParentIds`
+    (+ `parentName`/`parentEmail`, kui kaart näitas veel arhiveeritava vanema andmeid); `users/{alles}.linkedStudentIds`,
+    `childName`, tühja telefoni ja märkmete täitmine; `users/{arhiiv}`: `active:false`, `mergedIntoParentId`,
+    `mergedIntoParentName`, `parentReviewStatus:'merged'`, `parentMergeOperationId`, `linkedStudentIds: []`.
+  - Ei muudeta: väljastatud arved ja maksed, Firebase Auth kontod (arhiveeritud konto logib sisse, kuid ei näe lapsi;
+    `bootstrapCurrentAccount` ei seo talle sisselogimisel lapsi uuesti — `status: 'merged'`), ajalugu.
+  - `updateParentProfile`: hõivatud e-post → 409 + `details.code: 'email_taken'` ja teise konto nimi, laste arv,
+    loomise ja viimase sisselogimise kuupäev; muutmise aknas kast „Ühenda kaardid… / Ava teine konto / Kasuta teist
+    e-posti”. Kontota kaart: „Sellel kaardil pole kontot. E-post kuulub … — ühenda kaardid.”
+  - CRM: `ParentMergeDialog.jsx` (mis liigub / mis jääb / „Leitud ka” / kinnitus), `parentDuplicates.js` (paarid: sama
+    e-post, nimi, telefon; nõrga kaardi korral sama laps või lapse nimi), Lapsevanemad: järjekord „Võimalikud
+    topeltkaardid” (asendab vana „Täpsed lapsevanema duplikaadid”), hoiatus + nupp kaardil, „Arhiiv: ühendatud kaardid”
+    + „Võta ühendamine tagasi”; õpilase kaart → Lapsevanemad → „Liida kaardid…” (otsing üle kõigi vanemate);
+    `/students/<id>?liida=<id>` avab õpilaskaartide „Liida kaardid” selle paariga.
+- **Maketist erinev:** „Leitud ka” näitab sama nimega õpilase kaarti ainult vihjena (lingiga), seda **ei arhiveerita
+  koos** — automaatne õpilaskaardi arhiveerimine oleks teine, riskantsem toiming. Dialoogi ja järjekorra primaarnupp
+  on saidi sinine (`--green`), nagu maketis. Arhiveeritava kaardi e-post ei „vabane” sisselogimiseks, sest Auth kontosid ei muudeta.
+- **Failid:** `functions/{parent-merge.js, parent-merge-core.js, parent-merge.test.js}` (uued), `functions/index.js`;
+  `crm-v2/src/features/parents/{ParentMergeDialog.jsx, ParentMergeDialog.test.jsx, parentDuplicates.js,
+  parentDuplicates.test.js, parentMerge.css}` (uued), `ParentsPage.jsx`, `ParentsPage.test.jsx`;
+  `crm-v2/src/features/students/{StudentParentsCard.jsx, StudentProfilePage.jsx}`;
+  `crm-v2/src/services/firebase/{accountApprovals.js, parents.js}`; `ARCHITECTURE.md` (uus jaotis „Parent card merge”).
+  `firestore.rules` **muutmata**.
+- **Kontroll:** `functions npm test` 811/811; `crm-v2 vitest` (parents, students, services/firebase) 121 faili / 867
+  testi läbi; `npm run build` õnnestus; eslint 0 viga. Renderdus võltsandmetega 1280 ja 390 px:
+  `printimiseks/vanemate-duplikaadid/built-{desktop-1280,phone-390}-{page,dialog,email}.png` (lokaalne).
+- **Riskid / käsitsi väravad:** functions deploy enne saidi release'i; arved, mille `parentUid` on arhiveeritud vanem ja
+  millel pole `studentId`-d, jäävad alles jäänud vanemale nähtamatuks (arveid ei muudeta); arhiveeritud konto näeb
+  oma e-postile saadetud vanu arveid edasi (`ownsInvoice` e-posti järgi). Vana kliendipoolse `mergeDuplicates`-iga
+  ühendatud kaarte tagasi võtta ei saa (kirjet pole).
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist functions deploy (`staffOperationsApi`) + DEPLOY_LEDGER
+  rida, siis release ja proovida ühel päris topeltpaaril eelvaadet.
+## 2026-12-22 — Tunni tagasiside: plokk „Kas tund aitas?” (agent/review-kas-aitas)
+
+- **Main:** `4d231b7` (22.12.2026). **Haru:** `agent/review-kas-aitas` (virnas `agent/review-fixes` peal), PR (ready for
+  review), ühendamata. Makett `printimiseks/kas-tund-aitas` — omaniku „Да” 22.12.
+- **Tehtud:** Mac arvutab `lessonHelp.js`-is (reeglid, ilma mudelita) tunni eesmärgi (märke sõnad + tegelik struktuur
+  alguses vs lõpus), paranduste vastuvõtu, võrdluse 4 eelmise tunniga, eelmise tunni jäägi ja ühe otsuselause;
+  `lessonHelpSources.js` loeb märke (`lessons`), kursuse sõnad (`lessonWords/*.json`) ja eelmised tunnid. Fail
+  `teacher-review.json` v2 väli `help`; v1 näidatakse plokita. Ühendatud: öine töötaja (`index.js`, nüüd ka `profile`
+  ja töölehtede tekstid), `teacher-review-backfill.js`, `reanalyze.js` ümberehitus. CRM: `LessonHelp.jsx`,
+  `lessonHelpModel.js`, CSS, lab `?only/?vahe/?v1`.
+- **Failid:** `tools/lesson-transcriber/{lessonHelp.js, lessonHelpSources.js, lessonHelp.test.js (uued), teacherReview.js,
+  index.js, reanalyze.js, teacher-review-backfill.js, package.json}`, `crm-v2/src/features/teacher-review/{LessonHelp.jsx,
+  lessonHelpModel.js, LessonHelp.test.jsx (uued), TeacherReviewPage.jsx, teacherReview.css, reviewFixture.js}`,
+  `crm-v2/src/test/opetajaTagasisideLab/main.jsx`, `docs/TEACHER_LESSON_REVIEW.md`. `firestore.rules`/`storage.rules`/
+  functions muutmata (Storage-fail on sama, ainult suurem).
+- **Kontroll:** vt PR-i kirjeldus; pildid `printimiseks/kas-tund-aitas/built-*.png` (lokaalne, mitte repos).
+- **Piirangud:** struktuuride ja sõnade äratundmine on reeglipõhine (tüvi, regex) — võib eksida; teemasid (millest räägiti)
+  ei tuvastata; eelmine tund võib olla teise õpetajaga (sama keel).
+- **Käsitsi värav:** Mac pärast 20:00, kui `lesson-active.json` puudub: kopeerida transkriptori failid + `lessonWords`
+  kaust; siis CRM-i release.
+- **Järgmine ohutu samm:** omanik vaatab mõlemat PR-i; pärast ühendamist Maci uuendus õhtul ja üks backfill kuivproov.
 
 ## 2026-12-22 — Tunni tagasiside: teema arv, õiged variandid, uuesti pärast reanalüüsi (agent/review-fixes)
 
