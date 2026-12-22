@@ -32,7 +32,11 @@ import MyWordsCard from '../vocabulary/MyWordsCard.jsx';
 import { ChildrenWordGrowth } from '../vocabulary/WordGrowthCard.jsx';
 import ChildSwitch, { childKeyOf } from './ChildSwitch.jsx';
 import ChildProgressCard from './ChildProgressCard.jsx';
-import { childSummary, isRealInvoice, moneyDue, upcomingLessons } from './parentHome.js';
+import { childSummary, isRealInvoice, lessonGoingOn, moneyDue, upcomingLessons } from './parentHome.js';
+import JoinLessonBox from './JoinLessonBox.jsx';
+import { liveLessonInvitationsService } from '../../services/firebase/liveLessonInvitations.js';
+import { liveGuestService } from '../../services/firebase/liveGuest.js';
+import { INVITATION_STATUS, firstName as firstNameOf, normalizeInvitation, openChildLesson, serverNow, studentAccountUid } from '../live-classroom/invitationModel.js';
 import NowLearningCard from './NowLearningCard.jsx';
 import ParentEssayCard from '../essay-growth/ParentEssayCard.jsx';
 import { WIDE_TABS_FROM, placeOf, scheduleRows, tabFromHash, timesAsk, visibleTabs } from './parentTabs.js';
@@ -197,7 +201,7 @@ function ScheduleCard({ rows, subjectTag, lessonRequest, onReschedule, readOnly 
   </section>;
 }
 
-export default function ParentDashboardPage({ studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService, invoiceRepository = invoicesService, lessonRepository = lessonsService, changeRequests = lessonChangeRequestsService, availabilityService = studentAvailabilityService, wordsService, summaryService, announcementService, boardCopiesService, pointsService, goalsLoader, speechService, essayService, paymentsApi, invoicePdfApi, paymentClaims }) {
+export default function ParentDashboardPage({ studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService, invoiceRepository = invoicesService, lessonRepository = lessonsService, changeRequests = lessonChangeRequestsService, availabilityService = studentAvailabilityService, wordsService, summaryService, announcementService, boardCopiesService, pointsService, goalsLoader, speechService, essayService, paymentsApi, invoicePdfApi, paymentClaims, invitationService = liveLessonInvitationsService, guestService = liveGuestService }) {
   const { user, preview } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -236,6 +240,20 @@ export default function ParentDashboardPage({ studentRepository = studentsServic
   const currentId = currentChild?.id || '';
   const times = useAsyncData(() => (currentId ? Promise.resolve().then(() => availabilityService.get(currentId)).catch(() => null) : Promise.resolve(null)), [availabilityService, currentId]);
 
+  // „Liitu tunniga (laps)” (owner 2026-12-22): the lessons the server addressed to this parent for a child without a login
+  const [liveInvites, setLiveInvites] = useState([]);
+  const [clock, setClock] = useState(() => serverNow());
+  const [joining, setJoining] = useState('');
+  const [joinError, setJoinError] = useState('');
+  useEffect(() => {
+    if (preview || !invitationService?.subscribeIncoming) return undefined;
+    try { return invitationService.subscribeIncoming(user.uid, setLiveInvites, () => setLiveInvites([])); } catch { return undefined; }
+  }, [invitationService, preview, user.uid]);
+  useEffect(() => {
+    const timer = globalThis.setInterval(() => setClock(serverNow()), 20_000);
+    return () => globalThis.clearInterval(timer);
+  }, []);
+
   const today = toIsoDate();
   const nextDates = useMemo(() => Array.from({ length: 28 }, (_, index) => shiftDate(today, index)), [today]);
   // from today, minus what is already over by the Tallinn clock (a lesson held this morning is not „next”)
@@ -244,6 +262,44 @@ export default function ParentDashboardPage({ studentRepository = studentsServic
   if (state.loading) return <ParentHomeSkeleton />;
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
   const { students, studentRecords, invoices, lessons, homework, assignments, submissions } = state.data;
+  // one row per child without a login of their own whose lesson is on now or whose teacher invited the parent
+  const openInvites = liveInvites.map((item) => normalizeInvitation(item.id, item, clock));
+  const joinItems = students.flatMap((person) => {
+    const records = person.records || [person];
+    if (records.some((record) => studentAccountUid(record))) return [];
+    const ids = records.map((record) => record.id);
+    const invitation = openChildLesson(openInvites, ids, clock);
+    const lesson = lessonGoingOn(occurrences.filter((item) => ids.includes(item.studentId)), new Date(clock));
+    if (!invitation && !lesson) return [];
+    return [{ key: childKeyOf(person), name: firstNameOf(person.name) || person.name, invitation, lesson, invited: Boolean(invitation), teacher: invitation?.teacherName || lesson?.teacher || '', subject: invitation?.title || lesson?.subject || '', time: lesson?.time || '', ids }];
+  });
+  const joinLesson = async (item) => {
+    setJoining(item.key);
+    setJoinError('');
+    try {
+      const own = item.invitation && item.invitation.studentUid === user.uid ? item.invitation : null;
+      let invitationId = '';
+      if (own) {
+        if (own.status === INVITATION_STATUS.PENDING) await invitationService.respond(own.id, INVITATION_STATUS.ACCEPTED, user);
+        invitationId = own.id;
+      } else {
+        // the lesson of this child that the teacher started (another parent had it, or the guest link): the server checks
+        // that this account is the card's parent and gives the lesson to it
+        const tries = item.invitation ? [item.invitation.studentId] : [item.lesson?.studentId, ...item.ids].filter((id, index, all) => id && all.indexOf(id) === index);
+        let lastError = null;
+        for (const studentId of tries) {
+          try { invitationId = (await guestService.joinAsParent({ studentId, invitationId: item.invitation?.id || '' })).invitationId; break; } catch (error) { lastError = error; }
+        }
+        if (!invitationId) throw lastError || new Error('Tundi ei leitud.');
+      }
+      navigate(`/live-classroom?invitation=${encodeURIComponent(invitationId)}`);
+    } catch (error) {
+      setJoinError(error?.message || 'Tunniga ei saanud liituda. Proovi uuesti.');
+    } finally {
+      setJoining('');
+    }
+  };
+
   const hello = <><h1 className="pd-hello">Tere, {user.displayName || 'lapsevanem'}!</h1><p className="pd-sub">{students.length > 1 ? 'Kuidas lastel läheb?' : 'Kuidas lapsel läheb?'}<Ru>{students.length > 1 ? 'как дела у детей?' : 'как дела у ребёнка?'}</Ru></p></>;
   // no recording question any more: recording is in the service contract (owner 2026-12-20, consentModel.js)
   if (!students.length) return <div className="page-content pd-page">{hello}<Card><EmptyState title="Õpilase kaarti ei ole kontoga seotud" description="Palu administraatoril siduda lapse olemasolev õpilase kaart sinu kontoga. · Попросите администратора привязать карточку ребёнка к вашему аккаунту." /></Card></div>;
@@ -345,6 +401,8 @@ export default function ParentDashboardPage({ studentRepository = studentsServic
 
   return <div className="page-content pd-page">
     {hello}
+    {/* „Liitu tunniga (laps)” (2026-12-22): a lesson on now comes before everything else */}
+    <JoinLessonBox items={joinItems} busy={joining} error={joinError} readOnly={Boolean(preview)} onJoin={joinLesson} />
     {/* „Arve ootab tasumist” (owner 2026-11-09): unpaid invoices first, in the CRM only; invoice data, never a lesson balance */}
     <UnpaidInvoicesNotice invoices={invoices} readOnly={Boolean(preview)} onOpenInvoices={openInvoices} {...(invoicePdfApi ? { pdfApi: invoicePdfApi } : {})} {...(paymentClaims ? { claimsRepository: paymentClaims } : {})}
       nameOf={(invoice) => (students.length > 1 ? (studentOf(invoice)?.name || invoice.studentName || '').trim().split(/\s+/)[0] : '')}

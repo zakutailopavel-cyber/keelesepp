@@ -1,0 +1,36 @@
+/* „Proovijad” (mockup screen 6, design style B „Rahulik”): white bordered cards, grey chips, the site's blue / black / white */
+.tr-page { --tr-blue: var(--green, #2f5fd0); --tr-blue-soft: var(--green-soft, #eaf0fc); --tr-ink: var(--ink, #111); --tr-mut: var(--muted, #6b6f7b);
+  --tr-line: var(--border-cool, #e4e7ec); --tr-chip: #f2f3f5; --tr-surface: var(--surface, #fff);
+  display: grid; gap: 14px; max-width: 1240px; min-width: 0; color: var(--tr-ink); font-family: Geist, var(--font-sans, system-ui), sans-serif; }
+.tr-card { background: var(--tr-surface); border: 1px solid var(--tr-line); border-radius: 18px; padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
+.tr-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--tr-line); padding-bottom: 14px; }
+.tr-head h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+.tr-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.tr-chip { font: inherit; font-size: 14px; border: 0; border-radius: 999px; padding: 6px 14px; background: var(--tr-chip); color: var(--tr-ink); cursor: pointer; }
+.tr-chip.is-on { background: var(--tr-blue-soft); color: var(--tr-blue); }
+.tr-scroll { overflow-x: auto; min-width: 0; max-width: 100%; position: relative; }
+.tr-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tr-table th { text-align: left; font-weight: 500; font-size: 14px; color: var(--tr-mut); padding: 10px 12px; border-bottom: 1px solid var(--tr-line); }
+.tr-table td { padding: 14px 12px; border-bottom: 1px solid var(--tr-line); white-space: nowrap; }
+.tr-state { font: inherit; font-size: 14px; border: 0; border-radius: 999px; padding: 4px 12px; background: var(--tr-chip); color: var(--tr-ink); cursor: pointer; }
+.tr-state.is-pakkumine { background: var(--tr-blue-soft); color: var(--tr-blue); }
+.tr-state.is-kontakteeritud { background: var(--tr-ink); color: #fff; }
+.tr-select { font: inherit; font-size: 14px; border: 1px solid var(--tr-line); border-radius: 10px; padding: 4px 8px; }
+.tr-muted { margin: 0; color: var(--tr-mut); font-size: 14px; }
+.tr-empty { padding: 14px 12px; }
+.tr-error { margin: 0; color: var(--danger-text, #b42318); font-size: 14px; }
+.tr-eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--tr-mut); display: block; }
+.tr-flag { grid-template-columns: 1fr auto; align-items: center; }
+.tr-flag__state { margin: 4px 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.tr-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--tr-mut); }
+.tr-dot.is-open { background: var(--tr-blue); }
+.tr-btn { font: inherit; font-size: 15px; font-weight: 600; border-radius: 12px; padding: 10px 16px; border: 1px solid var(--tr-line); background: var(--tr-surface); color: var(--tr-ink); cursor: pointer; justify-self: start; }
+.tr-btn.is-main { background: var(--tr-blue); border-color: var(--tr-blue); color: #fff; }
+.tr-testers label { display: grid; gap: 4px; }
+.tr-testers textarea { font: inherit; font-size: 14px; border: 1px solid var(--tr-line); border-radius: 12px; padding: 10px 12px; resize: vertical; }
+@media (max-width: 640px) {
+  .tr-card { padding: 14px; border-radius: 16px; }
+  .tr-flag { grid-template-columns: 1fr; }
+  .tr-table { font-size: 14px; }
+  .tr-table td, .tr-table th { padding: 10px 8px; }
+}

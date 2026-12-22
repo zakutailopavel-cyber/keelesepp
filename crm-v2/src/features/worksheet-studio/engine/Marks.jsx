@@ -1,11 +1,12 @@
 /* global ResizeObserver */
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { MARK_COLORS, STICKERS, marksOf, moveMark, removeMark, resizeMark, updateMark } from './marksModel.js';
+import { MARK_COLORS, NOTE_TAILS, STICKERS, marksOf, tailOf, moveMark, removeMark, resizeMark, updateMark } from './marksModel.js';
 import { openFloatingEditor } from './floatingEditor.js';
 
 // The free layer over a block card: arrows, callouts, free text, stickers and rings (marksModel.js). In edit mode a
-// mark is dragged to move, its handle resizes it (an arrow has a handle at each end), double-click edits its text,
+// mark is dragged to move, its handle resizes it (an arrow has a handle at each end), double-click, Enter or „✎ Tekst”
+// edits its text, the arrows ↙↓↘↖↑↗ turn a callout's tail towards the speaker (owner 2026-12-22),
 // Delete removes it; the small bar above the selected mark changes the colour or the sticker.
 export default function MarksLayer({ block, editable = false, onChange, flow = false }) {
   const layer = useRef(null);
@@ -69,16 +70,17 @@ export default function MarksLayer({ block, editable = false, onChange, flow = f
     globalThis.addEventListener('pointermove', move);
     globalThis.addEventListener('pointerup', up);
   };
-  const editText = (event, mark) => {
+  const editText = (event, mark, anchor = event.currentTarget) => {
     if (!editable || !('text' in mark)) return;
     event.preventDefault();
     event.stopPropagation();
-    openFloatingEditor({ anchor: event.currentTarget, value: mark.text || '', multiline: mark.kind === 'note', label: 'Märke tekst', onCommit: (text) => save(updateMark(block, mark.id, { text: text.trim() || mark.text })) });
+    openFloatingEditor({ anchor, value: mark.text || '', multiline: mark.kind === 'note', label: 'Märke tekst', onCommit: (text) => save(updateMark(block, mark.id, { text: text.trim() || mark.text })) });
   };
   const keys = (event, mark) => {
     if (!editable) return;
     if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); event.stopPropagation(); setSelected(null); save(removeMark(block, mark.id)); }
     if (event.key === 'Escape') setSelected(null);
+    if (event.key === 'Enter' && 'text' in mark) editText(event, mark);
   };
   const common = (mark) => ({
     'data-mark': mark.id,
@@ -118,7 +120,7 @@ export default function MarksLayer({ block, editable = false, onChange, flow = f
       {marks.filter((m) => m.kind !== 'arrow').map((m) => {
         const style = { left: `${m.x}%`, top: `${m.y}%`, '--mark-c': color(m), ...(m.w ? { width: `${m.w}%` } : {}), ...(m.kind === 'circle' ? { height: `${m.h}%` } : {}), ...(m.kind === 'sticker' ? { fontSize: `${m.size || 12}mm` } : {}) };
         return (
-          <div key={m.id} className={`ws-mark is-${m.kind} ${selected === m.id ? 'is-selected' : ''}`} style={style} {...common(m)} aria-label={m.kind === 'sticker' ? `Kleebis ${m.emoji}` : undefined}>
+          <div key={m.id} className={`ws-mark is-${m.kind} ${m.kind === 'note' ? `tail-${tailOf(m)}` : ''} ${selected === m.id ? 'is-selected' : ''}`} style={style} {...common(m)} aria-label={m.kind === 'sticker' ? `Kleebis ${m.emoji}` : undefined}>
             {m.kind === 'note' || m.kind === 'label' ? <span className="ws-mark-text">{m.text}</span> : null}
             {m.kind === 'sticker' ? <span aria-hidden="true">{m.emoji}</span> : null}
           </div>
@@ -134,6 +136,15 @@ export default function MarksLayer({ block, editable = false, onChange, flow = f
           <div className="ws-mark-bar" role="toolbar" aria-label="Märke tööriistad" style={{ left: `${current.kind === 'arrow' ? Math.min(current.x1, current.x2) : current.x}%`, top: `${current.kind === 'arrow' ? Math.min(current.y1, current.y2) : current.y}%` }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
             {current.kind === 'sticker'
               ? STICKERS.map((emoji) => <button key={emoji} type="button" className={current.emoji === emoji ? 'on' : ''} onClick={() => save(updateMark(block, current.id, { emoji }))} aria-label={`Kleebis ${emoji}`}>{emoji}</button>)
+              : null}
+            {current.kind === 'note' || current.kind === 'label'
+              ? <button type="button" className="is-text" onClick={(e) => editText(e, current, layer.current.querySelector(`[data-mark="${current.id}"]`) || e.currentTarget)} aria-label="Muuda teksti" title="Muuda teksti">✎ Tekst</button>
+              : null}
+            {current.kind === 'note'
+              ? NOTE_TAILS.map(([tail, icon]) => <button key={tail} type="button" className={tailOf(current) === tail ? 'on' : ''} onClick={() => save(updateMark(block, current.id, { tail }))} aria-label={`Saba suund ${icon}`} title="Kelle poole mull näitab">{icon}</button>)
+              : null}
+            {current.kind === 'sticker'
+              ? null
               : Object.entries(MARK_COLORS).map(([name, value]) => <button key={name} type="button" className={`is-color ${current.color === name ? 'on' : ''}`} style={{ background: value }} onClick={() => save(updateMark(block, current.id, { color: name }))} aria-label={`Värv ${name}`} />)}
             <button type="button" className="is-delete" onClick={() => { setSelected(null); save(removeMark(block, current.id)); }} aria-label="Kustuta märge"><Trash2 aria-hidden="true" /></button>
           </div>

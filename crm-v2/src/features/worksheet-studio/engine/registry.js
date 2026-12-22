@@ -16,12 +16,13 @@ import { mathBlocks } from './blocks/math.jsx';
 import { geofigure } from './blocks/geofigure.jsx';
 import { magazineBlocks } from './blocks/magazine.jsx';
 import { v7Blocks } from './blocks/v7.jsx';
+import { thoughtBlocks } from './blocks/thoughts.jsx';
 import { newId } from './schema.js';
 import { provideScoreChecker } from './storedScore.js';
 import { isMetaKey } from './metaKeys.js';
 
 // One registry = one source of truth for every host (Õppevara builder, homework player, Live Classroom, print).
-export const BLOCKS = { text, pohitekst, notice, tip, image, vocab, wordstrip, ...taskBlocks, ...examBlocks, ...harnoBlocks, ...pictureBlocks, ...extraBlocks, video, ...productiveBlocks, ...advancedBlocks, diagram, chart, ...kidsBlocks, ...clubBlocks, ...mathBlocks, geofigure, ...magazineBlocks, ...v7Blocks };
+export const BLOCKS = { text, pohitekst, notice, tip, image, vocab, wordstrip, ...taskBlocks, ...examBlocks, ...harnoBlocks, ...pictureBlocks, ...extraBlocks, video, ...productiveBlocks, ...advancedBlocks, diagram, chart, ...kidsBlocks, ...clubBlocks, ...mathBlocks, geofigure, ...magazineBlocks, ...v7Blocks, ...thoughtBlocks };
 
 export const GROUPS = ['Grammatika ja sõnavara', 'Skeemid', 'Teemad', 'Tekst ja heli', 'Pildid', 'Kõne ja kirjutamine', 'Lastele', 'Matemaatika', 'Kujundus'];
 

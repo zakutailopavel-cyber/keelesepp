@@ -46,7 +46,11 @@ Avaleht näitab eilse tunni ühte õpetaja märgitud viga (`practiceErrors`, ain
 - `raagiPilot/{studentId}` = `{ on: true, addedAt, addedBy }`. **Kirjutab ainult admin**: õpilase kaart → „AI-õpetaja”
   → „Lisa piloti” / „Lülita välja”. Kaardi õpetaja ja kaardi õpilane võivad lugeda; keegi teine ei näe.
 - `/raagi` avaneb õpilasele ainult siis, kui tema konto on seotud aktiivse kaardiga ja selle kaardi `raagiPilot.on`.
-  Teistele: „See leht ei ole avatud” (link ei anna midagi). Admin ilma piloti kaardita → demorežiim (midagi ei salvestata).
+  Teistele: „See leht ei ole avatud” (link ei anna midagi).
+- **Admin ilma õpilase kaardita** (omanik + teine admin, piloti esimesed õppijad 22.12.2026) õpib päris režiimis
+  pseudo-id-ga `staff-<uid>`: sessioonid salvestuvad (`tutorSessions/staff-<uid>_<ms>`), Mac töötab
+  (`tutorTurns`, heli `homework/staff-<uid>/…`), rakenduse avalehel „Viimased korrad”. Reegel `raagiAdminLearner`:
+  ainult admin ja ainult oma `staff-<uid>`; õpilased/õpetajad seda id-d kasutada ei saa. Lülitit pole vaja.
 - Lapsevanemad ei näe ei rakendust ega tulemusi (perekonnad näevad ainult seda, mida omanik avab).
 
 ### Kuidas lülitada õpilane piloti

@@ -1,0 +1,138 @@
+/* „Puuduvad andmed” (owner OK 2026-12-22, printimiseks/puuduvad-andmed/mockup.html) in style B „Rahulik”
+   (docs/DESIGN_SYSTEM.md): Geist, white cards with a 1 px grey border, grey chips with dark text, the site blue only for
+   WhatsApp, the chosen counter / template and the highlighted names; black = no contact at all. */
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist/geist-cyrillic-wght-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+.fc-page, .fc-home {
+  --fc-ink: #0b0b0c; --fc-body: #374151; --fc-mute: #6b7280; --fc-line: #e5e7eb; --fc-line-2: #f0f1f3; --fc-chip: #f3f4f6;
+  --fc-paper: #fff; --fc-head: #fcfcfd; --fc-blue: var(--green, #3859ff); --fc-blue-soft: #eef1ff; --fc-bubble: #f5f7fb; --fc-dash: #9ca3af;
+  font-family: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fc-ink); font-size: 14px; line-height: 1.4;
+}
+@media screen {
+  :root[data-theme="dark"] .fc-page, :root[data-theme="dark"] .fc-home {
+    --fc-ink: #ececf0; --fc-body: #d6d7dc; --fc-mute: #9b9ea8; --fc-line: #2e2f35; --fc-line-2: #26272c; --fc-chip: #26272c;
+    --fc-paper: #1c1c1e; --fc-head: #202024; --fc-blue: #8fa2ff; --fc-blue-soft: #1b2140; --fc-bubble: #202228; --fc-dash: #6b6e78;
+  }
+}
+.fc-page { display: grid; gap: 0; min-width: 0; }
+.fc-card { background: var(--fc-paper); border: 1px solid var(--fc-line); border-radius: 12px; }
+.fc-muted { color: var(--fc-mute); }
+.fc-mono { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; white-space: nowrap; }
+.fc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.fc-head h1 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+.fc-sub { color: var(--fc-mute); margin: 4px 0 0; font-size: 13.5px; }
+.fc-phone-mall { display: none; }
+
+.fc-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 18px 0 14px; }
+.fc-kpi { padding: 12px 14px; text-align: left; cursor: pointer; font: inherit; color: inherit; display: grid; }
+.fc-kpi__n { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.fc-kpi__l { color: var(--fc-mute); font-size: 12.5px; margin-top: 2px; }
+.fc-narrow { display: none; }
+.fc-kpi.is-on { border-color: var(--fc-blue); box-shadow: 0 0 0 1px var(--fc-blue); }
+.fc-kpi.is-on .fc-kpi__n { color: var(--fc-blue); }
+.fc-kpi:focus-visible, .fc-btn:focus-visible, .fc-seg button:focus-visible, .fc-tpl:focus-visible, .fc-who:focus-visible { outline: 2px solid var(--fc-blue); outline-offset: 2px; }
+
+.fc-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.fc-sel select, .fc-inp { height: 34px; border: 1px solid var(--fc-line); border-radius: 8px; background: var(--fc-paper); padding: 0 10px; font: inherit; font-size: 13px; color: var(--fc-body); }
+.fc-inp { width: 230px; }
+.fc-seg { display: flex; border: 1px solid var(--fc-line); border-radius: 8px; overflow: hidden; background: var(--fc-paper); width: max-content; max-width: 100%; }
+.fc-seg button { padding: 7px 11px; font: inherit; font-size: 13px; color: var(--fc-body); border: 0; border-right: 1px solid var(--fc-line); background: transparent; cursor: pointer; white-space: nowrap; }
+.fc-seg button:last-child { border-right: 0; }
+.fc-seg button.is-on { background: var(--fc-ink); color: var(--fc-paper); }
+.fc-grow { flex: 1; }
+.fc-legend { display: flex; gap: 14px; font-size: 12px; color: var(--fc-mute); margin: -4px 0 12px; flex-wrap: wrap; }
+
+.fc-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.fc-chip { background: var(--fc-chip); border-radius: 999px; padding: 2px 8px; font-size: 11.5px; color: var(--fc-body); white-space: nowrap; }
+.fc-chip--k { background: var(--fc-ink); color: var(--fc-paper); }
+.fc-chip--w { background: var(--fc-paper); border: 1px dashed var(--fc-dash); color: var(--fc-body); }
+
+.fc-msgbar { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 14px 16px; margin-bottom: 14px; }
+.fc-lab { font-size: 12px; color: var(--fc-mute); margin: 10px 0 6px; }
+.fc-msgbar > div > .fc-lab:first-child { margin-top: 0; }
+.fc-tpl { border: 1px solid var(--fc-line); border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12.5px; background: var(--fc-paper); color: var(--fc-ink); cursor: pointer; }
+.fc-tpl.is-on { border-color: var(--fc-blue); background: var(--fc-blue-soft); color: var(--fc-blue); font-weight: 500; }
+.fc-bubble { background: var(--fc-bubble); border: 1px solid var(--fc-line); border-radius: 10px 10px 10px 2px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--fc-body); overflow-wrap: anywhere; }
+.fc-var { background: var(--fc-blue-soft); color: var(--fc-blue); border-radius: 4px; padding: 0 3px; }
+.fc-note { font-size: 11.5px; color: var(--fc-mute); margin: 6px 0 0; line-height: 1.45; }
+.fc-notice { margin: 0 0 12px; font-size: 13px; color: var(--fc-body); }
+.fc-empty { padding: 18px; color: var(--fc-mute); }
+
+.fc-grp { margin-bottom: 12px; overflow: hidden; }
+.fc-gh { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--fc-line); background: var(--fc-head); }
+.fc-gh .fc-muted { font-size: 12.5px; }
+.fc-av { width: 26px; height: 26px; border-radius: 50%; background: var(--fc-ink); color: var(--fc-paper); font-size: 11px; font-weight: 600; display: grid; place-items: center; flex: none; }
+.fc-row { display: grid; grid-template-columns: 150px 150px minmax(0, 1fr) 150px 300px; gap: 14px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--fc-line-2); }
+.fc-row:last-child { border-bottom: 0; }
+.fc-row.is-preview { background: var(--fc-head); }
+.fc-who { display: grid; text-align: left; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
+.fc-nm { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-gr { color: var(--fc-mute); font-size: 12px; }
+.fc-parent { display: grid; min-width: 0; }
+.fc-parent > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-st { font-size: 12px; white-space: nowrap; }
+.fc-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.fc-st--no .fc-dot { border: 1.5px solid var(--fc-dash); }
+.fc-st--sent .fc-dot { background: var(--fc-blue); }
+.fc-st--answered .fc-dot { background: var(--fc-ink); }
+.fc-st small { display: block; color: var(--fc-mute); font-size: 11.5px; margin-left: 12px; }
+.fc-acts { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+.fc-btn { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--fc-line); background: var(--fc-paper); font: inherit; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--fc-ink); text-decoration: none; cursor: pointer; }
+.fc-btn:disabled { cursor: default; }
+.fc-btn--p { background: var(--fc-blue); border-color: var(--fc-blue); color: #fff; }
+.fc-btn--off { color: var(--fc-mute); }
+.fc-btn--g { border-color: transparent; color: var(--fc-mute); padding: 0 6px; }
+.fc-wa { width: 13px; height: 13px; flex: none; }
+
+@media (max-width: 1180px) {
+  .fc-row { grid-template-columns: 140px 140px minmax(0, 1fr) 150px; }
+  .fc-row .fc-acts { grid-column: 1 / -1; }
+}
+
+/* phone (mockup puuduvad-andmed-phone.png): counters scroll sideways, one card per learner, the template in the head */
+@media (max-width: 720px) {
+  .fc-head { padding: 0 0 4px; }
+  .fc-head h1 { font-size: 19px; }
+  .fc-head .fc-sub { display: none; }
+  .fc-phone-mall { display: flex; gap: 4px; align-items: center; color: var(--fc-mute); font-size: 12.5px; margin-top: 4px; }
+  .fc-phone-mall select { border: 0; background: transparent; font: inherit; color: var(--fc-mute); padding: 0; max-width: 60vw; }
+  .fc-kpis { display: flex; overflow-x: auto; gap: 8px; margin: 12px 0 4px; padding-bottom: 4px; scrollbar-width: none; }
+  .fc-kpi { flex: none; padding: 9px 12px; }
+  .fc-kpi__n { font-size: 19px; }
+  .fc-wide { display: none; }
+  .fc-narrow { display: block; }
+  .fc-filters { margin: 8px 0 10px; gap: 6px; }
+  .fc-filters .fc-grow, .fc-legend, .fc-msgbar { display: none; }
+  .fc-inp { width: 100%; order: 5; }
+  .fc-seg { overflow-x: auto; }
+  .fc-sel select { border-radius: 999px; field-sizing: content; max-width: 46vw; font-size: 12.5px; }
+  .fc-phone-mall select { field-sizing: content; }
+  .fc-grp { background: transparent; border: 0; overflow: visible; }
+  .fc-gh { background: transparent; border: 0; padding: 14px 4px 6px; }
+  .fc-gh .fc-av { display: none; }
+  .fc-gh .fc-muted { margin-left: auto; }
+  .fc-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who st" "parent parent" "chips chips" "acts acts"; gap: 8px; background: var(--fc-paper); border: 1px solid var(--fc-line); border-radius: 12px; margin-bottom: 8px; padding: 12px; }
+  .fc-row:last-child { border-bottom: 1px solid var(--fc-line); }
+  .fc-who { grid-area: who; display: block; }
+  .fc-who .fc-gr::before { content: ' · '; }
+  .fc-parent { grid-area: parent; display: flex; gap: 6px; color: var(--fc-mute); font-size: 12.5px; }
+  .fc-parent > span:first-child::after { content: ' ·'; }
+  .fc-row .fc-chips { grid-area: chips; }
+  .fc-st { grid-area: st; text-align: right; }
+  .fc-row .fc-acts { grid-area: acts; grid-column: auto; justify-content: stretch; }
+  .fc-row .fc-acts .fc-btn { flex: 1; height: 34px; }
+  .fc-row .fc-acts .fc-btn--g { border-color: var(--fc-line); color: var(--fc-ink); }
+}
+
+/* the admin home card (mockup puuduvad-andmed-home.png) */
+.fc-home { padding: 16px 18px; max-width: 520px; }
+.fc-home__hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fc-home__ttl { font-weight: 600; font-size: 14px; margin: 0; }
+.fc-home__big { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin-top: 10px; }
+.fc-home__big span { font-size: 14px; font-weight: 500; color: var(--fc-mute); letter-spacing: 0; margin-left: 6px; }
+.fc-home__list { margin: 10px 0 12px; border-top: 1px solid var(--fc-line); padding: 0; list-style: none; }
+.fc-home__list li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--fc-line-2); font-size: 13px; }
+.fc-home__chips { margin-bottom: 14px; }
+.fc-home .fc-btn--p { width: 100%; height: 36px; }

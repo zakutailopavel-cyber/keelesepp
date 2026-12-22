@@ -21,7 +21,7 @@ import { visibleStudentValue } from '../../utils/studentPrivacy.js';
 
 const PAGE_SIZE = 50;
 const writableFields = [
-  'name', 'parentName', 'parentEmail', 'email', 'phone', 'level', 'targetLevel',
+  'name', 'parentName', 'parentEmail', 'parentPhone', 'email', 'phone', 'level', 'targetLevel',
   'subject', 'grade', 'group', 'teacher', 'active', 'contactStatus', 'contactOwner',
   'contactLastAt', 'contactNotes', 'enrollments', 'personId', 'teacherUids', 'facebook', 'instagram', 'planningPausedUntil',
 ];
@@ -141,6 +141,7 @@ export function normalizeStudent(id, data = {}) {
     name: cleanText(data.name),
     parentName: cleanText(data.parentName),
     parentEmail: cleanText(data.parentEmail),
+    parentPhone: cleanText(data.parentPhone),
     email: cleanText(data.email),
     phone: cleanText(data.phone),
     level: cleanText(data.level),

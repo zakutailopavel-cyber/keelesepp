@@ -75,3 +75,8 @@ kodutöös. Kood: `crm-v2/src/features/worksheet-studio/engine/liveSheet.js` (+ 
   kõigile”). Grupi tahvlil on üks leht pealkirja järgi; õpilane näeb ja täidab oma koopiat (`live="student"`), õpetaja
   näeb maatriksis valitud õpilase koopiat (`live="teacher"`). Kõik live lehe reeglid ülal kehtivad samamoodi.
 - Õpetaja Kiht 1 grupis: rühma maatriks ja ühised vead (`groupMatrix.js`), vt `ARCHITECTURE.md` → „Layered GROUP lesson”.
+
+## Laps ilma oma kontota (2026-12-22)
+
+Vanem liitub lapse nimel (kutse `viaParent`, `/live/parent-join`); tunnis töötavad töölehed ja tahvel lapse kaardil
+(`studentId`), sest vanem on kaardi omanik (`ownsStudent`). Vt `ARCHITECTURE.md` → Live Classroom.

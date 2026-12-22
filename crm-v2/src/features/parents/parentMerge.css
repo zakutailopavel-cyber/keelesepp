@@ -1,0 +1,76 @@
+/* „Ühenda lapsevanema kaardid” and „Võimalikud topeltkaardid” (2026-12-22, mockup printimiseks/vanemate-duplikaadid).
+   Style B: white bordered cards, grey chips, the site blue (--green is the brand blue) as the only accent. */
+.modal--parent-merge { width: min(780px, 100%); }
+.parent-merge { display: grid; gap: 14px; }
+.parent-merge h3 { margin: 0 0 6px; font-size: .86rem; font-weight: 650; color: var(--ink, inherit); }
+.parent-merge__lead { margin: -4px 0 0; color: var(--muted); font-size: .8rem; }
+.parent-merge__pick { display: grid; gap: 8px; }
+.parent-merge__results { display: grid; gap: 6px; max-height: 240px; overflow: auto; }
+.parent-merge__results label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.parent-merge__results label.is-selected { border-color: var(--green); background: color-mix(in srgb, var(--green) 6%, var(--surface)); }
+.parent-merge__results label > span { display: grid; gap: 2px; }
+.parent-merge__results small { color: var(--muted); font-size: .74rem; }
+.parent-merge__choice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.parent-merge__card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; background: var(--surface); }
+.parent-merge__card input { margin-top: 3px; accent-color: var(--green); }
+.parent-merge__card.is-keep { border-color: var(--green); background: color-mix(in srgb, var(--green) 6%, var(--surface)); }
+.parent-merge__card > span { display: grid; gap: 1px; min-width: 0; }
+.parent-merge__card small { color: var(--muted); font-size: .74rem; }
+.parent-merge__card strong { font-size: .9rem; }
+.parent-merge__card em { font-style: normal; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.parent-merge__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.parent-merge__grid > section, .parent-merge__found { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; }
+.parent-merge__grid ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .84rem; line-height: 1.45; }
+.parent-merge__grid .badge { min-height: 20px; padding: 1px 7px; font-size: .7rem; font-weight: 500; }
+.parent-merge__found { display: grid; gap: 6px; }
+.parent-merge__found p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .8rem; }
+.parent-merge__found a { color: var(--green-text, var(--green)); text-decoration: none; }
+.parent-merge__found .badge { font-weight: 500; }
+.parent-merge__safe { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--success-soft); color: var(--success-text); font-size: .82rem; line-height: 1.45; }
+.parent-merge__warn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--warning-soft); color: var(--warning-text); font-size: .82rem; }
+.parent-merge__warn .button { min-height: 32px; padding: 0 10px; font-size: .78rem; }
+.parent-merge__confirm { display: flex; gap: 8px; align-items: flex-start; font-size: .86rem; cursor: pointer; }
+.parent-merge__confirm input { margin-top: 3px; accent-color: var(--green); width: 16px; height: 16px; }
+.modal--parent-merge .modal__footer .button--primary:not(:disabled) { background: var(--green); color: #fff; }
+
+/* the queue on the parents page */
+.parent-dupes { display: grid; gap: 10px; margin-top: 18px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--green) 18%, var(--border)); border-radius: var(--radius-xl, 14px); background: color-mix(in srgb, var(--green) 4%, var(--surface)); }
+.parent-dupes__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.parent-dupes__head h2 { margin: 2px 0 0; font-size: .98rem; }
+.parent-dupes__head small, .parent-dupes__head span { color: var(--muted); font-size: .75rem; }
+.parent-dupes__pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.parent-dupes__who { display: grid; gap: 2px; min-width: 0; }
+.parent-dupes__who strong { font-size: .88rem; }
+.parent-dupes__who small { color: var(--muted); font-size: .74rem; overflow-wrap: anywhere; }
+.parent-dupes__arrow { color: var(--muted); }
+.parent-dupes__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.parent-dupes__actions .badge { background: var(--warning-soft); color: var(--warning-text); font-weight: 500; }
+.parent-dupes__actions .button { min-height: 36px; padding: 0 12px; }
+.parent-dupes__actions .button--primary { background: var(--green); color: #fff; }
+.parent-dupes__more { justify-self: start; }
+.parent-card.is-duplicate { border-color: #f1dfb4; border-color: light-dark(#f1dfb4, #5a4718); }
+.parent-card__dupe { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--warning-soft); font-size: .78rem; }
+.parent-card__dupe a, .parent-card__dupe button.link-button { color: var(--green-text, var(--green)); }
+.parent-card__dupe .button { justify-self: start; min-height: 36px; background: var(--green); color: #fff; }
+.parent-archive { display: grid; gap: 8px; margin-top: 18px; }
+.parent-archive > button { justify-self: start; }
+.parent-archive ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.parent-archive li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.parent-archive li > span { display: grid; gap: 2px; }
+.parent-archive small { color: var(--muted); font-size: .74rem; }
+.parent-email-taken { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--green) 20%, var(--border)); border-radius: 12px; background: color-mix(in srgb, var(--green) 5%, var(--surface)); font-size: .82rem; }
+.parent-email-taken strong { font-size: .9rem; }
+.parent-email-taken small { color: var(--muted); }
+.parent-email-taken p { margin: 0; line-height: 1.45; }
+.parent-email-taken__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.parent-email-taken__actions .button { min-height: 36px; padding: 0 12px; }
+.parent-email-taken__actions .button--primary { background: var(--green); color: #fff; }
+
+@media (max-width: 700px) {
+  .parent-merge__choice, .parent-merge__grid { grid-template-columns: 1fr; }
+  .parent-dupes__pair { grid-template-columns: 1fr; gap: 8px; }
+  .parent-dupes__arrow { transform: rotate(90deg); justify-self: start; }
+  .parent-dupes__actions { justify-content: flex-start; }
+  .modal--parent-merge .modal__footer .button { flex: 1; }
+}
+.parent-email-taken .link-button, .parent-dupes .link-button, .parent-card__dupe .link-button { padding: 0 6px; border: 0; background: none; color: var(--green-text, var(--green)); font: inherit; font-weight: 600; cursor: pointer; }
