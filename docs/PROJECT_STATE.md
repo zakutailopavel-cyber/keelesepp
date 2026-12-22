@@ -71,7 +71,7 @@
 - **Järgmine ohutu samm:** omanik ühendab PR-i ja teeb storage-reeglite deploy.
 ## 2026-12-22 — Proovimoodul: ühine alus (andmed + reeglid, Harjuta iseõpe, „Proovijad”) (agent/proovimoodul)
 
-- **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/proovimoodul`, draft-PR (vt GitHub), ühendamata, deploy'ta.
+- **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/proovimoodul`, draft-PR #1919, ühendamata, deploy'ta.
 - **Eesmärk:** omaniku makett „Proovimoodul” (iseseisev moodul ilma õpetajata). Omanik 22.12: õppija vaade (registreerimine,
   rada, AI-vestlus, aruanne) tuleb **eraldi rakendusse** samade kontode ja Firestore'iga — CRM-is ainult ühine alus.
 - **Tehtud:** roll `trial` + `trialLearners/{uid}` (+ `sheets`, `talks` 1–3), lipp `trialConfig/flag {open}` (avalik
