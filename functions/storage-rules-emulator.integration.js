@@ -155,6 +155,37 @@ test('live text: short files by the recording teacher, lines file not for the le
   assert.equal(await read(other, `lessonRecordings/${id}/live-lines.json`), 403, 'nor another teacher');
 });
 
+// „Õpilase oma heli” (2026-12-22): the recording's own learner adds 1-minute files of their own microphone — new files
+// only, while the recording runs or just after it was closed; nobody else as a learner, and the learner reads nothing
+test('student local audio: only the recording\'s own learner, new files only, until the Mac takes the lesson', async () => {
+  safe();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const teacher = await account('teacher');
+  const learner = await account('student');
+  const otherLearner = await account('student');
+  const id = `inv-local_${Date.now()}`;
+  const file = (ms, ext = 'webm') => `lessonRecordings/${id}/studentLocal_${String(ms).padStart(8, '0')}.${ext}`;
+  await admin.firestore().doc(`lessonRecordings/${id}`).set({ invitationId: 'inv-local', teacherUid: teacher.uid, studentId: 'st-local', studentUid: learner.uid, status: 'recording', segments: [] });
+  assert.equal(await upload(learner, file(1200), 'audio/webm'), 200, 'the learner adds a file');
+  assert.equal(await upload(learner, file(61200, 'm4a'), 'audio/mp4'), 200, 'Safari: m4a');
+  assert.equal(await upload(learner, file(1200), 'audio/webm'), 403, 'never an overwrite');
+  assert.equal(await upload(learner, file(121200), 'image/png'), 403, 'audio only');
+  assert.equal(await upload(learner, `lessonRecordings/${id}/studentLocal_1.webm`, 'audio/webm'), 403, 'only the 8-digit name');
+  assert.equal(await upload(learner, `lessonRecordings/${id}/student_000.webm`, 'audio/webm'), 403, 'not the teacher\'s files');
+  assert.equal(await upload(learner, `lessonRecordings/${id}/live-000001-9000.webm`, 'audio/webm'), 403, 'not the live files');
+  assert.equal(await upload(otherLearner, file(181200), 'audio/webm'), 403, 'not another learner');
+  assert.equal(await read(learner, file(1200)), 403, 'the learner reads nothing back');
+  assert.equal(await read(teacher, file(1200)), 200, 'the recording\'s teacher can listen');
+  await admin.firestore().doc(`lessonRecordings/${id}`).update({ status: 'uploaded' });
+  assert.equal(await upload(learner, file(241200), 'audio/webm'), 200, 'the last file just after „Lõpeta”');
+  await admin.firestore().doc(`lessonRecordings/${id}`).update({ status: 'transcribing' });
+  assert.equal(await upload(learner, file(301200), 'audio/webm'), 403, 'closed once the Mac took it');
+  // a classroom / Meet recording has no learner account on it
+  const room = `class_st-local_${Date.now()}`;
+  await admin.firestore().doc(`lessonRecordings/${room}`).set({ mode: 'classroom', tracks: ['room'], teacherUid: teacher.uid, studentId: 'st-local', studentUid: '', status: 'recording', segments: [] });
+  assert.equal(await upload(learner, `lessonRecordings/${room}/studentLocal_00001200.webm`, 'audio/webm'), 403, 'no learner on a classroom recording');
+});
+
 // „Tunni tagasiside õpetajale” (owner 2026-12-20): the review of a lesson, the teacher's answer and the lists are read
 // only by the lesson's teacher and the owner — not by another admin, another teacher or the learner.
 const OWNER_EMAIL = 'zakutailo.pavel@gmail.com';

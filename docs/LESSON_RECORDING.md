@@ -36,7 +36,7 @@ eesti keele õppija kõne tuvastamise parandamiseks.” / „Звук урока
 
 | What (`lessonRecordings/{id}/…`) | Kept | Deleted by |
 | --- | --- | --- |
-| 5-minute parts `teacher_NNN.webm`, `student_NNN.webm`, `room_NNN…`, all other files | 60 days after the lesson | `deleteOldAudio` → `audioDeletedAt` |
+| 5-minute parts `teacher_NNN.webm`, `student_NNN.webm`, `room_NNN…`, the learner's own 1-minute files `studentLocal_*` (2026-12-22), all other files | 60 days after the lesson | `deleteOldAudio` → `audioDeletedAt` |
 | Live text files `live-{seq}-{startMs}.webm` **with a flagged error or a teacher action** (its live line has `errors`, or an analysis error / „Hetk”·„✓ Vigade hulka” moment `atMs` / `transcriptCorrections.startMs` falls inside the file ± 0.5 s) | up to `CLIP_KEEP_DAYS` (default 1825 = 5 years) | `deleteOldAudio` → `clipsDeletedAt` |
 | All other live files | 60 days | with the audio |
 | `live-lines.json` | at 60 days rewritten with only the kept files' lines (the lesson cannot be read back) | with the kept files |
@@ -65,6 +65,8 @@ Planning: `tools/lesson-transcriber/retention.js` (`isKeptClip`, `retentionStep`
    `lessonRecordings/{recordingId}/{teacher|student}_NNN.webm`; `lessonRecordings/{recordingId}` lists the segments.
    "Lõpeta salvestamine" uploads the rest and sets `status: uploaded`. If the student joins later or reconnects, their
    track starts on arrival. A tab closed mid-recording is handed over by the worker after 3 hours.
+   Since 2026-12-22 the learner's browser also keeps its own microphone in 1-minute files `studentLocal_*` while the
+   recording runs („Õpilase oma heli” below); the teacher's `student` track is recorded at 48 kbit/s (teacher 32).
    File numbers (`NNN`) continue per track across restarts (student reconnect, teacher switches the microphone): before
    2026-10-04 a restarted track began again at `000` and overwrote the uploaded file (Storage allows overwrites while
    the recording is open), so audio of a reconnected lesson could be lost.
@@ -1232,6 +1234,76 @@ like the wrong one (`läheks` / `laheks`) is decided by the CTC score only.
   speech. Needs a **new consent clause** for using recordings to train models (also see the TartuNLP cooperation
   decision); until then recordings are used only for the lesson's own analysis and deleted after 60 days.
 
+## Õpilase oma heli: the learner's own microphone files (2026-12-22, PR „student-local-audio”)
+
+Owner approved „улучшить звук ученика”. The Mac transcribed the learner from the teacher's `student_NNN` files: the
+learner's voice after the call (Opus at a bitrate the network allows, packet loss concealed) coded a second time by the
+teacher's MediaRecorder at 32 kbit/s.
+
+**Measured first (prod, read only, 22.12.2026; 10 learner + 10 teacher 5-min files of 5 Estonian web lessons of
+20–21.12, audio deleted after).** Learner files 19–30 kbit/s real (one browser 51), 48 kHz mono, full band; noise floor
+−63 … −75 dBFS against −80 … −85 on the teacher's own microphone (10–20 dB more hiss on the learner's side, energy above
+8 kHz −18 … −32 dB vs −34 … −40); peaks at 0 dBFS with 0–518 clipped samples per file; no digital-silence dropouts
+(packet loss is concealed, not visible as gaps — its damage cannot be measured from these files); 1 of 10 learner
+files was silent for its whole 5 minutes while the teacher talked (muted or lost incoming audio). Teacher's voice on the
+learner's track: none (envelope correlation −0.24 … 0.09) — the learner's echo cancelling works, so it must stay on.
+Over 14 days (63 web lessons) the learner's track covered 2 276 of 2 304 teacher minutes; 7 lessons lost > 1 min.
+
+**What runs now**
+- **Learner's browser** (`crm-v2/src/features/lesson-recording/studentLocalAudio.js`, used by `RecordingIndicator.jsx`
+  in LiveRoom and GroupRoom): only while the indicator „Tundi salvestatakse” shows a running recording (the same
+  recording, the same contract; no new UI, no new sign). It records `streams.local` — the very track sent into the call,
+  after the browser's echo cancelling / noise suppression (the teacher's voice from the speakers stays out; a second
+  raw `getUserMedia` was rejected: no echo cancelling, and on iPhones it can mute the call's microphone) — with the
+  shared `TrackRecorder` at **64 kbit/s in 1-minute standalone files** and uploads them as
+  `lessonRecordings/{id}/studentLocal_{startMs 8 digits}.{webm|m4a|ogg}` (custom metadata `durationMs`; `startMs` from the
+  recording's `startedAt`, the learner's clock, never negative). Name = start time, so a reload never collides; the
+  rule refuses overwrites anyway.
+- **The call comes first** (`PacedUploader`): one file at a time (~480 KB, one plain request), 2 s pause between
+  uploads, retries 5 / 15 / 45 s; a refused upload (rules not deployed, recording closed) stops all uploads; an upload
+  taking more than half the file's length or more than 4 files waiting → the learner's side stops recording (the open
+  file is still sent) and the teacher's files cover the rest. Not started at all on data saver or a 2G/3G estimate, or
+  without MediaRecorder. CPU: one more Opus encoder of a mono track (estimate ≈ 1 % of a phone core, not measured on a phone). Upload ≈ 64 kbit/s on
+  average next to the call's ≈ 0.5–1.5 Mbit/s video. The last file is sent when the recording ends (indicator off) or
+  the room is left; a tab closed hard loses at most its last minute.
+- **Teacher's room:** the incoming `student` track is recorded at 48 kbit/s (`STUDENT_TRACK_BITS`; teacher's own
+  microphone stays 32) — it stays the fallback for old browsers, weak connections and lessons before this.
+- **School Mac** (`tools/lesson-transcriber/studentLocal.js`, hooks in `index.js` `studentWav`): for every `student`
+  segment the learner's files around it (± 8 s) are laid on one 16 kHz buffer; the offset to the teacher's timeline is
+  found by correlating 20 ms loudness envelopes with the segment's own incoming audio (r ≥ 0.35); the segment's WAV is
+  replaced by the learner's audio at that offset (same length, same `startMs`, everything after it — VAD, grouping,
+  models, analysis — unchanged). Frames no learner file covers keep the incoming audio; < 50 % covered or no match →
+  the incoming file as before; a silent incoming file with speech in the learner's files → learner's files at the clock
+  offset. Choice noted per file on the recording: `studentAudio.<student_NNN>` = `{ src: 'local'|'incoming', reason,
+  lagMs, r, cover, at }`; final pass totals in `asrChecks.localUsed / localFallback`.
+- **Waiting for the files:** in the live pass a `student` segment waits up to `STUDENT_LOCAL_WAIT_SECONDS` (default
+  150) after its end while learner files exist for the recording and do not yet cover it (not after „Tekst kohe”); a
+  finished lesson with learner files is claimed only 150 s after `endedAt` (the rule accepts the last file while
+  `uploaded`). Lessons without learner files: no wait. Room text of the learner's part can come ≈ 2.5 min later.
+- **Switches:** Mac plist `ASR_STUDENT_LOCAL=off` (incoming only, no waiting); site `STUDENT_LOCAL_AUDIO` in
+  `studentLocalAudio.js`; rules: removing the `studentLocal` allow stops uploads (the browser stops at the first refusal).
+- **Retention:** the files go with the lesson audio after 60 days (never kept as clips; `retention.test` asserts it).
+- **Not changed:** Firestore rules (no size growth), the live 1-line text (`live-*` files still from the incoming
+  track), handover clip, audio check (`audioCheck.js`) and „Hetk” playback still use `student_NNN`.
+
+**Expected gain (not yet measured on real lessons):** no network concealment, no bitrate drops, one Opus coding at 64
+instead of two (≤ 30 kbit/s real) → clearer consonants and endings, fewer „unsure” words and fewer false learner
+errors; the silent-incoming case (1 of 10 files above) is recovered. Check after a week: `studentAudio` notes (share
+`local`, `r`, `lagMs` spread) and `asrChecks.secondPass / langUnsure` per learner minute vs the week before.
+
+**Tests:** `tools/lesson-transcriber/studentLocal.test.js` (pieces, coverage, waits, WAV, offset on synthetic speech
+± clock error, gap fill, no match, silent incoming; retention), `crm-v2/.../studentLocalAudio.test.js` (names, 1-minute
+64 kbit/s files, clock, pacing, retries, refusal, weak connection), `lessonRecording.test.jsx` (48 kbit/s student
+track; the indicator records only while the recording runs), Storage emulator „student local audio …”.
+
+**After merge (any order is safe: before the rules the browser's first upload is refused and it stops; before the Mac update the files only wait and go at 60 days):**
+1. `firebase deploy --only storage` from a fresh `origin/main` worktree → „Deploy complete” → line in `DEPLOY_LEDGER.md`.
+2. Release the site (`[deploy]` batch as usual).
+3. School Mac: copy `tools/lesson-transcriber/{studentLocal.js,index.js,README.md,package.json}` to
+   `~/KeeleSeppTranscriber/app` (backup first), `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`; log
+   shows `student audio <id> …/student_NNN.webm local match …` after the first 5 minutes of a web lesson.
+4. After the first real lesson: read `studentAudio` on its recording; listen to one `studentLocal_*` file.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,
@@ -1304,6 +1376,9 @@ like the wrong one (`läheks` / `laheks`) is decided by the CTC score only.
 - `speechLabels/{recordingId}_{errorKey}` (2026-12-21): human labels of flagged errors — „Kõnevigade märgistus” above.
 - `transcriberStatus/{workerId}`: staff read, written only by the worker (Admin SDK).
 - Storage: `lessonRecordings/{recordingId}/*` written only by the recording teacher while `recording`, audio < 20 MB.
+  Exception (2026-12-22, „Õpilase oma heli”): `studentLocal_{8 digits}.{webm|m4a|ogg}` is **created** (never overwritten)
+  by the recording's own learner (`studentUid == uid`) while `recording` or `uploaded`, audio < 5 MB; the learner reads
+  nothing. Test: `functions/storage-rules-emulator.integration.js` („student local audio …”).
   The same folder also holds the live text's short files `live-{seq}-{startMs}.webm` (kept up to 5 years, „Säilitamine”) and
   `live-lines.json` (written by the Mac, read by the teacher's card) — „Otse transkriptsioon (live)” above.
 - Tests: `functions/lesson-recording-emulator.integration.js` (rules; not in `test:emulator`, run it by name),

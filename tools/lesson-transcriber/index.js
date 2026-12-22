@@ -30,6 +30,7 @@ const { liveTranscribe } = require('./liveAsr');
 const { createWhisperServer } = require('./whisperServer');
 const { activeLessons, createLessonGuard, fileFlag } = require('./lessonGuard');
 const teacherReview = require('./teacherReview');
+const studentLocal = require('./studentLocal');
 const { clipKeepDays, isKeptClip, retentionStep, keptFiles, strippedLines, analysisMarks, CLIP_KEEP_DAYS_DEFAULT } = require('./retention');
 
 const run = promisify(execFile);
@@ -57,6 +58,11 @@ const STUDENT_GROUPING = env('ASR_STUDENT_GROUPING', 'on') !== 'off';
 const SECOND_PASS = env('ASR_SECOND_PASS', 'on') !== 'off';
 const MIXED = env('ASR_MIXED', 'on') !== 'off';
 const asrStats = {};
+// „Õpilase oma heli” (2026-12-22, studentLocal.js): the learner's own 1-minute files replace the incoming `student`
+// audio where they match; a `student` segment waits this long after its end for them (live pass, and a finished lesson
+// is claimed only this long after its end when the learner recorded locally). ASR_STUDENT_LOCAL=off → incoming only.
+const STUDENT_LOCAL = env('ASR_STUDENT_LOCAL', 'on') !== 'off';
+const STUDENT_LOCAL_WAIT_MS = Number(env('STUDENT_LOCAL_WAIT_SECONDS', '150')) * 1000;
 // Kakskeelne tuvastus (2026-12-21, asrPipeline.js): the learner's Russian threshold at night and the optional reading check
 const NIGHT_RU_SURE = Number(env('NIGHT_RU_SURE', '0.8'));
 const NIGHT_RU_CONF = env('NIGHT_RU_CONF', '') === '' ? NaN : Number(env('NIGHT_RU_CONF', ''));
@@ -84,6 +90,8 @@ async function claim() {
   const snap = await db.collection('lessonRecordings').where('status', '==', 'uploaded').limit(3).get();
   const mine = [];
   for (const d of snap.docs) {
+    // the learner's last own file may still be on its way (studentLocal.js): taken at the next poll after the wait
+    if (STUDENT_LOCAL && studentLocal.shouldWaitToClaim({ pieces: await localPiecesOf(d.id, d.data().endedAt), endedAt: d.data().endedAt, waitMs: STUDENT_LOCAL_WAIT_MS })) continue;
     const ok = await db.runTransaction(async (tx) => {
       const fresh = await tx.get(d.ref);
       if (fresh.data()?.status !== 'uploaded') return false;
@@ -95,13 +103,77 @@ async function claim() {
   return mine;
 }
 
-// a Storage file → 16 kHz mono WAV in `dir`
+// a Storage file → 16 kHz mono WAV in `dir` (a file already converted in this `dir` is used again)
 async function toWav(storagePath, dir) {
   const src = path.join(dir, path.basename(storagePath));
   const wav = `${src}.wav`;
+  if (fs.existsSync(wav)) return wav;
   await bucket.file(storagePath).download({ destination: src });
-  await run(FFMPEG, ['-y', '-loglevel', 'error', '-i', src, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav]);
+  const part = `${src}.part.wav`;
+  await run(FFMPEG, ['-y', '-loglevel', 'error', '-i', src, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', part]);
+  fs.renameSync(part, wav);
   return wav;
+}
+
+// ── „Õpilase oma heli” (studentLocal.js) ──
+// The learner's own files of a recording, listed at most every 20 s per recording (a finished lesson: only while its
+// end is recent — the claim's wait needs nothing older).
+const localLists = new Map();
+async function localPiecesOf(recordingId, endedAt = '') {
+  if (!STUDENT_LOCAL) return [];
+  const end = Date.parse(endedAt || '');
+  if (Number.isFinite(end) && Date.now() > end + STUDENT_LOCAL_WAIT_MS) return [];
+  const known = localLists.get(recordingId);
+  if (known && Date.now() - known.at < 20 * 1000) return known.pieces;
+  const [files] = await bucket.getFiles({ prefix: `lessonRecordings/${recordingId}/studentLocal_` });
+  const pieces = studentLocal.localPieces(files);
+  localLists.set(recordingId, { at: Date.now(), pieces });
+  if (localLists.size > 50) localLists.delete(localLists.keys().next().value);
+  return pieces;
+}
+
+// A `student` segment's WAV, replaced by the learner's own audio where it matches (else the incoming WAV as it is).
+// What was used is noted on the recording (`studentAudio.<file>`: src local|incoming, lagMs, r, cover, reason) so the
+// effect can be checked lesson by lesson; a failed note or any error here never stops the transcription.
+async function studentWav(seg, rec, dir, incomingWav) {
+  if (!STUDENT_LOCAL || seg.track !== 'student' || !rec?.id) return incomingWav;
+  let note = null;
+  let out = incomingWav;
+  try {
+    localLists.delete(rec.id); // fresh list: the files that came while waiting count
+    const pieces = await localPiecesOf(rec.id);
+    if (!pieces.length) return incomingWav;
+    const incoming = studentLocal.wavSamples(fs.readFileSync(incomingWav));
+    const lengthMs = Math.round((incoming.length / studentLocal.RATE) * 1000);
+    const from = (Number(seg.startMs) || 0) - studentLocal.MAX_SHIFT_MS;
+    const wideMs = lengthMs + 2 * studentLocal.MAX_SHIFT_MS;
+    const parts = [];
+    for (const piece of studentLocal.windowPlan(pieces, from, from + wideMs)) {
+      const all = studentLocal.wavSamples(fs.readFileSync(await toWav(piece.path, dir)));
+      const a = Math.max(0, Math.round(piece.fromSec * studentLocal.RATE));
+      const b = Math.min(all.length, Math.round(piece.toSec * studentLocal.RATE));
+      if (b > a) parts.push({ atMs: piece.atMs, samples: all.subarray(a, b) });
+    }
+    if (!parts.length) note = { src: 'incoming', reason: 'no files' };
+    else {
+      const { wide, filled } = studentLocal.layPieces(parts, wideMs);
+      const r = studentLocal.substitute({ incoming, wide, filled });
+      note = { src: r.use ? 'local' : 'incoming', reason: r.reason, ...(Number.isFinite(r.lagMs) ? { lagMs: r.lagMs } : {}), ...(Number.isFinite(r.r) ? { r: r.r } : {}), ...(Number.isFinite(r.cover) ? { cover: r.cover } : {}) };
+      if (r.use) {
+        out = path.join(dir, `${path.basename(seg.path)}.local.wav`);
+        fs.writeFileSync(out, studentLocal.wavFile(r.samples));
+      }
+    }
+  } catch (err) {
+    log('student local audio error', rec.id, seg.path, err.message);
+    note = { src: 'incoming', reason: 'error' };
+    out = incomingWav;
+  }
+  asrStats[note.src === 'local' ? 'localUsed' : 'localFallback'] = (asrStats[note.src === 'local' ? 'localUsed' : 'localFallback'] || 0) + 1;
+  const key = path.basename(seg.path).replace(/\.[a-z0-9]+$/i, '').replace(/[^A-Za-z0-9_]/g, '_');
+  await rec.ref?.update({ [`studentAudio.${key}`]: { ...note, at: new Date().toISOString() } }).catch(() => {});
+  log('student audio', rec.id, seg.path, note.src, note.reason, note.lagMs ?? '', note.r ?? '');
+  return out;
 }
 
 // ── „kontaktitund”: one `room` track, voices separated on the Mac (diarize.js, teacherVoice.js) ──
@@ -165,7 +237,7 @@ async function roomChunks(wav, totalMs, seg, rec, vadChunks) {
 // `vad` (optional array): the learner's raw VAD speech intervals of this segment are added to it as a flat list in lesson
 // ms (MEASURES_SPEC F3, saved as `studentVad` on the recording)
 async function transcribeSegment(seg, lessonLang, dir, { rec = null, notes = null, vad = null } = {}) {
-  const wav = await toWav(seg.path, dir);
+  const wav = await studentWav(seg, rec, dir, await toWav(seg.path, dir));
   const totalMs = Math.round(((fs.statSync(wav).size - 44) / 32000) * 1000);
   let chunks = [{ startMs: 0, endMs: totalMs }];
   if (fs.existsSync(VAD_BIN) && fs.existsSync(VAD_MODEL)) {
@@ -272,7 +344,7 @@ async function transcribe(rec) {
       ...(skipped.length ? { skippedSegments: admin.firestore.FieldValue.arrayUnion(...skipped) } : {}),
       status: 'done', transcript, transcribedAt: new Date().toISOString(),
       // the learner's ASR checks (2026-12-18): chunks run twice, mixed phrases tried / with Estonian kept (numbers only)
-      asrChecks: { version: 1, grouping: STUDENT_GROUPING, secondPass: asrStats.secondPass || 0, secondPassCut: asrStats.secondPassCut || 0, mixedTried: asrStats.mixedTried || 0, mixedLines: asrStats.mixedLines || 0, mixedWords: asrStats.mixedWords || 0, chunks: asrStats.chunks || 0, ruChunks: asrStats.ruChunks || 0, langUnsure: asrStats.langUnsure || 0 },
+      asrChecks: { version: 1, grouping: STUDENT_GROUPING, secondPass: asrStats.secondPass || 0, secondPassCut: asrStats.secondPassCut || 0, mixedTried: asrStats.mixedTried || 0, mixedLines: asrStats.mixedLines || 0, mixedWords: asrStats.mixedWords || 0, chunks: asrStats.chunks || 0, ruChunks: asrStats.ruChunks || 0, langUnsure: asrStats.langUnsure || 0, localUsed: asrStats.localUsed || 0, localFallback: asrStats.localFallback || 0 },
       transcriptModel: path.basename(modelFor(rec.language || 'et')), transcribeSeconds: Math.round((Date.now() - started) / 1000), error: admin.firestore.FieldValue.delete(),
     });
     log('done', rec.id, `${transcript.length} lines`);
@@ -440,6 +512,8 @@ async function liveWork() {
     current = { state: 'transcribing', recordingId: rec.id };
     try {
       for (const seg of segmentsLeft(rec)) {
+        // the learner's own files for this part may still come (studentLocal.js): it is taken at a later poll
+        if (seg.track === 'student' && STUDENT_LOCAL && studentLocal.shouldWait({ pieces: await localPiecesOf(rec.id), seg, startedAt: rec.startedAt, textRequestedAt: rec.textRequestedAt, waitMs: STUDENT_LOCAL_WAIT_MS })) continue;
         const notes = [];
         const vad = [];
         let lines;
