@@ -31,7 +31,20 @@ Moodul `tools/lesson-transcriber/teacherReview.js` (testid `teacherReview.test.j
    „Lõpeta tund kokkuvõttega”. Hea: pikk vastus, eesmärk täidetud, õpetaja palju tunni keeles, parandused, õpilase
    küsimused, pikim lause. LLM-i vähem kui 3 punkti → täidetakse reeglitega.
 3. **„Järgmiseks tunniks”**: LLM-i `jargmiseks` (eesti keeles) või reeglid: loetud veateemade lühikesed näited
-   („Korda: „…” → „…””). Töölehe link: EI ole (ei olnud triviaalne — vt „Lõpetamata”).
+   („Korda: „…” → „…” (sõnajärg: 14 viga tunnis).”). Arv on **teema** arv, mitte selle ühe näite oma (22.12: vana sõnastus
+   „(14 korda tunnis)” lühikese näite kõrval loeti nii, nagu oleks see lause öeldud 14 korda). Teemade eestikeelsed nimed:
+   `TOPIC_ET`. Töölehe link: EI ole (ei olnud triviaalne — vt „Lõpetamata”).
+
+**Teemad ja õiged variandid (22.12.2026, `reviewFocus`):** tagasiside loeb teemad uuesti `analysis.errors`-ist tänaste
+reeglitega (`analysis.js errorTopics` / `pairTopic`: „segavad neil → neid” on kääne, mitte tegusõna vorm), mitte vana
+analüüsi salvestatud `focus`-ist. Parandus, mis ütleb õpilase õiget eesti keelt teisiti (vaba sõnajärg „Ma olen nõus
+sellega” ↔ „Ma olen sellega nõus” jm `gecNoise.js acceptedVariants`), ei ole viga: ei ole näide, ei lähe teema arvu ega
+õpetaja paranduste (`numbers.recasts`) hulka.
+
+**Pärast uut analüüsi (`reanalyze.js --write`):** tagasiside tehakse uuesti (`rebuildReview`) — ainult siis, kui tunnil
+tagasiside juba oli; mudeli punktid (`llm-*`, mudeli `next`) jäävad (uut mudelikutset pole), numbrid, reeglipunktid ja
+„Järgmiseks tunniks” loetakse uute vigade järgi; `createdAt` jääb, lisandub `rebuiltAt`. Õpetaja vastus
+(`teacher-review-response.json`) on eraldi fail ja jääb puutumata. Välja: `--no-review`.
 
 Foor (`light`): punane = õpilane < 35 % eesmärgist ja õpetaja < 50 % tunni keeles, või õpetaja kõneaeg ≥ 80 %; roheline =
 õpilane ≥ 80 % eesmärgist ja õpetaja ≥ 60 % tunni keeles; muidu kollane; hall = hääled koos. See on märk õpetajale, mitte
@@ -52,7 +65,7 @@ salvestist, tagasisidet EI loe ega kirjuta. Omanik = `superAdmin()` e-post (sama
 
 Review JSON: `{ v, recordingId, parts[], teacherUid, teacherName, studentId, studentLabel („Mari T.”), title, mode,
 startedAt, lang, numbers{…}, timeline, light, line, good[{key,title,text,atMs}], better[…], next[], source 'llm'|'rules',
-model?, createdAt, segments[{track,path,startMs,durationMs}] }` (segmendid ühisel ajateljel, ▶ jaoks). Vastus:
+model?, createdAt, rebuiltAt?, segments[{track,path,startMs,durationMs}] }` (segmendid ühisel ajateljel, ▶ jaoks). Vastus:
 `{ v, status 'read'|'disagree', text?, at, byUid, byName }`.
 
 ## CRM

@@ -977,13 +977,8 @@ async function audioCheckWork(parts, transcript, errors) {
 const TEACHER_REVIEW = env('TEACHER_REVIEW', 'on') !== 'off';
 const REVIEW_MAX_AGE_DAYS = Number(env('REVIEW_MAX_AGE_DAYS', '3'));
 const TEACHER_REVIEW_MODEL = env('TEACHER_REVIEW_MODEL', SUMMARY_MODEL);
-const reviewIo = {
-  readJson: async (p) => {
-    try { const [buf] = await bucket.file(p).download(); return JSON.parse(buf.toString('utf8')); } catch (err) { if (err?.code === 404) return null; throw err; }
-  },
-  // custom metadata teacherUid: storage.rules let only that teacher (and the owner) read the file
-  saveJson: (p, data, { teacherUid } = {}) => bucket.file(p).save(JSON.stringify(data), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store', ...(teacherUid ? { metadata: { teacherUid } } : {}) } }),
-};
+// custom metadata teacherUid: storage.rules let only that teacher (and the owner) read the file (teacherReview.storageIo)
+const reviewIo = teacherReview.storageIo(bucket);
 async function teacherReviewWork(parts, transcript, analysis, { models = null, force = false } = {}) {
   const first = parts[0];
   if (!TEACHER_REVIEW || !first?.teacherUid) return null;

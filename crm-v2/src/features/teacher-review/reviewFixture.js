@@ -32,7 +32,7 @@ export const fictionalReview = {
     { key: 'feedback', title: 'Paranda 2–3 viga kohe pärast pikka vastust', text: 'Korda õiget vormi ja lase õpilasel lause uuesti öelda — nii jääb see meelde.', atMs: 1510000 },
     { key: 'llm-teisiti-2', title: 'Anna materjal saidi kaudu', text: 'Siis on see õpilase ajaloos ja kodutöös, mitte vestluses.', atMs: null },
   ],
-  next: ['Korda: „ma elan Tallinn” → „ma elan Tallinnas” (3 korda tunnis).', 'Lihtminevik ja täisminevik: ärkasin → käisin, olen elanud.'],
+  next: ['Korda: „ma elan Tallinn” → „ma elan Tallinnas” (käänded: 3 viga tunnis).', 'Lihtminevik ja täisminevik: ärkasin → käisin, olen elanud.'],
   source: 'llm',
   model: 'gemma4:26b-a4b',
   createdAt: '2026-12-19T23:40:00Z',
