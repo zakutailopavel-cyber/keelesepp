@@ -1,35 +1,40 @@
-## 2026-12-22 — Kõnetuvastuse kohandamine meie õppijatele: kuldkogum, mõõtmine, LoRA-treening (agent/asr-finetune)
+## 2026-12-22 — Kõnetuvastuse kohandamine meie õppijatele: hindamiskogum, mõõdikud, LoRA-treening (agent/asr-finetune)
 
-- **Main:** `53bff2c` (21.12.2026 23:47 UTC). **Haru:** `agent/asr-finetune`, PR (vt GitHub), draft, ühendamata.
+- **Main:** `53bff2c` (21.12.2026 23:47 UTC). **Haru:** `agent/asr-finetune`, PR #1918, draft, ühendamata.
 - **Eesmärk:** omanik 22.12 „дообучить модель на наших уроках” — TalTechi eesti Whisper meie (vene aktsendiga)
   õppijate kõnele. Alus: kliendileping (eraldi nõusolekut pole); **opt-out** `students/{id}.asrTrainingOptOut === true`
-  (või `recordingConsent === false`) → õppija ei lähe kuskile; täna kellelgi lippu pole.
+  (või `recordingConsent === false`); täna kellelgi lippu pole. **Alaealisi ei treenita** (vaja tõendit, et täiskasvanu:
+  `grade` „Täiskasvanu”, `birthYear`, `parentAsStudent`). **Jaotus õppija, mitte klipi kaupa** (`split.json`): 25
+  kooliõpilast + 2 täiskasvanut = hindamisõppijad (27), ülejäänud 5 täiskasvanut = treeningõppijad.
 - **Tehtud (`tools/lesson-transcriber/asr-eval/`):** `cut.js` + `select.js` (õppija lõigud Storage'ist kohalikku kausta
-  `~/KeeleSeppTranscriber/asr-gold/`, ainult lugemine), `asr_eval.py` (3 tuvastajat + öine tekst, mustandviide häälte
-  järgi, staatus agreed/disputed/unclear, staatiline kuulamisleht `review.html`, WER/CER eesti normaliseerimisega +
-  95 % vahemik, treeningread, edutamise värav `compare`), `finetune.py` (LoRA, MPS, jätkatav, tunni kaitse, öö aken
-  22–02, ketta kaitse, merge, ggml), `night-run.sh` (terve voor), `optout-sync.js`, README.
-- **Kuldkogum 22.12:** 123 klippi, 10,0 min, 29 õppijat, 88 tundi, A1–B2 võrdselt. Kokku langes 21, vaidlus 74,
-  ebaselge 28 (enamasti vene keel / müra, mida keelekontroll ei püüdnud). **Baas-WER (MUSTAND):** tootmismudel klipil
-  10,6 % [6–16], öine tekst 22,9 %, xls-r 29,0 %, turbo 61,0 %; A2 kõige raskem. Mustand kaldub TalTechi poole —
-  päris number alles pärast kuulamist (102 klippi, 8,6 min heli ≈ 45–60 min inimese aega).
-- **Toru kontroll:** HF-kontrollpunkt → meie teisendus → ggml loeb kuldkogumi **täpselt samamoodi** kui tootmise
-  fail. Proovijooks (4 sammu, 3 klippi) → WER 16,0 %, `compare` keeldus; kustutatud.
-- **Kiirus Macis:** treening ≈ 0,34 s klipi kohta (pakitud aknad); 10 h treeningheli ≈ 2,5 h lugemist + 1,3 h (2
-  epohhi), 20 h ≈ 5 h + 2,6 h. Renditud GPU ≈ 2–6 $ (hinnang), kuid heli lahkuks meie masinast — pole vaja.
-- **Failid:** `tools/lesson-transcriber/asr-eval/{README.md, cut.js, select.js, select.test.js, optout-sync.js,
-  asr_eval.py, finetune.py, test_asr_eval.py, night-run.sh}`, `tools/lesson-transcriber/package.json` (test),
+  `~/KeeleSeppTranscriber/asr-gold/`, ainult lugemine, `--role eval|train`), `asr_eval.py` (3 tuvastajat + öine tekst,
+  mustandviide, staatiline kuulamisleht `review.html` sõna-sõnalise juhisega, WER/CER, edutamise värav), `metrics.py`
+  (käändelõpud Vabamorfiga, õppija vigade säilimine vs vaikne parandamine, väljamõeldud sõnad, eesti keel võõrkõne
+  peal, latentsus), `finetune.py` (LoRA, MPS, jätkatav, tunni kaitse, öö aken 22–02, ketta kaitse, merge, ggml),
+  `night-run.sh`, `optout-sync.js`, README.
+- **Hindamiskogum `eval60`:** 639 klippi, 56,7 min, 27 õppijat, 110 õppija vea kohta. Mustandi baas arvutatakse Macis
+  (22.12 tunnid hoidsid lugejaid kinni) → `sets/eval60/baseline-draft.json`. Inimese kontroll ≈ 4–6 h kuulamist.
+- **Esimene 10-min kontroll (mustand):** tootmismudel klipil WER 10,6 % [6–16], öine tekst 22,9 %; käändelõpud 98,6 %;
+  väljamõeldud sõnu 1,9/100; eesti keel võõrkõne peal 25 % klippidest; latentsus 406 ms/klipp. Mustand soosib praegust
+  mudelit — päris number alles pärast kuulamist.
+- **Toru kontroll:** HF-kontrollpunkt → meie teisendus → ggml loeb klipid **täpselt samamoodi** kui tootmise fail.
+  Proovijooks (4 sammu, 3 klippi) → WER 16,0 %, `compare` keeldus; kustutatud. Tunni kaitse peatas lugejad 22.12 tunni ajal.
+- **Esimene päris voor `r1`:** `train2` = 5 täiskasvanut, 937 klippi / 81 min kandidaate; treening öösel 22.–23.12
+  (22–02); kandidaat `runs/r1/ggml-r1.bin` (EI paigaldata), tulemus `runs/r1/compare.json`.
+- **Kiirus / hind:** treening ≈ 0,34 s klipi kohta; 10 h treeningheli ≈ 2,5 h lugemist + 1,3 h, 20 h ≈ 5 h + 2,6 h.
+  Renditud GPU ≈ 2–6 $ (hinnang), kuid heli lahkuks meie masinast — pole vaja. Piirang on andmed (täiskasvanuid vähe).
+- **Failid:** `tools/lesson-transcriber/asr-eval/*` (uus), `tools/lesson-transcriber/package.json` (test),
   CI `financial-core-emulator.yml` (+`select.test.js`), `docs/LESSON_RECORDING.md` („Kõnetuvastuse kohandamine”).
 - **Reeglid / Firestore / Storage / Mac:** muudatusi pole; prod ainult lugemine; transkribeerija, launchd ja
   `models/` puutumata; uus venv `asr-gold/.venv` (`.pth` transkribeerija venvile + peft/accelerate/soundfile).
-- **Kontroll:** `node --test asr-eval/select.test.js` → 8/8; `python3 -m unittest discover -s asr-eval` → 12/12;
-  `npm test` (lesson-transcriber) — vt PR.
-- **Riskid:** isetreening (sildid = praeguse mudeli enda sõnad, kus xls-r nõustub) → võit väike või null; õpetaja
-  parandusi on 0, `/margistus` silte 0. Mustandviide soosib praegust mudelit. Ketas: vaba 18–23 GB.
-- **Lõpetamata:** esimene päris treening (r1) öösel 22.–23.12 — tulemus lisatakse siia ja PR-i; CRM-i opt-out linnuke
-  vajab maketti.
-- **Järgmine ohutu samm:** omanik või õpetaja kuulab `~/KeeleSeppTranscriber/asr-gold/sets/gold/review.html` läbi
-  (≈ 1 h), `apply-review` → päris baas-WER; alles siis saab kandidaati edutada.
+- **Kontroll:** `cd tools/lesson-transcriber && npm test` → 256 testi, 255 läbi, 0 viga (1 vahele jäetud nagu enne);
+  `node --test asr-eval/select.test.js` → 11/11; `python -m unittest discover -s asr-eval` → 15/15 (Vabamorfiga venvis).
+- **Riskid:** isetreening (sildid = praeguse mudeli sõnad, kus xls-r nõustub) → võit väike või null; õpetaja parandusi
+  0; mustandviide soosib praegust mudelit; „vigu säilitatud 100 %” on mustandil ringjas. Ketas: vaba ≈ 17 GB.
+- **Lõpetamata:** `eval60` mustandi baas ja `r1` enne/pärast (jooksevad Macis); CRM-i opt-out linnuke vajab maketti;
+  `cut.js` allikas säilitatud otse-failidele (`live-*.webm`, 5 a) — rohkem täiskasvanute andmeid.
+- **Järgmine ohutu samm:** omanik või õpetaja kuulab `~/KeeleSeppTranscriber/asr-gold/sets/eval60/review.html` sõna-sõnalt
+  läbi (B1/A2 enne) → `apply-review` → päris baas; alles siis saab kandidaati edutada.
 
 ## 2026-12-22 — Kakskeelne tuvastus (et + ru) + tunni kaitse koolimacis (agent/asr-ru-et)
 
