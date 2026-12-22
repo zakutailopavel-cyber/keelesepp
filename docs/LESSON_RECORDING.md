@@ -1228,9 +1228,90 @@ like the wrong one (`läheks` / `laheks`) is decided by the CTC score only.
 - **Gold set to calibrate the thresholds:** ~200 labelled errors (the button's labels + the methodist's listening),
   balanced over A2 / B1 / B2 and web / classroom; then choose `AUDIO_CHECK_MIN_HEARD` / `AUDIO_CHECK_MIN_MARGIN` for
   ≥ 90 % precision on „counted” and report recall. Labels and audio stay out of the public repository.
-- **Fine-tuning** the Estonian recogniser on our learners' accented speech: 5–10 h of verified (teacher-corrected) learner
-  speech. Needs a **new consent clause** for using recordings to train models (also see the TartuNLP cooperation
-  decision); until then recordings are used only for the lesson's own analysis and deleted after 60 days.
+- **Fine-tuning** the Estonian recogniser on our learners' accented speech: started 2026-12-22 — see „Kõnetuvastuse
+  kohandamine (ASR fine-tune)” below (basis: the client contract; opt-out `asrTrainingOptOut`).
+
+## Kõnetuvastuse kohandamine (ASR fine-tune) (2026-12-22, PR „asr-finetune”)
+
+Owner 2026-12-22: „дообучить модель на наших уроках” — adapt TalTech's Estonian Whisper to our learners (mostly
+Russian-accented L2 Estonian). Code: `tools/lesson-transcriber/asr-eval/` (README there has every command). **Audio,
+texts, references, models and results live only in `~/KeeleSeppTranscriber/asr-gold/` on the school Mac**, never in
+the repository. Nothing in the transcriber (`~/KeeleSeppTranscriber/app`, launchd, `models/`) changes.
+
+**Basis and opt-out (owner 2026-12-22).** No separate training consent: the client contract already covers using
+recordings to improve our own service (the internal retention text above says short name-free clips are kept to improve
+recognition). Every Estonian learner recording still in Storage may be used, except a learner whose card has
+**`students/{id}.asrTrainingOptOut === true`** (opt-out, default included) or `recordingConsent === false` (not recorded
+at all). `cut.js` never cuts them; `optout-sync.js` (run at the start of every round) deletes their clips, texts and
+references from the local sets and names any run trained on them (that candidate must not be installed). Today nobody
+has the flag. Where it would live in the CRM (not built — UI needs a mockup first): a staff-only checkbox in the student
+card form next to „Ei salvesta” (`StudentForm`), written as `asrTrainingOptOut: true` + `asrTrainingOptOutAt`; read by
+the Mac only. Rules: the field rides on the existing staff write of the student doc (check the compiled-size limit
+before adding a key list). Optional later: `deleteOldAudio` could also drop the kept short files of an opted-out learner
+(like `recordingConsent === false` today) — a retention change, separate decision.
+
+**1. Gold set + benchmark.** `cut.js --set gold --minutes 10 --per-lesson 3`: learner lines (student track of Estonian
+web lessons, `lang` et, not mixed / English / `langUnsure`, 1.5–20 s, 2+ words, inside one 5-min file) with 250 ms
+padding, levels round-robin, ≤ 3 per lesson, deterministic seed. First set (22.12): **123 clips, 10.0 min, 29 learners,
+88 lessons, A1 31 / A2 30 / B1 31 / B2 28 / no level 3**. `asr_eval.py recognise` reads every clip with
+`taltech` (production model on the clip alone, the live reading's flags), `turbo` (large-v3-turbo `-l et`), `xlsr`
+(TalTechNLP/xls-r-300m-et CTC) and takes `night` (the production night line). `draft` votes a reference per word
+(majority of taltech / turbo / xlsr, medoid pivot) and sorts clips: **agreed 21** (TalTech = xls-r), **disputed 74**
+(they differ in ≤ 50 % of characters: the differing words are yellow in the page), **unclear 28** (more: mostly Russian
+or another language the language check missed, noise, mumbling — 23 % of the learner lines; left out of draft scores).
+`review-page` writes `sets/gold/review.html` (static, opens from the folder, no server): ▶ / Space plays the clip, the
+draft with yellow words, the four readings, a text box; Enter saves and plays the next, Esc = „ei saa aru”, „Pole eesti
+keel / müra” excludes; progress in the browser's localStorage; „Laadi alla review.json” → `apply-review`. **Owner /
+teacher time: 102 clips, 8.6 min of audio ≈ 45–60 min** (listen 1–2×, fix a word); then the references are human and the
+baseline is real. `score` = corpus WER / CER with Estonian normalisation (`et_norm`: NFC, lower case, punctuation out,
+hyphen = space, hesitations ee/öö/mm/mhm dropped, digits kept) + 95 % bootstrap interval + per level.
+
+**Baseline (DRAFT references, 94 clips / 8.2 min / 549 words, unclear clips left out):**
+
+| reader | WER | 95 % | CER | A1 | A2 | B1 | B2 |
+|---|---|---|---|---|---|---|---|
+| `night` (production night text, the line as cut from the lesson) | 22.9 % | 17–30 | 11.5 % | 32.9 | 31.5 | 20.8 | 14.8 |
+| `taltech` (production model, the clip alone) | 10.6 % | 6–16 | 4.3 % | 15.2 | 17.7 | 5.8 | 8.5 |
+| `xlsr` | 29.0 % | 22–36 | 12.9 % | 49.4 | 26.6 | 33.8 | 18.8 |
+| `turbo` (generic Whisper, `-l et`) | 61.0 % | 53–70 | 26.7 % | 77.2 | 62.9 | 61.0 | 54.5 |
+
+Read it honestly: the draft is voted by these same readers and turbo is weak, so the draft leans to TalTech — **10.6 %
+is a floor, not the real error**; after the human review it will be higher. `night` is worse than `taltech` on the same
+audio partly because its line times are cut from the lesson (a neighbour's word in or out), not only because of the
+model. A2 is the hardest level. Without timestamps (`-nt`) or VAD the production model loops on short clips (234 %
+WER, one short sentence repeated ×10) — the live reading's flags avoid it.
+
+**2. Fine-tune pipeline.** Training set `cut.js --set train1 --format flac --exclude gold` (`--exclude-mode nearby`:
+gold lines and every line of the same recording within ±6 lines / ±45 s are left out; the learners stay in). Rows
+(`filter-train`): a teacher's correction (`transcriptCorrections`, still matching the line — none exist yet) always;
+otherwise TalTech and xls-r on the clip differ in ≤ 15 % of characters (54 % of the gold audio would pass) — the
+text and segment times are TalTech's clip reading. This is **self-training**: the labels are the current model's own
+words where an independent model agrees, so the gain is expected to be small; real gains need teacher-corrected or
+gold-reviewed lines (`Tunni tekst` ✎, `/margistus`). `finetune.py train`: HF transformers + PEFT LoRA (r 32, α 64,
+q/k/v/out of encoder and decoder, 13.1 M trainable of 809 M), MPS fp32, gradient checkpointing; labels in the format
+the model itself uses in whisper.cpp (`<|et|><|transcribe|><|t0|> text <|t1|>…<|endoftext|>`, `<|et|>`/`<|transcribe|>`
+not in the loss — TalTech's checkpoint ends every reading with a timestamp even when asked for `<|notimestamps|>`;
+plain-text labels cost 10 nats at `<|endoftext|>`); clips packed into ≤ 28-s windows (5× faster than one clip per
+30-s window); checkpoint every 50 steps and at every stop, the same command resumes; **lesson guard** (fresh
+`lesson-active.json` → save and wait), **night window** `--window 22-02` (before the transcriber's 02–07 batch), disk
+guard (< 6 GB free → save and exit). `merge` (LoRA into the weights, fp16) → `convert` (whisper.cpp's
+`convert-h5-to-ggml.py`) → `recognise --ggml` on the gold set → `compare`. **Conversion check:** the untouched HF
+checkpoint converted by our pipeline reads the 123 gold clips **identically** to the production ggml file.
+`night-run.sh <run> <set>` does the whole round (opt-out sync, readers, rows, training, candidate, score, compare).
+**Promotion gate** (`compare`): ≥ 80 % of the non-agreed gold clips checked by a person, WER −1 point or better,
+bootstrap P(better) ≥ 0.9, CER not worse, no level (≥ 30 words) worse by > 2 points. Installing a candidate is a
+person's decision (copy the file into `~/KeeleSeppTranscriber/models/`, set `WHISPER_MODEL_ET` in the plist to it, kickstart; rollback = remove the variable).
+
+**Smoke run (22.12, deleted after):** 4 steps on 3 clips, lr 1e-4 → merge → ggml 1.62 GB → gold read: WER 10.6 →
+16.0 % (over-fitted on 3 clips, as expected); `compare` refused it (all six reasons). Resume after a stop tested.
+
+**Speed on the school Mac (M5 Pro, 24 GB):** training ≈ 0.34 s per clip (packed; 1.7 s unpacked); reading the
+candidates ≈ 4.6 s (TalTech) + 2.7 s (xls-r) per minute of audio; merge + convert + gold read ≈ 2 min. With ~50 % of
+candidate audio passing the filter: **10 h of training audio ≈ 2.5 h of reading + ≈ 1.3 h for 2 epochs; 20 h ≈ 5 h +
+2.6 h** — one or two night windows. A rented GPU (A100/H100 class, roughly 1–3 $/h on marketplaces, estimate) would do
+2 epochs of 20 h in well under an hour, ≈ 2–6 $ with setup — but it would send learner audio outside our machine,
+against the rule above („No audio or text is sent to any service outside our Firebase project and the school Mac”); not
+needed. Disk: the Mac had 18–23 GB free; HF weights 3.2 GB, a training set ≈ 0.4 GB per hour of FLAC, a candidate 1.6 GB.
 
 ## Data and rules
 

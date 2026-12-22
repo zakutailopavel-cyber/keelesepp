@@ -1,0 +1,79 @@
+# asr-eval — gold set, benchmark and fine-tune of the Estonian recogniser on our learners
+
+Full description, numbers and decisions: `docs/LESSON_RECORDING.md` → „Kõnetuvastuse kohandamine (ASR fine-tune)”.
+Code only lives here. **Audio, texts, references, models and results stay in `~/KeeleSeppTranscriber/asr-gold/`**
+(outside the repository; the repository is public).
+
+**Basis (owner 2026-12-22):** the client contract covers using lesson recordings to improve our own service, so every
+Estonian learner recording still in Storage may be used. **Opt-out**: a learner whose card (`students/{id}`) has
+`asrTrainingOptOut: true` — or `recordingConsent: false` (not recorded at all) — is never cut, and `optout-sync.js`
+removes them from the local sets afterwards.
+
+## Folder on the Mac
+
+```
+~/KeeleSeppTranscriber/asr-gold/
+  .venv/                 python venv: a .pth to the transcriber venv (torch, transformers) + peft, accelerate, soundfile
+  hf/taltech-2604/       TalTechNLP/whisper-large-v3-turbo-et-verbatim-2604 (HF weights, 3.2 GB, MIT)
+  tools/                 whisper.cpp models/convert-h5-to-ggml.py + openai/whisper mel_filters.npz
+  sets/<set>/            clips/, manifest.jsonl, hyps/<system>.jsonl, refs.jsonl, review.html
+  runs/<run>/            train.jsonl, ckpt/ (LoRA adapter, resumable), ggml-<run>.bin, score.json, compare.json
+```
+
+Setup once (nothing in the transcriber's own venv changes):
+
+```bash
+R=~/KeeleSeppTranscriber/asr-gold; mkdir -p $R/hf/taltech-2604 $R/tools
+/opt/homebrew/bin/python3.14 -m venv $R/.venv
+echo ~/KeeleSeppTranscriber/venv/lib/python3.14/site-packages > "$($R/.venv/bin/python -c 'import site;print(site.getsitepackages()[0])')/zz_transcriber_venv.pth"
+$R/.venv/bin/pip install peft==0.17.1 accelerate==1.10.1 soundfile
+# HF weights + tokenizer files of TalTechNLP/whisper-large-v3-turbo-et-verbatim-2604 into $R/hf/taltech-2604
+# (model.safetensors config.json generation_config.json added_tokens.json merges.txt normalizer.json
+#  preprocessor_config.json special_tokens_map.json tokenizer.json tokenizer_config.json vocab.json)
+curl -L -o $R/tools/convert-h5-to-ggml.py https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/models/convert-h5-to-ggml.py
+curl -L -o $R/tools/mel_filters.npz https://raw.githubusercontent.com/openai/whisper/main/whisper/assets/mel_filters.npz
+```
+
+## Gold set (measure first)
+
+```bash
+cd tools/lesson-transcriber; export GOOGLE_APPLICATION_CREDENTIALS=~/KeeleSeppTranscriber/service-account.json
+P=~/KeeleSeppTranscriber/asr-gold/.venv/bin/python
+node asr-eval/cut.js --set gold --minutes 10 --per-lesson 3        # learner lines, levels round-robin
+$P asr-eval/asr_eval.py recognise --set gold                       # taltech, turbo, xlsr, night
+$P asr-eval/asr_eval.py draft --set gold                           # draft refs: agreed / disputed / unclear
+$P asr-eval/asr_eval.py review-page --set gold                     # → sets/gold/review.html
+# a person opens review.html (double click), listens to the yellow words only, „Laadi alla review.json”
+$P asr-eval/asr_eval.py apply-review --set gold --file ~/Downloads/review.json
+$P asr-eval/asr_eval.py score --set gold                           # WER/CER, 95 % interval, per level
+```
+
+- `taltech` = the production model reading the clip alone (live reading's flags: beam 5, Silero VAD, timestamps on);
+  `night` = the production night transcript's line (TalTech inside the whole lesson); `turbo` = generic
+  large-v3-turbo `-l et`; `xlsr` = TalTechNLP/xls-r-300m-et (CTC, CPU).
+- Draft reference: per word the majority of taltech / turbo / xlsr. `agreed` = TalTech and xls-r (different
+  architectures) read the same; `disputed` = they differ in ≤ 50 % of characters (yellow words in the page);
+  `unclear` = more (mostly Russian or another language the language check missed, noise) — left out of draft scores
+  until a person decides. **Draft WER favours the current model** (it is one of the voters, turbo is weak): the real
+  number comes only after the review.
+- WER normalisation (`et_norm`): NFC, lower case, punctuation out, hyphen/slash = space, hesitations (ee, öö, mm,
+  mhm …) dropped, digits stay. Corpus WER = word edits / reference words; CER the same on characters.
+
+## Fine-tune (one round)
+
+```bash
+nohup tools/lesson-transcriber/asr-eval/night-run.sh r1 train1 >> ~/KeeleSeppTranscriber/asr-gold/runs/r1.log 2>&1 &
+```
+
+Training set: `node asr-eval/cut.js --set train1 --minutes 100000 --per-lesson 100000 --format flac --exclude gold`
+(default `--exclude-mode nearby`: the gold lines and every line of the same recording within ±6 lines / ±45 s are
+left out). Rows (`filter-train`): a teacher's correction (`transcriptCorrections`, when the line is unchanged) always;
+otherwise TalTech and xls-r on the clip differ in ≤ 15 % of characters; the text and segment times are TalTech's
+reading of the clip. `finetune.py`: LoRA r 32 on q/k/v/out of encoder + decoder, labels with timestamps (the format
+the model uses in whisper.cpp), clips packed into ≤ 28-s windows, MPS, resumable checkpoint, lesson guard, night
+window, disk guard. `compare` says whether the candidate may replace the production model: needs ≥ 80 % of the
+non-agreed gold clips checked by a person, −1 WER point or more, bootstrap P(better) ≥ 0.9, CER not worse, no level
+(≥ 30 words) worse by > 2 points. **Installing a candidate is a person's decision** (copy it into `~/KeeleSeppTranscriber/models/`,
+set `WHISPER_MODEL_ET` in the plist to it, kickstart; rollback = remove the variable).
+
+Tests: `node --test asr-eval/select.test.js`, `python3 -m unittest discover -s asr-eval -p 'test_*.py'`.
