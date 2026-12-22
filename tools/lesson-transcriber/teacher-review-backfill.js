@@ -8,6 +8,8 @@ const admin = require('firebase-admin');
 const { lessonParts, joinedTranscript, errorTopics, jsonRequest, loadDidactics } = require('./analysis');
 const { postJson } = require('./httpJson');
 const teacherReview = require('./teacherReview');
+const { helpContext } = require('./lessonHelpSources');
+const { lessonSources } = require('./lessonSources');
 
 const env = (k, d) => process.env[k] || d;
 const BUCKET = env('FIREBASE_STORAGE_BUCKET', 'keelesepp-5136b.firebasestorage.app');
@@ -39,7 +41,9 @@ async function main() {
   };
   const forms = (await loadDidactics().catch(() => null))?.forms || null;
   const known = teacherReview.knownFrom(forms);
-  const review = await teacherReview.makeReview({ parts, transcript, analysis: { errors, focus: analysis.focus || errorTopics(errors), summary: analysis.summary || null }, ask, known, model: MODEL, log: console.log });
+  const sources = first.language === 'en' ? [] : await lessonSources(db, first, { log: console.log });
+  const context = await helpContext(db, first, { sources, log: console.log });
+  const review = await teacherReview.makeReview({ parts, transcript, analysis: { errors, focus: analysis.focus || errorTopics(errors), summary: analysis.summary || null, profile: analysis.profile || null }, ask, known, model: MODEL, context, log: console.log });
   const { segments, ...shown } = review;
   console.log(JSON.stringify({ ...shown, segments: segments.length }, null, 2));
   if (!flags.has('--write')) { console.log('dry run: nothing written (add --write)'); return; }
