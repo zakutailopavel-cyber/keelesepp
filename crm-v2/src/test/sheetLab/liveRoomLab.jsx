@@ -59,7 +59,12 @@ const labRecording = flag('speech') ? { id: 'lab-rec', t0: Date.now() - 8 * 60_0
 function services(assignment) {
   // as Firestore does: every saved draft comes back to every listener as a new copy of the assignment
   let sheet = { ...assignment, liveRoomKey: 'lab-inv', liveOpenedAt: new Date().toISOString() };
-  const pages = [{ id: 'pg-sheet', title: worksheetPageTitle(sheet.title) }];
+  // &older=N: N sheets of earlier lessons (other rooms, one a day back) with their board pages — „Varasemad tunnid (N)”
+  const older = Array.from({ length: Math.min(30, Number(params.get('older')) || 0) }, (_, i) => ({
+    ...assignment, id: `lab-old-${i + 1}`, title: `Varasem tööleht ${i + 1}`, liveRoomKey: `lab-old-room-${i + 1}`,
+    liveOpenedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString(), status: 'done',
+  }));
+  const pages = [...older.slice().reverse().map((item) => ({ id: `pg-${item.id}`, title: worksheetPageTitle(item.title) })), { id: 'pg-sheet', title: worksheetPageTitle(sheet.title) }];
   const data = {};
   const boards = new Map();
   let nextId = 0;
@@ -69,7 +74,7 @@ function services(assignment) {
   const singles = new Set();
   const emit = () => {
     rooms.forEach((onChange) => onChange([sheet]));
-    lists.forEach((onChange) => onChange([sheet]));
+    lists.forEach((onChange) => onChange([sheet, ...older]));
     singles.forEach((onChange) => onChange(sheet));
   };
   const patch = (next) => { sheet = { ...sheet, ...next, worksheetDoc: JSON.parse(JSON.stringify(sheet.worksheetDoc)) }; emit(); };
@@ -88,8 +93,12 @@ function services(assignment) {
     library: { list: async () => ({ curriculumLessons: [] }), assign: async () => ({}), uploadFile: async () => ({}) },
     homework: {
       subscribeRoomWorksheets: (_q, onChange) => { rooms.add(onChange); onChange([sheet]); return () => rooms.delete(onChange); },
-      subscribeStudentLiveWorksheets: (_id, onChange) => { lists.add(onChange); onChange([sheet]); return () => lists.delete(onChange); },
-      subscribeWorksheetAssignment: (_id, onChange) => { singles.add(onChange); globalThis.setTimeout(() => onChange(sheet), 0); return () => singles.delete(onChange); },
+      subscribeStudentLiveWorksheets: (_id, onChange) => { lists.add(onChange); onChange([sheet, ...older]); return () => lists.delete(onChange); },
+      subscribeWorksheetAssignment: (id, onChange) => {
+        const old = older.find((item) => item.id === id);
+        if (old) { globalThis.setTimeout(() => onChange(old), 0); return noop; }
+        singles.add(onChange); globalThis.setTimeout(() => onChange(sheet), 0); return () => singles.delete(onChange);
+      },
       saveWorksheetDraft: async (payload) => { drafts.push(payload); globalThis.setTimeout(() => patch({ answers: payload.answers, status: 'in_progress' }), 50); },
       submitWorksheet: async () => {},
       saveSelfAssessment: async () => {},
