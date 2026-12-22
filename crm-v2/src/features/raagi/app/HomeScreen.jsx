@@ -4,6 +4,8 @@ import { FORMATS, TOPIC_IDS, topicById } from '../content/topics.js';
 import { FORMAT_NAMES } from '../staff/staffSummary.js';
 import { useState } from 'react';
 import { Check, LIIS, Wave } from './parts.jsx';
+import Liis from './liis/Liis.jsx';
+import { useHello } from './liis/hooks.js';
 import { WEEKDAYS, ddmm, greeting, spanParts } from './text.js';
 
 function LessonNote({ note }) {
@@ -63,6 +65,7 @@ function TopicPicker({ open, current, onPick, doneTopics }) {
 export default function HomeScreen({ profile, provider, onSignOut, topic, setTopic }) {
   const navigate = useNavigate();
   const [now] = useState(() => Date.now());
+  const hello = useHello();
   const TOPIC = topic.TOPIC;
   const mine = profile.today.filter((s) => (s.topicId || 'tutvumine') === topic.id);
   const done = new Set(mine.map((s) => s.format));
@@ -77,7 +80,7 @@ export default function HomeScreen({ profile, provider, onSignOut, topic, setTop
       <section className="rg-hero">
         <div className="rg-liis-blob" aria-hidden="true">
           <svg width="180" height="170" viewBox="0 0 180 170"><path d="M96 6 C150 6 176 46 172 92 C168 140 130 166 84 164 C36 162 6 128 8 84 C10 40 46 6 96 6 Z" fill="#E6EEFD" /></svg>
-          <img src={LIIS} alt="" />
+          <Liis hello={hello} />
         </div>
         <div className="rg-greet">
           <div className="rg-mono rg-blue">{greeting(now)} Täna:</div>

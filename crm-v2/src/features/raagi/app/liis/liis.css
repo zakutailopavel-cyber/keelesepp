@@ -1,0 +1,92 @@
+/* Liis, alive (Liis.jsx, docs/RAAGI_APP.md „Elav Liis”). Rules: transforms + opacity only (composited, smooth on an
+   old iPhone), calm human motion — no cartoon bounce; prefers-reduced-motion → a still drawing that only changes face.
+   Coordinates: every layer is the full 400×500 drawing, stacked. */
+.liis { position: relative; aspect-ratio: 4 / 5; --m: 0; --mic: 0; --lv-ring: rgba(255,255,255,.55); --lv-sign: #fff; --lv-sign-ink: #1F5FD1; }
+.liis .lv-fig, .liis .lv-head, .liis .lv-anim, .liis .lv-l { position: absolute; inset: 0; width: 100%; height: 100%; }
+.liis .lv-l { display: block; overflow: hidden; }
+.liis .lv-fig { transform-origin: 50% 100%; overflow: hidden; } /* the hand comes up from below the drawing's edge */
+.liis .lv-head { transform-origin: 50% 62%; transition: transform .6s cubic-bezier(.3,.7,.3,1); will-change: transform; }
+.liis .lv-anim { transform-origin: 50% 62%; }
+.liis .lv-headart, .liis .lv-face { will-change: transform; } /* own layers: the face repaints, the filtered head does not */
+
+/* ---- face parts ---- */
+.liis .lv-face * { transform-box: fill-box; }
+.liis .lv-brow { transition: transform .35s ease; transform-origin: 50% 50%; }
+.liis .lv-pupils { transition: transform .45s ease; }
+.liis .lv-eyes-shut { opacity: 0; }
+.liis[data-blink="1"] .lv-eyes-open { opacity: 0; }
+.liis[data-blink="1"] .lv-eyes-shut { opacity: 1; }
+.liis .lv-mouth { opacity: 0; transition: opacity .18s ease; }
+.liis[data-face="rest"] .lv-m-rest, .liis[data-face="talk"] .lv-m-talk, .liis[data-face="smile"] .lv-m-smile,
+.liis[data-face="listen"] .lv-m-listen, .liis[data-face="think"] .lv-m-think, .liis[data-face="hmm"] .lv-m-hmm { opacity: 1; }
+/* talking: the jaw opens with the voice level --m (4 steps), the brows lift a little on loud syllables */
+.liis .lv-jaw, .liis .lv-teeth { transform-origin: 50% 0; }
+.liis .lv-jaw { transform: scaleY(calc(.15 + var(--m) * .85)); transition: transform 70ms linear; }
+.liis .lv-teeth { opacity: calc(var(--m) * 1.4 - .3); }
+.liis[data-face="talk"] .lv-brow { transform: translateY(calc(var(--m) * -2.5px)); }
+/* no meter (device voice) → a soft generic rhythm; reduced motion → a still, half-open mouth */
+.liis[data-face="talk"][data-meter="off"][data-motion="live"] .lv-jaw { animation: lv-say .9s ease-in-out infinite; }
+.liis[data-motion="still"] .lv-jaw { transform: scaleY(.55); animation: none; }
+/* expressions */
+.liis[data-face="smile"] .lv-brow { transform: translateY(-2px); }
+.liis[data-face="listen"] .lv-brow { transform: translateY(-1.5px); }
+.liis[data-face="listen"] .lv-pupils { transform: translateY(1px); }
+.liis[data-face="think"] .lv-br { transform: translateY(-4px) rotate(-4deg); }
+.liis[data-face="think"] .lv-pupils { transform: translate(4px, -4px); }
+.liis[data-face="hmm"] .lv-bl { transform: translateY(-4px) rotate(5deg); }
+.liis[data-face="hmm"] .lv-br { transform: translateY(1px) rotate(-3deg); }
+.liis[data-face="hmm"] .lv-pupils { transform: translateX(-2px); }
+
+/* ---- head poses (held while the state lasts) ---- */
+.liis[data-state="listening"] .lv-head { transform: translateY(2.2%) scale(1.035) rotate(1.5deg); }
+.liis[data-state="thinking"] .lv-head { transform: translateY(-.6%) rotate(-3deg); }
+.liis[data-state="error"] .lv-head { transform: rotate(3.5deg); }
+
+/* ---- life: breathing, an occasional small head tilt (idle), talk sway, slow nods while listening ---- */
+.liis[data-motion="live"] .lv-fig { animation: lv-breathe 4.8s ease-in-out infinite; }
+.liis[data-motion="live"][data-state="idle"] .lv-anim, .liis[data-motion="live"][data-state="hello"] .lv-anim { animation: lv-tilt 9s ease-in-out infinite; animation-delay: -2s; }
+.liis[data-motion="live"][data-face="talk"] .lv-anim { animation: lv-sway 3.2s ease-in-out infinite; }
+.liis[data-gesture="nod-slow"] .lv-anim { animation: lv-nod 2.6s ease-in-out infinite; }
+.liis[data-gesture="nod"] .lv-anim { animation: lv-nod .9s ease-in-out 1; }
+
+/* ---- the listening ring: around her head, grows with the learner's voice ---- */
+.liis .lv-ring { position: absolute; left: 12%; top: 9%; width: 76%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--lv-ring);
+  opacity: 0; transform: scale(.92); transition: opacity .3s ease; pointer-events: none; }
+.liis[data-state="listening"] .lv-ring { opacity: calc(.35 + var(--mic) * .65); transform: scale(calc(1 + var(--mic) * .12)); transition: opacity .3s ease, transform 90ms linear; }
+.liis[data-state="listening"][data-mic="off"][data-motion="live"] .lv-ring { animation: lv-pulse 1.6s ease-in-out infinite; }
+
+/* ---- the waving hand (hello on the home screen, goodbye at the end) ---- */
+.liis .lv-hand { transform: translateY(62%); transform-origin: 82% 54%; opacity: 0; }
+.liis[data-gesture="wave"] .lv-hand { animation: lv-wave 2.6s cubic-bezier(.35,.6,.35,1) 1 both; }
+
+/* ---- signs: ✓ after a right answer, „…” while she thinks ---- */
+.liis .lv-sign { position: absolute; opacity: 0; transform: scale(.6); transition: opacity .25s ease, transform .35s cubic-bezier(.3,1.3,.5,1); pointer-events: none; }
+.liis .lv-check { right: 12%; top: 18%; width: 15%; aspect-ratio: 1; border-radius: 50%; background: var(--lv-sign); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(10,20,40,.15); }
+.liis .lv-check svg { width: 58%; fill: none; stroke: var(--lv-sign-ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.liis .lv-dots { right: 8%; top: 15%; width: 17%; height: 7.5%; border-radius: 999px; background: var(--lv-sign); display: flex; align-items: center; gap: 9%; justify-content: center; box-shadow: 0 2px 10px rgba(10,20,40,.15); }
+.liis .lv-dots i { display: block; width: 16%; aspect-ratio: 1; border-radius: 50%; background: var(--lv-sign-ink); opacity: .35; }
+.liis[data-state="thinking"][data-motion="live"] .lv-dots i { animation: lv-dot 1.2s ease-in-out infinite; }
+.liis .lv-dots i:nth-child(2) { animation-delay: .2s !important; } .liis .lv-dots i:nth-child(3) { animation-delay: .4s !important; }
+.liis[data-state="correct"] .lv-check, .liis[data-state="thinking"] .lv-dots { opacity: 1; transform: none; }
+
+@keyframes lv-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.004, 1.008); } }
+@keyframes lv-tilt { 0%, 58%, 100% { transform: rotate(0); } 66%, 80% { transform: rotate(-2.2deg) translateY(.3%); } 88% { transform: rotate(.4deg); } }
+@keyframes lv-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(.9deg); } 70% { transform: rotate(-.7deg) translateY(-.2%); } }
+@keyframes lv-nod { 0%, 100% { transform: rotate(0) translateY(0); } 35% { transform: rotate(1.5deg) translateY(1.2%); } 60% { transform: rotate(0) translateY(0); } }
+@keyframes lv-say { 0%, 100% { transform: scaleY(.25); } 25% { transform: scaleY(.8); } 50% { transform: scaleY(.45); } 75% { transform: scaleY(.95); } }
+@keyframes lv-pulse { 0%, 100% { transform: scale(.98); opacity: .35; } 50% { transform: scale(1.06); opacity: .8; } }
+@keyframes lv-dot { 0%, 100% { opacity: .3; } 40% { opacity: 1; } }
+@keyframes lv-wave {
+  0% { transform: translateY(62%) rotate(0); opacity: 0; }
+  16% { transform: translateY(0) rotate(0); opacity: 1; }
+  28% { transform: translateY(0) rotate(-12deg); }
+  40% { transform: translateY(0) rotate(8deg); }
+  52% { transform: translateY(0) rotate(-12deg); }
+  64% { transform: translateY(0) rotate(6deg); }
+  78% { transform: translateY(0) rotate(0); opacity: 1; }
+  96%, 100% { transform: translateY(62%) rotate(0); opacity: 0; }
+}
+
+/* reduced motion: still poses, instant faces, signs without pop */
+.liis[data-motion="still"] *, .liis[data-motion="still"] { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .liis *, .liis { animation: none !important; transition: none !important; } }

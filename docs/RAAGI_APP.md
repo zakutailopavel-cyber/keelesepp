@@ -219,6 +219,40 @@ võtmeid ei ole. Kontrollib: sisselogitud, piloti õppija, sisendi kuju; piirid 
 (Tallinna päev). Pilve pakkuja peab tagastama sama kuju nagu ülal; rakenduse poolel lisandub `provider: 'server'`.
 Sisse lülitamine vajab omaniku eraldi luba (tasuline teenus, võtmed, deploy).
 
+## Elav Liis (omanik 22.12.2026 „аватар более живой”)
+
+Liis ei ole enam staatiline pilt avalehel, „Kõnes” (portree + klassivaade) ja „Vestluse” päises: sama must joon,
+valge, üks sinine aktsent (`docs/TEXTBOOK_ART_BIBLE.md`), aga kihtidena, mida CSS liigutab.
+
+- **Failid:** `app/liis/Liis.jsx` (joonis kihtidena), `app/liis/hooks.js` (`useLiisReaction`, `useLiisSpeaking`, `useHello`, `useReducedMotion`),
+  `app/liis/liisState.js` (puhas olekumasin + heli abifunktsioonid), `app/liis/liis.css`, testid
+  `liisState.test.js` / `Liis.test.jsx`. `public/raagi/liis.svg` jääb (ikoonid, eelvaated, vihik, väravaleht).
+- **Olekud (`liisState`, prioriteet ülevalt alla):** `listening` (õppija hoiab mikrofoni) → `thinking` (vastust
+  hinnatakse) → `correct` / `error` (otsus, `REACTION_MS` = 1,6 s) → `goodbye` (sessioon läbi) → `speaking` (Liisi
+  hääl mängib) → `hello` (avalehe esimesed 2,8 s) → `idle`.
+- **Pilt (`liisView`):** idle = hingamine, juhuslik pilgutus 2,5–6 s (vahel topelt), aeg-ajalt väike pea kallutus;
+  speaking = suu avaneb hääle tugevuse järgi (4 astet, müravärav), kulmud liiguvad veidi, pea õõtsub vaevumärgatavalt;
+  listening = kummardub lähemale, noogutab aeglaselt, pea ümber ring, mis kasvab õppija hääle järgi; thinking = silmad
+  üles-kõrvale, üks kulm üles, „…”; correct = naeratus + üks noogutus + ✓; error = sõbralik „hmm” (kulm, kallutus),
+  **650 ms paus** (`ERROR_BEAT_MS`, ainult Kõnes), siis ütleb parandust; goodbye / hello = lehvitab üks kord.
+- **Hääl → suu:** `media.js` saadab siini (`onLiisSignal`) `{ speaking }`, `{ voice: 0..1 | null }`, `{ mic: 0..1 |
+  null }`. Liisi hääl mängib **tavalise `<audio>`-ga**; sama väike `.m4a` dekodeeritakse üks kord Web Audio
+  `decodeAudioData`-ga ümbrikuks (30 väärtust/s), mida loetakse `audio.currentTime` järgi — heli ise ei käi kunagi läbi
+  Web Audio (iPhone'is ei saa see Liisi vaigistada). Üks rAF ainult heli mängimise ajal. Maci vastuse heli
+  (`playUrl(url, { voice: true })`) liigutab samuti suud; õppija enda salvestis mitte. Seadme hääl (speechSynthesis)
+  või dekodeerimata klipp → `voice: null` → pehme üldine suurütm (CSS).
+- **Mikrofon → ring:** `useRecorder` paneb salvestamise ajal voole `AnalyserNode`'i (kõlaritega ühendamata), üks rAF
+  (30/s). AudioContext äratatakse vajutuse sees (iPhone'i reegel); kui ei tööta → ring pulseerib ise.
+- **Jõudlus:** liigub ainult `transform`/`opacity`; käsitsi joone filter (feTurbulence) on ainult paigal kihtidel
+  (keha, pea joonis), muutuvad osad (kulmud, silmad, suu) on väikesel filtrita kihil (`will-change`), nii et pea
+  liikumine on komposiitor, mitte ümberjoonistus. Pilgutus = taimer, mitte tsükkel. Reacti renderdust kaadri kohta ei ole
+  (tasemed kirjutatakse CSS-muutujatesse `--m`, `--mic`).
+- **Vähendatud liikumine (`prefers-reduced-motion`):** samad näod ja märgid (✓, „…”), aga paigal: ei hingamist,
+  kallutust, noogutust, lehvitust, pilgutust ega suu lõksumist; rääkides poolavatud suu.
+- **Kontroll:** `npx vitest run src/features/raagi` (olekumasin: milline olek millise sündmuse peale, vähendatud
+  liikumine, ümbrik, suu astmed, pilgutus). Demo video: `printimiseks/liis-elav/` (omaniku Macis, mitte repos).
+- **Käsitsi värav:** päris vana iPhone'iga üle vaadata (sujuvus, heli valjus mikrofoni ajal), enne kui piloodile laiemalt.
+
 ## Mis on praegu „päris” ja mis mitte
 
 - Päris: rakendus, kolm vormingut, salvestamine `tutorSessions`-isse, õpetaja vahekaart, piloti lüliti, reeglid,

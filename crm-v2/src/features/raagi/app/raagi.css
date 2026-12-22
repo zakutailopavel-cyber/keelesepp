@@ -38,7 +38,8 @@ html, body { margin: 0; background: #fff; }
 .rg-say { position: relative; z-index: 2; margin-top: 22px; font: 600 23px/1 Caveat, cursive; color: var(--blue); transform: rotate(-3deg); transform-origin: left; display: inline-block; }
 .rg-liis-blob { position: absolute; right: -50px; top: 12px; width: 220px; height: 238px; overflow: hidden; }
 .rg-liis-blob svg { position: absolute; left: 20px; top: 40px; }
-.rg-liis-blob img { position: absolute; width: 220px; left: 0; top: -14px; }
+.rg-liis-blob img, .rg-liis-blob .liis { position: absolute; width: 220px; left: 0; top: -14px; }
+.rg-liis-blob .liis { --lv-ring: rgba(31,95,209,.5); --lv-sign: #1F5FD1; --lv-sign-ink: #fff; }
 .rg-sync { border-top: 1.5px solid var(--ink); border-bottom: 1px solid #dfe1e6; padding: 9px 0 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; margin-top: 8px; }
 .rg-sync p { font: 400 15px/1.35 Geist, -apple-system, system-ui, sans-serif; margin: 0; }
 .rg-sync s { text-decoration-color: var(--blue); text-decoration-thickness: 2px; color: var(--mut); }
@@ -102,9 +103,7 @@ html, body { margin: 0; background: #fff; }
 .rg-call .ring { position: absolute; left: 50%; top: 250px; width: 470px; height: 470px; margin: -235px 0 0 -235px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); }
 .rg-call .ring.r2 { width: 600px; height: 600px; margin: -300px 0 0 -300px; border-color: rgba(255,255,255,.1); }
 .rg-call .glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255,255,255,.13), transparent 55%); }
-.rg-call .portrait { position: absolute; left: 50%; margin-left: -250px; top: 28px; width: 500px; transition: transform .25s; }
-.rg-call.speaking .portrait { animation: rg-talk 1.1s ease-in-out infinite; }
-@keyframes rg-talk { 50% { transform: translateY(-3px) scale(1.006); } }
+.rg-call .portrait { position: absolute; left: 50%; margin-left: -250px; top: 28px; width: 500px; }
 .rg-ctop { position: absolute; top: 0; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-start; z-index: 5; }
 .rg-ctop b { display: block; font: 600 17px Geist, -apple-system, system-ui, sans-serif; }
 .rg-ctop .st { font: 400 13px Geist, -apple-system, system-ui, sans-serif; opacity: .85; display: flex; align-items: center; gap: 7px; margin-top: 3px; }
@@ -145,6 +144,7 @@ html, body { margin: 0; background: #fff; }
 /* class mode (big screen) */
 .rg-class { position: fixed; inset: 0; z-index: 100; background: var(--blue); color: #fff; display: grid; grid-template-columns: 38% 1fr; align-items: center; overflow: hidden; }
 .rg-class img { width: 100%; max-height: 100vh; object-fit: contain; object-position: bottom; align-self: end; }
+.rg-class .liis { width: min(100%, 80vh); justify-self: center; align-self: end; }
 .rg-class .txt { padding: 4vw; }
 .rg-class .q { font: 500 clamp(32px, 5vw, 80px)/1.1 Geist; letter-spacing: -.02em; }
 .rg-class .ru { font: 400 clamp(18px, 2.2vw, 34px) Geist, -apple-system, system-ui, sans-serif; opacity: .75; margin-top: 2vh; }
@@ -163,7 +163,10 @@ html, body { margin: 0; background: #fff; }
 .rg-ttl b { display: block; font-weight: 600; font-size: 16.5px; }
 .rg-ttl span { font-size: 13px; color: var(--blue); }
 .rg-ava { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--pale); position: relative; flex: none; }
-.rg-ava img { position: absolute; width: 112px; left: -36px; top: -44px; }
+.rg-ava img, .rg-ava .liis { position: absolute; width: 112px; left: -36px; top: -44px; }
+.rg-ava { transition: box-shadow .25s; }
+.rg-ava.on { box-shadow: 0 0 0 3px rgba(31,95,209,.35); }
+.rg-ava .lv-sign, .rg-ava .lv-ring, .rg-ava .lv-hand { display: none; }
 .rg-prog { position: sticky; top: 46px; z-index: 7; height: 34px; background: #FAFBFD; border-bottom: .5px solid #c9ced8; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 13px; color: #4a4f58; }
 .rg-prog .tr { flex: 1; height: 4px; border-radius: 2px; background: #e1e6ef; position: relative; overflow: hidden; }
 .rg-prog .tr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 2px; transition: width .3s; }
@@ -222,7 +225,7 @@ html, body { margin: 0; background: #fff; }
 .rg-gate .row { margin-top: 26px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .rg-loading { min-height: 100dvh; display: grid; place-items: center; font: 600 26px Caveat, cursive; color: var(--blue); }
 
-@media (prefers-reduced-motion: reduce) { .rg-call.speaking .portrait, .rg-typing i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rg-typing i { animation: none; } }
 
 /* „Viimased korrad” — the learner's own saved sessions (also an admin learning without a card) */
 .rg-recent { margin: 18px 0 6px; border-top: 1px solid var(--line, #e5e5e5); padding-top: 12px; }
