@@ -58,6 +58,10 @@ $P asr-eval/asr_eval.py score --set eval60                         # WER/CER + l
   `unclear` = more (mostly Russian or another language the language check missed, noise) — left out of draft scores
   until a person decides. **Draft WER favours the current model** (it is one of the voters, turbo is weak): the real
   number comes only after the review.
+- **On the phone instead** (owner 2026-12-22): `node asr-eval/review-upload.js --set eval60` puts the clips (AAC) and
+  `items.json` into Storage `asrReview/eval60/` (admins only, PR #1934 rules); the owner answers at
+  `https://crm.epkoolitus.ee/margistus/asr?set=eval60`; `node asr-eval/review-pull.js --set eval60` brings
+  `answers.json` back as `sets/eval60/review.json` for `apply-review`. Re-run the upload after a new draft (items only).
 - Learner metrics (`metrics.py`, Vabamorf from EstNLTK in the transcriber's venv): case-ending accuracy, learner
   errors kept vs silently corrected (the lesson analysis' said → corrected pairs on the line, when the reference still
   has the learner's words), invented words per 100, invented Estonian over foreign speech, latency.

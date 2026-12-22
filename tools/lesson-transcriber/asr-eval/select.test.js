@@ -123,3 +123,16 @@ test('line errors: only a one-part lesson, inside the line, not the teacher\'s r
   assert.deepEqual(sel.lineErrors({ ...a, parts: ['p1', 'p2'] }, { startMs: 7000, endMs: 10000 }), []);
   assert.deepEqual(sel.lineErrors(null, { startMs: 0, endMs: 1 }), []);
 });
+
+test('review items: the production reading pre-filled, the draft status, other readings aside, no learner', () => {
+  const { reviewItems } = require('./review-upload');
+  const items = reviewItems({
+    manifest: [{ id: 'c-1', audio: 'clips/c-1.wav', level: 'A2', durMs: 2000, student: 'S-x', night: 'Ma läheb.' }, { id: 'c-2', audio: 'clips/c-2.wav', durMs: 1000 }],
+    refs: [{ id: 'c-1', status: 'unclear' }],
+    hyps: { taltech: { 'c-1': 'Ma läheb koju.' }, xlsr: { 'c-1': 'ma läheb koju' } },
+  });
+  assert.deepEqual(items[0], { id: 'c-1', audio: 'clips/c-1.m4a', level: 'A2', durMs: 2000, status: 'unclear', text: 'Ma läheb koju.', alts: { xlsr: 'ma läheb koju' } });
+  assert.equal(items[1].level, '?');
+  assert.equal(items[1].status, 'disputed');
+  assert.equal(JSON.stringify(items).includes('S-x'), false);
+});
