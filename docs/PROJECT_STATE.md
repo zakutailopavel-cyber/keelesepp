@@ -19,6 +19,31 @@
 - **Järgmine ohutu samm:** omanik vaatab ekraanipildid üle (makett), ütleb „jah” → merge, storage-reeglite deploy,
   väljalase; siis avab telefonis `https://<CRM>/margistus/asr?set=eval60`.
 
+## 2026-12-22 — Telefon tunniruumis: iOS-i suum valikus, töölehe sakk kokkuvolditud ribal (agent/phone-landscape-board)
+
+- **Main:** `e9959e5` (22.12.2026). **Haru:** `agent/phone-landscape-board`, PR „[deploy]” (ready for review), ühendamata.
+- **Probleem (omanik, tund 22.12 ~11:20, iPhone iOS 26 Safari, õpetaja vaade):** rõhtsalt tahvli ala tühi, ülemine
+  riba paremalt lõigatud („Lõpeta tun…”); püstiselt lehe pealkirjast ainult „…tamine” vasakus servas, ülejäänu tühi.
+  Leht avati „Varasemad tunnid” valikust.
+- **Reprodutseerimine:** sheet-lab (Chromium + Playwright WebKit 26.5, iPhone emulatsioon) — 932×430, 844×390, 390×844,
+  430×932, pööramine, tahvlivaade, kõik tunni kihid, 12 varasemat lehte, sama lehe koopia tootmisest (ainult lugemine,
+  koopia scratchpadis, mitte repos). **Tühja tahvlit ei õnnestunud reprodutseerida**: emulaator ei tee iOS-i
+  fookussuumi. Leitud defekt: „Varasemad tunnid” valik oli 12,8 px — iOS suumib sellise valiku/välja fookusel kogu lehe
+  sisse ja jätab suumi peale; omaniku rõhtsa pildi lõigatud ülemine riba sobib sellega. Peamine hüpotees, seadmes
+  kinnitamata.
+- **Tehtud:** `features/live-classroom/noFocusZoom.js` (+ test): kui tunniruum on avatud ja seade on iPhone/iPad, saab
+  viewport `maximum-scale=1` (Safari ei suumi fookusel, kasutaja näpusuum töötab); Android/arvuti puutumata; ruumist
+  lahkudes taastub. `LiveRoom.jsx` kutsub seda. Puuteekraanil „Varasemad tunnid” valik 16 px ja võib kahaneda.
+  `BoardPageTabs.jsx` + `board.css`: kokkuvolditud ribal jääb avatud lehe sakk nähtavaks (algusest, min 140 px; „Tahvel”
+  sakk on siis menüüs „Lehed”). Sheet-lab: `&older=N` (N varasema tunni lehte), `&set=file:<nimi>` ja
+  `&state=<nimi>` (leht/olek `public/__labtmp/<nimi>.json`-ist, mida ei commitita; Playwright võib selle suunata).
+- **Kontroll:** `npx eslint src --quiet` puhas; `vitest src/features/live-classroom src/features/board` 685/685,
+  `vitest src/features/worksheet-studio` 1006/1006. Pildid enne/pärast: `printimiseks/telefon-tahvel/` (`before-*`,
+  `real-*`, `after-*`).
+- **Teadaolev:** 844 px laiusel ruumi teine riba (Lehed · Tahvlivaade · Varasemad · Sünkroonitud) ulatub veidi üle oma
+  kasti videoakende poole (oli ka enne). Tühja tahvli põhjus pole seadmes kinnitatud.
+- **Järgmine ohutu samm:** pärast väljalaset omanik avab iPhone'is tunni, valib „Varasemad tunnid” kaudu lehe rõhtsalt ja
+  pöörab püsti; kui tahvel on ikka tühi, saata ekraanipilt + kas leht oli enne valikut suumitud.
 ## 2026-12-22 — Lapsevanema kaartide ühendamine „Ühenda teise vanemaga” (agent/parent-merge)
 
 - **Main:** `4dc744f` (22.12.2026). **Haru:** `agent/parent-merge`, PR #1931 (ready for review), ühendamata.

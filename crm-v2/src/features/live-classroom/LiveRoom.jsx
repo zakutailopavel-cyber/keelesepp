@@ -54,6 +54,7 @@ import { attendanceMarks, plannedStartMs } from './roomAttendance.js';
 import FloatingWindow, { FloatingLayer } from './FloatingWindow.jsx';
 import ScreenStage, { StageToggle } from './ScreenStage.jsx';
 import { rightInset } from './floatingLayout.js';
+import { holdNoFocusZoom } from './noFocusZoom.js';
 import { liveRoomFoldSteps, useTopBarFit } from './topBarFit.js';
 import './liveRoom.css';
 import { recordingAllowed } from '../lesson-recording/consentModel.js';
@@ -250,6 +251,8 @@ export default function LiveRoom({
   const teacher = role === 'teacher';
   // no page reload during the lesson (staleBuild.js): it would drop the call
   useEffect(() => holdReloads(), []);
+  // iPhone / iPad: no page zoom when a small field or picker gets the focus (noFocusZoom.js, owner 2026-12-22)
+  useEffect(() => holdNoFocusZoom(), []);
   useEffect(() => {
     const timer = globalThis.setTimeout(() => prefetchRoomPanels(teacher), 1500);
     return () => globalThis.clearTimeout(timer);
