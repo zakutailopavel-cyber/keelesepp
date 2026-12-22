@@ -1023,3 +1023,16 @@ textarea.ed-input { resize: vertical; }
 .ws-studio .st-viewmenu-fit { margin-left: auto; }
 .ws-studio .st-viewmenu-fit.is-on { background: var(--st-accent-soft); border-color: transparent; color: var(--st-accent-dark); }
 @media (pointer: coarse) { .ws-studio .st-viewmenu-seg button { min-height: 44px; } }
+/* „Ülesanded” drawer in the dark theme (owner 2026-12-22, photo from a lesson: the course list was white pills without
+   text — light chips and buttons with the dark theme's light text). The picker stays a light card, like the paper. */
+@media screen { @supports (color: light-dark(#000, #fff)) {
+  :root[data-theme="dark"] .room-sheet-picker { color-scheme: light; background: #fff; color: #101828; border-radius: 12px; padding: 10px; }
+} }
+@media screen and (prefers-color-scheme: dark) { @supports (color: light-dark(#000, #fff)) {
+  :root:not([data-theme="light"]) .room-sheet-picker { color-scheme: light; background: #fff; color: #101828; border-radius: 12px; padding: 10px; }
+} }
+.room-sheet-picker .room-sheet-picker__levels button { color: #344054; }
+.room-sheet-picker .room-sheet-picker__levels button.is-active { color: #fff; }
+.room-sheet-picker__list strong { color: #101828; }
+.room-sheet-picker .button--secondary { background: #fff; color: #101828; border-color: #d0d5dd; }
+.room-sheet-picker .button--secondary:not(:disabled):hover { background: #f2f4f7; }
