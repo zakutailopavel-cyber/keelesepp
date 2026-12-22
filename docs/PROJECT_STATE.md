@@ -1,3 +1,27 @@
+## 2026-12-22 — Peidetud leht „Info 2027” (jaanuari uudis + KKK) otselingiga jagamiseks (agent/www-kkk-news)
+
+- **Main:** `5486a38` (22.12.2026). **Haru:** `agent/www-kkk-news`, PR (ready for review), ühendamata, **avaldamata**.
+- **Eesmärk:** administraator: uuele inimesele saab saata lingi CRM-i uudisele „Mis muutub jaanuarist 2027” (praegu ainult
+  kabinetis) + KKK. Omanik: leht peab olema saidil **nähtamatu** — ainult otselingiga.
+- **Tehtud:** üks kombineeritud staatiline leht ET + RU: `info/2027-r8t4.html` ja `ru/info/2027-r8t4.html` (keelelüliti
+  viitab teineteisele). Sisu = artikkel `crm-v2/src/features/announcements/articles/jaanuar2027.jsx` ilma kontopõhise
+  osata (nõusolekukast, „Loetud” nupp, pere kalkulaator → üks staatiline näide 220 € → 198 €), administraatori isiklik
+  nimi/e-post asendatud kooli kontaktiga (info@, +372 5434 4155). Artikli siduvad otsused säilivad: sularaha pärast iga
+  tundi ei kuulutata; arve lapsevanema e-postile, tähtaeg 10.; isiklikud hinnad kuni 31.12.2026. Sõna „tasuta” tundide
+  kohta ei kasutata (Harjuta = „sisaldub õppes”). Lisaks plokk 06 „Küsimused ja vastused” (18 küsimust: tunnid, hind ja
+  maksmine, puudumised, kontakt) — reeglid ainult artiklist, olemasolevast KKK-st ja `tingimused.html` §5.
+- **Nähtamatus:** `<meta name="robots" content="noindex, nofollow">`, pole `sitemap.xml`-is, pole menüüs/jaluses/KKK-s,
+  pole hreflang'i ega JSON-LD-d; `vercel.json` muutmata (URL `.html` lõpuga, staatiline fail). `kkk.html` ja
+  `ru/voprosy.html` muutmata. NB: repo on avalik, seega URL on GitHubis nähtav — „peidetud”, mitte salajane.
+- **Failid:** `info/2027-r8t4.html` (uus), `ru/info/2027-r8t4.html` (uus), `site-art/info/jaanuar-2027.webp` (koopia
+  `crm-v2/public/news-art/`-ist), `.vercelignore` (`!/info`; `ru/` oli juba lubatud), `docs/PROJECT_STATE.md`.
+- **Kontroll:** Playwright lokaalselt (python http.server) 1280 ja 390 px, ET + RU: 0 konsooli viga, 0 horisontaalset
+  kerimist; pildid `printimiseks/kkk-uudised/info-2027-{et,ru}-{desktop,phone}.png` (lokaalne, mitte repos).
+- **Lahtised küsimused omanikule:** „päev ette” täpne piir (24 h või eelmise päeva lõpuks?); kas rühmatundidele kehtib
+  sama puudumisreegel; uue õpetaja küsimusi (töökorraldus, tasu) lehele ei pandud — avalikku allikat pole.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist avaldab Claude saidi Vercel CLI-ga värskest `origin/main`-ist
+  ja kontrollib mõlemat linki ning `noindex`-i.
+
 ## 2026-12-22 — Konstruktor: pildifaili valged ääred eemaldatakse (agent/image-trim)
 
 - **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/image-trim`, PR #1920 (ready for review), ühendamata.
