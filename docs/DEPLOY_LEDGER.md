@@ -90,6 +90,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| staffOperationsApi | 2026-12-22 11:03 UTC | `b33f253` (#1935 laps ilma kontota liitub tunniga vanema konto kaudu: `/live/parent-join`, muudetud `/live/guest-link`). Fresh origin/main, „Deploy complete”. NB: release gate lasi #1935 väljalaske läbi enne seda deploy'd — kontrollida gate'i. |
 | (none — no runtime change) | 2026-12-22 10:45 UTC | `f930b86` (#1934 changed only `functions/storage-rules-emulator.integration.js`; no function code changed, nothing deployed. Row added so the release gate accepts main.) |
 | staffOperationsApi | 2026-12-22 09:59 UTC | `c5dd27b` (#1931 vanemate kaartide ühendamine: mergeParentAccounts + undo `parentMergeOperations`, abistav e-posti konflikt updateParentProfile'is, bootstrapCurrentAccount ei seo arhiveeritud vanemat uuesti). Fresh origin/main, „Deploy complete”. |
 | (none — no runtime change) | 2026-12-22 06:02 UTC | `2324575` (#1915 changed only `functions/storage-rules-emulator.integration.js`; no function code or dependency changed, nothing deployed. Row added so the release gate accepts main.) |
