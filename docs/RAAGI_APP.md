@@ -99,7 +99,8 @@ Mac võtab selle tehinguga (`status: 'working'`) → kuulab → hindab → kirju
    TalTechi eesti mudeliga), **oma** soojad serverid portidel 18435/18436 (transkribeerija omi 18431/18432 ei puututa),
    10 min jõudeolekul seisatakse;
 3. hindamine: rakenduse enda reeglid (`crm-v2/src/features/raagi/engine` koopia, `install-mac.sh` kopeerib);
-4. ainult `unclear` korral: kohalik Ollama `gemma4:26b-a4b` (`think: false`, temperatuur 0, ≤ 80 sõne, 6 s piir) —
+4. ainult `unclear` korral: kohalik Ollama `gemma3:12b` (temperatuur 0, ≤ 80 sõne, 6 s piir; `gemma4:26b-a4b` ei mahtunud
+   22.12 whisper-serverite kõrvale mällu — Metal „Insufficient Memory”) —
    „kas lause on õige ja mis on õige lause”; tõrke korral jääb reeglite vastus;
 5. vene keeles vastus → „Proovi eesti keeles!”, teisel korral „Ütleme koos: …”.
 
@@ -127,14 +128,29 @@ Transkribeerija faile ei muudeta. Kontroll ilma Firebase'ita: `cd tools/raagi-wo
 Liisi püsilaused (71) tehakse **üks kord** Macis avatud mudeliga OmniVoice (k2-fsa, Apache-2.0, töötab võrguta Apple
 Siliconil): `tools/raagi-worker/tts/pregen.py`. Iga võte kuulatakse eesti whisperiga üle; kui sõnad ei klapi, tehakse
 uus (teine seeme). Tulemus `crm-v2/public/raagi/voice/<võti>.m4a` + `index.json`; rakendus mängib neid, muidu seadme
-eesti häält (kui on), muidu ainult subtiitrid. Elav kõnesüntees iga käigu kohta on Macis liiga aeglane (lühike lause
-17–39 s MPS-il) — dünaamilised laused (nt parandus õppija enda sõnadega) on subtiitrid + seadme hääl.
+eesti häält (kui on), muidu ainult subtiitrid. Mõõdetud 22.12: vaba Maci peal 2–3 s lause kohta (tunni
+transkribeerimise ajal 17–39 s); 71 lauset, 89 s heli, 780 KB, kõik üle kuulatud (5 lauset vajasid teist võtet). Elavat
+kõnesünteesi iga käigu kohta veel ei ole — dünaamilised laused (parandus õppija enda sõnadega) on subtiitrid + seadme
+hääl; 2–3 s teeb selle hiljem võimalikuks. **Häält ei ole inimene veel kuulanud** — omanik kuulab enne piloti algust.
 
 ```sh
 python3 -m venv ~/KeeleSeppRaagi/tts-venv && ~/KeeleSeppRaagi/tts-venv/bin/pip install omnivoice soundfile
 cd tools/raagi-worker && node lines.mjs > /tmp/lines.json
 ~/KeeleSeppRaagi/tts-venv/bin/python tts/pregen.py --lines /tmp/lines.json --out ../../crm-v2/public/raagi/voice
 ```
+
+### Mõõdetud kiirus (22.12.2026, kooli Mac M5 Pro 24 GB, sünteetilised eesti klipid + üks vene)
+
+| Tee | Aeg |
+|---|---|
+| üks käik emulaatoriga: üleslaadimine → `tutorTurns` → Mac → vastus nähtav | mediaan **0,56 s**, esimene 2,0 s (whisper-serverite käivitus) |
+| sellest: keele tuvastus / eesti tekst / reeglid | ~0,25 s / ~0,27 s / < 5 ms |
+| vene keeles vastus (tuvastus + vene tekst) | 0,8–1,3 s |
+| väljaspool reegleid: + kohalik mudel `gemma3:12b` | + 0,6–1,3 s (soe), + 3,5 s (külm) |
+
+Päris telefonis lisandub üleslaadimine üle võrgu (sõltub ühendusest). Eesmärk ≤ 3–4 s on täidetud.
+Testlausetest (8 eesti + 1 vene) tunti ära kõik; 4 seemnevigast 3 jäid vigadeks, **„Ma elan Tallinna.” kuuldi kui
+„Tallinnas”** (whisper „parandas” vea) — riskide all.
 
 ## Pilve liides (tulevikus, praegu välja lülitatud)
 
@@ -164,8 +180,10 @@ Sisse lülitamine vajab omaniku eraldi luba (tasuline teenus, võtmed, deploy).
 ## Riskid
 
 - Mac on üks: kui ta on kinni / magab, langeb rakendus 12 s järel skriptitud režiimi (õppija valib).
-- Mälu: gemma4 (16 GB) + kaks whisper-serverit + transkribeerija 24 GB Macis — mudel laaditakse ainult `unclear` korral
-  (`keep_alive 15m`). Kui tund ja Liis jooksevad korraga, võib käik olla aeglasem.
+- Mälu: `gemma3:12b` (8 GB) + kaks Liisi whisper-serverit (~1,6 GB kumbki) + transkribeerija omad 24 GB Macis; mudel
+  laaditakse ainult `unclear` korral (`keep_alive 15m`). gemma4 26b ei mahu samal ajal.
+- Kõnetuvastus võib õppija vea ära „parandada” (lõpu -s): greedy-dekodeerimine ilma `-sns`-ita, aga 22.12 testis
+  jäi 1 viga 4-st märkamata — Liis ütleb siis „Õige!” vale lause peale.
 - Kõnetuvastus lisab mõnikord lõppu sõnu või kuuleb valesti (whisper) — vale „viga” või vale „õige” on võimalik;
   pilootis vaatab õpetaja „AI-õpetaja” vahekaardil, mida Liis märkis.
 - Õppija heli on isikuandmed: hoitakse 14 päeva kaardi Storage'is, näevad ainult kaardi töötajad ja õppija.
