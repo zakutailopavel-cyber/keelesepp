@@ -55,11 +55,12 @@ test('outside the rules the local model decides; the rules always win when they 
   assert.equal(other.judgement.via, 'llm');
   assert.equal(other.advance, false);
   assert.equal(other.models.llm, 'gemma4:26b-a4b');
-  const fine = await processTurn({ step: 'too', attempt: 0, text: 'Praegu ma kodus lastega' }, base(engine, { hear: fakeHear(''), llm: async () => '{"ok": true, "corrected": ""}' }));
+  const fine = await processTurn({ step: 'too', attempt: 0, text: 'Mul on oma väike firma' }, base(engine, { hear: fakeHear(''), llm: async () => '{"ok": true, "corrected": ""}' }));
   assert.equal(fine.judgement.verdict, 'ok');
   assert.equal(fine.advance, true);
-  const broken = await processTurn({ step: 'too', attempt: 0, text: 'Praegu ma kodus lastega' }, base(engine, { hear: fakeHear(''), llm: async () => { throw new Error('timeout'); } }));
-  assert.equal(broken.judgement.verdict, 'unclear', 'model trouble → the rules answer');
+  const broken = await processTurn({ step: 'too', attempt: 0, text: 'Mul on oma väike firma' }, base(engine, { hear: fakeHear(''), llm: async () => { throw new Error('timeout'); } }));
+  assert.equal(broken.judgement.verdict, 'ok', 'model trouble on an error-free sentence → right, never unclear');
+  assert.equal(broken.advance, true);
 });
 
 test('a „correction” that only adds content to a right sentence is not an error', async () => {
@@ -72,4 +73,22 @@ test('parseLlm reads the JSON inside the answer', () => {
   assert.deepEqual(parseLlm('```json\n{"ok": false, "corrected": "Ma elan Narvas."}\n```'), { ok: false, corrected: 'Ma elan Narvas.' });
   assert.equal(parseLlm('ei tea'), null);
   assert.equal(parseLlm('{"corrected": "x"}'), null);
+});
+
+test('owner 22.12: right sentences are right at once — no model call; errors stay errors', async () => {
+  const engine = await loadEngine();
+  let asked = 0;
+  const llm = async () => { asked += 1; return '{"ok": false, "corrected": "x"}'; };
+  for (const [step, text] of [['too', 'Praegu ma olen kodus lastega.'], ['parit', 'Kust sa pärit oled?'], ['kysi', 'Kust sa pärit oled?'], ['pere', 'Jah, mul on kaks last.']]) {
+    const out = await processTurn({ step, attempt: 0, text }, base(engine, { hear: fakeHear(''), llm }));
+    assert.equal(out.judgement.verdict, 'ok', `${step}: ${text}`);
+  }
+  assert.equal(asked, 0, 'the model was not asked');
+  for (const [step, text, right] of [['parit', 'Ma olen pärit Ukraina.', 'Ma olen pärit Ukrainast.'], ['pere', 'Mul on kaks lapsed.', 'Mul on kaks last.'], ['too', 'Ma töötab poes.', 'Ma töötan poes.']]) {
+    const out = await processTurn({ step, attempt: 0, text }, base(engine, { hear: fakeHear(''), llm }));
+    assert.equal(out.judgement.verdict, 'error');
+    assert.equal(out.judgement.corrected, right);
+  }
+  const back = await processTurn({ step: 'parit', attempt: 0, text: 'Kust sa pärit oled?' }, base(engine, { hear: fakeHear(''), llm }));
+  assert.equal(back.stay, true);
 });

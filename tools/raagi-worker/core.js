@@ -73,25 +73,28 @@ async function processTurn(turn, deps) {
     return { status: 'done', heard, lang, judgement, reply: RU_COACH, say: [], advance: false, ms: { ...ms, total: now() - t0 } };
   }
   let t = now();
-  let result = await deps.engine.respond({ stepId: turn.step, text: heard, attempt: turn.attempt || 0 });
+  let result = await deps.engine.respond({ stepId: turn.step, text: heard, attempt: turn.attempt || 0, lenient: false });
   ms.judge = now() - t;
   let model = '';
-  // outside the rules: the local model decides (the rules always win when they know)
+  // outside the rules the local model may find an error; it never makes a sentence „unclear”: no answer, an unsure
+  // answer or an answer without a real correction → the sentence counts as right (owner 22.12.2026)
+  let llmError = null;
   if (result.judgement.verdict === 'unclear' && deps.llm && turn.step !== 'nimi') {
     t = now();
     const verdict = parseLlm(await deps.llm(llmPrompt({ question: step.ask.et, answer: heard })).catch((err) => { deps.log?.('llm', err.message); return ''; }));
     ms.llm = now() - t;
     model = deps.llmModel || 'llm';
-    if (verdict?.ok || (verdict && verdict.corrected && sameStart(heard, verdict.corrected))) {
-      result = await deps.engine.respond({ stepId: turn.step, text: step.model, attempt: turn.attempt || 0 });
-      result = { ...result, judgement: { verdict: 'ok', said: heard, via: 'llm' } };
-    } else if (verdict && verdict.corrected && !sameStart(heard, verdict.corrected)) {
-      const judgement = { verdict: 'error', said: heard, corrected: verdict.corrected, span: deps.engine.diffSpan(heard, verdict.corrected), rule: step.rule && step.rule !== 'kysi' ? step.rule : '', via: 'llm' };
-      const base = await deps.engine.respond({ stepId: turn.step, text: '', attempt: turn.attempt || 0 }).catch(() => null);
-      result = (turn.attempt || 0) > 0
-        ? { judgement, reply: { et: `Ütleme koos: ${verdict.corrected}`, ru: `Скажем вместе: ${verdict.corrected}` }, say: ['Ütleme koos:', verdict.corrected], advance: true, together: verdict.corrected }
-        : { judgement, reply: base?.reply || { et: `Peaaegu! ${step.retry.et}`, ru: `Почти! ${step.retry.ru}` }, say: base?.say || ['Peaaegu!', step.retry.et], advance: false };
-    }
+    if (verdict && !verdict.ok && verdict.corrected && !sameStart(heard, verdict.corrected)) llmError = verdict.corrected;
+  }
+  if (llmError) {
+    const judgement = { verdict: 'error', said: heard, corrected: llmError, span: deps.engine.diffSpan(heard, llmError), rule: step.rule && step.rule !== 'kysi' ? step.rule : '', via: 'llm' };
+    const base = await deps.engine.respond({ stepId: turn.step, text: '', attempt: turn.attempt || 0, lenient: false }).catch(() => null);
+    result = (turn.attempt || 0) > 0
+      ? { judgement, reply: { et: `Ütleme koos: ${llmError}`, ru: `Скажем вместе: ${llmError}` }, say: ['Ütleme koos:', llmError], advance: true, together: llmError }
+      : { judgement, reply: base?.reply || { et: `Peaaegu! ${step.retry.et}`, ru: `Почти! ${step.retry.ru}` }, say: base?.say || ['Peaaegu!', step.retry.et], advance: false };
+  } else if (result.judgement.verdict === 'unclear') {
+    result = await deps.engine.respond({ stepId: turn.step, text: heard, attempt: turn.attempt || 0, lenient: true });
+    if (model && result.judgement.verdict === 'ok') result = { ...result, judgement: { ...result.judgement, via: 'llm' } };
   }
   return { status: 'done', heard, lang, ...result, ms: { ...ms, total: now() - t0 }, ...(model ? { models: { llm: model } } : {}) };
 }

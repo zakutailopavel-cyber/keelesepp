@@ -38,9 +38,9 @@ async function main() {
     console.log(JSON.stringify(rows[rows.length - 1]));
   }
   // an answer outside the rules → the local model (cold, then warm)
-  for (const text of ['Praegu ma olen kodus lastega.', 'Ma olen kokk restoranis.']) {
+  for (const text of ['Praegu ma olen kodus lastega.', 'Ma olen kokk restoranis.', 'Mul on oma väike firma.', 'Mina arst töö.']) {
     const t = Date.now();
-    const out = await processTurn({ step: 'too', attempt: 0, text: `${text} ja mulle meeldib` }, { engine, hear, llm, llmModel: 'gemma4', download: async (p) => p, toWav });
+    const out = await processTurn({ step: 'too', attempt: 0, text }, { engine, hear, llm, llmModel: process.env.RAAGI_LLM_MODEL || 'gemma3:12b', download: async (p) => p, toWav });
     console.log(JSON.stringify({ typed: text, verdict: out.judgement?.verdict, via: out.judgement?.via || 'rules', fixed: out.judgement?.corrected || '', ms: { ...out.ms, wall: Date.now() - t } }));
   }
   process.exit(0);
