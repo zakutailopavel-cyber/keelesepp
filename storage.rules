@@ -216,6 +216,22 @@ service firebase.storage {
       allow write: if false;
     }
 
+    // „Kõnetuvastuse kuldkogum” (docs/LESSON_RECORDING.md „Kõnetuvastuse kohandamine”, 2026-12-22): the recogniser's
+    // evaluation clips (learner audio, no names) + items.json are written only by the school Mac (Admin SDK); only
+    // admins read them (/margistus/asr). answers.json = the admin's verbatim transcripts, written only by admins.
+    match /asrReview/{set}/{allPaths=**} {
+      allow read: if superAdmin() || role() == 'admin';
+      allow write: if false;
+    }
+
+    match /asrReview/{set}/answers.json {
+      allow read: if superAdmin() || role() == 'admin';
+      allow write: if (superAdmin() || role() == 'admin')
+        && request.resource != null
+        && request.resource.size < 3 * 1024 * 1024
+        && request.resource.contentType.matches('^application/json.*$');
+    }
+
     match /homework/{studentId}/{fileName} {
       allow read: if staffOf(studentId) || ownsStudent(studentId);
       allow write: if (staffOf(studentId) || ownsStudent(studentId)) && safeContent();

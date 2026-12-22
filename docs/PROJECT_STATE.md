@@ -30,6 +30,26 @@
   ava. Rules/emulaatori testi vanema vastuvõtule ei lisatud (rules muutmata, sama haru kui õpilasel).
 - **Järgmine ohutu samm:** functions-deploy + DEPLOY_LEDGER rida, siis release; omanik proovib testkaardiga
   (vanemaga, ilma lapse kontota) „Kutsu tundi (vanema kaudu)” → vanema kontol „Liitu tunniga”.
+## 2026-12-22 — Kuldkogum telefonis: /margistus/asr (agent/asr-review-mobile)
+
+- **Main:** `c5dd27b` (22.12.2026). **Haru:** `agent/asr-review-mobile`, PR (vt GitHub), draft, ühendamata, deploy'ta.
+- **Eesmärk:** omanik kontrollib kõnetuvastuse hindamiskogumi `eval60` (639 klippi) ise iPhone'is / iPadis; heli ei
+  tohi olla avalik.
+- **Tehtud:** admin-leht `/margistus/asr?set=eval60` (suur ▶, parim lugemine eeltäidetud, „Õige” / „Paranda” / „Ei saa
+  aru” + „Pole eesti keel” / „Müra”, B1 ja A2 enne, „x / 639”, automaatne salvestus telefoni + Storage'isse);
+  `storage.rules` `asrReview/{set}/` = ainult adminid loevad, brauser kirjutab ainult `answers.json`-i (admin, JSON
+  < 3 MB); emulaatoritest. Maci skriptid `review-upload.js` / `review-pull.js` on PR #1918-s.
+- **Failid:** `crm-v2/src/features/speech-labels/{AsrReviewPage.jsx, asrReview.js, asrReview.css, asrReview.test.jsx}`,
+  `crm-v2/src/services/firebase/asrReview.js`, `crm-v2/src/app/{routes.jsx, accessPolicy.js}`, `crm-v2/asr-review-lab.html`,
+  `crm-v2/src/test/asrReviewLab/main.jsx`, `storage.rules`, `functions/storage-rules-emulator.integration.js`,
+  `docs/LESSON_RECORDING.md` („Kuldkogum telefonis”).
+- **Kontroll:** `npx vitest run src/features/speech-labels src/app src/services` → 74 faili, 401 testi läbi; eslint 0;
+  lab-ekraanipildid 390 px telefonil. Storage-reeglite emulaatoritest kirjutatud, käivitamata (vt PR).
+- **Riskid / käsitsi väravad:** vajab `firebase deploy --only storage` + DEPLOY_LEDGER rida + saidi väljalaset; kuni
+  selleni leht ütleb „Kogumit ei saanud laadida”. Klipid laaditakse Storage'isse koolimaci skriptiga (Admin SDK), mida
+  ükski brauser enne reegleid lugeda ei saa. iOS ei pruugi järgmist klippi ise mängida — suur ▶ töötab alati.
+- **Järgmine ohutu samm:** omanik vaatab ekraanipildid üle (makett), ütleb „jah” → merge, storage-reeglite deploy,
+  väljalase; siis avab telefonis `https://<CRM>/margistus/asr?set=eval60`.
 
 ## 2026-12-22 — Telefon tunniruumis: iOS-i suum valikus, töölehe sakk kokkuvolditud ribal (agent/phone-landscape-board)
 
