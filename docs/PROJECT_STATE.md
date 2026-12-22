@@ -15852,6 +15852,11 @@ required corners — see below why module 18 cannot close it).
 - Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
 - Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.
 
+## 2026-12-22 — Live Classroom „Ülesanded”: tumedas teemas loetav (agent/room-picker-dark)
+- **Põhjus:** tunnis (omaniku foto) oli tumeda teemaga õpetajal õppekava nimekiri valgete tühjade „pillidena” — heledad nupud ja tasemekiibid said tumeda teema heleda teksti.
+- **Tehtud:** `worksheet-studio/worksheetStudio.css` — `.room-sheet-picker` on tumedas teemas hele kaart (nagu paber), nuppudel ja kiipidel selge tume tekst. Ainult CSS.
+- **Kontroll:** CI; pärast väljalaset vaadata tumeda teemaga õpetaja tunnis.
+- **Järgmine ohutu samm:** kui mõni teine tunni sahtel on tumedas teemas sama viga, parandada sama mustriga.
 ## 2026-12-22 — Lehe märked: mull on muudetav ja saba näitab rääkijat (agent/mark-bubble-edit)
 - **Põhjus:** omanik koostas ülesannet pildiga ja kõik mullid jäid „Pane tähele!”; teksti muutmine käis ainult topeltklõpsuga (keegi ei leidnud) ja saba oli alati all vasakul — polnud näha, kes räägib.
 - **Tehtud:** valitud mulli/teksti tööribal nupp „✎ Tekst” (ja Enter) avab tekstivälja; mullil 6 saba suunda ↙↓↘↖↑↗ (`mark.tail`, vaikimisi `bl`, vanad mullid muutumatud). Failid: `worksheet-studio/engine/marksModel.js` (`NOTE_TAILS`, `tailOf`), `Marks.jsx`, `sheet.css`, test `marks.test.jsx`.
