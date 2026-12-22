@@ -1,0 +1,231 @@
+/* „KeeleSepp · Räägi” (docs/RAAGI_APP.md): the approved mockup printimiseks/ai-opetaja-tutvumine — a notebook with a
+   blue pen. Instrument Serif (print), Caveat (the pen), Geist + Geist Mono (labels). Self-hosted, own page: none of
+   these rules reach the CRM (everything is under .rg). */
+@import '../fonts.css';
+
+:root { color-scheme: light; }
+html, body { margin: 0; background: #fff; }
+.rg { --blue: #1F5FD1; --ink: #111214; --mut: #6d6f75; --rule: #e9ecf3; --pale: #E6EEFD; --k: #0B0C0E; --line: 34px;
+  font-family: Geist, -apple-system, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; min-height: 100dvh;
+  max-width: 520px; margin: 0 auto; position: relative; background: #fff; overflow-x: hidden; }
+.rg *, .rg *::before, .rg *::after { box-sizing: border-box; }
+.rg button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.rg button:focus-visible, .rg input:focus-visible, .rg a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.rg-serif { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
+.rg-hand { font-family: Caveat, 'Bradley Hand', cursive; color: var(--blue); font-weight: 600; }
+.rg-mono { font: 500 10.5px/1.3 'Geist Mono', ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+.rg-ink { color: var(--ink); }
+.rg-blue { color: var(--blue); }
+.rg-circ { border: 2px solid var(--blue); border-radius: 50% 46% 52% 48% / 55% 50% 50% 45%; padding: 0 6px; display: inline-block; line-height: 1.05; }
+.rg-us { color: var(--blue); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.rg-safe-top { padding-top: max(14px, env(safe-area-inset-top)); }
+.rg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- black button / links ---------- */
+.rg-next { height: 50px; border-radius: 3px; background: var(--ink) !important; color: #fff !important; display: flex !important; align-items: center;
+  justify-content: space-between; gap: 16px; padding: 0 16px !important; font: 500 15px Geist, -apple-system, system-ui, sans-serif !important; min-width: 120px; }
+.rg-next:disabled { opacity: .35; cursor: default; }
+.rg-link { display: inline-flex; gap: 8px; align-items: center; font: 500 14px Geist, -apple-system, system-ui, sans-serif; }
+.rg-link u { text-decoration: none; border-bottom: 1.5px solid var(--ink); padding-bottom: 1px; }
+
+/* ---------- home ---------- */
+.rg-home { padding: 0 20px 28px; }
+.rg-top { display: flex; justify-content: space-between; border-bottom: 1.5px solid var(--ink); padding: 8px 0 7px; gap: 8px; }
+.rg-hero { position: relative; min-height: 262px; }
+.rg-greet { position: relative; z-index: 2; width: 62%; padding-top: 22px; }
+.rg-greet h1 { font: 400 clamp(46px, 14vw, 58px)/.92 'Instrument Serif', serif; letter-spacing: -.02em; margin: 8px 0 0; hyphens: manual; }
+.rg-greet p { font: 400 14px/1.4 Geist, -apple-system, system-ui, sans-serif; color: #3a3c42; margin: 10px 0 0; }
+.rg-say { position: relative; z-index: 2; margin-top: 22px; font: 600 23px/1 Caveat, cursive; color: var(--blue); transform: rotate(-3deg); transform-origin: left; display: inline-block; }
+.rg-liis-blob { position: absolute; right: -50px; top: 12px; width: 220px; height: 238px; overflow: hidden; }
+.rg-liis-blob svg { position: absolute; left: 20px; top: 40px; }
+.rg-liis-blob img { position: absolute; width: 220px; left: 0; top: -14px; }
+.rg-sync { border-top: 1.5px solid var(--ink); border-bottom: 1px solid #dfe1e6; padding: 9px 0 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; margin-top: 8px; }
+.rg-sync p { font: 400 15px/1.35 Geist, -apple-system, system-ui, sans-serif; margin: 0; }
+.rg-sync s { text-decoration-color: var(--blue); text-decoration-thickness: 2px; color: var(--mut); }
+.rg-sync b { font-weight: 600; color: var(--blue); }
+.rg-fmt-h { display: flex; justify-content: space-between; margin: 24px 0 10px; }
+.rg-fmt { display: flex; width: 100%; height: 112px; border: 1.5px solid var(--ink) !important; border-radius: 3px; overflow: hidden; margin-bottom: 12px; background: #fff; position: relative; }
+.rg-fmt .t { width: 47%; padding: 12px 0 0 14px; position: relative; }
+.rg-fmt .n { font: 400 15px 'Geist Mono', monospace; color: var(--blue); display: flex; gap: 8px; align-items: center; }
+.rg-fmt b { display: block; font: 400 30px/1 'Instrument Serif', serif; margin-top: 6px; }
+.rg-fmt .d { display: block; font: 400 13px/1.35 Geist, -apple-system, system-ui, sans-serif; color: var(--mut); margin-top: 6px; }
+.rg-fmt .pv { flex: 1; position: relative; border-left: 1.5px solid var(--ink); overflow: hidden; }
+.rg-done { font: 600 11px Geist, -apple-system, system-ui, sans-serif; color: #fff; background: var(--blue); border-radius: 10px; padding: 1px 7px; }
+.pv-v { background: repeating-linear-gradient(#fff 0 21px, #e3e8f3 21px 22px); }
+.pv-k { background: var(--blue); }
+.pv-c { background: #DCE6F7; }
+.rg-mini { position: absolute; font: 13px/1.25 Geist, -apple-system, system-ui, sans-serif; padding: 5px 9px; border-radius: 13px; box-shadow: 0 1px .5px rgba(0,0,0,.12); white-space: nowrap; }
+.rg-foot { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rg-demo { font: 400 12.5px/1.4 Geist, -apple-system, system-ui, sans-serif; color: var(--mut); border-top: 1px solid #dfe1e6; padding-top: 10px; margin-top: 14px; }
+
+/* ---------- notebook (Vihik + Tulemus) ---------- */
+.rg-paper { min-height: 100dvh; position: relative; background: repeating-linear-gradient(#fff 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)); background-position: 0 12px; padding-bottom: 140px; }
+.rg-paper::before { content: ''; position: absolute; top: 0; bottom: 0; left: 62px; width: 1.5px; background: #c9d7f5; }
+.rg-rh { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: baseline; margin: 0 20px; border-bottom: 1.5px solid var(--ink); padding: 10px 0 9px; background: #fff; }
+.rg-rh .l { font: italic 17px 'Instrument Serif', serif; }
+.rg-rh button.l { display: inline-flex; gap: 6px; align-items: baseline; }
+.rg-vt { position: relative; margin-left: 78px; margin-right: 18px; padding-top: 22px; }
+.rg-line { min-height: var(--line); font: 400 26px/var(--line) 'Instrument Serif', serif; position: relative; white-space: normal; }
+.rg-line.ru { font: 400 14px/var(--line) Geist, -apple-system, system-ui, sans-serif; color: var(--mut); padding-top: 3px; }
+.rg-line.hd { font: 600 25px/var(--line) Caveat, cursive; color: var(--blue); transform: rotate(-1deg); transform-origin: left; white-space: nowrap; }
+.rg-line.title { font-size: 34px; }
+.rg-line.hl { background: linear-gradient(transparent 60%, #dbe6fb 60%); }
+.rg-sp { font: 600 10px/var(--line) 'Geist Mono', monospace; padding-top: 4px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); position: absolute; left: -78px; width: 62px; text-align: center; }
+.rg-gap { display: inline-flex; align-items: baseline; gap: 6px; }
+.rg-gap input { font: 500 27px/1 Caveat, cursive; color: #3b3d42; width: 3.2em; border: 0; border-bottom: 1.5px dashed #9fb3dd; background: transparent; padding: 0 2px; height: 30px; }
+.rg-gap input.word { width: 4.4em; }
+.rg-gap .pencil { font: 500 27px/var(--line) Caveat, cursive; color: #3b3d42; }
+.rg-gap .wrong { position: relative; font: 500 27px/var(--line) Caveat, cursive; color: #3b3d42; }
+.rg-gap .wrong::after { content: ''; position: absolute; left: -3px; right: -3px; top: 52%; height: 2.4px; background: var(--blue); transform: rotate(-4deg); border-radius: 2px; }
+.rg-gap .right { font: 700 28px/var(--line) Caveat, cursive; color: var(--blue); display: inline-block; transform: rotate(-4deg); }
+.rg-check { vertical-align: -3px; }
+.rg-remember { position: relative; margin: 18px 0 0 84px; min-height: 140px; }
+.rg-remember .hand { font: 600 24px/1.15 Caveat, cursive; color: var(--blue); transform: rotate(-3deg); transform-origin: left; display: inline-block; max-width: 66%; white-space: nowrap; }
+.rg-remember .liis { position: absolute; right: -4px; top: -12px; width: 120px; height: 140px; overflow: hidden; }
+.rg-remember .liis img { position: absolute; width: 180px; left: -30px; top: -38px; }
+.rg-bar { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; bottom: 0; background: #fff; border-top: 1.5px solid var(--ink); padding: 18px 20px max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 20; }
+.rg-bar .left { display: flex; flex-direction: column; gap: 14px; }
+.rg-score { position: absolute; right: 18px; top: 52px; width: 92px; height: 92px; display: grid; place-items: center; transform: rotate(-6deg); }
+.rg-score b { font: 700 40px/1 Caveat, cursive; color: var(--blue); position: relative; }
+.rg-ok { position: absolute; left: -40px; top: 6px; }
+.rg-fix { white-space: nowrap; display: flex; align-items: baseline; gap: 10px; }
+.rg-fix.long { font-size: 21px; }
+.rg-fix .to { font: 700 26px/var(--line) Caveat, cursive; color: var(--blue); transform: rotate(-4deg); display: inline-block; white-space: nowrap; }
+.rg-card { margin: 26px 20px 0; border: 1.5px solid var(--ink); border-radius: 3px; padding: 10px 14px 12px; background: #fff; position: relative; }
+.rg-card .big { font: 400 21px/1.15 'Instrument Serif', serif; margin-top: 5px; }
+.rg-card .ru { font: 400 13px Geist, -apple-system, system-ui, sans-serif; color: var(--mut); margin-top: 4px; }
+.rg-sent { display: flex; gap: 8px; align-items: center; font: 500 14px Geist, -apple-system, system-ui, sans-serif; }
+.rg-sent small { display: block; font-weight: 400; font-size: 12.5px; color: var(--mut); }
+
+/* ---------- call (Kõne) ---------- */
+.rg-call { background: var(--blue); min-height: 100dvh; position: relative; overflow: hidden; color: #fff; }
+.rg-call .ring { position: absolute; left: 50%; top: 250px; width: 470px; height: 470px; margin: -235px 0 0 -235px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); }
+.rg-call .ring.r2 { width: 600px; height: 600px; margin: -300px 0 0 -300px; border-color: rgba(255,255,255,.1); }
+.rg-call .glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255,255,255,.13), transparent 55%); }
+.rg-call .portrait { position: absolute; left: 50%; margin-left: -250px; top: 28px; width: 500px; transition: transform .25s; }
+.rg-call.speaking .portrait { animation: rg-talk 1.1s ease-in-out infinite; }
+@keyframes rg-talk { 50% { transform: translateY(-3px) scale(1.006); } }
+.rg-ctop { position: absolute; top: 0; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-start; z-index: 5; }
+.rg-ctop b { display: block; font: 600 17px Geist, -apple-system, system-ui, sans-serif; }
+.rg-ctop .st { font: 400 13px Geist, -apple-system, system-ui, sans-serif; opacity: .85; display: flex; align-items: center; gap: 7px; margin-top: 3px; }
+.rg-live { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.22); display: inline-block; }
+.rg-rb { width: 40px; height: 40px; border-radius: 50% !important; background: rgba(10,12,16,.28) !important; display: grid !important; place-items: center; }
+.rg-sheet { position: absolute; left: 0; right: 0; bottom: 0; min-height: 386px; background: var(--k); border-radius: 30px 30px 0 0; padding: 22px 24px 180px; color: #fff; }
+.rg-phase { display: flex; gap: 6px; align-items: center; font: 500 11px 'Geist Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #7d828c; white-space: nowrap; }
+.rg-phase .seg { flex: 1; height: 2px; background: #fff; border-radius: 2px; min-width: 18px; }
+.rg-phase .seg.part { background: linear-gradient(90deg, #fff var(--p, 40%), #2a2d33 var(--p, 40%)); }
+.rg-phase .seg.off { background: #2a2d33; }
+.rg-phase b { color: #fff; font-weight: 500; }
+.rg-cap { margin-top: 18px; font: 500 24px/1.2 Geist, -apple-system, system-ui, sans-serif; letter-spacing: -.022em; }
+.rg-cap .dim { color: #5d626b; }
+.rg-cap u { text-decoration: none; box-shadow: inset 0 -3px 0 var(--blue); }
+.rg-cru { margin-top: 8px; font: 400 14px Geist, -apple-system, system-ui, sans-serif; color: #7d828c; }
+.rg-said { margin-top: 16px; border-top: 1px solid #23262b; padding-top: 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; }
+.rg-said .lab { font: 500 11px 'Geist Mono', monospace; letter-spacing: .08em; color: #7d828c; text-transform: uppercase; }
+.rg-said .txt { font: 400 16px/1.35 Geist, -apple-system, system-ui, sans-serif; color: #b9bdc4; }
+.rg-said .txt s { text-decoration-color: #6f8fe0; text-decoration-thickness: 2px; color: #7d828c; }
+.rg-said .txt em { font-style: normal; color: #fff; font-weight: 600; border-bottom: 2px solid var(--blue); }
+.rg-said .note { grid-column: 2; font: 400 13px Geist, -apple-system, system-ui, sans-serif; color: #7d828c; margin-top: 4px; }
+.rg-choices { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rg-choices button { border: 1px solid #3a3f47 !important; border-radius: 18px; padding: 7px 12px !important; font: 400 14px Geist, -apple-system, system-ui, sans-serif; color: #fff; }
+.rg-choices button:hover { border-color: #fff !important; }
+.rg-type { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 10px; }
+.rg-type input { flex: 1; background: #16181c; border: 1px solid #2c3036; color: #fff; border-radius: 18px; padding: 8px 14px; font: 400 15px Geist, -apple-system, system-ui, sans-serif; }
+.rg-ctrl { position: absolute; left: 0; right: 0; bottom: max(30px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; padding: 0 34px 16px; }
+.rg-side { width: 74px; display: flex; flex-direction: column; align-items: center; gap: 7px; font: 400 12px Geist, -apple-system, system-ui, sans-serif; color: #9aa0a9 !important; text-align: center !important; }
+.rg-side .c { width: 50px; height: 50px; border-radius: 50%; border: 1px solid #2c3036; display: grid; place-items: center; }
+.rg-side.on .c { border-color: #fff; background: #1b1e23; }
+.rg-ptt { width: 96px; height: 96px; border-radius: 50% !important; background: #fff !important; display: grid !important; place-items: center; position: relative; box-shadow: 0 0 0 8px rgba(255,255,255,.07), 0 0 0 18px rgba(255,255,255,.035); touch-action: none; user-select: none; -webkit-user-select: none; }
+.rg-ptt.rec { box-shadow: 0 0 0 8px rgba(31,95,209,.55), 0 0 0 18px rgba(31,95,209,.25); }
+.rg-ptt:disabled { opacity: .5; }
+.rg-ptt-l { position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 500 12px Geist, -apple-system, system-ui, sans-serif; color: #c9ccd2; }
+.rg-endcall { margin-top: 18px; }
+.rg-endcall .rg-next { background: #fff !important; color: var(--ink) !important; }
+
+/* class mode (big screen) */
+.rg-class { position: fixed; inset: 0; z-index: 100; background: var(--blue); color: #fff; display: grid; grid-template-columns: 38% 1fr; align-items: center; overflow: hidden; }
+.rg-class img { width: 100%; max-height: 100vh; object-fit: contain; object-position: bottom; align-self: end; }
+.rg-class .txt { padding: 4vw; }
+.rg-class .q { font: 500 clamp(32px, 5vw, 80px)/1.1 Geist; letter-spacing: -.02em; }
+.rg-class .ru { font: 400 clamp(18px, 2.2vw, 34px) Geist, -apple-system, system-ui, sans-serif; opacity: .75; margin-top: 2vh; }
+.rg-class .said { margin-top: 4vh; font: 400 clamp(20px, 2.8vw, 44px) Geist, -apple-system, system-ui, sans-serif; background: var(--k); border-radius: 18px; padding: 2vh 2vw; }
+.rg-class .said s { opacity: .6; text-decoration-thickness: 3px; }
+.rg-class .said em { font-style: normal; font-weight: 600; border-bottom: 4px solid #7fa6ef; }
+.rg-class .bar { position: absolute; right: 2vw; top: 2vh; display: flex; gap: 10px; }
+
+/* ---------- chat (Vestlus) ---------- */
+.rg-tg { font-family: -apple-system, 'SF Pro Text', Geist, sans-serif; background: #DCE6F7; min-height: 100dvh; position: relative; display: flex; flex-direction: column; }
+.rg-wall { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.rg-hdr { position: sticky; top: 0; z-index: 8; background: #FAFBFD; border-bottom: .5px solid #c9ced8; }
+.rg-hdr .row { height: 46px; display: flex; align-items: center; padding: 0 12px 0 8px; }
+.rg-back { display: flex !important; align-items: center; color: var(--blue) !important; font-size: 17px; gap: 2px; width: 84px; }
+.rg-ttl { flex: 1; text-align: center; }
+.rg-ttl b { display: block; font-weight: 600; font-size: 16.5px; }
+.rg-ttl span { font-size: 13px; color: var(--blue); }
+.rg-ava { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--pale); position: relative; flex: none; }
+.rg-ava img { position: absolute; width: 112px; left: -36px; top: -44px; }
+.rg-prog { position: sticky; top: 46px; z-index: 7; height: 34px; background: #FAFBFD; border-bottom: .5px solid #c9ced8; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 13px; color: #4a4f58; }
+.rg-prog .tr { flex: 1; height: 4px; border-radius: 2px; background: #e1e6ef; position: relative; overflow: hidden; }
+.rg-prog .tr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 2px; transition: width .3s; }
+.rg-msgs { position: relative; z-index: 1; flex: 1; padding: 10px 8px 100px; display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; }
+.rg-b { max-width: 296px; border-radius: 18px; padding: 7px 10px 6px; font-size: 16px; line-height: 1.3; box-shadow: 0 1px .5px rgba(0,0,0,.12); }
+.rg-b.in { align-self: flex-start; background: #fff; border-bottom-left-radius: 5px; }
+.rg-b.out { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 5px; }
+.rg-voice { display: flex; align-items: center; gap: 10px; }
+.rg-play { width: 40px; height: 40px; border-radius: 50% !important; background: var(--blue) !important; display: grid !important; place-items: center; flex: none; }
+.rg-b.out .rg-play { background: #fff !important; }
+.rg-wave { display: flex; align-items: center; gap: 2px; height: 22px; }
+.rg-wave i { display: block; width: 3px; border-radius: 2px; background: var(--blue); }
+.rg-wave i.o { background: #c5d3ee; }
+.rg-b.out .rg-wave i { background: #fff; }
+.rg-b.out .rg-wave i.o { background: rgba(255,255,255,.45); }
+.rg-dur { font-size: 12px; color: #8a8f98; margin-top: 2px; }
+.rg-b.out .rg-dur { color: rgba(255,255,255,.75); }
+.rg-tx { margin-top: 5px; padding-top: 5px; border-top: .5px solid #e3e6ec; }
+.rg-b.out .rg-tx { border-color: rgba(255,255,255,.25); }
+.rg-tx .ru { display: block; font-size: 13.5px; color: #8a8f98; margin-top: 1px; }
+.rg-meta { font-size: 12px; color: #8a8f98; display: flex; gap: 4px; align-items: center; justify-content: flex-end; margin-top: 1px; }
+.rg-b.out .rg-meta { color: rgba(255,255,255,.78); }
+.rg-quote { border-left: 3px solid var(--blue); background: #EBF1FD; border-radius: 4px 8px 8px 4px; padding: 3px 8px 4px; margin-bottom: 5px; }
+.rg-quote b { display: block; color: var(--blue); font-size: 13.5px; font-weight: 600; }
+.rg-quote span { font-size: 14.5px; }
+.rg-quote s { text-decoration-color: var(--blue); text-decoration-thickness: 2px; }
+.rg-hl { background: #DCE7FC; color: var(--blue); font-weight: 600; border-radius: 5px; padding: 0 4px; }
+.rg-rule { margin-top: 5px; font-size: 14px; color: #4a4f58; }
+.rg-rule b { color: var(--ink); }
+.rg-kb { align-self: flex-start; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 296px; max-width: 100%; }
+.rg-kb button { background: rgba(40,60,100,.3) !important; color: #fff !important; font-size: 14px; font-weight: 500; border-radius: 10px; height: 34px; display: flex !important; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.rg-react { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: var(--blue); border-radius: 12px; padding: 1px 8px 1px 5px; font-size: 13px; font-weight: 600; margin-right: auto; }
+.rg-inp { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; bottom: 0; z-index: 9; background: rgba(250,251,253,.97); border-top: .5px solid #c9ced8; padding: 8px 8px max(26px, env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; }
+.rg-inp .field { flex: 1; height: 38px; border-radius: 19px; border: .5px solid #c9ced8; background: #fff; display: flex; align-items: center; padding: 0 6px 0 14px; justify-content: space-between; }
+.rg-inp .field input { border: 0; outline: 0; flex: 1; font: 16px -apple-system, Geist, sans-serif; background: transparent; min-width: 0; }
+.rg-inp .ic { width: 38px; height: 38px; display: grid !important; place-items: center; }
+.rg-inp .m { width: 38px; height: 38px; border-radius: 50% !important; background: var(--blue) !important; display: grid !important; place-items: center; touch-action: none; user-select: none; }
+.rg-inp .m.rec { box-shadow: 0 0 0 6px rgba(31,95,209,.25); }
+.rg-ru { font-size: 13px; color: var(--blue) !important; font-weight: 600; padding: 4px 8px !important; border-radius: 10px; }
+.rg-ru.off { color: #9aa0a9 !important; }
+.rg-chips { align-self: flex-end; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; max-width: 296px; }
+.rg-chips .lab { font-size: 12.5px; color: #4a4f58; }
+.rg-chips button { background: #fff !important; color: var(--blue) !important; border-radius: 14px; padding: 6px 12px !important; font-size: 15px; box-shadow: 0 1px .5px rgba(0,0,0,.12); text-align: right; }
+.rg-typing { align-self: flex-start; background: #fff; border-radius: 18px; padding: 10px 14px; display: flex; gap: 4px; }
+.rg-typing i { width: 7px; height: 7px; border-radius: 50%; background: #b5c1d8; animation: rg-dot 1s infinite; }
+.rg-typing i:nth-child(2) { animation-delay: .15s; } .rg-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes rg-dot { 50% { transform: translateY(-3px); background: var(--blue); } }
+
+/* ---------- gate / login ---------- */
+.rg-gate { padding: 0 24px 40px; }
+.rg-gate h1 { font: 400 46px/.95 'Instrument Serif', serif; margin: 40px 0 10px; }
+.rg-gate p { font: 400 15px/1.45 Geist, -apple-system, system-ui, sans-serif; color: #3a3c42; }
+.rg-gate label { display: block; font: 500 13px Geist, -apple-system, system-ui, sans-serif; margin-top: 16px; }
+.rg-gate input { display: block; width: 100%; margin-top: 6px; border: 0; border-bottom: 1.5px solid var(--ink); font: 400 18px Geist, -apple-system, system-ui, sans-serif; padding: 8px 0; background: transparent; }
+.rg-gate .err { color: #b42318; font: 400 14px Geist, -apple-system, system-ui, sans-serif; margin-top: 12px; }
+.rg-gate .row { margin-top: 26px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.rg-loading { min-height: 100dvh; display: grid; place-items: center; font: 600 26px Caveat, cursive; color: var(--blue); }
+
+@media (prefers-reduced-motion: reduce) { .rg-call.speaking .portrait, .rg-typing i { animation: none; } }
+
+/* „Viimased korrad” — the learner's own saved sessions (also an admin learning without a card) */
+.rg-recent { margin: 18px 0 6px; border-top: 1px solid var(--line, #e5e5e5); padding-top: 12px; }
+.rg-recent-row { display: grid; grid-template-columns: 52px 64px 1fr auto; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #eee; font: 400 14px/1.3 Geist, -apple-system, system-ui, sans-serif; }
+.rg-recent-row .s { color: #6b6b6b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rg-recent-row b { font: 600 18px/1 Caveat, cursive; color: var(--blue); }

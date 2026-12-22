@@ -73,6 +73,14 @@
       "destination": "/ajad.html"
     },
     {
+      "source": "/raagi",
+      "destination": "/raagi.html"
+    },
+    {
+      "source": "/raagi/:path((?!voice/|manifest|icon|apple-touch|liis).*)",
+      "destination": "/raagi.html"
+    },
+    {
       "source": "/((?!assets/|audio/|textbook-art/).*)",
       "destination": "/index.html"
     }
@@ -80,6 +88,15 @@
   "headers": [
     {
       "source": "/(l|leht)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/raagi(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
