@@ -598,6 +598,12 @@
 .ws-mark { position: absolute; box-sizing: border-box; outline: none; }
 .ws-mark.is-note { padding: 2mm 3mm; background: #fffbe6; color: #3d2f05; border: .45mm solid var(--mark-c); border-radius: 3mm; font-size: 10.5pt; line-height: 1.3; box-shadow: 0 .8mm 2mm rgba(23, 58, 99, .15); white-space: pre-wrap; }
 .ws-mark.is-note::after { content: ''; position: absolute; left: 5mm; bottom: -2.6mm; width: 4mm; height: 4mm; background: #fffbe6; border-right: .45mm solid var(--mark-c); border-bottom: .45mm solid var(--mark-c); transform: rotate(45deg); }
+.ws-mark.is-note.tail-bc::after { left: calc(50% - 2mm); }
+.ws-mark.is-note.tail-br::after { left: auto; right: 5mm; }
+.ws-mark.is-note.tail-tl::after, .ws-mark.is-note.tail-tc::after, .ws-mark.is-note.tail-tr::after { bottom: auto; top: -2.6mm; transform: rotate(225deg); }
+.ws-mark.is-note.tail-tc::after { left: calc(50% - 2mm); }
+.ws-mark.is-note.tail-tr::after { left: auto; right: 5mm; }
+.ws-mark-bar button.is-text { padding: 0 7px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .ws-mark.is-label { color: var(--mark-c); font-weight: 800; font-size: 12pt; line-height: 1.2; }
 .ws-mark.is-sticker { line-height: 1; transform: translate(-0%, -0%); filter: drop-shadow(0 .5mm .8mm rgba(0, 0, 0, .18)); }
 .ws-mark.is-circle { border: .7mm solid var(--mark-c); border-radius: 50%; }

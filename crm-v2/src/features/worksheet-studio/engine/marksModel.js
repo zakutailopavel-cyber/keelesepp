@@ -18,6 +18,9 @@ export const MARK_KINDS = [
 export const MARK_COLORS = { navy: '#173a63', green: '#2f7d4c', red: '#c0392b', orange: '#d9822b', violet: '#7b4bb3' };
 export const STICKERS = ['⭐', '✅', '❗', '❓', '💡', '👍', '❤️', '😊', '🎧', '✏️', '🗣️', '📌'];
 export const MAX_MARKS = 20;
+// where a callout's tail points (owner 2026-12-22: a bubble must show WHO speaks): bottom/top × left/centre/right
+export const NOTE_TAILS = [['bl', '↙'], ['bc', '↓'], ['br', '↘'], ['tl', '↖'], ['tc', '↑'], ['tr', '↗']];
+export const tailOf = (mark) => (NOTE_TAILS.some(([k]) => k === mark?.tail) ? mark.tail : 'bl');
 
 const clamp = (v, lo = 0, hi = 100) => Math.min(hi, Math.max(lo, Math.round(Number(v) * 10) / 10));
 
