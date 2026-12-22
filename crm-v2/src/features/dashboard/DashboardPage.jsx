@@ -27,6 +27,7 @@ import { unmarkedReminder } from '../calendar/unmarkedLessons.js';
 import UnmarkedNudge from './UnmarkedNudge.jsx';
 import CashOnHandLine from '../cash/CashOnHandLine.jsx';
 import TeacherReviewHomeCard from '../teacher-review/TeacherReviewHomeCard.jsx';
+import FamilyContactsHomeCard from '../family-contacts/FamilyContactsHomeCard.jsx';
 import { BalancePanel, CallsPanel, HomeworkPanel, LeadsPanel, TodayTimeline } from './today/TodayPanel.jsx';
 import { todayApi, useTodaySignals } from './today/useTodaySignals.js';
 import { tallinnDay, todayLessonCount } from './today/todayModel.js';
@@ -304,6 +305,9 @@ function CalmDashboard({ data, user, repositories, now }) {
         <AttentionCard attention={attention} loading={signals.loading} onOpen={setPanel} />
         {data.canViewLearning ? <TodayTimeline lessons={signals.lessonsToday} allTeachers={data.allTeachers} user={preview ? null : user} {...(repositories.boardSheets ? { sheetsService: repositories.boardSheets } : {})} {...(repositories.markLesson ? { markService: repositories.markLesson } : {})} /> : null}
       </div>
+      {/* „Puuduvad andmed” (owner 2026-12-22): families without any contact — admin only, not in „Vaheta roll” */}
+      {isAdmin && !preview && repositories.familyContacts !== false
+        ? <div className="calm-family"><FamilyContactsHomeCard students={data.activeStudents} {...(repositories.familyContacts ? { service: repositories.familyContacts } : {})} /></div> : null}
       <section className="calm-overviews" aria-label="Ülevaated">
         <h2 className="calm-overviews__title">Ülevaated</h2>
         <div className="calm-tiles">

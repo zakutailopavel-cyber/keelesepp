@@ -7,6 +7,7 @@ import { isOwnerEmail } from '../../utils/roles.js';
 import { Transcript } from '../lesson-recording/TranscriptView.jsx';
 import { joinRecordingParts } from '../lesson-recording/lessonTimeline.js';
 import { useClipPlayer } from '../lesson-recording/recordingAudio.js';
+import LessonHelp from './LessonHelp.jsx';
 import { clock, dateOf, inLanguage, minutes, responseStatus, statCards, STATUS_LABEL, timelineRuns, timeOf, trackFor } from './teacherReviewModel.js';
 import '../lesson-recording/lessonRecording.css';
 import './teacherReview.css';
@@ -72,6 +73,8 @@ export function TeacherReview({ review, response = null, onRespond = null, viewe
         </div>
         <div className="tlr-legend">■ sinine = {lang} · ■ hall = muu keel · tühi = vaikus</div>
       </> : null}
+      {/* „Kas tund aitas?” after the four numbers, before „Mis oli hea” (mockup); a v1 review has no block */}
+      <LessonHelp review={review} play={{ canPlay, playingId: player.playingId?.startsWith('help-') ? player.playingId.slice(5) : null, onPlay: (id, atMs) => play(`help-${id}`, { atMs, key: 'help' }) }} />
       <div className="tlr-cols">
         <section className="tlr-sec" aria-label="Mis oli hea"><h2>✓ Mis oli hea</h2><ul>
           {(review.good || []).map((item, i) => <Item key={`g${i}`} item={item} canPlay={canPlay} playing={player.playingId === `g${i}`} onPlay={() => play(`g${i}`, item)} />)}

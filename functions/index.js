@@ -7973,6 +7973,9 @@ async function bootstrapCurrentAccount({ decoded, profile, includeSelfStudent = 
   const isStudent = roles.has("student");
   const isParent = roles.has("parent");
   if (!isStudent && !isParent) return { status: "not_required", linkedStudentIds: [], reviews: [] };
+  // a parent card merged into another one (functions/parent-merge.js): its login stays, but sign-in must not link the
+  // children back to the archived card by e-mail or child name
+  if (profile.mergedIntoParentId) return { status: "merged", linkedStudentIds: [], reviews: [] };
   const shouldBootstrapStudent = isStudent || (isParent && includeSelfStudent === true);
 
   const uid = decoded.uid;
@@ -8972,6 +8975,48 @@ async function testStudentSession({ actor, studentId = "" }) {
   return { token, studentId: card.id, studentName: card.data().name || "Testõpilane" };
 }
 
+// „See e-post on juba teise konto oma” (owner 2026-12-22): whose account has the e-mail — for the administrator, so
+// the dialog can name the other card and offer „Ühenda kaardid…” (functions/parent-merge.js). Read only.
+async function accountOwningEmail(email, ownUid) {
+  let other = null;
+  try { other = await admin.auth().getUserByEmail(email); } catch (error) { other = null; }
+  if (!other || other.uid === ownUid) return null;
+  const profile = (await db.collection("users").doc(other.uid).get()).data() || {};
+  const roles = new Set([profile.role, ...(Array.isArray(profile.roles) ? profile.roles : []), ...(Array.isArray(other.customClaims?.roles) ? other.customClaims.roles : [])].filter(Boolean));
+  const linked = new Set();
+  if (roles.has("parent")) {
+    const snaps = await Promise.all([
+      db.collection("students").where("linkedParentIds", "array-contains", other.uid).get(),
+      db.collection("students").where("parentUid", "==", other.uid).get(),
+      db.collection("students").where("linkedParentId", "==", other.uid).get(),
+    ]);
+    snaps.forEach((snap) => snap.docs.forEach((doc) => { if (doc.data().active !== false) linked.add(doc.id); }));
+  }
+  return {
+    uid: other.uid,
+    displayName: profile.displayName || other.displayName || other.email || "",
+    isParent: roles.has("parent"),
+    role: roles.has("parent") ? "parent" : roles.has("student") ? "student" : roles.has("teacher") || roles.has("admin") ? "staff" : [...roles][0] || "",
+    childCount: linked.size,
+    createdAt: other.metadata?.creationTime || "",
+    lastSignInAt: other.metadata?.lastSignInTime || "",
+    merged: Boolean(profile.mergedIntoParentId),
+  };
+}
+
+function emailTakenError(other, { noLogin = false } = {}) {
+  const name = other.displayName || "teine konto";
+  const message = noLogin
+    ? `Sellel kaardil pole kontot. E-post kuulub kasutajale ${name}${other.isParent ? " — ühenda kaardid." : "."}`
+    : other.isParent
+      ? `See e-post on juba teisel lapsevanema kontol: ${name}.`
+      : `See e-post on juba teise konto oma: ${name}${other.role === "student" ? " (õpilane)" : other.role === "staff" ? " (töötaja)" : ""}.`;
+  const error = httpError(409, message);
+  // the staff route answers only administrators; a staff account is named but never offered for merging
+  error.details = { code: "email_taken", noLogin, other: other.role === "staff" ? { uid: other.uid, displayName: name, role: "staff" } : other };
+  return error;
+}
+
 // Administrator edits a parent's name, e-mail and phone (functions/parent-profile-core.js): the account (login e-mail —
 // the password stays), users/{uid} and, when asked, the children's cards that still show the old values (new invoices
 // go there). Issued invoices are not changed.
@@ -8982,18 +9027,23 @@ async function updateParentProfile({ actor, uid, displayName, email, phone, appl
   let next;
   try { next = parentProfileInput({ displayName, email, phone }); } catch (error) { throw httpError(error.status || 400, error.message); }
   let authUser;
-  try { authUser = await admin.auth().getUser(cleanUid); } catch (error) { throw httpError(404, "Lapsevanema kontot ei leitud."); }
+  try { authUser = await admin.auth().getUser(cleanUid); } catch (error) { authUser = null; }
   const userRef = db.collection("users").doc(cleanUid);
   const profile = (await userRef.get()).data() || {};
+  if (!authUser) {
+    // a card without a login: when the e-mail is another account's, say whose and offer „Ühenda kaardid…”
+    const other = await accountOwningEmail(next.email, cleanUid);
+    if (other) throw emailTakenError(other, { noLogin: true });
+    throw httpError(404, "Lapsevanema kontot ei leitud.");
+  }
   const roles = new Set([profile.role, ...(Array.isArray(profile.roles) ? profile.roles : []), ...(Array.isArray(authUser.customClaims?.roles) ? authUser.customClaims.roles : [])]);
   if (!roles.has("parent")) throw httpError(409, "See konto ei ole lapsevanema konto.");
   if (SUPER_ADMIN_EMAILS.has(String(authUser.email || "").toLowerCase())) throw httpError(409, "Administraatori kontot siin ei muudeta.");
   const before = { displayName: profile.displayName || authUser.displayName || "", email: String(authUser.email || profile.email || "").toLowerCase(), phone: profile.phone || "" };
   const emailChanged = next.email !== before.email;
   if (emailChanged) {
-    let other = null;
-    try { other = await admin.auth().getUserByEmail(next.email); } catch (error) { other = null; }
-    if (other && other.uid !== cleanUid) throw httpError(409, "See e-post on juba teise konto oma.");
+    const other = await accountOwningEmail(next.email, cleanUid);
+    if (other) throw emailTakenError(other);
   }
   await admin.auth().updateUser(cleanUid, { displayName: next.displayName, ...(emailChanged ? { email: next.email } : {}) });
   const nowIso = new Date().toISOString();
@@ -9259,6 +9309,13 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
         studentId: req.body?.studentId, title: req.body?.title, origin: req.get("Origin") || req.body?.origin || "",
         originAllowed: (origin) => originAllowed(origin, allowedCorsOrigins()),
       }));
+      return;
+    }
+    // … a parent of a card without the child's own login joins the child's lesson as the child (owner 2026-12-22)
+    if (req.path === "/live/parent-join") {
+      const decoded = await requireActiveUser(req);
+      const { joinAsParent } = require("./live-guest");
+      res.json(await joinAsParent({ db, FieldValue: admin.firestore.FieldValue, uid: decoded.uid, studentId: req.body?.studentId, invitationId: req.body?.invitationId || "" }));
       return;
     }
     // … and whoever opens it joins that one lesson (no account; an earlier guest sign-in on this browser keeps its uid)
@@ -9609,6 +9666,32 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
         requestId: req.body?.requestId,
       });
       res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    // „Ühenda teise vanemaga” (owner 2026-12-22, functions/parent-merge.js): preview, then apply with confirmed: true;
+    // the archived card's undo record is parentMergeOperations/{operationId}. Administrators only (requireAdminUser above).
+    if (req.path === "/parents/merge-cards" || req.path === "/parents/unmerge-cards" || req.path === "/parents/not-duplicate") {
+      const parentMerge = require("./parent-merge");
+      res.set("Cache-Control", "no-store");
+      try {
+        if (req.path === "/parents/merge-cards") {
+          res.json(await parentMerge.mergeParentCards(db, {
+            auth: admin.auth(), keepId: cleanText(req.body?.keepId, 180), sourceId: cleanText(req.body?.sourceId, 180),
+            operationId: cleanText(req.body?.operationId, 120), actor: actorSnapshot(actor), isOwner: actorIsOwner(actor),
+            apply: req.body?.apply === true, confirmed: req.body?.confirmed === true,
+          }));
+        } else if (req.path === "/parents/unmerge-cards") {
+          res.json(await parentMerge.unmergeParentCards(db, {
+            FieldValue, sourceId: cleanText(req.body?.sourceId, 180), actor: actorSnapshot(actor),
+            apply: req.body?.apply === true, confirmed: req.body?.confirmed === true,
+          }));
+        } else {
+          res.json(await parentMerge.markNotDuplicate(db, { FieldValue, aId: cleanText(req.body?.aId, 180), bId: cleanText(req.body?.bId, 180), actor: actorSnapshot(actor) }));
+        }
+      } catch (error) {
+        if (!error.status) throw error;
+        res.status(error.status).json({ error: error.message, ...(error.code ? { code: error.code } : {}) });
+      }
       return;
     }
     if (req.path === "/students/ownership/preview") {

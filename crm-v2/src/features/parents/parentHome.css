@@ -132,3 +132,20 @@
   .pd-plan-grid__times { grid-area: times; }
   .pd-plan-grid__past { grid-area: past; }
 }
+
+/* „Liitu tunniga (laps)” (2026-12-22): a child without a login joins the lesson through the parent's account */
+.pd-join { display: grid; gap: 10px; margin: 0 0 14px; padding: 14px 16px; border-radius: var(--radius-xl, 18px); background: #2a45e0; color: #fff; }
+.pd-join__row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.pd-join__row + .pd-join__row { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .25); }
+.pd-join__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+.pd-join__text h2 { margin: 0; font-size: 1.05rem; line-height: 1.25; color: #fff; }
+.pd-join__text p { margin: 2px 0 0; font-size: .88rem; line-height: 1.35; color: #fff; }
+.pd-join__text .pd-join__ru { color: rgba(255, 255, 255, .84); font-size: .82rem; }
+.pd-join__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: #1b2a8f; font-weight: 700; font-size: .95rem; cursor: pointer; white-space: nowrap; }
+.pd-join__btn span { font-weight: 500; opacity: .8; }
+.pd-join__btn:disabled { opacity: .7; cursor: default; }
+.pd-join__error { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff; color: #b3261e; font-size: .88rem; }
+@media (max-width: 640px) {
+  .pd-join__row { grid-template-columns: auto 1fr; }
+  .pd-join__btn { grid-column: 1 / -1; justify-content: center; width: 100%; }
+}

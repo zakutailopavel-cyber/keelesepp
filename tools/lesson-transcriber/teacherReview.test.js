@@ -5,6 +5,7 @@ const fixture = require('./fixtures/teacher_review_lesson.json');
 const { joinedTranscript } = require('./analysis');
 const {
   parseClock, duration, studentTurns, reviewNumbers, lightOf, homeLine, ruleItems, ruleNext, reviewPrompt, parseReviewAnswer, knownFrom,
+  reviewFocus, answerOf, rebuildReview, storageIo, RESPONSE_FILE,
   buildReview, makeReview, joinedSegments, shortName, mergeIndex, indexEntry, writeTeacherReview, isFresh, reviewPath, teacherIndexPath, OWNER_INDEX_PATH,
 } = require('./teacherReview');
 
@@ -97,7 +98,7 @@ test('teacher talk ≥ 75 % → the home line says so; classroom without voices 
 });
 
 test('ruleNext: only Estonian examples of the counted topics', () => {
-  assert.deepEqual(ruleNext([{ count: 3, examples: [{ said: 'kaks päev', corrected: 'kaks päeva' }] }, { count: 1, examples: [{ said: 'x', corrected: 'это' }] }]), ['Korda: „kaks päev” → „kaks päeva” (3 korda tunnis).']);
+  assert.deepEqual(ruleNext([{ key: 'form', count: 3, examples: [{ said: 'kaks päev', corrected: 'kaks päeva' }] }, { key: 'vocab', count: 1, examples: [{ said: 'x', corrected: 'это' }] }]), ['Korda: „kaks päev” → „kaks päeva” (sõnavorm: 3 viga tunnis).']);
 });
 
 const goodAnswer = JSON.stringify({
@@ -157,7 +158,8 @@ test('the anonymised real lesson: review from rules and from a valid LLM answer'
   assert.ok(['red', 'yellow'].includes(rules.light));
   assert.equal(rules.segments.length, 16);
   assert.ok(rules.segments.every((s) => s.path && Number.isFinite(s.startMs)));
-  assert.deepEqual(rules.next, ['Korda: „ma elan Tallinn” → „ma elan Tallinnas” (3 korda tunnis).']);
+  // the topics are counted again from the errors with today's rules (reviewFocus), the count is the topic's
+  assert.deepEqual(rules.next, ['Korda: „kaks aasta” → „kaks aastat” (sõnavorm: 5 viga tunnis).', 'Korda: „ma elan Tallinn” → „ma elan Tallinnas” (käänded: 3 viga tunnis).']);
   const llm = buildReview({ parts, transcript, analysis: fixture.analysis, answer: parseReviewAnswer(goodAnswer, { lessonMs: rules.numbers.lessonMs }), model: 'gemma4:26b-a4b', now });
   assert.equal(llm.source, 'llm');
   assert.equal(llm.model, 'gemma4:26b-a4b');
@@ -242,8 +244,74 @@ test('knownFrom: exact forms and compounds of two 4+ letter forms only', () => {
 test('ruleNext: one line per example, no repeats, no whole long sentences', () => {
   const long = 'See on väga oluline eesmärk minu jaoks, sest see kogemus aitaks mulle saada uued oskused.';
   assert.deepEqual(ruleNext([
-    { count: 2, examples: [{ said: long, corrected: long }] },
-    { count: 2, examples: [{ said: 'kaks päev', corrected: 'kaks päeva' }] },
-    { count: 1, examples: [{ said: 'kaks päev', corrected: 'kaks päeva' }] },
-  ]), ['Korda: „kaks päev” → „kaks päeva” (2 korda tunnis).']);
+    { key: 'verb', count: 2, examples: [{ said: long, corrected: long }] },
+    { key: 'form', count: 2, examples: [{ said: 'kaks päev', corrected: 'kaks päeva' }] },
+    { key: 'form', count: 1, examples: [{ said: 'kaks päev', corrected: 'kaks päeva' }] },
+  ]), ['Korda: „kaks päev” → „kaks päeva” (sõnavorm: 2 viga tunnis).']);
+});
+
+// 22.12.2026 (review check): the count is the topic's, not the example's; free word order is not an error; a pronoun's
+// form is a case; a review is rebuilt after reanalyze.js --write
+test('ruleNext: the count belongs to the topic („sõnajärg: 14 viga tunnis”), not to the one example', () => {
+  const [line] = ruleNext([{ key: 'order', count: 14, examples: [{ said: 'Täna ma lähen kooli.', corrected: 'Täna lähen ma kooli.' }] }]);
+  assert.equal(line, 'Korda: „Täna ma lähen kooli.” → „Täna lähen ma kooli.” (sõnajärg: 14 viga tunnis).');
+  assert.doesNotMatch(line, /korda tunnis/);
+  assert.match(ruleNext([{ key: 'cases', count: 1, examples: [{ said: 'Need segavad neil.', corrected: 'Need segavad neid.' }] }])[0], /\(käänded: 1 viga\)\.$/);
+});
+
+test('a correct word-order variant is not an error: no example, not counted, not a recast', () => {
+  const variant = { startMs: 1000, said: 'Ma olen nõus sellega.', corrected: 'Ma olen sellega nõus.', kind: 'sõnajärg', source: 'teacher' };
+  const real = { startMs: 5000, said: 'Need asjad segavad neil.', corrected: 'Need asjad segavad neid.', kind: 'vorm' };
+  assert.deepEqual(ruleNext([{ key: 'order', count: 14, examples: [{ said: variant.said, corrected: variant.corrected }] }]), []);
+  const focus = reviewFocus({ errors: [variant, variant, real] });
+  assert.deepEqual(focus.map((t) => [t.key, t.count]), [['cases', 1]], 'the variant is out, „segavad neil → neid” is a case');
+  // an old analysis' focus (topic and examples written before the fix) is recounted from its errors
+  const stale = reviewFocus({ errors: [real], focus: [{ key: 'verb', count: 14, examples: [{ said: real.said, corrected: real.corrected }] }] });
+  assert.deepEqual(stale.map((t) => [t.key, t.count]), [['cases', 1]]);
+  // without errors the stored focus is used, minus its accepted-variant examples
+  assert.deepEqual(reviewFocus({ focus: [{ key: 'order', count: 3, examples: [{ said: variant.said, corrected: variant.corrected }] }] })[0].examples, []);
+  const parts = [{ id: 'r1', teacherUid: 't1', startedAt: '2026-12-19T10:00:00Z', language: 'et', segments: [] }];
+  const transcript = [line('student', 'et', 0, 10, 'Ma olen nõus sellega.'), line('teacher', 'et', 10, 12, 'Ma olen sellega nõus.')];
+  const review = buildReview({ parts, transcript, analysis: { errors: [variant] }, now: new Date('2026-12-20T00:00:00Z') });
+  assert.equal(review.numbers.recasts, 0, 'the teacher\'s other word order is not a recast');
+  assert.ok(!review.good.some((x) => x.key === 'recasts'));
+  assert.deepEqual(review.next, []);
+});
+
+test('rebuildReview: new errors after reanalyze.js, the model\'s items kept, nothing made for a lesson without a review', async () => {
+  const parts = fixture.parts.map((p) => ({ ...p, teacherUid: 't-lab' }));
+  const transcript = joinedTranscript(parts);
+  const now = new Date('2026-12-20T07:00:00Z');
+  const old = buildReview({ parts, transcript, analysis: fixture.analysis, answer: parseReviewAnswer(goodAnswer, { lessonMs: 60 * MIN }), model: 'gemma4:26b-a4b', now });
+  old.next = ['Korda: „vana” → „viga” (5 korda tunnis).'];
+  assert.equal(answerOf(old).next.length, 0, 'a rule line in next is counted again');
+  assert.ok(answerOf(old).good.every((x) => x.key.startsWith('llm-')));
+  const later = new Date('2026-12-22T19:00:00Z');
+  const errors = [{ startMs: 60000, said: 'Ma elan Tallinn.', corrected: 'Ma elan Tallinnas.', kind: 'vorm' }];
+  const fresh = rebuildReview(old, { parts, transcript, analysis: { errors }, now: later });
+  assert.equal(fresh.createdAt, old.createdAt);
+  assert.equal(fresh.rebuiltAt, later.toISOString());
+  assert.equal(fresh.source, 'llm');
+  assert.deepEqual(fresh.good.filter((x) => x.key.startsWith('llm-')), old.good.filter((x) => x.key.startsWith('llm-')));
+  assert.deepEqual(fresh.next, ['Korda: „Ma elan Tallinn.” → „Ma elan Tallinnas.” (käänded: 1 viga).']);
+  assert.equal(rebuildReview(null, { parts, transcript, analysis: { errors } }), null);
+  // the writer touches the review and the two index files only — never the teacher's answer
+  const saved = [];
+  await writeTeacherReview({ readJson: async () => null, saveJson: async (p) => { saved.push(p); } }, fresh, { now: later });
+  assert.ok(!saved.some((p) => p.endsWith(RESPONSE_FILE)));
+  assert.deepEqual(saved, [reviewPath(fresh.recordingId), teacherIndexPath(fresh.teacherUid), OWNER_INDEX_PATH]);
+});
+
+test('storageIo: a missing file is null, other errors are thrown, saves carry the teacher\'s uid', async () => {
+  const calls = [];
+  const bucket = { file: (p) => ({
+    download: async () => { if (p === 'missing') throw Object.assign(new Error('no'), { code: 404 }); if (p === 'broken') throw Object.assign(new Error('x'), { code: 500 }); return [Buffer.from('{"a":1}')]; },
+    save: async (body, opts) => { calls.push([p, body, opts]); },
+  }) };
+  const io = storageIo(bucket);
+  assert.equal(await io.readJson('missing'), null);
+  await assert.rejects(io.readJson('broken'));
+  assert.deepEqual(await io.readJson('ok'), { a: 1 });
+  await io.saveJson('x.json', { b: 2 }, { teacherUid: 't1' });
+  assert.equal(calls[0][2].metadata.metadata.teacherUid, 't1');
 });

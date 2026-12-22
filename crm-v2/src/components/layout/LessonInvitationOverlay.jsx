@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
 import { liveLessonInvitationsService } from '../../services/firebase/liveLessonInvitations.js';
 import { presenceService } from '../../services/firebase/presence.js';
-import { INVITATION_STATUS, newestInvitation, normalizeInvitation, serverNow } from '../../features/live-classroom/invitationModel.js';
+import { INVITATION_STATUS, PARENT_INVITE_SHOWN_MS, firstName, newestInvitation, normalizeInvitation, serverNow, timestampMillis } from '../../features/live-classroom/invitationModel.js';
 import { prefetchLiveClassroom } from '../../features/live-classroom/liveRoomPrefetch.js';
 import { Button, IconButton } from '../ui/index.js';
 import '../../features/live-classroom/liveClassroom.css';
@@ -17,16 +17,23 @@ export default function LessonInvitationOverlay({ service = liveLessonInvitation
   const [saving, setSaving] = useState('');
   const [error, setError] = useState('');
   const [now, setNow] = useState(() => serverNow());
-  const isStudent = user.roles?.includes('student');
+  // a parent of a child without a login gets the child's invitation (functions/live-guest.js, owner 2026-12-22)
+  const isParent = !user.roles?.some((role) => role === 'admin' || role === 'teacher') && !user.roles?.includes('student') && user.roles?.includes('parent');
+  const isStudent = user.roles?.includes('student') || isParent;
   const readOnlyPreview = Boolean(preview?.readOnly);
 
   useEffect(() => {
     if (!isStudent || readOnlyPreview) return undefined;
-    return service.subscribeIncoming(
-      user.uid,
-      setInvitations,
-      (nextError) => setError(nextError?.message || 'Tunnikutsungit ei saanud laadida.'),
-    );
+    // the listener must never break the shell around it (a parent's home, the announcement gate): no Firebase → no popup
+    try {
+      return service.subscribeIncoming(
+        user.uid,
+        setInvitations,
+        (nextError) => setError(nextError?.message || 'Tunnikutsungit ei saanud laadida.'),
+      );
+    } catch {
+      return undefined;
+    }
   }, [isStudent, readOnlyPreview, service, user.uid]);
 
   useEffect(() => {
@@ -39,9 +46,10 @@ export default function LessonInvitationOverlay({ service = liveLessonInvitation
     () => invitations.map((item) => normalizeInvitation(item.id, item, now)),
     [invitations, now],
   );
+  // a parent's invitation is valid all day (it is the lesson link's): shown only in its first 30 minutes
   const invitation = useMemo(
-    () => newestInvitation(normalizedInvitations, [INVITATION_STATUS.PENDING]),
-    [normalizedInvitations],
+    () => newestInvitation(isParent ? normalizedInvitations.filter((item) => now - timestampMillis(item.createdAt) < PARENT_INVITE_SHOWN_MS) : normalizedInvitations, [INVITATION_STATUS.PENDING]),
+    [isParent, normalizedInvitations, now],
   );
 
   useEffect(() => {
@@ -55,6 +63,7 @@ export default function LessonInvitationOverlay({ service = liveLessonInvitation
 
   if (!isStudent || readOnlyPreview || !invitation || hiddenId === invitation.id) return null;
 
+  const child = firstName(invitation.studentName) || invitation.studentName;
   const respond = async (decision) => {
     setSaving(decision);
     setError('');
@@ -72,12 +81,13 @@ export default function LessonInvitationOverlay({ service = liveLessonInvitation
     <div className="lesson-invitation__icon"><Video size={24} /></div>
     <div className="lesson-invitation__content">
       <span className="eyebrow">Tunnikutsung</span>
-      <h2 id="lesson-invitation-title">{invitation.teacherName} kutsub sind tundi</h2>
+      <h2 id="lesson-invitation-title">{isParent ? `${invitation.teacherName} kutsub tundi: ${invitation.studentName}` : `${invitation.teacherName} kutsub sind tundi`}</h2>
       <p>{invitation.title}</p>
+      {isParent ? <p className="lesson-invitation__child">Liitud lapse nimel — õpetaja näeb tunnis: {child}. <span lang="ru">Вы входите за ребёнка.</span></p> : null}
       <span className="lesson-invitation__expiry"><Clock3 size={14} /> Kutse kehtib lühikest aega</span>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       <div className="lesson-invitation__actions">
-        <Button loading={saving === INVITATION_STATUS.ACCEPTED} disabled={Boolean(saving)} onClick={() => respond(INVITATION_STATUS.ACCEPTED)}>Liitu tunniga</Button>
+        <Button loading={saving === INVITATION_STATUS.ACCEPTED} disabled={Boolean(saving)} onClick={() => respond(INVITATION_STATUS.ACCEPTED)}>{isParent ? `Liitu tunniga (${child})` : 'Liitu tunniga'}</Button>
         <Button variant="secondary" loading={saving === INVITATION_STATUS.DECLINED} disabled={Boolean(saving)} onClick={() => respond(INVITATION_STATUS.DECLINED)}>Praegu ei saa</Button>
       </div>
     </div>

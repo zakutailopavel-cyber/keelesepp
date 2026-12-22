@@ -21,6 +21,8 @@ const params = new URLSearchParams(globalThis.location.search);
 const user = { uid: 'lab-student', displayName: 'Mari Lab', roles: ['student'] };
 
 async function loadDoc(set) {
+  // file:<name>: a sheet saved locally under public/__labtmp/<name>.json (never committed) — to replay a real case
+  if (set.startsWith('file:')) return (await globalThis.fetch(`/__labtmp/${set.slice(5)}.json`)).json();
   if (set === 'catalogue') return { ...sampleDocument(), id: 'lab-catalogue', blocks: catalogueBlocks() };
   if (set === 'sample') return sampleDocument();
   if (set === 'vocabrows') return { ...sampleDocument(), id: 'lab-vocabrows', blocks: [{ id: 'v1', type: 'vocab', width: 'full', data: { title: 'Sõnavara', columns: '4', words: 'rahulik, rahuliku, rahulikku – спокойный\nuudishimulik, uudishimuliku, uudishimulikku – любознательный\nkohusetundlik, kohusetundliku, kohusetundlikku – добросовестный\nnõudlik, nõudliku, nõudlikku – требовательный\nseltskondlik, seltskondliku, seltskondlikku – общительный\nkinnine, kinnise, kinnist – замкнутый\nkannatlik, kannatliku, kannatlikku – терпеливый\nkannatamatu, kannatamatu, kannatamatut – нетерпеливый\nenesekindel, enesekindla, enesekindlat – уверенный в себе\notsustusvõimetu, otsustusvõimetu, otsustusvõimetut – нерешительный\navatud, avatud, avatut – открытый\naus, ausa, ausat – честный' } }] };
@@ -36,6 +38,25 @@ async function loadDoc(set) {
       { ...createBlock('image'), id: 'pic', data: { img: { src: '/textbook-art/words/a2/bussipeatus.webp' }, aspect: '4:3', caption: '' } },
       { ...createBlock('pohitekst'), id: 'main', data: { instruction: 'Loe teksti. Siis vasta küsimustele.', heading: 'Martin', text: 'Tere! Mina olen Martin. Ma olen 16-aastane ja elan Tallinnas.\n\nIga hommik sõidan ma bussiga kooli. Bussis ma kuulan muusikat ja vaatan aknast välja.' } },
       ...base.blocks.slice(0, 2),
+    ] };
+  }
+  // „Mõttemullid” beside a picture (owner 2026-12-22, blocks/thoughts.jsx): Martin's ideas right of his half-width picture;
+  // &style=speech: speech bubbles, &side=right: the picture on the right, &write=1: the last bubble left to the learner
+  if (set === 'mottemullid') {
+    const base = sampleDocument();
+    const style = params.get('style') === 'speech' ? 'speech' : 'thought';
+    const right = params.get('side') === 'right';
+    const bubbles = [
+      { text: 'Võib-olla lähen pärast kooli trenni.' },
+      { text: 'Ma võiksin sõbraga kinno minna.' },
+      { text: 'Aga homme on kontrolltöö, pean õppima.' },
+      params.get('write') ? { text: 'Ma arvan, et Martin peaks', write: true } : { text: 'Või ma lihtsalt magan terve päeva.' },
+    ];
+    const pic = { ...createBlock('image'), id: 'pic', data: { img: { src: '/textbook-art/words/a2/opilane.webp' }, aspect: '3:4', caption: '' } };
+    const bubblesBlock = { ...createBlock('thoughts'), id: 'mullid', data: { ...createBlock('thoughts').data, title: 'Martini päev', instruction: 'Loe juttumullid ja aita Martinil otsustada, mida täna teha.', style, side: right ? 'right' : 'left', bubbles } };
+    return { ...base, id: 'lab-mottemullid', meta: { ...base.meta, title: 'MINA', level: 'A2' }, blocks: [
+      ...(right ? [bubblesBlock, pic] : [pic, bubblesBlock]),
+      { ...createBlock('writing'), id: 'kirjuta', data: { ...createBlock('writing').data, title: 'Mida Martin teeb?', instruction: 'Kirjuta 3–4 lauset: mida Martin täna teeb ja miks?' } },
     ] };
   }
   // „Sõnade tase” (editor/WordLevelTools.jsx, owner mockup 2026-12-21): the Martin text on a B1 sheet (course A2→B1)
@@ -222,6 +243,8 @@ async function start() {
     createRoot(document.getElementById('root')).render(<GroupRoomLab />);
     return;
   }
+  // &state=<name>: the assignment's stored live fields (answers, liveFocus, status …) from public/__labtmp/<name>.json
+  if (params.get('state')) Object.assign(assignment, await (await globalThis.fetch(`/__labtmp/${params.get('state')}.json`)).json());
   if (params.get('live')) {
     const { default: LiveRoomLab } = await import('./liveRoomLab.jsx');
     createRoot(document.getElementById('root')).render(<LiveRoomLab assignment={assignment} focus={params.get('focus') || ''} />);

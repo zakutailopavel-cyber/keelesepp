@@ -1,7 +1,7 @@
 'use strict';
 // Re-run only the error analysis of chosen, already analysed lessons with this code (no re-transcription, no new
 // summary text): docs/LESSON_RECORDING.md „Täpsus 2”.
-//   GOOGLE_APPLICATION_CREDENTIALS=… node reanalyze.js <recordingId>… [--write] [--pet] [--list] [--tag=YYYYMMDD]
+//   GOOGLE_APPLICATION_CREDENTIALS=… node reanalyze.js <recordingId>… [--write] [--pet] [--list] [--no-review] [--tag=YYYYMMDD]
 // Every run first saves each lesson's current `analysis` to ~/.keelesepp-helpers/backups/analysis-<tag>-<id>.json (an
 // existing backup is never overwritten), then runs errorPipeline.js exactly as the night worker does (GEC and the second
 // look through the local Ollama, the GEC guard through profile.py) and prints old vs new error counts.
@@ -9,6 +9,9 @@
 // (errors, noise, asrGate, guard, review, focus, checked, the counted topic lines of summary.raske, reanalyzedAt) and
 // refuses when the analysis changed since the backup; --pet also rewrites the learner's practice (petLessonStats,
 // student-visible). The audio cross-check is not run again: its earlier „kontrolli” marks are carried over.
+// After --write the lesson's „Tunni tagasiside õpetajale” (teacher-review.json, docs/TEACHER_LESSON_REVIEW.md) is made
+// again from the new errors (teacherReview.rebuildReview: the model's items kept, no model call), only when the lesson
+// has one; the teacher's answer (teacher-review-response.json) stays as it is. --no-review skips it.
 // Writing to production needs the owner's yes. Restore: node reanalyze.js --restore <backup.json> [--write].
 const fs = require('node:fs');
 const os = require('node:os');
@@ -20,11 +23,14 @@ const { lessonSources } = require('./lessonSources');
 const { gecGuard } = require('./gecGuard');
 const { lessonErrors } = require('./errorPipeline');
 const { postJson } = require('./httpJson');
+const teacherReview = require('./teacherReview');
+const { helpContext } = require('./lessonHelpSources');
 
 const env = (k, d) => process.env[k] || d;
 const OLLAMA = env('OLLAMA_URL', 'http://127.0.0.1:11434');
 const GEC_MODEL = env('GEC_MODEL', 'llammas-gec');
 const REVIEW_MODEL = env('REVIEW_MODEL', 'gemma4:26b-a4b');
+const BUCKET = env('FIREBASE_STORAGE_BUCKET', 'keelesepp-5136b.firebasestorage.app');
 const BACKUPS = env('BACKUP_DIR', path.join(os.homedir(), '.keelesepp-helpers', 'backups'));
 const MAX_LESSONS = 10;
 
@@ -46,10 +52,10 @@ async function main() {
   const tag = (args.find((a) => a.startsWith('--tag=')) || '').slice(6) || new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const ids = args.filter((a) => !a.startsWith('--'));
   const write = flags.has('--write');
-  admin.initializeApp({ projectId: env('GCLOUD_PROJECT', 'keelesepp-5136b') });
+  admin.initializeApp({ projectId: env('GCLOUD_PROJECT', 'keelesepp-5136b'), storageBucket: BUCKET });
   const db = admin.firestore();
   if (flags.has('--restore')) return restore(db, ids[0], write);
-  if (!ids.length || ids.length > MAX_LESSONS) throw new Error(`usage: node reanalyze.js <recordingId>… (1–${MAX_LESSONS}) [--write] [--pet] [--list] [--tag=YYYYMMDD]`);
+  if (!ids.length || ids.length > MAX_LESSONS) throw new Error(`usage: node reanalyze.js <recordingId>… (1–${MAX_LESSONS}) [--write] [--pet] [--list] [--no-review] [--tag=YYYYMMDD]`);
   const have = await models();
   if (!have.includes(GEC_MODEL)) throw new Error(`GEC model ${GEC_MODEL} not in Ollama (${OLLAMA})`);
   const forms = (await loadDidactics().catch(() => null))?.forms || null;
@@ -100,11 +106,28 @@ async function main() {
       ...(summary ? { 'analysis.summary': summary } : {}),
     });
     console.log('  written');
+    if (!flags.has('--no-review')) {
+      // the review is a summary of the analysis: rebuilt with the new errors (never created anew for an old lesson)
+      const analysis = { ...old, errors: found.errors, focus: topics, ...(summary ? { summary } : {}) };
+      await rebuildTeacherReview({ db, parts, transcript, analysis, sources }).catch((err) => console.log('  teacher review not rebuilt:', String(err?.message || err).slice(0, 200)));
+    }
     if (flags.has('--pet')) {
       const stats = petLessonStats({ parts, transcript, errors: found.errors, lang });
       if (stats) { await db.collection('petLessonStats').doc(id).set({ practice: stats.practice, updatedAt: new Date().toISOString() }, { merge: true }); console.log('  pet practice written'); }
     }
   }
+}
+
+// teacher-review.json again from the new analysis; the old file's model items are kept, the response file is not touched
+async function rebuildTeacherReview({ db, parts, transcript, analysis, sources }) {
+  const io = teacherReview.storageIo(admin.storage().bucket());
+  const old = await io.readJson(teacherReview.reviewPath(parts[0].id));
+  if (!old) { console.log('  no teacher review for this lesson: nothing rebuilt'); return; }
+  const context = await helpContext(db, { ...parts[0], analysis }, { sources, log: console.log });
+  const review = teacherReview.rebuildReview(old, { parts, transcript, analysis, context });
+  if (!review) { console.log('  no teacher review for this lesson: nothing rebuilt'); return; }
+  await teacherReview.writeTeacherReview(io, review);
+  console.log(`  teacher review rebuilt (${review.source}, next: ${review.next.length})`);
 }
 
 // put a backup back (dry run unless --write): the whole `analysis` as it was

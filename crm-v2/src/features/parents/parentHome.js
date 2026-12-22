@@ -44,6 +44,20 @@ export function upcomingLessons(occurrences = [], now = new Date()) {
     .sort((a, b) => `${a.occurrenceDate} ${a.time || ''}`.localeCompare(`${b.occurrenceDate} ${b.time || ''}`));
 }
 
+// „Liitu tunniga” (owner 2026-12-22): a lesson of today that starts within 15 minutes or is going on now (Tallinn clock)
+export function lessonGoingOn(occurrences = [], now = new Date()) {
+  const here = tallinnLocal(new Date(now).toISOString());
+  if (!here) return null;
+  const clock = minutesOf(here.time);
+  return occurrences.find((lesson) => {
+    if (lesson.occurrenceDate !== here.date) return false;
+    const start = minutesOf(lesson.time);
+    if (start === null) return false;
+    const length = Number(lesson.duration) > 0 ? Number(lesson.duration) : 60;
+    return clock >= start - 15 && clock < start + length;
+  }) || null;
+}
+
 export function childSummary({ homework = [], assignments = [], submissions = [], lessons = [], occurrences = [], today }) {
   const tasks = mergeTasks({ homework, assignments, submissions });
   // the open work the child can do now (sheetQueue.js): a locked or long-missed sheet is not counted as „to do”

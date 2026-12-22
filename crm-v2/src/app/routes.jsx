@@ -38,6 +38,7 @@ const FirmMonthPage = lazyComponent(() => import('../features/finance/FirmMonthP
 const TeacherReviewPage = lazyComponent(() => import('../features/teacher-review/TeacherReviewPage.jsx'));
 const TeacherReviewsListPage = lazyComponent(() => import('../features/teacher-review/TeacherReviewsListPage.jsx'));
 const SpeechLabelsPage = lazyComponent(() => import('../features/speech-labels/SpeechLabelsPage.jsx'));
+const AsrReviewPage = lazyComponent(() => import('../features/speech-labels/AsrReviewPage.jsx'));
 const FinanceSettingsPage = lazyComponent(() => import('../features/finance/FinanceSettingsPage.jsx'));
 const AccountingPage = lazyComponent(() => import('../features/accounting/AccountingPage.jsx'));
 const PurchasesPage = lazyComponent(() => import('../features/purchases/PurchasesPage.jsx'));
@@ -75,6 +76,7 @@ const TrashPage = lazyComponent(() => import('../features/trash/TrashPage.jsx'))
 const AnnouncementsAdminPage = lazyComponent(() => import('../features/announcements/AnnouncementsAdminPage.jsx'));
 const CampaignsPage = lazyComponent(() => import('../features/campaigns/CampaignsPage.jsx'));
 const TrainingPage = lazyComponent(() => import('../features/training/TrainingPage.jsx'));
+const FamilyContactsPage = lazyComponent(() => import('../features/family-contacts/FamilyContactsPage.jsx'));
 // „Minu areng”: the course and all results load only when the student opens them, not with his home page
 const StudentProgressPage = lazyComponent(() => import('../features/students/StudentProgressPage.jsx'));
 const LiveObserverPage = lazyComponent(() => import('../features/live-classroom/LiveObserverPage.jsx'));
@@ -101,6 +103,8 @@ const NewsListPage = lazyComponent(() => import('../features/announcements/NewsL
 const NewsArticlePage = lazyComponent(() => import('../features/announcements/NewsArticlePage.jsx'));
 const BoardPage = lazyComponent(() => import('../features/board/BoardPage.jsx'));
 const StudentCoursePage = lazyComponent(() => import('../features/self-study/StudentCoursePage.jsx'));
+// „Proovijad” (docs/PROOVIMOODUL.md): the trial learners, admins only
+const TrialLearnersPage = lazyComponent(() => import('../features/trial/TrialLearnersPage.jsx'));
 const TeacherGuidePage = lazyComponent(() => import('../features/guide/TeacherGuidePage.jsx'));
 const staffPage = (element) => <PageErrorBoundary><Suspense fallback={<LoadingState label="Laen…" />}>{element}</Suspense></PageErrorBoundary>;
 // public links for parents and learners (no login, no app shell): a full-screen bilingual loading view instead of a
@@ -171,10 +175,11 @@ export default function AppRoutes() {
             <Route path="board/:studentId" element={staffPage(<BoardPage />)} />
             <Route path="leads" element={staffPage(<LeadsPage />)} />
           </Route>
-          <Route element={<ProtectedRoute roles={ACCESS.LIVE_CLASSROOM} />}>
+          <Route element={<ProtectedRoute roles={ACCESS.LIVE_ROOM} />}>
             <Route path="live-classroom" element={staffPage(<LiveClassroomPage />)} />
           </Route>
           <Route element={<ProtectedRoute roles={ACCESS.ADMIN} />}>
+            <Route path="margistus/asr" element={staffPage(<AsrReviewPage />)} />
             {/* administrator watching a lesson going on now (receive-only; both sides see it) */}
             <Route path="live-classroom/vaatle/:invitationId" element={staffPage(<LiveObserverPage />)} />
             {/* course production and maintenance: the links are in the administrator's Õppevara menu */}
@@ -189,6 +194,7 @@ export default function AppRoutes() {
             <Route path="teachers/:teacherId" element={staffPage(<TeacherProfilePage />)} />
             {/* „Prügikast” (administrator 2026-11-03): deleted student and teacher cards, 7 days, „Taasta” */}
             <Route path="trash" element={staffPage(<TrashPage />)} />
+            <Route path="proovijad" element={staffPage(<TrialLearnersPage />)} />
             {/* „Vead” (admin 2026-11-04): errors reported from people's browsers (clientErrors), Seaded → Tehniline */}
             <Route path="vead" element={staffPage(<ClientErrorsPage />)} />
             {/* „Teated” (owner 2026-10-24): announcements a student / parent answers before using the CRM */}
@@ -196,6 +202,8 @@ export default function AppRoutes() {
             {/* „Kampaaniad” (owner 2026-10-27): offers, ad campaigns and events prepared here, posted by hand */}
             <Route path="kampaaniad" element={staffPage(<CampaignsPage />)} />
             <Route path="taienduskoolitus" element={staffPage(<TrainingPage />)} />
+            {/* „Puuduvad andmed” (owner 2026-12-22): families without contacts / parent account / EHIS data, WhatsApp templates */}
+            <Route path="puuduvad-andmed" element={staffPage(<FamilyContactsPage />)} />
             {/* the ChatGPT plugin „KeeleSepp AI” asks the administrator for access (OAuth, functions/keelesepp-ai-mcp.js) */}
             <Route path="ai/connect" element={staffPage(<AiConnectPage />)} />
           </Route>

@@ -1,10 +1,12 @@
-import { Link2, Search, UserPlus } from 'lucide-react';
+import { GitMerge, Link2, Search, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, Input } from '../../components/ui/index.js';
 import { parentContactsOf, parentIdsOf, parentsService } from '../../services/firebase/parents.js';
 import { firebaseErrorMessage } from '../../utils/firebaseErrors.js';
 import ArchivedLinkAsk from '../parents/ArchivedLinkAsk.jsx';
+import ParentMergeDialog from '../parents/ParentMergeDialog.jsx';
+import { accountApprovalsService } from '../../services/firebase/accountApprovals.js';
 import './directions.css';
 
 const norm = (value) => String(value || '').trim().toLocaleLowerCase('et');
@@ -12,7 +14,9 @@ const norm = (value) => String(value || '').trim().toLocaleLowerCase('et');
 // „Lapsevanemad” on the student card (owner 2026-10-24): the administrator links an existing parent account, adds a
 // parent without an account (name / e-mail / phone) or removes a wrong link. A child may have several parents, a
 // parent several children; every linked account sees the child (firestore.rules ownsStudentProfile).
-export default function StudentParentsCard({ student, user, service = parentsService, onChanged }) {
+// „Liida kaardid…” (2026-12-22): a linked parent's card merged with another parent card found by search — the
+// duplicates queue proposes a pair only when names, e-mails, phones or children match.
+export default function StudentParentsCard({ student, user, service = parentsService, mergeService = accountApprovalsService, onChanged }) {
   const [parents, setParents] = useState(null);
   const [mode, setMode] = useState('');
   const [query, setQuery] = useState('');
@@ -28,7 +32,8 @@ export default function StudentParentsCard({ student, user, service = parentsSer
   const linkedKey = linkedIds.join('|');
   // the card names its linked parents; every account is read only when the search for a parent is opened
   const [linkedAccounts, setLinkedAccounts] = useState(null);
-  const readAll = mode === 'link' || !service.listByIds;
+  const [mergeId, setMergeId] = useState('');
+  const readAll = mode === 'link' || Boolean(mergeId) || !service.listByIds;
   useEffect(() => {
     if (!readAll || parents) return undefined;
     let alive = true;
@@ -76,6 +81,7 @@ export default function StudentParentsCard({ student, user, service = parentsSer
             <div><strong>{parent.displayName || parent.email || (parents || linkedAccounts ? 'Konto (nimi puudub)' : 'Laen…')}</strong><small>{[parent.email, parent.phone].filter(Boolean).join(' · ') || 'konto'}</small></div>
             <div className="student-parents__actions">
               <Link className="button button--secondary" to={`/parents?parent=${encodeURIComponent(parent.id)}`}>Ava kaart</Link>
+              {mergeService?.mergeParentCards ? <Button variant="secondary" disabled={Boolean(busy)} onClick={() => setMergeId(parent.id)}><GitMerge size={15} /> Liida kaardid…</Button> : null}
               {ask === key ? <Button variant="danger" loading={busy === key} onClick={() => unlink(parent.id)}>Kinnita eemaldamine</Button> : <Button variant="secondary" disabled={Boolean(busy)} onClick={() => setAsk(key)}>Eemalda seos</Button>}
             </div>
           </li>;
@@ -108,6 +114,8 @@ export default function StudentParentsCard({ student, user, service = parentsSer
         <div className="form-grid__wide"><Button loading={busy === 'contact'} disabled={Boolean(busy)} onClick={addContact}>Salvesta kontakt</Button></div>
       </div> : null}
       {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {mergeId ? <ParentMergeDialog open rows={[...new Map([...(linkedAccounts || []), ...(parents || [])].map((parent) => [parent.id, { parent }])).values()]} parentId={mergeId} service={mergeService}
+        onClose={() => setMergeId('')} onMerged={async () => { setMergeId(''); setParents(null); await onChanged?.(); }} /> : null}
     </Card>
   );
 }
