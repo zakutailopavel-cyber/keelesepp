@@ -34,7 +34,7 @@ export function createMacProvider({ studentId, studentUid, api, fallback = creat
       if (answer.replyAudioPath) audioUrl = await api.audioUrl(answer.replyAudioPath).catch(() => '');
       return {
         heard: answer.heard, judgement: answer.judgement, reply: answer.reply, say: answer.say || [], advance: Boolean(answer.advance),
-        ...(answer.together ? { together: answer.together } : {}), ...(answer.answer ? { answer: true } : {}),
+        ...(answer.together ? { together: answer.together } : {}), ...(answer.answer ? { answer: true } : {}), ...(answer.stay ? { stay: true } : {}),
         ...(audioUrl ? { audioUrl } : {}), lang: answer.lang || 'et', via: 'mac', ms: { ...(answer.ms || {}), total: now() - t0 },
       };
     },

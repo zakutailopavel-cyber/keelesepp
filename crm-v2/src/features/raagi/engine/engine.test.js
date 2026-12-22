@@ -149,3 +149,54 @@ describe('staff summary', () => {
     expect(s.suggestion[0]).toMatch(/Kus\? \/ Kust\?/);
   });
 });
+
+// owner 22.12.2026: „исправь чтобы правильные фразы засчитывались сразу” — right sentences are right at once (fast
+// path, no language model); the known errors stay errors
+describe('right sentences count at once, errors stay errors', () => {
+  const provider = () => createScriptedProvider({ speak: async () => false });
+  it.each([
+    ['too', 'Praegu ma olen kodus lastega.'],
+    ['too', 'Praegu olen ma kodus lastega.'],
+    ['too', 'Nüüd ma töötan poes.'],
+    ['pere', 'Jah, mul on kaks last.'],
+    ['elan', 'Praegu ma elan Narvas.'],
+    ['parit', 'Ma olen pärit Ukrainast.'],
+    ['keeled', 'Ma räägin vene keelt ja natuke eesti keelt.'],
+    ['kysi', 'Kust sa pärit oled?'],
+  ])('%s: „%s” → ok by the rules', (step, text) => {
+    expect(judge(step, text).verdict).toBe('ok');
+  });
+  it.each([
+    ['parit', 'Ma olen pärit Ukraina.', 'Ma olen pärit Ukrainast.'],
+    ['pere', 'Mul on kaks lapsed.', 'Mul on kaks last.'],
+    ['too', 'Ma töötab poes.', 'Ma töötan poes.'],
+    ['too', 'Praegu ma töötab poes.', 'Praegu ma töötan poes.'],
+    ['elan', 'Praegu ma elan Tallinna.', 'Praegu ma elan Tallinnas.'],
+  ])('%s: „%s” stays an error → „%s”', (step, text, right) => {
+    const j = judge(step, text);
+    expect(j.verdict).toBe('error');
+    expect(j.corrected).toBe(right);
+  });
+  it('a question back to Liis inside an answer step is right; she answers and the step stays open', async () => {
+    const talk = createConversation({ format: 'kone', stepIds: ['parit', 'elan'], provider: provider() });
+    const back = await talk.turn({ text: 'Kust sa pärit oled?' });
+    expect(back.judgement.verdict).toBe('ok');
+    expect(back.stay).toBe(true);
+    expect(back.say[back.say.length - 1]).toBe('Kust sa pärit oled?');
+    expect(talk.state.index).toBe(0);
+    expect(talk.state.attempt).toBe(0);
+    await talk.turn({ text: 'Ma olen pärit Ukrainast.' });
+    expect(talk.state.index).toBe(1);
+    expect(stepOutcomes(talk.state.log)).toEqual([expect.objectContaining({ step: 'parit', first: true })]);
+  });
+  it('a right sentence outside the patterns is not „Peaaegu!” (lenient); the Mac asks its model first', async () => {
+    const p = provider();
+    const out = await p.respond({ stepId: 'too', text: 'Mul on oma väike firma.', attempt: 0 });
+    expect(out.judgement.verdict).toBe('ok');
+    expect(out.advance).toBe(true);
+    const strict = await p.respond({ stepId: 'too', text: 'Mul on oma väike firma.', attempt: 0, lenient: false });
+    expect(strict.judgement.verdict).toBe('unclear');
+    const russian = await p.respond({ stepId: 'too', text: 'Я работаю в магазине', attempt: 0 });
+    expect(russian.judgement.verdict).toBe('unclear');
+  });
+});

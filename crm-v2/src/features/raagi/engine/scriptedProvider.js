@@ -11,7 +11,7 @@
 // The school Mac provider (engine/macProvider.js) answers the same way; `respond()` below is also what the Mac worker
 // runs after its speech recognition (tools/raagi-worker), so both judge a sentence identically.
 import { ALMOST, LIIS_ANSWERS, PRAISE, RULES, TOGETHER, stepById } from '../content/tutvumine.js';
-import { judge } from './match.js';
+import { askedBack, judge } from './match.js';
 
 // the device's own Estonian voice, when it has one (most phones do not): nothing is sent anywhere
 function estonianVoice(synth) {
@@ -43,10 +43,21 @@ export function createScriptedProvider({ speak = speakWithDevice } = {}) {
       if (!String(text || '').trim()) return blob ? { heard: null, choices: [...(stepById(stepId)?.examples || [])] } : null;
       return { heard: String(text).trim(), via: 'scripted', ...(await this.respond({ stepId, text, attempt })) };
     },
-    async respond({ stepId, text, attempt = 0 }) {
+    // `lenient` (default): a sentence the rules cannot decide and that has no known error counts as right — a correct
+    // sentence is never „Peaaegu!”. The Mac worker passes lenient: false and asks its language model first.
+    async respond({ stepId, text, attempt = 0, lenient = true }) {
       const step = stepById(stepId);
-      const judgement = judge(stepId, text);
+      let judgement = judge(stepId, text);
       turn += 1;
+      // a question back to Liis inside an answer step: right; she answers it and asks again (the step stays open)
+      const back = stepId !== 'kysi' && judgement.verdict === 'unclear' ? askedBack(text) : null;
+      if (back) {
+        const answer = LIIS_ANSWERS[back.topic] || LIIS_ANSWERS.other;
+        return { judgement: { ...back, asked: true }, reply: { et: `${answer.et} ${step?.ask?.et || ''}`.trim(), ru: `${answer.ru} ${step?.ask?.ru || ''}`.trim() }, say: [answer.et, step?.ask?.et].filter(Boolean), advance: false, stay: true, answer: true };
+      }
+      if (judgement.verdict === 'unclear' && lenient && !/\p{Script=Cyrillic}/u.test(String(judgement.said)) && String(judgement.said).split(/\s+/).filter(Boolean).length >= 2) {
+        judgement = { ...judgement, verdict: 'ok', lenient: true };
+      }
       if (judgement.verdict === 'ok') {
         if (stepId === 'kysi') {
           const answer = LIIS_ANSWERS[judgement.topic] || LIIS_ANSWERS.other;

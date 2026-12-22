@@ -160,11 +160,33 @@ function judgeAsk(text, n) {
 
 const JUDGES = { nimi: judgeName, parit: judgeOrigin, elan: judgeHome, too: judgeWork, keeled: judgeLanguages, pere: judgeFamily, kysi: judgeAsk };
 
+// words in front that do not change the answer: „Praegu ma olen kodus.”, „Jah, mul on kaks last.”
+const LEAD = /^((?:praegu|nüüd|hetkel|tegelikult|jah|jaa|noh|nojah|ok|aga|muidu|üldiselt|täna|siin)(?: |$))+/u;
+
+// a question back to Liis inside any step („Kust sa pärit oled?” while she asks the same): right, not an answer yet
+export function askedBack(text) {
+  const n = normalize(text);
+  if (!n || !(/\?\s*$/.test(String(text).trim()) || /^(kus|kust|mis|mida|kes|kas|kuidas|mitu)(?:(?<!\p{L})(?=\p{L})|(?<=\p{L})(?!\p{L}))/u.test(n))) return null;
+  const j = judgeAsk(text, n);
+  return j.verdict === 'ok' && j.topic !== 'other' ? j : null;
+}
+
 export function judge(stepId, text) {
   const n = normalize(text);
   if (!n) return unclear(text);
   const fn = JUDGES[stepId];
-  return fn ? fn(text, n) : unclear(text);
+  if (!fn) return unclear(text);
+  const lead = stepId === 'kysi' || stepId === 'nimi' ? '' : (n.match(LEAD)?.[0] || '');
+  const rest = lead ? n.slice(lead.length).trim() : n;
+  if (!rest) return unclear(text);
+  const out = fn(lead ? rest : text, rest);
+  if (!lead) return out;
+  // the judges saw the sentence without its first words: give them back (and the learner's own spelling)
+  if (out.verdict === 'error') {
+    const fixed = `${lead.trim()} ${out.corrected.charAt(0).toLocaleLowerCase('et')}${out.corrected.slice(1)}`;
+    return error(text, fixed, out.rule);
+  }
+  return { ...out, said: String(text).trim() };
 }
 
 // the notebook gap: the learner's ending / word against the accepted answers

@@ -24,7 +24,10 @@ export function createConversation({ format, stepIds = STEPS.map((s) => s.id), p
       const result = await provider.turn({ stepId: step.id, attempt: state.attempt, blob, text: String(text || '').trim(), seconds, format: state.format, session: state.startedAt });
       if (!result || result.heard === null) return { needsChoice: true, choices: result?.choices || step.examples };
       state.log.push({ step: step.id, attempt: state.attempt, text: result.heard, at: now(), ...result.judgement, ...(result.together ? { together: result.together } : {}), ...(result.via ? { via: result.via } : {}) });
-      if (result.advance) {
+      if (result.stay) {
+        // a question back to Liis: logged, but the step is still open and no try is used
+        state.log[state.log.length - 1].asked = true;
+      } else if (result.advance) {
         state.index += 1;
         state.attempt = 0;
         if (state.index >= state.stepIds.length) { state.done = true; state.endedAt = now(); }
@@ -43,7 +46,7 @@ export function createConversation({ format, stepIds = STEPS.map((s) => s.id), p
 // per step: the first try and, after an error, the second
 export function stepOutcomes(log = []) {
   const byStep = new Map();
-  log.forEach((entry) => {
+  log.filter((entry) => !entry.asked).forEach((entry) => {
     const item = byStep.get(entry.step) || { step: entry.step, tries: [] };
     item.tries.push(entry);
     byStep.set(entry.step, item);
