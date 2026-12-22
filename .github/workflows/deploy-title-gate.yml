@@ -1,0 +1,35 @@
+name: Deploy gate for [deploy] PRs
+
+# A PR whose title carries „[deploy]” / „[hotfix]” is built by Vercel the moment it is merged
+# (crm-v2/scripts/vercel-ignore.sh) — release.yml and its deploy gate never see it. 2026-12-22 #1935 went live that
+# way before its staffOperationsApi deploy. This check runs the same gate (tools/deploy-status/release-deploy-gate.mjs)
+# on the PR's merge ref: red = rules or functions of main + this PR are not yet in docs/DEPLOY_LEDGER.md. Fix: deploy,
+# merge the ledger row, update the branch — or take the tag out of the title and let the batched release wait.
+# A title without either tag passes at once. Re-runs when the title is edited.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-title-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gate unit tests
+        run: node --test tools/deploy-status/
+      - name: Rules and functions must be deployed before a [deploy] / [hotfix] merge
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node tools/deploy-status/release-deploy-gate.mjs --pr-title "$PR_TITLE"

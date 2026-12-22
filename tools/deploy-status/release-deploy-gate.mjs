@@ -12,6 +12,14 @@
 // What it cannot see: whether the deploy really happened (that is tools/deploy-status/deploy-status.mjs, with
 // credentials), and WHICH functions a deploy covered — a row for one function also covers a change in another.
 // Way out for a real emergency: run the Release workflow by hand with „skip_deploy_check”.
+//
+//   node tools/deploy-status/release-deploy-gate.mjs --pr-title "<title>"   # the same check for a PR (deploy-title-gate.yml)
+//
+// A PR whose title carries „[deploy]” / „[hotfix]” is built by Vercel the moment it is merged
+// (crm-v2/scripts/vercel-ignore.sh), so release.yml never sees it. 2026-12-22 #1935 („[deploy] Laps ilma oma kontota…”)
+// went live that way ~4 minutes before its staffOperationsApi deploy: this check alone would have stopped it (it names
+// d726d69 at b33f253), it was simply never run. With --pr-title it runs on the PR's merge ref; a title without either
+// tag waits for the batched release and passes here.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -20,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SHA = /`([0-9a-f]{7,40})`/;
 // what `firebase deploy --only functions` uploads and runs; tests and fixtures never reach production
-export const FUNCTIONS_PATHS = ['functions', ':(exclude)functions/*.test.js', ':(exclude)functions/*.integration.js', ':(exclude)functions/test-fixtures', ':(exclude)functions/**/*.md'];
+export const FUNCTIONS_PATHS = ['functions', ':(exclude)functions/*.test.js', ':(exclude)functions/*.integration.js', ':(exclude)functions/test-fixtures', ':(exclude)functions/*.md'];
 
 // → { firestoreRules, storageRules, functions: [sha…] } from the ledger's two tables
 export function ledgerCommits(markdown = '') {
@@ -64,16 +72,34 @@ export function gateDecision(ledger, git) {
   return { ok: problems.length === 0, problems };
 }
 
-const run = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-const succeeds = (args) => { try { run(args); return true; } catch { return false; } };
-export const realGit = {
-  exists: (sha) => succeeds(['cat-file', '-e', `${sha}^{commit}`]),
-  sameFile: (sha, path) => succeeds(['diff', '--quiet', sha, 'HEAD', '--', path]),
-  newest: (paths) => run(['log', '-1', '--format=%H', '--', ...paths]),
-  contains: (descendant, ancestor) => succeeds(['merge-base', '--is-ancestor', ancestor, descendant]),
-};
+// „[deploy]” / „[hotfix]” anywhere in a PR title (or merge commit message) makes Vercel build it at once
+export const buildsAtMerge = (title = '') => /\[(deploy|hotfix)\]/.test(title);
 
-function main() {
+// git in one checkout; HEAD is what would go out. The newest functions commit is the first one `git log` meets on the
+// way back from HEAD — a branch commit dated before a ledger row but merged after it is still met (it is on the path),
+// and `contains` asks the history, not the dates, whether a deployed commit already had it.
+export function gitAt(cwd) {
+  const run = (args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const succeeds = (args) => { try { run(args); return true; } catch { return false; } };
+  return {
+    run,
+    succeeds,
+    exists: (sha) => succeeds(['cat-file', '-e', `${sha}^{commit}`]),
+    sameFile: (sha, path) => succeeds(['diff', '--quiet', sha, 'HEAD', '--', path]),
+    newest: (paths) => run(['log', '-1', '--format=%H', '--', ...paths]),
+    contains: (descendant, ancestor) => succeeds(['merge-base', '--is-ancestor', ancestor, descendant]),
+  };
+}
+export const realGit = gitAt(ROOT);
+const { run, succeeds } = realGit;
+
+function main(argv = process.argv.slice(2)) {
+  const titleAt = argv.indexOf('--pr-title');
+  if (titleAt >= 0) {
+    const title = argv[titleAt + 1] || '';
+    if (!buildsAtMerge(title)) { console.log('PR title has no [deploy] / [hotfix]: it waits for the batched release, whose gate checks it then.'); return 0; }
+    console.log('PR title has [deploy] / [hotfix]: Vercel builds it at merge, so rules and functions must already be deployed and in docs/DEPLOY_LEDGER.md.');
+  }
   const ledger = ledgerCommits(readFileSync(join(ROOT, 'docs/DEPLOY_LEDGER.md'), 'utf8'));
   // a shallow CI clone may not hold an old ledger commit: fetch the whole history once and look again
   const all = [ledger.firestoreRules, ledger.storageRules, ...ledger.functions].filter(Boolean);
@@ -83,6 +109,7 @@ function main() {
   const result = gateDecision(ledger, realGit);
   if (result.ok) { console.log(`Rules and functions on main match the deploy ledger (rules ${ledger.firestoreRules}, storage ${ledger.storageRules}).`); return 0; }
   result.problems.forEach((problem) => console.log(`::error title=Release stopped::${problem}`));
+  if (titleAt >= 0) console.log('::error title=Release stopped::Deploy first and merge the ledger row, or take [deploy] / [hotfix] out of the PR title so the batched release (release.yml) waits for the deploy.');
   return 1;
 }
 
