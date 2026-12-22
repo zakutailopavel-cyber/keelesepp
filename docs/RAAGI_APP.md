@@ -104,9 +104,9 @@ Mac võtab selle tehinguga (`status: 'working'`) → kuulab → hindab → kirju
 5. vene keeles vastus → „Proovi eesti keeles!”, teisel korral „Ütleme koos: …”.
 
 Prioriteet: tunni salvestus jääb esikohale — Liisi teenus jookseb `Nice 5`-ga ja teeb ainult lühikesi käike;
-raske töö (häälepanga tegemine, mõõtmised, mudelite allalaadimine/laadimine) käib **ainult õhtul pärast
-20:00 (Tallinna aeg) ja kui ükski tund ei käi** (`lesson-active.json` ei ole värske ≤ 120 s) — omaniku reegel 22.12.2026;
-tundide vahelised pausid ei sobi.
+raske töö (häälepanga tegemine, mõõtmised, mudelite laadimine) ei käi kunagi salvestatava tunni ajal
+(`lesson-active.json` värske ≤ 120 s). Kui tunnid käivad samas Macis, pane `RAAGI_HEAVY_FROM=20` — siis ainult
+20:00–06:00 (Tallinna aeg). 22.12.2026: tunnid käivad teises arvutis, seega ainult tunnivalvur.
 
 ### Maci paigaldus (omanik pärast ühendamist)
 
