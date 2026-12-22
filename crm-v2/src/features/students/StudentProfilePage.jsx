@@ -39,6 +39,7 @@ import LessonTokensCard from './LessonTokensCard.jsx';
 import StudentInvoiceIssuerCard from '../finance/fie/StudentInvoiceIssuerCard.jsx';
 import { teacherChoices, useTeacherNames } from './useTeacherNames.js';
 import './studentProfileTabs.css';
+import { tutorPilotService } from '../../services/firebase/tutorSessions.js';
 import StudentRecordingsPanel from '../lesson-recording/StudentRecordingsPanel.jsx';
 import MonologuesCard from '../monologue/MonologuesCard.jsx';
 import AutoSkillsCard from './AutoSkillsCard.jsx';
@@ -82,6 +83,9 @@ const PROFILE_TABS = [
   { id: 'finance', label: 'Finantsid', financeOnly: true },
   // „Tunnistused” (owner 2026-12-18): state exam certificates (PDF), administrator only — not shown to anyone else
   { id: 'certificates', label: 'Tunnistused', adminOnly: true },
+  // „AI-õpetaja” (owner OK 2026-12-22, docs/RAAGI_APP.md): the learner's sessions with Liis („Räägi” pilot). Admins
+  // always (they switch the pilot on); a teacher of the card only when the card is in the pilot.
+  { id: 'tutor', label: 'AI-õpetaja', staffOnly: true, pilotOnly: true },
 ];
 
 // the works tab opens the sheet viewer: downloaded when the tab is opened, not with every card
@@ -89,10 +93,11 @@ const StudentWorksPanel = lazyComponent(() => import('./StudentWorksPanel.jsx'))
 // „Kokkuvõte” loads its data and the course file only when the tab is opened
 const KokkuvoteTab = lazyComponent(() => import('./KokkuvoteTab.jsx'));
 const CertificatesTab = lazyComponent(() => import('../certificates/CertificatesTab.jsx'));
+const AiTutorTab = lazyComponent(() => import('../raagi/staff/AiTutorTab.jsx'));
 // old links to „Keeleprofiil” (?tab=keeleprofiil) open „Profiil”
 const TAB_ALIAS = { keeleprofiil: 'summary' };
 
-export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, certificatesApi, studentId: shownId = '', embedded = false }) {
+export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, certificatesApi, tutorApi, studentId: shownId = '', embedded = false }) {
   // `embedded` (owner 2026-11-09): the card opens in the side drawer over any page (EntityDrawer.jsx) — it gets the id
   // as a prop and keeps its tabs in its own state, so the page under the drawer keeps its address and filters
   const params = useParams();
@@ -126,6 +131,14 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
   // several subjects on one card (owner 2026-10-20): the lessons of one subject, or all
   const [subject, setSubject] = useState('');
   const [activeTab, setActiveTab] = useState(() => PROFILE_TABS.some((tab) => tab.id === searchParams.get('tab')) ? searchParams.get('tab') : 'overview');
+  // is the card in the „Räägi” pilot (raagiPilot/{id})? Asked only for a teacher (admins see the tab anyway)
+  const [tutorPilot, setTutorPilot] = useState(null); // null = not known yet
+  useEffect(() => {
+    let live = true;
+    if (!isStaff || canAssignTeacher || !studentId) return undefined;
+    Promise.resolve().then(() => (tutorApi?.pilot || tutorPilotService).isOn(studentId)).then((on) => { if (live) setTutorPilot(Boolean(on)); }).catch(() => { if (live) setTutorPilot(false); });
+    return () => { live = false; };
+  }, [isStaff, canAssignTeacher, studentId, tutorApi]);
 
   const load = useCallback(async () => {
     setState((current) => ({ ...current, loading: true, error: null }));
@@ -168,10 +181,11 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
     if (tabParam && PROFILE_TABS.some((tab) => tab.id === tabParam)) setActiveTab(tabParam);
   }, [tabParam]);
   useEffect(() => {
-    if ((!canViewFinance && activeTab === 'finance') || (!isStaff && activeTab === 'summary') || (!canAssignTeacher && activeTab === 'certificates')) setActiveTab('overview');
-  }, [activeTab, canViewFinance, isStaff, canAssignTeacher]);
+    if ((!canViewFinance && activeTab === 'finance') || (!isStaff && activeTab === 'summary') || (!canAssignTeacher && activeTab === 'certificates')
+      || (activeTab === 'tutor' && !(isStaff && (canAssignTeacher || tutorPilot !== false)))) setActiveTab('overview');
+  }, [activeTab, canViewFinance, isStaff, canAssignTeacher, tutorPilot]);
 
-  const visibleTabs = PROFILE_TABS.filter((tab) => (!tab.financeOnly || canViewFinance) && (!tab.staffOnly || isStaff) && (!tab.adminOnly || canAssignTeacher));
+  const visibleTabs = PROFILE_TABS.filter((tab) => (!tab.financeOnly || canViewFinance) && (!tab.staffOnly || isStaff) && (!tab.adminOnly || canAssignTeacher) && (!tab.pilotOnly || canAssignTeacher || tutorPilot));
 
   if (state.loading) return <div className="page-content"><Card><LoadingState label="Laen õpilase profiili…" /></Card></div>;
   if (state.error) return <div className="page-content"><Card><ErrorState message={state.error.message} onRetry={load} /></Card></div>;
@@ -330,6 +344,8 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
         {activeTab === 'assessment' ? <InitialAssessmentPanel student={student} user={currentUser} service={assessmentApi} /> : null}
 
         {activeTab === 'certificates' && canAssignTeacher ? <Suspense fallback={<Card><LoadingState label="Laen tunnistusi…" /></Card>}><CertificatesTab student={student} user={currentUser} {...(certificatesApi ? { repository: certificatesApi } : {})} /></Suspense> : null}
+
+        {activeTab === 'tutor' && isStaff && (canAssignTeacher || tutorPilot) ? <Suspense fallback={<Card><LoadingState label="Laen Liisi märkmeid…" /></Card>}><AiTutorTab student={student} user={currentUser} isAdmin={canAssignTeacher} {...(tutorApi ? { pilotApi: tutorApi.pilot, sessionsApi: tutorApi.sessions } : {})} /></Suspense> : null}
 
         {activeTab === 'finance' && canViewFinance ? <>
           <BillingSettingsCard student={student} plan={state.plan} canEdit={canAssignTeacher} studentApi={studentApi} planApi={planApi}
