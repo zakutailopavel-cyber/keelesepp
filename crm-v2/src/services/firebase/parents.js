@@ -1,4 +1,4 @@
-import { arrayRemove, arrayUnion, collection, doc, getDocs, writeBatch } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, collection, doc, getDocs, query, where, writeBatch } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 import { readUserDocs } from './userDocs.js';
 import { enrollmentKey, studentPersonKey } from './students.js';
@@ -97,6 +97,15 @@ export const parentsService = {
       // payers: parents, and learners who pay for themselves (a parent account turned into the learner's own)
       .filter(isPayerAccount)
       .sort(byParentName);
+  },
+
+  // „Arhiiv” on the parents page (2026-12-22): parent cards merged into another card, newest first
+  async listMerged() {
+    const { db } = requireFirebaseClient();
+    const snapshot = await getDocs(query(collection(db, 'users'), where('parentReviewStatus', '==', 'merged')));
+    return snapshot.docs.map((item) => normalizeParent(item.id, item.data()))
+      .filter((parent) => parent.mergedIntoParentId)
+      .sort((left, right) => String(right.parentMergedAt || '').localeCompare(String(left.parentMergedAt || '')));
   },
 
   // the linked parents of one card, without reading every account

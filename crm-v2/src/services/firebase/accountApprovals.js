@@ -34,7 +34,14 @@ async function staffPost(path, body) {
     body: JSON.stringify(body || {}),
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'Päring ebaõnnestus.');
+  if (!response.ok) {
+    // the server's own code and details travel with the message (e.g. email_taken names the other card, 2026-12-22)
+    const error = new Error(data.error || 'Päring ebaõnnestus.');
+    error.status = response.status;
+    if (data.code || data.details?.code) error.code = data.code || data.details.code;
+    if (data.details) error.details = data.details;
+    throw error;
+  }
   return data;
 }
 
@@ -87,6 +94,19 @@ export const accountApprovalsService = {
   // that still show the old values (new invoices); issued invoices are not changed
   updateParentProfile({ uid, displayName, email, phone, applyToCards = true }) {
     return staffPost('/accounts/parent-profile', { uid, displayName, email, phone, applyToCards });
+  },
+  // „Ühenda teise vanemaga” (2026-12-22, functions/parent-merge.js): preview (apply false), then apply with confirmed and
+  // an operationId (the undo record parentMergeOperations/{operationId}); sourceId is the card that gets archived
+  mergeParentCards({ keepId, sourceId, apply = false, confirmed = false, operationId = '' }) {
+    return staffPost('/parents/merge-cards', { keepId, sourceId, apply, confirmed, ...(operationId ? { operationId } : {}) });
+  },
+  // „Võta ühendamine tagasi”: preview (apply false), then apply with confirmed; sourceId = the archived parent card
+  unmergeParentCards({ sourceId, apply = false, confirmed = false }) {
+    return staffPost('/parents/unmerge-cards', { sourceId, apply, confirmed });
+  },
+  // „Pole sama”: the pair is not proposed as a duplicate again
+  markParentsNotDuplicate({ aId, bId }) {
+    return staffPost('/parents/not-duplicate', { aId, bId });
   },
   createCardForReview(reviewId) {
     return staffPost('/accounts/reviews/create-card', { reviewId });

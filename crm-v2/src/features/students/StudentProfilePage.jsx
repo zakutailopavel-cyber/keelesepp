@@ -105,7 +105,8 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
   const previewNavigation = usePreviewNavigation();
   const currentUser = actor || auth?.user || { roles: [ROLES.ADMIN], displayName: '' };
   const canAssignTeacher = currentUser.roles?.includes(ROLES.ADMIN);
-  const [merging, setMerging] = useState(false);
+  // /students/<id>?liida=<other card id> (from „Leitud ka” of the parent merge, 2026-12-22) opens „Liida kaardid” with that pair
+  const [merging, setMerging] = useState(() => canAssignTeacher && Boolean(searchParams.get('liida')));
   // „Õppesuunad” right on the card (Oleksiy 2026-10-24): a second subject with its own teacher and level, no new card;
   // /students/<id>?enrollments=1 (from the duplicate warning of „Lisa õpilane”) opens it at once
   const [tracksOpen, setTracksOpen] = useState(() => searchParams.get('enrollments') === '1');
@@ -215,7 +216,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
           onClose={() => { setTracksOpen(false); if (searchParams.get('enrollments')) setSearchParams((current) => { current.delete('enrollments'); return current; }, { replace: true }); }}
           onChanged={refreshStudent}
           onAdded={(track) => setNotice(`Õppesuund lisatud: ${track.subject}${track.teacher ? ` · ${canonicalTeacherName(track.teacher)}` : ''}.${canViewFinance ? ' Tunnihinna saab määrata Finantsid → Arveldus (tühi = sama hind).' : ''}`)} /> : null}
-        {merging ? <MergeCardsModal open student={student} onClose={() => setMerging(false)} onMerged={(result) => { setMerging(false); if (result?.keepId && result.keepId !== student.id) window.location.assign(`/students/${encodeURIComponent(result.keepId)}`); else window.location.reload(); }} /> : null}
+        {merging ? <MergeCardsModal open student={student} initialSourceId={searchParams.get('liida') || ''} onClose={() => { setMerging(false); if (searchParams.get('liida')) setSearchParams((current) => { current.delete('liida'); return current; }, { replace: true }); }} onMerged={(result) => { setMerging(false); if (result?.keepId && result.keepId !== student.id) window.location.assign(`/students/${encodeURIComponent(result.keepId)}`); else window.location.reload(); }} /> : null}
         <Modal open={archiveAsk} title={student.active ? 'Arhiveeri õpilane' : 'Taasta õpilane'} onClose={() => !archiving && setArchiveAsk(false)} footer={<><Button variant="secondary" disabled={archiving} onClick={() => setArchiveAsk(false)}>Loobu</Button><Button variant={student.active ? 'danger' : 'primary'} loading={archiving} onClick={async () => {
           setArchiving(true); setArchiveError('');
           try {
