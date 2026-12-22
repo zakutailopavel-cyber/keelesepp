@@ -2,24 +2,27 @@
 // repeat, and that the teacher sees it (only when it was really saved).
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { RULES, TOPIC } from '../content/tutvumine.js';
+import { rulesOf } from '../content/topics.js';
 import { dayResult } from '../engine/session.js';
 import { FORMAT_NAMES } from '../staff/staffSummary.js';
 import { Check, ScoreRing } from './parts.jsx';
 import { ddmm, spanParts } from './text.js';
 
-export default function ResultScreen({ profile }) {
+export default function ResultScreen({ profile, topic }) {
+  const { TOPIC } = topic;
+  const RULES = rulesOf(topic.id);
+  const today = profile.today.filter((s) => (s.topicId || 'tutvumine') === topic.id);
   const navigate = useNavigate();
   const { state } = useLocation();
-  const day = dayResult(profile.today);
-  const saved = state ? state.saved : !profile.demo && profile.today.length > 0;
+  const day = dayResult(today);
+  const saved = state ? state.saved : !profile.demo && today.length > 0;
   const staff = String(profile.studentId || '').startsWith('staff-'); // an admin learning without a card
   const [again] = useState(() => Date.now() + 2 * 86400000);
   const formats = ['vihik', 'kone', 'vestlus'].filter((f) => day.formats.includes(f)).map((f) => FORMAT_NAMES[f]);
   return (
     <main className="rg rg-paper" style={{ paddingBottom: 40 }}>
       <header className="rg-rh rg-safe-top">
-        <button type="button" className="l" onClick={() => navigate('/raagi')} aria-label="Avalehele">Tutvumine — Tulemus</button>
+        <button type="button" className="l" onClick={() => navigate('/raagi')} aria-label="Avalehele">{TOPIC.title} — Tulemus</button>
         <span className="rg-mono">{ddmm()} · {day.minutes} min</span>
       </header>
       <div className="rg-score" aria-label={`Tulemus ${day.score} kümnest`}><ScoreRing /><b>{day.score}/10</b></div>

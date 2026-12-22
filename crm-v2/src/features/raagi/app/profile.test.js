@@ -28,4 +28,16 @@ describe('who opens „Räägi”', () => {
     const student = await loadProfile({ uid: 'u-x', roles: ['student'] }, api());
     expect(student.allowed).toBe(false);
   });
+  it('topics: a pilot learner sees the topics his held A2 lessons reached; an admin sees all', async () => {
+    const card = { students: { listSelf: async () => [{ id: 'card-1', name: 'Õpilane', level: 'a2' }] }, pilot: { isOn: async () => true } };
+    const lessons = (list) => ({ lessons: { listByStudent: async () => list } });
+    const early = await loadProfile({ uid: 'u-s', roles: ['student'] }, api({ ...card, ...lessons([{ topicLessonId: 'a2-008', status: 'Toimunud' }, { topicLessonId: 'a2-020', status: 'Planeeritud' }]) }));
+    expect(early.open).toEqual(['tutvumine', 'pere']);
+    const unknown = await loadProfile({ uid: 'u-s', roles: ['student'] }, api({ ...card, ...lessons([]) }));
+    expect(unknown.open).toHaveLength(5);
+    const failing = await loadProfile({ uid: 'u-s', roles: ['student'] }, api({ ...card, lessons: { listByStudent: async () => { throw new Error('denied'); } } }));
+    expect(failing.open).toHaveLength(5);
+    const admin = await loadProfile({ uid: 'u-admin', roles: ['admin'] }, api(lessons([{ topicLessonId: 'a2-001', status: 'Toimunud' }])));
+    expect(admin.open).toHaveLength(5);
+  });
 });

@@ -5,10 +5,10 @@
 //   talk.state            → { format, stepIds, index, attempt, log, startedAt, endedAt, done }
 //   talk.current()        → the step (content STEPS) to ask now, or null when done
 //   await talk.turn({ blob | text }) → { heard, judgement, reply, advance, together?, answer?, audioUrl? } | { needsChoice, choices }
-import { STEPS, stepById } from '../content/tutvumine.js';
+import { stepById, topicById } from '../content/topics.js';
 
-export function createConversation({ format, stepIds = STEPS.map((s) => s.id), provider, now = () => Date.now() }) {
-  const state = { format, stepIds: [...stepIds], index: 0, attempt: 0, log: [], startedAt: now(), endedAt: null, done: false };
+export function createConversation({ format, topic = 'tutvumine', stepIds = topicById(topic).STEPS.map((s) => s.id), provider, now = () => Date.now() }) {
+  const state = { format, topic: topicById(topic).id, stepIds: [...stepIds], index: 0, attempt: 0, log: [], startedAt: now(), endedAt: null, done: false };
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => fn(state));
   return {

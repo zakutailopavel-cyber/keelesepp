@@ -1,3 +1,30 @@
+## 2026-12-22 — „Räägi”: neli uut A2 teemat + teemavalija (agent/raagi-topics)
+
+- **Main:** `46b18a5` (22.12.2026). **Haru:** `agent/raagi-topics`, PR „[deploy]” (draft ei ole, ühendamata).
+- **Eesmärk:** omanik „дальше развиваем” — pärast „Tutvumine” järgmised A2 teemad kursuse järjekorras; iseharjutus
+  kordab ainult tunnis olnut.
+- **Tehtud:** teemad „Pere” (moodul 2), „Minu päev” (3), „Kodu” (4), „Kohvikus” (6), igaühel Vihik (2 lehte) / Kõne
+  (5–6 sammu) / Vestlus; tüüpvead (arv + osastav, üks + nimetav, ei ole + osastav, sihitis osastavas, pöördelõpud
+  ma -n / sa -d / nad -vad / see -b, „ma minen”, kuhu? -le, korrusel, mulle meeldib, hea/hästi, kaardiga/sularahas) →
+  reeglid parandusega; teemavalija avalehel; teemad avanevad õppija **toimunud** A2 tundide järgi (`openTopics`, admin
+  näeb kõiki); ekraanid, tulemus ja CRM-i vahekaart teema kaupa; 130 uut Liisi häälelauset. Vt `docs/RAAGI_APP.md`
+  „Teemad”.
+- **Muudetud:** `crm-v2/src/features/raagi/content/{pere,paev,kodu,kohvik,topics,words}.js`, `engine/judgeKit.js`,
+  `engine/judges/*`, `engine/{match,scriptedProvider,conversation,session}.js`, `app/*`, `staff/*`,
+  `public/raagi/voice/*` (201 faili); `firestore.rules` (`tutorSessions.topicId` 5 väärtust);
+  `functions/raagi-tutor-rules-emulator.integration.js`; `tools/raagi-worker/{engine,smoke}.js`, `tts/pregen.py`;
+  `e2e/raagi-topics-shots.cjs`. Andmeskeem: ainult `topicId` uued väärtused.
+- **Kontroll:** vitest `src/features/raagi src/features/students` → 674 testi läbi (uus `engine/topics.test.js`: iga
+  reegli õige ja vale lause, igal reeglil test + soovitus, terve teema skriptitud pakkujaga, `openTopics`); eslint
+  `src/features/raagi` 0 viga; `vite build` OK; worker `node --test core.test.js` 7/7; reeglid emulaatoris
+  (`raagi-tutor-rules-emulator`) 2/2; `tools/rules-compile-probe` compile OK; ekraanipildid emulaatoriga (õppija näeb 4
+  teemat, admin 5; 3 „Pere” sessiooni salvestatud) → `printimiseks/raagi-topics/`; Maci suitsutest 46 klippi: mediaan
+  2,4 s, 23/23 õiget õigeks, 14/23 viga leitud, 9 kuulis kõnetuvastus õigena (#1918).
+- **Käsitsi väravad:** `firebase deploy --only firestore:rules` (muidu uute teemade sessioonid ei salvestu), siis sait;
+  Macis värskest main'ist uuesti `tools/raagi-worker/install-mac.sh` (kopeerib uue mootori + sisu).
+- **Piirangud:** kõnetuvastus „parandab” osa käändevigu ise; õppija, kellel kursuse tunde märgitud pole, näeb kõiki teemasid.
+- **Järgmine ohutu samm:** omanik ühendab PR-i → rules deploy → release → install-mac.sh; omanik proovib „Pere” ja „Kohvikus”.
+
 ## 2026-12-22 — „KeeleSepp · Räägi”: AI-õpetaja Liis, peidetud piloot (agent/raagi-pilot-data → -app → -crm)
 
 - **Main:** `5486a38` (22.12.2026). **Harud (virn):** `agent/raagi-pilot-data` (reeglid, andmed, mootor) →
