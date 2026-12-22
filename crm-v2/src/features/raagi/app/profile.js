@@ -31,6 +31,8 @@ export function rememberLocal(uid, record, storage = globalThis.localStorage) {
   try { storage?.setItem(storeKey(uid, day), JSON.stringify([...list, record].slice(-20))); } catch { /* private mode */ }
 }
 
+export const adminLearnerId = (uid) => `staff-${uid}`;
+
 export async function loadProfile(user, api = { students: studentsService, pilot: tutorPilotService, sessions: tutorSessionsService, errors: practiceErrorsService, turns: tutorTurnsService }) {
   const roles = user?.roles || [];
   const isAdmin = roles.includes('admin');
@@ -38,9 +40,13 @@ export async function loadProfile(user, api = { students: studentsService, pilot
   let card = null;
   for (const c of cards) { if (await api.pilot.isOn(c.id).catch(() => false)) { card = c; break; } }
   if (!card && !isAdmin) return { allowed: false };
-  const [errors, sessions, mac] = card
-    ? await Promise.all([api.errors.listForStudent(card.id).catch(() => []), api.sessions.listForStudent(card.id).catch(() => []), api.turns.macAlive().catch(() => false)])
-    : [[], [], false];
+  // an admin without a pilot card learns for real under „staff-<uid>” (firestore.rules raagiAdminLearner)
+  const studentId = card?.id || adminLearnerId(user.uid);
+  const [errors, sessions, mac] = await Promise.all([
+    card ? api.errors.listForStudent(card.id).catch(() => []) : [],
+    api.sessions.listForStudent(studentId).catch(() => []),
+    api.turns.macAlive().catch(() => false),
+  ]);
   const today = todayKey();
   const saved = sessions.filter((s) => dayKeyOf(s.startedAt) === today);
   const local = localDay(user.uid, today).filter((l) => !saved.some((s) => s.startedAt === l.startedAt));
@@ -49,8 +55,9 @@ export async function loadProfile(user, api = { students: studentsService, pilot
     return e ? { label: 'Eelmine kord', said: e.said, corrected: e.corrected, span: e.span } : null;
   })();
   return {
-    allowed: true, demo: !card, isAdmin, uid: user.uid, name: card?.name || user.displayName || '',
-    studentId: card?.id || '', level: String(card?.level || 'A2').toUpperCase().slice(0, 2), note,
+    allowed: true, demo: false, isAdmin, uid: user.uid, name: card?.name || user.displayName || '',
+    studentId, level: String(card?.level || 'A2').toUpperCase().slice(0, 2), note,
     today: [...saved, ...local], mac,
+    recent: [...sessions].sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt))).slice(0, 8),
   };
 }

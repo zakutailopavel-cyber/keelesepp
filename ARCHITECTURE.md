@@ -113,6 +113,16 @@ student's persistent board `whiteboards/{studentId}` (same as CRM „Tahvel” a
 Chat uses the student's internal `messages` conversation. Board rules check access once per write (see
 `whiteboardElementCreateValid`, `lessonPageLive`); evaluating it repeatedly exceeds Firestore's 1000-expression limit.
 
+A child without a login of their own (owner 2026-12-22): the teacher's „Kutsu tundi (vanema kaudu)” / the calendar's
+„Alusta tundi” call `/live/guest-link` (`functions/live-guest.js`); for a card with no student account but a parent
+(`parentUid`, `linkedParentId`, `guardianUid`, `linkedParentIds`) the invitation is created with `studentUid` = the main
+parent's uid and `viaParent: true`, the lesson link stays as the fallback. The parent's `LessonInvitationOverlay`
+(„Liitu tunniga (laps)”) and the „Minu pere” join box answer it; another parent of the card (or after the guest link)
+calls `/live/parent-join` (`joinAsParent`: caller must be a parent of the card, the card has no own account, the open
+1:1 invitation of the last 3 h) and the server writes the caller's uid as `studentUid`. `/live-classroom` route access
+includes `parent` (`ACCESS.LIVE_ROOM`, no menu item); `LiveClassroomPage` treats a parent as the learner (display name =
+the child, no pet). No rules change: room rules are `studentUid == uid()`, board/worksheets are `ownsStudent`.
+
 Room video layout (1:1 and group): the camera tiles are movable / resizable windows (`FloatingWindow.jsx`,
 `floatingLayout.js`) in a pointer-transparent layer over the board; layout per window id is kept anchored to a corner
 in `localStorage` `keelesepp.liveLayout.v2` (v1 until 2026-11-05; group strip orientation in `keelesepp.liveGroupStrip`). Screen share in a
@@ -830,6 +840,46 @@ The scheduled `refreshSchoolAssistant` function derives owner-only alerts from i
 work sessions and sanitized Google Calendar status. It runs without an external AI provider, so
 school and payroll records remain inside the Firebase project.
 
+### Parent card merge — „Ühenda teise vanemaga” (2026-12-22)
+
+One person = one parent card. Administrators only. UI: Lapsevanemad → „Võimalikud topeltkaardid” (pairs from
+`features/parents/parentDuplicates.js`: same e-mail, same name after transliteration, same phone (last 8 digits), or —
+only when one card is weak (placeholder name like „VALI”, or neither e-mail nor phone) — a shared child card or a child
+with the same first name and surname / initial; „Pole sama” → `users.notDuplicateParentIds` on both cards via
+`/parents/not-duplicate`), the card button „Ühenda teise vanemaga…”, the student card's „Lapsevanemad” → „Liida
+kaardid…” (search any parent card), and the edit dialog when the new e-mail is another account's. All open
+`ParentMergeDialog.jsx` → `staffOperationsApi /parents/merge-cards` → `functions/parent-merge.js` (rules in
+`functions/parent-merge-core.js`). Preview first; apply needs `confirmed: true` and an `operationId`
+(`parentMergeOperations/{operationId}`, idempotent). One Firestore transaction writes:
+
+- every `students` doc that names the archived parent in `linkedParentId`, `parentUid`, `guardianUid` or
+  `linkedParentIds` (the fields `firestore.rules ownsStudentProfile`, `studentsService.listOwned`, `linkpay` and
+  `staff-uids` read): the uid is replaced by the kept uid (list deduplicated; the kept uid is always in the list);
+  `parentName` / `parentEmail` become the kept parent's where the card was led by the archived parent and still shows
+  its name / e-mail (new invoices);
+- `users/{kept}`: `linkedStudentIds` (+ the moved cards and the archived card's list), `childName` united, `phone` when
+  empty, `parentContactNotes` (copied when empty, else a line „Ühendatud kaardilt „…”: e-post …, telefon …, notes”),
+  `mergedDuplicateParentIds`, `parentMergedAt/By`;
+- `users/{archived}`: the shape of the older client `parentsService.mergeDuplicates` — `active: false`,
+  `mergedIntoParentId`, `mergedIntoParentName`, `parentReviewStatus: 'merged'`, `parentMergedAt/By` — plus
+  `parentMergeOperationId` and `linkedStudentIds: []` (so the invoice-PDF check by `linkedStudentIds` no longer opens
+  the children's invoices for that login);
+- `parentMergeOperations/{operationId}` (`kind: 'parentCardMerge'`, `undoVersion: 1`, every write with its before
+  values and absent fields) and `activityLog/parent-merge-{operationId}`.
+
+Never written: issued invoices and payments (their `parentUid` / e-mail stay; the kept parent sees the children's
+invoices through the moved student links), Firebase Auth accounts (not deleted, not changed — the archived login still
+signs in but sees no child; `bootstrapCurrentAccount` returns `status: 'merged'` for it, so sign-in does not re-link
+children by e-mail / child name), history, per-account own documents. Staff accounts, trashed cards and cards already
+merged are refused (409). „Võta ühendamine tagasi” (Lapsevanemad → „Arhiiv: ühendatud kaardid”, `parentsService.listMerged`
+→ `/parents/unmerge-cards`): preview, then apply in one transaction; scalar fields return to the before value only when
+unchanged since the merge (else kept and reported as a conflict), list fields are reverted as a set difference (links
+added later stay); the operation becomes `status: 'undone'`. Merges made by the old client `mergeDuplicates` have no
+record and cannot be reversed here. No `firestore.rules` change: the server writes with the Admin SDK and the client
+only reads `users` (admin). `updateParentProfile` answers a taken e-mail with 409 + `details: { code: 'email_taken',
+other: { uid, displayName, isParent, role, childCount, createdAt, lastSignInAt, merged } }` (a staff account is named
+only); a card without a login whose new e-mail is taken gets „Sellel kaardil pole kontot. E-post kuulub …”.
+
 ### Card trash — „Prügikast” for student and teacher cards (2026-11-03)
 
 Administrator request (Oleksiy 2026-11-03): an administrator deletes student and teacher cards; a deleted card waits a
@@ -961,6 +1011,36 @@ with no student / parent account never see it — the administrator's list shows
   „küsitakse sisselogimisel”; filters by item, account and name; „Ava kaart”, „Kopeeri /ajad link” for cards without
   an account; „Uued täitmised” with before → after and „Vaadatud”. The bell shows „<name> täitis puuduvad andmed”
   (category Õpilased) until marked seen. Read-only counts: `functions/tools/missing-data-counts.js`.
+
+### „Puuduvad andmed” admin page — families to contact, EHIS data (2026-12-22)
+
+Admin-only page `/puuduvad-andmed` (`ACCESS.ADMIN`, menu „Inimesed” after „Kursused ja EHIS”;
+`crm-v2/src/features/family-contacts/`), approved mockup `printimiseks/puuduvad-andmed/`. Teachers are not involved
+(no „send the list to the teacher”). Nothing is sent automatically: the WhatsApp button opens
+`https://wa.me/<digits>?text=<encoded>` in a new tab and the administrator sends it.
+
+- Which card is a child's (`familyKind.js`, import-free): a school class / Eelkool / birth year < 18 → child,
+  „Täiskasvanu” / 18+ → adult, else unknown (an unknown card with a parent on it is read as a child, with a „klass
+  puudub” warning). A child needs the parent's e-mail (`parentEmail` / `guardianEmail` / `parentContacts`), phone
+  (`parentPhone`; a number only in `phone` is a dashed „telefon õpilase väljal” warning and WhatsApp uses it), name and
+  a parent account (`linkedParentId` / `parentUid` / `guardianUid` / `linkedParentIds`); an adult needs own e-mail,
+  phone and an account. Every learner needs EHIS data. Placeholder e-mails do not count.
+- Counters = filters (e-post, vanema telefon, vanema nimi, vanema konto, EHIS); filters by teacher, kind, status
+  (Saatmata / Ootab vastust / Vastatud / Kõik) and search; rows grouped by the card's teacher.
+- Templates RU/EE (`TEMPLATES`, `messageParts`): „Palun saatke e-post”, „Uued tingimused 2027” (links
+  `epkoolitus.ee/ru/info/2027-r8t4.html` / `/info/2027-r8t4.html`), „Vanema konto loomine”, „EHIS: isikukood”;
+  „Automaatne” language = the card's `preferredLanguage` 'et', else Russian.
+- „Märgi saadetuks” / „Uuesti” / „Vastas” append a `familyContacts` entry; the latest entry per card is its status.
+- Admin home card `FamilyContactsHomeCard` (dashboard, admin only, not in „Vaheta roll”): „N peret ilma kontaktita” =
+  active cards with no phone and no e-mail at all, plus e-mail / waiting / account counts.
+- Student card form (`StudentForm.jsx`): new field „Lapsevanema telefon” (`parentPhone`, everyone who edits the card);
+  for an administrator on an existing card a fieldset „EHIS” — isikukood (checksum validated, `utils/isikukood.js`; the
+  birth date follows from the code), birth date, „Eesti isikukoodi pole”. Saved to `studentPrivate/{id}` only when
+  changed; never onto the students doc.
+- One-time migration `tools/parent-phone-migration/migrate.mjs`: active child cards with empty `parentPhone` get a copy
+  of `phone` (`phone` kept; marker `parentPhoneFrom: 'phone-migration-2026-12'`). Dry run by default; `--apply` saves a
+  backup JSON to `~/.keelesepp-helpers/backups/` and writes each card in a transaction only if `parentPhone` is still
+  empty.
 
 ### E-mails to students and parents (2026-10-25)
 
@@ -1104,6 +1184,14 @@ inside the open window (`role="alert"`), not behind it.
   in` batch ≤ 30; refused → one by one, refused ones left out). „Lapsevanemad” for a teacher reads
   `parentsService.listForStudents(ownCards)`, never the whole collection; `parentsService.list()` is admin only.
   Tests: `functions/users-teacher-scope-rules-emulator.integration.js`, `functions/staff-uids-core.test.js`.
+- `students.parentPhone` (2026-12-22) — the parent's phone on a child's card (`phone` stays the student's own / legacy
+  number). Staff edit it like `parentName`; the learner / parent own-card update list does not include it.
+- `studentPrivate/{studentId}` (2026-12-22) — EHIS data `{ isikukood, birthDate, noIsikukood, updatedAt, updatedByUid }`;
+  `allow read, write: if isAdmin()` (administrators and the owner; not teachers, the accountant, parents or students).
+  Shape checked by `services/firebase/familyContacts.js` (`ehisRecord`). Test:
+  `functions/family-contacts-rules-emulator.integration.js`.
+- `familyContacts/{autoId}` (2026-12-22) — the family contact log `{ studentId, kind: 'sent'|'answered', template,
+  language: 'ru'|'et', at, byUid, byName }`; `allow read, create: if isAdmin()` — append-only (no update / delete).
 - `curriculumLessons`, `exercises` — staff-authored learning sources.
 - `studyDirections` — the school's study directions; admin writes (no delete), staff and finance read.
 - `plannerBatches` — one record per „Kinnita ajakava” of the calendar's Planeerija `{ createdAt (server time), createdBy, lessonIds[], studentIds[], status: 'confirmed' }`; admin creates once and reads, nobody updates or deletes from the app (the server's schedule e-mail reads it). The created `schedule` entries carry `source: 'planner'` and `plannerBatchId`.
@@ -1113,6 +1201,10 @@ inside the open window (`role="alert"`), not behind it.
   the bookkeeper must list with `where('issuer', '==', 'company')` (`services/firebase/invoices.js`). Owner-only,
   server-written: `invoiceIssuers/fie`, `studentInvoiceIssuers/{studentId}`, `fiePayments`, `fieAudit`,
   `fieEmailQueue`; `fieInvoicePaymentClaims` = „Maksin ära” on an FIE invoice (family writes, owner reads/deletes).
+- `trialLearners/{uid}` (+ `sheets/{lessonId_phase}`, `talks/{1|2|3}`) and `trialConfig/{flag|testers}` — „Proovimoodul”
+  (2026-12-22, docs/PROOVIMOODUL.md): a trial learner (`users.role` `trial`, no approval wait, no student card) owns his
+  doc; admins read all and set `adminState`/`adminNote`; the flag is public to read, only the owner opens it; never in
+  finance, lessons or calendars (no card). The learner UI is a separate app on the same accounts and Firestore.
 - `studentCardMerges` — server-only run records of „Liida kaardid” (one per merged card); `students.mergedInto` marks the tombstone.
 - `students` / `users` trash fields `deletedAt`, `deletedBy`, `purgeAfter`, `trashState`, `purgeBlocked`, `purgedAt`,
   `anonymised` — „Prügikast”, written only by `staffOperationsApi /cards/*` and `purgeCardTrash` (see „Card trash”).

@@ -123,6 +123,16 @@ test("raagiPilot + tutorSessions: pilot learner writes own sessions, staff of th
   assert.equal(await runQuery(other, card), 403, "nor his list");
   assert.equal(await read(stranger, `tutorSessions/${id(1)}`), 403, "another learner");
 
+  // an admin without a student card (owner's pilot 22.12.2026) learns under „staff-<uid>”; nobody else may use that id
+  const me = `staff-${adminUser.uid}`;
+  const mine = (n) => `${me}_${String(start + n).padStart(13, "0")}`;
+  assert.equal(await commit(adminUser, [create(`tutorSessions/${mine(1)}`, session({ studentId: me, studentUid: adminUser.uid }))]), 200, "an admin saves his own session without a card");
+  assert.equal(await runQuery(adminUser, me), 200, "and lists it");
+  assert.equal(await commit(teacher, [create(`tutorSessions/staff-${teacher.uid}_${String(start + 2).padStart(13, "0")}`, session({ studentId: `staff-${teacher.uid}`, studentUid: teacher.uid }))]), 403, "a teacher has no staff- id");
+  assert.equal(await commit(student, [create(`tutorSessions/${mine(3)}`, session({ studentId: me, studentUid: student.uid }))]), 403, "a learner cannot write under an admin's id");
+  assert.equal(await commit(adminUser, [create(`tutorSessions/staff-${teacher.uid}_${String(start + 4).padStart(13, "0")}`, session({ studentId: `staff-${teacher.uid}`, studentUid: adminUser.uid }))]), 403, "only his own staff- id");
+  assert.equal(await read(student, `tutorSessions/${mine(1)}`), 403, "a learner does not read it");
+
   // never changed; admins delete; switching the pilot off stops new sessions
   assert.equal(await commit(student, [patch(`tutorSessions/${id(1)}`, { score: 10 })]), 403, "nothing is updated");
   assert.equal(await commit(student, [remove(`tutorSessions/${id(1)}`)]), 403, "the learner does not delete");
@@ -159,6 +169,9 @@ test("tutorTurns + raagiWorker: the pilot learner sends a turn for the school Ma
   assert.equal(await commit(student, [create(`tutorTurns/${id(2)}`, turn(2, { audioPath: "", text: "Ma elan Tallinnas." }))]), 200, "a typed turn");
   assert.equal(await commit(student, [create(`tutorTurns/${id(3, offCard)}`, turn(3, { studentId: offCard, session: id(0, offCard), audioPath: "" }))]), 403, "not in the pilot");
   assert.equal(await commit(student, [create(`tutorTurns/${id(3)}`, turn(3, { audioPath: `homework/${offCard}/raagi_${id(3)}.webm` }))]), 403, "audio of another card");
+  const me = `staff-${adminUser.uid}`;
+  assert.equal(await commit(adminUser, [create(`tutorTurns/${id(5, me)}`, turn(5, { studentId: me, studentUid: adminUser.uid, session: id(0, me), audioPath: `homework/${me}/raagi_${id(5, me)}.webm` }))]), 200, "an admin without a card sends a turn to the Mac");
+  assert.equal(await commit(student, [create(`tutorTurns/${id(6, me)}`, turn(6, { studentId: me, session: id(0, me), audioPath: "" }))]), 403, "nobody else under the admin's id");
   assert.equal(await commit(student, [create(`tutorTurns/${id(3)}`, turn(3, { status: "done" }))]), 403, "only a new turn");
   assert.equal(await commit(student, [create(`tutorTurns/${id(3)}`, turn(3, { reply: "x" }))]), 403, "the learner does not write the answer");
   assert.equal(await commit(student, [create(`tutorTurns/${id(3)}`, turn(3, { text: "x".repeat(301) }))]), 403, "text ≤ 300");

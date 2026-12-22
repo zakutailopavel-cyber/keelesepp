@@ -107,6 +107,8 @@
 .sb-tabgroup .sb-page-close, .sb-tabgroup .sb-page-tool { width: 24px; height: 24px; margin-left: 0; padding: 0; }
 .sb-tabbar__end { flex: none; display: inline-flex; align-items: center; gap: 6px; }
 .sb-tabbar__more { position: relative; flex: none; }
+/* folded: the open page's tab keeps a readable start even when the tools after it take the bar (phone sideways) */
+.sb-tabbar.is-folded .sb-tabbar__scroll { min-width: 140px; }
 .sb-tabbar .sb-tabbar__menu-btn { display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 10px; border: 1px solid var(--sbc-border); border-radius: var(--radius-pill); background: var(--sbc-bg); font: inherit; font-size: .8rem; font-weight: 800; color: var(--sbc-ink); cursor: pointer; }
 .sb-tabbar__menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; display: grid; gap: 2px; min-width: 240px; max-width: min(92vw, 380px); max-height: 60vh; overflow-y: auto; padding: 6px; border: 1px solid var(--sbc-border); border-radius: var(--radius-lg); background: var(--sbc-bg); box-shadow: 0 12px 30px rgba(16, 16, 20, .18); }
 .sb-tabbar .sb-tabbar__menu button { border: 0; border-radius: var(--radius-sm); background: transparent; padding: 7px 10px; font: inherit; font-size: .84rem; font-weight: 600; color: var(--sbc-ink); text-align: left; white-space: normal; cursor: pointer; }

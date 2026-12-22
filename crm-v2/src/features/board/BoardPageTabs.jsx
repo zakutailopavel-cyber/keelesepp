@@ -53,6 +53,9 @@ export default function BoardPageTabs({ className, pages, pageId, onBoard, onCho
   // the open page is always in view
   useEffect(() => {
     const element = scroller.current;
+    // folded (a narrow bar, e.g. a phone held sideways): only the open page is left in the strip — from its start, so
+    // its name is read (2026-12-22: the strip stayed scrolled to the right and the sheet's tab was out of sight)
+    if (element && folded) { element.scrollLeft = 0; return; }
     const active = element?.querySelector('[aria-selected="true"]');
     if (!element || !active?.getBoundingClientRect) return;
     const box = element.getBoundingClientRect();
@@ -118,7 +121,7 @@ export default function BoardPageTabs({ className, pages, pageId, onBoard, onCho
     <div className={`sb-tabbar__scroll${edges.left ? ' has-left' : ''}${edges.right ? ' has-right' : ''}`}>
       {edges.left && !folded ? <button type="button" className="sb-tabbar__arrow is-left" tabIndex={-1} aria-label="Keri lehti vasakule" onClick={() => scrollBy(-1)}><ChevronLeft size={16} aria-hidden="true" /></button> : null}
       <div ref={scroller} className="sb-tabbar__tabs" role="tablist" aria-label="Tahvli lehed" onScroll={measure}>
-        <button type="button" role="tab" className="sb-tab" aria-selected={pageId === null} onClick={onBoard}>Tahvel</button>
+        {folded && pageId !== null ? null : <button type="button" role="tab" className="sb-tab" aria-selected={pageId === null} onClick={onBoard}>Tahvel</button>}
         {shown.map(tabOf)}
       </div>
       {edges.right && !folded ? <button type="button" className="sb-tabbar__arrow is-right" tabIndex={-1} aria-label="Keri lehti paremale" onClick={() => scrollBy(1)}><ChevronRight size={16} aria-hidden="true" /></button> : null}

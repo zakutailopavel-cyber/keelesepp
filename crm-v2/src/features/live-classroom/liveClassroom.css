@@ -23,3 +23,7 @@
 .live-call-stage { position: relative; }
 .live-call-stage .lr-tap-play { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; gap: 2px; border: 0; background: rgba(20, 24, 50, .55); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
 .live-call-stage .lr-tap-play span { font-weight: 600; font-size: .75rem; opacity: .85; }
+
+/* a parent's „Tund ei ole veel alanud” in the room page (a child without a login, 2026-12-22) */
+.live-waiting-room__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.lesson-invitation__child { margin-top: 6px; font-size: .86rem; color: var(--muted); }

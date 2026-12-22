@@ -434,9 +434,23 @@ service cloud.firestore {
       allow read: if (request.auth != null && uid() == userId && (resource == null || od().get('disabled', false) != true))
         || isAdmin()
         || (isTeacher() && (od().role in ['admin', 'teacher'] || uid() in od().get('staffUids', [])));
+      // Proovimoodul (docs/PROOVIMOODUL.md): a trial learner's account — role 'trial', no approval wait, no student card;
+      // only while the trial is open (trialConfig/flag.open, the owner) or for a tester's e-mail (trialConfig/testers)
+      function trialUserCreate() {
+        return nd().keys().hasOnly(['role', 'displayName', 'email', 'createdAt', 'termsAcceptedAt', 'termsVersion'])
+          && nd().keys().hasAll(['role', 'displayName', 'email', 'createdAt', 'termsAcceptedAt'])
+          && nd().role == 'trial' && nd().email == email() && email() != ''
+          && nd().displayName is string && nd().displayName.size() > 0 && nd().displayName.size() <= 160
+          && validTermsAcceptance(nd())
+          && ((exists(/databases/$(database)/documents/trialConfig/flag)
+              && get(/databases/$(database)/documents/trialConfig/flag).data.get('open', false) == true)
+            || (exists(/databases/$(database)/documents/trialConfig/testers)
+              && email() in get(/databases/$(database)/documents/trialConfig/testers).data.get('emails', [])));
+      }
+
       allow create: if signedIn()
         && uid() == userId
-        && safeSelfUserCreate();
+        && (safeSelfUserCreate() || trialUserCreate());
       allow update: if isAdmin() || (signedIn() && uid() == userId && safeSelfUserFields());
       allow delete: if isAdmin();
     }
@@ -1749,6 +1763,14 @@ service cloud.firestore {
     function raagiLearner(studentId) {
       return signedIn() && userRole(uid()) != 'parent' && studentAccountOwns(studentId, uid());
     }
+    // an admin without a student card (owner's pilot 22.12.2026) learns under the pseudo id „staff-<uid>”
+    function raagiAdminLearner(studentId) {
+      return isAdmin() && studentId == 'staff-' + uid();
+    }
+    function raagiMayWrite(studentId) {
+      return raagiAdminLearner(studentId)
+        || (raagiLearner(studentId) && get(/databases/$(database)/documents/raagiPilot/$(studentId)).data.on == true);
+    }
 
     match /raagiPilot/{studentId} {
       allow read: if staffCanAccessStudent(studentId) || raagiLearner(studentId);
@@ -1765,8 +1787,7 @@ service cloud.firestore {
           'createdAt', 'seconds', 'ok', 'total', 'score', 'summary', 'wins', 'errors', 'skills'])
         && nd().studentId is string && nd().studentId.matches('^[A-Za-z0-9_-]{1,128}$')
         && sessionId.matches('^' + nd().studentId + '_[0-9]{13}$')
-        && nd().studentUid == uid() && raagiLearner(nd().studentId)
-        && get(/databases/$(database)/documents/raagiPilot/$(nd().studentId)).data.on == true
+        && nd().studentUid == uid() && raagiMayWrite(nd().studentId)
         && nd().topicId in ['tutvumine'] && nd().format in ['vihik', 'kone', 'vestlus']
         && nd().provider in ['scripted', 'mac', 'server'] && nd().version == 1
         && nd().startedAt is string && nd().startedAt.size() <= 40 && nd().endedAt is string && nd().endedAt.size() <= 40
@@ -1790,8 +1811,7 @@ service cloud.firestore {
         && nd().keys().hasAll(['studentId', 'studentUid', 'session', 'format', 'step', 'attempt', 'status', 'createdAt'])
         && nd().studentId is string && nd().studentId.matches('^[A-Za-z0-9_-]{1,128}$')
         && turnId.matches('^' + nd().studentId + '_[0-9]{13}$') && nd().session.matches('^' + nd().studentId + '_[0-9]{13}$')
-        && nd().studentUid == uid() && raagiLearner(nd().studentId)
-        && get(/databases/$(database)/documents/raagiPilot/$(nd().studentId)).data.on == true
+        && nd().studentUid == uid() && raagiMayWrite(nd().studentId)
         && nd().status == 'new' && nd().format in ['kone', 'vestlus'] && nd().step is string && nd().step.size() <= 20
         && nd().attempt is int && nd().attempt >= 0 && nd().attempt <= 3
         && nd().get('audioPath', '').matches('^(homework/' + nd().studentId + '/raagi_' + turnId + '[.](webm|m4a|ogg|mp4))?$')
@@ -2002,6 +2022,10 @@ service cloud.firestore {
     // clips, write only their own ratings while the set is open, and see the other's only after the admin reveals
     match /pilots/{id} { allow read, write: if isAdmin(); }
     match /ratingKeys/{id} { allow read, write: if isAdmin(); }
+    // „Puuduvad andmed” (owner 2026-12-22): EHIS isikukood / birth date and the family contact log (append-only) —
+    // administrators and the owner only; the shape is checked by the client (services/firebase/familyContacts.js)
+    match /studentPrivate/{id} { allow read, write: if isAdmin(); }
+    match /familyContacts/{id} { allow read, create: if isAdmin(); }
     match /ratingSets/{setId} {
       function rsSet() { return get(/databases/$(database)/documents/ratingSets/$(setId)).data; }
       allow read: if isAdmin() || (isStaff() && uid() in od().raterUids);
@@ -3985,6 +4009,43 @@ service cloud.firestore {
     match /securityConfig/{configId} {
       allow read: if member() && configId == 'teacherDirectoryV1';
       allow write: if false;
+    }
+
+    // Proovimoodul (docs/PROOVIMOODUL.md). flag {open} is public (the future app's sign-up asks it); only the owner opens
+    // it. testers {emails} — admins. A trial learner has no student card: never in invoices, lessons, calendars, finance.
+    match /trialConfig/{id} {
+      allow read: if id == 'flag' || isAdmin();
+      allow write: if id == 'flag' ? superAdmin() : (isAdmin() && id == 'testers');
+    }
+
+    match /trialLearners/{tid} {
+      // the trial learner himself (an admin may walk the module as himself)
+      function tSelf() {
+        return signedIn() && uid() == tid && (userRole(tid) == 'trial' || isAdmin());
+      }
+
+      allow read: if isAdmin() || tSelf();
+      allow create: if tSelf() && nd().uid == tid && nd().talksUsed == 0 && nd().track in ['a2', 'b1']
+        && nd().keys().hasOnly(['uid', 'name', 'track', 'lang', 'goal', 'createdAt', 'lastActiveAt', 'done', 'talksUsed']);
+      // talksUsed only grows, at most 3 (the AI conversations of the trial)
+      allow update: if (tSelf() && nd().diff(od()).affectedKeys().hasOnly(['lang', 'goal', 'lastActiveAt', 'done', 'talksUsed', 'report'])
+          && nd().talksUsed is int && nd().talksUsed >= od().talksUsed && nd().talksUsed <= 3)
+        || (isAdmin() && nd().diff(od()).affectedKeys().hasOnly(['adminState', 'adminNote', 'track']));
+      allow delete: if isAdmin();
+
+      // one sheet of a trial lesson: `${lessonId}_${phase}`, only the two trial modules' lessons 1–5
+      match /sheets/{sid} {
+        allow read: if isAdmin() || tSelf();
+        allow create, update: if tSelf() && sid.matches('^(a2|a2b1)-00[1-5]_(discover|practice|transfer)$')
+          && nd().keys().hasOnly(['lessonId', 'phase', 'status', 'answers', 'score', 'errorLog', 'updatedAt', 'completedAt']);
+      }
+
+      // the AI conversations: ids 1, 2, 3 only (the hard cap); a closed talk does not change
+      match /talks/{n} {
+        allow read: if isAdmin() || tSelf();
+        allow create: if tSelf() && n in ['1', '2', '3'];
+        allow update: if tSelf() && od().get('closed', false) != true;
+      }
     }
 
     // Cloud lesson content (interactiveAssignments, lessonDrafts, lessonVersions, publishedLessons) is accessed only

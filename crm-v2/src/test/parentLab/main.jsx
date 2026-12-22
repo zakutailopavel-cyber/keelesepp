@@ -11,6 +11,7 @@ import MonthlyReportCard from '../../features/learner/MonthlyReportCard.jsx';
 import { PARENT_SPEECH_CHART, notesChanges, parentSpeechSnapshot, speechChanges } from '../../features/learner/parentSpeechReport.js';
 import { speechGrowthRecordings } from '../kokkuvoteLab/speechGrowthFixture.js';
 import { svgToPngBase64 } from '../../services/firebase/parentReportMail.js';
+import LessonInvitationOverlay from '../../components/layout/LessonInvitationOverlay.jsx';
 import '../../styles/index.css';
 
 // A page outside the app (vite dev only, not in the production build): „Minu pere” with a FAKE demo family and fake
@@ -21,6 +22,8 @@ import '../../styles/index.css';
 //   /parent-lab.html?view=student                  the student's own „Minu areng” (Artur)
 //   /parent-lab.html?view=report&lang=ru|et        the admin's „Kuu kokkuvõte vanemale” with the speech preview
 //   /parent-lab.html?ask=1                          the school collects times and the first child has none: the blue box
+//   /parent-lab.html?live=1                         „Liitu tunniga (laps)” (2026-12-22): the teacher invited Artur (no login of
+//                                                  his own), Sofia's lesson is on now; &popup=1 also the invitation popup
 //   (tabs: add #tunniplaan, #areng, #arved, #tahvlid, #teated)
 //   „Kõne” tab of the parent's page: the first child has a sent summary (November, Russian), the others too few lessons
 //   (PARENT_SPEECH_CHART = false: the first child shows the teacher's two texts; ?chart=1 = the chart version of the report)
@@ -43,7 +46,15 @@ const firstId = data.students[0]?.id;
 const labTimes = { slots: ['Mon-15', 'Mon-16', 'Tue-15', 'Tue-16', 'Wed-16', 'Thu-15', 'Thu-16', 'Fri-15', 'Fri-16', 'Fri-17'].flatMap((key) => [`${key}:00`, `${key}:30`]), preferred: ['Tue-16:00', 'Tue-16:30'], changedAt: '2026-12-03T10:00:00Z', changedByName: 'Jelena Petrova', weeks: {}, perWeek: { 'eesti-keel': 2 } };
 const availabilityService = { get: async (id) => (asking && id === firstId ? null : { studentId: id, ...labTimes }), save: async () => { throw new Error('Demo: ei salvesta.'); } };
 const announcementService = { mine: async () => ({ pending: asking ? [{ announcement: { id: 'demo-ajad', title: 'Jaanuari tunniplaan', responseType: 'availability', activeFrom: toIsoDate(), activeTo: '2026-12-20', publishedAt: `${toIsoDate()}T08:00:00Z` }, target: { key: `c_${firstId}`, kind: 'parent', studentId: firstId, studentName: data.students[0]?.name }, response: null, active: true }] : [], past: [] }) };
-const repositories = { ...demoRepositories(data), speechService, availabilityService, announcementService };
+// FICTIONAL live lesson: the server addressed Artur's invitation to the parent (viaParent); Sofia's lesson began 5 min ago
+const live = params.get('live') === '1';
+const liveInvitation = { id: 'demo-inv', teacherName: 'Kadri Õpetaja', studentName: 'Artur Petrov', studentId: data.students[0]?.id, studentUid: 'demo-parent', title: 'Eesti keel · 16:00', status: 'pending', roomKey: 'demo-inv', viaParent: true, createdAt: new Date(Date.now() - 60_000).toISOString(), expiresAt: new Date(Date.now() + 3600_000).toISOString() };
+if (live && data.students[1]) {
+  const at = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Tallinn', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(Date.now() - 5 * 60_000));
+  data.schedule.push({ id: 'sch-sofia-now', studentId: data.students[1].id, studentName: data.students[1].name, teacher: 'Jaan Õpetaja', subject: 'Eesti keel', date: toIsoDate(), time: at, duration: 45, status: 'Planeeritud' });
+}
+const invitationService = { subscribeIncoming: (uid, onChange) => { onChange(live ? [liveInvitation] : []); return () => {}; }, respond: async () => { throw new Error('Demo: ei liitu.'); } };
+const repositories = { ...demoRepositories(data), speechService, availabilityService, announcementService, invitationService, guestService: { joinAsParent: async () => { throw new Error('Demo: ei liitu.'); } } };
 const reportRepository = {
   words: async () => [], assignments: async () => [], homework: async () => [], summaries: async () => [],
   lessons: async () => ['2026-11-03', '2026-11-05', '2026-11-10', '2026-11-12', '2026-11-17', '2026-11-24', '2026-11-26'].map((date, i) => ({ date, status: 'Toimunud', topic: ['Ostud ja hinnad', 'Nädalavahetuse plaanid', 'Lihtminevik'][i % 3] })),
@@ -76,6 +87,7 @@ createRoot(document.getElementById('root')).render(
     : <MemoryRouter initialEntries={[`/parent${globalThis.location.hash}`]}>
       <AuthContext.Provider value={{ user: parent }}>
         <main className="parent-lab"><ParentDashboardPage {...repositories} /></main>
+        {live && params.get('popup') === '1' ? <LessonInvitationOverlay service={invitationService} seenService={{ markSeenNow: async () => true }} /> : null}
       </AuthContext.Provider>
     </MemoryRouter>,
 );

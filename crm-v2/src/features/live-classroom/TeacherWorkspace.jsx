@@ -97,7 +97,7 @@ export default function TeacherWorkspace({
         {(student && !pending) || group ? <><hr /><Input aria-label="Tunni pealkiri" value={title} maxLength={160} placeholder={group ? 'Grupitunni pealkiri' : 'Tunni pealkiri'} onChange={(event) => onTitle(event.target.value)} /></> : null}
       </div> : null}
       {phone && pending ? <div className="lw-phone-status">
-        {pending.guestUrl ? <GuestLinkBox url={pending.guestUrl} studentName={pending.studentName} />
+        {pending.guestUrl ? <GuestLinkBox url={pending.guestUrl} studentName={pending.studentName} viaParent={pending.viaParent === true} />
           : wait ? <InviteWaitPill wait={wait} /> : <span className="lr-pill lw-pending" role="status">Kutse saadetud — ootan: {pending.studentName}</span>}
       </div> : null}
       {phone ? null : <header className="lr-top lw-top">
@@ -128,13 +128,15 @@ export default function TeacherWorkspace({
             <Input aria-label="Tunni pealkiri" value={title} maxLength={160} placeholder="Grupitunni pealkiri" onChange={(event) => onTitle(event.target.value)} />
             <Button loading={invitingGroup} disabled={!groupIds.length} onClick={onInviteGroup}><Users size={18} /> Kutsu grupp tundi ({groupIds.length}/{MAX_GROUP_STUDENTS})</Button>
           </> : pending ? <>
-            {pending.guestUrl ? <GuestLinkBox url={pending.guestUrl} studentName={pending.studentName} />
+            {pending.guestUrl ? <GuestLinkBox url={pending.guestUrl} studentName={pending.studentName} viaParent={pending.viaParent === true} />
               : wait ? <InviteWaitPill wait={wait} /> : <span className="lr-pill lw-pending" role="status">Kutse saadetud — ootan: {pending.studentName}</span>}
             <Button variant="danger" loading={cancelling} onClick={onCancel}><XCircle size={17} /> Tühista kutse</Button>
           </> : student ? <>
             <Input aria-label="Tunni pealkiri" value={title} maxLength={160} placeholder="Tunni pealkiri" onChange={(event) => onTitle(event.target.value)} />
             {student.invitationStudentUid
               ? <Button loading={inviting} onClick={onInvite}><GraduationCap size={18} /> Kutsu õpilane tundi</Button>
+              : onGuestLink && student.invitationParentUid
+                ? <Button loading={linking} onClick={onGuestLink} title="Lapsel pole oma kontot: kutse läheb vanema kontole (vanem liitub lapse nimel), link jääb varuks"><GraduationCap size={18} /> Kutsu tundi (vanema kaudu)</Button>
               : onGuestLink
                 ? <Button loading={linking} onClick={onGuestLink} title="Õpilasel pole oma kontot: saada talle link, tund avaneb lingi avamisel"><Link2 size={18} /> Loo tunnilink</Button>
                 : <span className="lr-pill lw-pending" role="note">Õpilasel pole sisselogimiskontot</span>}
@@ -234,26 +236,29 @@ function PhoneAction({ group, groupIds, invitingGroup, onInviteGroup, pending, c
   if (pending) return <button type="button" className="lr-phone-action lw-phone-cancel" disabled={cancelling} onClick={onCancel}><XCircle size={16} aria-hidden="true" /> Tühista kutse</button>;
   if (!student) return null;
   if (student.invitationStudentUid) return <button type="button" className="lr-phone-action is-start" disabled={inviting} onClick={onInvite}><GraduationCap size={16} aria-hidden="true" /> Kutsu tundi</button>;
+  if (onGuestLink && student.invitationParentUid) return <button type="button" className="lr-phone-action is-start" disabled={linking} onClick={onGuestLink}><GraduationCap size={16} aria-hidden="true" /> Kutsu tundi (vanem)</button>;
   if (onGuestLink) return <button type="button" className="lr-phone-action is-start" disabled={linking} onClick={onGuestLink}><Link2 size={16} aria-hidden="true" /> Loo tunnilink</button>;
   return null;
 }
 
 // the lesson link for a student without a login: copy it into WhatsApp / e-mail; the room opens when it is opened
-function GuestLinkBox({ url, studentName }) {
+// viaParent: the child has no login, the invitation went to the parent's account (functions/live-guest.js) — the
+// parent sees „Liitu tunniga” in the CRM; the link is the fallback for a parent who is not signed in
+function GuestLinkBox({ url, studentName, viaParent = false }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try { await globalThis.navigator?.clipboard?.writeText(url); setCopied(true); globalThis.setTimeout(() => setCopied(false), 2500); } catch { setCopied(false); }
   };
   return (
     <span className="lw-guest" role="status">
-      <span className="lw-guest__text">Saada link: {studentName}. Tund avaneb, kui ta lingi avab.</span>
+      <span className="lw-guest__text">{viaParent ? <>Kutse läks vanema kontole: vanem vajutab CRM-is „Liitu tunniga ({studentName})”. Kui vanem ei ole sisse logitud, saada see link.</> : <>Saada link: {studentName}. Tund avaneb, kui ta lingi avab.</>}</span>
       <input className="lw-guest__url" aria-label="Tunnilink" readOnly value={url} onFocus={(event) => event.target.select()} />
       <Button variant="secondary" onClick={copy}><Copy size={16} /> {copied ? 'Kopeeritud' : 'Kopeeri link'}</Button>
     </span>
   );
 }
 
-const studentLine = (item) => `${item.subject || 'Õppeaine puudub'} · ${item.level || 'tase puudub'}${item.invitationStudentUid ? '' : ' · konto puudub'}`;
+const studentLine = (item) => `${item.subject || 'Õppeaine puudub'} · ${item.level || 'tase puudub'}${item.invitationStudentUid ? '' : item.invitationParentUid ? ' · vanema konto kaudu' : ' · konto puudub'}`;
 
 // One field to find and choose the student (owner, 2026-10-10): type a name, the matching students drop down below.
 function StudentPicker({ student, items, search, onSearch, onPick, disabled = false }) {

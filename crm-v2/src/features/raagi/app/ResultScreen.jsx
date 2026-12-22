@@ -13,6 +13,7 @@ export default function ResultScreen({ profile }) {
   const { state } = useLocation();
   const day = dayResult(profile.today);
   const saved = state ? state.saved : !profile.demo && profile.today.length > 0;
+  const staff = String(profile.studentId || '').startsWith('staff-'); // an admin learning without a card
   const [again] = useState(() => Date.now() + 2 * 86400000);
   const formats = ['vihik', 'kone', 'vestlus'].filter((f) => day.formats.includes(f)).map((f) => FORMAT_NAMES[f]);
   return (
@@ -49,8 +50,8 @@ export default function ResultScreen({ profile }) {
         <div className="rg-sent">
           {saved ? <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1F5FD1" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
           <span>
-            {saved ? 'Saadetud õpetajale' : profile.demo ? 'Proovirežiim' : 'Ei saanud saata'}
-            <small>{saved ? 'näeb seda enne järgmist tundi' : profile.demo ? 'tulemus jääb ainult siia seadmesse' : 'tulemus on selles seadmes alles'}</small>
+            {saved ? (staff ? 'Salvestatud' : 'Saadetud õpetajale') : profile.demo ? 'Proovirežiim' : 'Ei saanud saata'}
+            <small>{saved ? (staff ? 'avalehel „Viimased korrad”' : 'näeb seda enne järgmist tundi') : profile.demo ? 'tulemus jääb ainult siia seadmesse' : 'tulemus on selles seadmes alles'}</small>
           </span>
         </div>
         <button type="button" className="rg-next" onClick={() => navigate('/raagi')} style={{ width: 120 }}><span>Valmis</span><span>→</span></button>

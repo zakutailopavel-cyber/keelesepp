@@ -82,6 +82,21 @@ Validation before save: known block types only, ≤ 150 blocks, ≤ 800 KB JSON,
   plain `text` block, `width: 'half'` (beside a half-width picture), data `{ instruction: 'Loe teksti.', heading:
   'Marko', text: … }`. So pictures-in-text, gates, media bank etc. need no change. `sheetKit` hides aliases from the
   block catalogue/types and rejects a stored `pohitekst` type. A text block stays a non-task (no number).
+- „Mõttemullid” `thoughts` (2026-12-22, agent/mottemullid; `engine/blocks/thoughts.jsx`, CSS `.ws-thoughts*` in
+  `sheet.css`): a character's ideas stacked beside a half-width picture (owner's A2 sheet „Mina”: „Loe juttumullid ja
+  aita Martinil otsustada, mida täna teha.”). Task, group „Teemad”, `width: 'half'`, tone white. Data `{ title,
+  instruction, who, side: 'left'|'right' (where the picture stands = where the tails point), style: 'thought' (oval
+  cloud + two trailing circles) | 'speech' (rounded bubble + pointed tail), letters: bool (A, B, C … before the
+  bubbles, default on), bubbles: [{ text, write? }] }` (2–6, `MIN_BUBBLES`/`MAX_BUBBLES`). `write: true` = „Õpilane
+  kirjutab”: the bubble keeps its text as a sentence start and gets a writing line; `answerKeys` = the indexes of the
+  writing bubbles (open answer, never scored; learner copy rule `open`). On the sheet (edit): double-click a bubble
+  edits `bubbles.N.text` (data-edit), „+ Lisa mull” (addItem.js, max 6), per-bubble „✎”/„Tekst” toggles `write`, „×”
+  deletes (hidden at 2 bubbles); the tools need `ctx.patch` (constructor only), never print. Phone: the picture goes
+  above, bubbles full width; `.ws-narrow` keeps name/letters/tools ≥ 14 px. Lab: `sheet-lab.html?set=mottemullid`
+  (`&style=speech`, `&side=right`, `&write=1`, `&view=edit&pick=thoughts`; the lab's edit view now passes `onPatch` /
+  `onAddItem`). Adding the type regenerates `functions/generated/sheet-kit.cjs` (`npm run build:sheet-kit`) — the
+  server's learner copy only passes on types it knows, so **functions must be deployed** before students see the block
+  in assigned homework.
 
 Authors choose tones only from the brand palette; photos are downscaled (1600 px, JPEG) and shown in fixed-aspect
 slots with an author-set focal point, so any photo fits the layout.

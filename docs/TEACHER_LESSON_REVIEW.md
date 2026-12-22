@@ -31,7 +31,20 @@ Moodul `tools/lesson-transcriber/teacherReview.js` (testid `teacherReview.test.j
    „Lõpeta tund kokkuvõttega”. Hea: pikk vastus, eesmärk täidetud, õpetaja palju tunni keeles, parandused, õpilase
    küsimused, pikim lause. LLM-i vähem kui 3 punkti → täidetakse reeglitega.
 3. **„Järgmiseks tunniks”**: LLM-i `jargmiseks` (eesti keeles) või reeglid: loetud veateemade lühikesed näited
-   („Korda: „…” → „…””). Töölehe link: EI ole (ei olnud triviaalne — vt „Lõpetamata”).
+   („Korda: „…” → „…” (sõnajärg: 14 viga tunnis).”). Arv on **teema** arv, mitte selle ühe näite oma (22.12: vana sõnastus
+   „(14 korda tunnis)” lühikese näite kõrval loeti nii, nagu oleks see lause öeldud 14 korda). Teemade eestikeelsed nimed:
+   `TOPIC_ET`. Töölehe link: EI ole (ei olnud triviaalne — vt „Lõpetamata”).
+
+**Teemad ja õiged variandid (22.12.2026, `reviewFocus`):** tagasiside loeb teemad uuesti `analysis.errors`-ist tänaste
+reeglitega (`analysis.js errorTopics` / `pairTopic`: „segavad neil → neid” on kääne, mitte tegusõna vorm), mitte vana
+analüüsi salvestatud `focus`-ist. Parandus, mis ütleb õpilase õiget eesti keelt teisiti (vaba sõnajärg „Ma olen nõus
+sellega” ↔ „Ma olen sellega nõus” jm `gecNoise.js acceptedVariants`), ei ole viga: ei ole näide, ei lähe teema arvu ega
+õpetaja paranduste (`numbers.recasts`) hulka.
+
+**Pärast uut analüüsi (`reanalyze.js --write`):** tagasiside tehakse uuesti (`rebuildReview`) — ainult siis, kui tunnil
+tagasiside juba oli; mudeli punktid (`llm-*`, mudeli `next`) jäävad (uut mudelikutset pole), numbrid, reeglipunktid ja
+„Järgmiseks tunniks” loetakse uute vigade järgi; `createdAt` jääb, lisandub `rebuiltAt`. Õpetaja vastus
+(`teacher-review-response.json`) on eraldi fail ja jääb puutumata. Välja: `--no-review`.
 
 Foor (`light`): punane = õpilane < 35 % eesmärgist ja õpetaja < 50 % tunni keeles, või õpetaja kõneaeg ≥ 80 %; roheline =
 õpilane ≥ 80 % eesmärgist ja õpetaja ≥ 60 % tunni keeles; muidu kollane; hall = hääled koos. See on märk õpetajale, mitte
@@ -52,8 +65,41 @@ salvestist, tagasisidet EI loe ega kirjuta. Omanik = `superAdmin()` e-post (sama
 
 Review JSON: `{ v, recordingId, parts[], teacherUid, teacherName, studentId, studentLabel („Mari T.”), title, mode,
 startedAt, lang, numbers{…}, timeline, light, line, good[{key,title,text,atMs}], better[…], next[], source 'llm'|'rules',
-model?, createdAt, segments[{track,path,startMs,durationMs}] }` (segmendid ühisel ajateljel, ▶ jaoks). Vastus:
+help? (v2, vt „Kas tund aitas?”), model?, createdAt, rebuiltAt?, segments[{track,path,startMs,durationMs}] }` (segmendid ühisel ajateljel, ▶ jaoks). Vastus:
 `{ v, status 'read'|'disagree', text?, at, byUid, byName }`.
+
+## „Kas tund aitas?” (review v2, omanik 22.12.2026, makett `printimiseks/kas-tund-aitas`)
+
+Plokk tagasiside lehel pärast nelja numbrit ja keeleriba, enne „Mis oli hea”. Arvutab kooli Mac
+(`tools/lesson-transcriber/lessonHelp.js`, puhtad funktsioonid, testid `lessonHelp.test.js`; lugemised
+`lessonHelpSources.js`), salvestab `teacher-review.json` välja `help` (faili `v: 2`). Vana v1-fail (ilma `help`-ita)
+näidatakse nagu varem, plokita. Ainult reeglid: mudelit, võrku ega tasulisi kutseid pole.
+
+- **Tunni eesmärk:** tunni märge (`lessons`: sama päeva toimunud tund, `scheduleId` enne — nagu CRM-i `markOfRecording`)
+  → kursuse tunni võtmesõnad (`crm-v2/src/features/vocabulary/lessonWords/*.json`, Macis `./lessonWords`), mitu neist ütles
+  õpilane ise (`learnerSentences`: kordamine õpetaja järel ja töölehelt ette lugemine ei loe). Tegelik eesmärk = kõige
+  sagedasem struktuur `STRUCTURES`-ist (arvamus + põhjendus, tingiv kõneviis, võrdlus, kaudne kõne, minevik, palve) ≥ 5
+  lausega; vead selles (kindlad, mitte õige variant) vs õiged laused pärast viimast viga → `improved` / `clean` / `not-yet`.
+  „tund ≠ märge”: ≥ 5 sõna ja < 20 % neist kõlas.
+- **Kas parandus jäi külge:** õpetaja parandused (`analysis.errors` `source: 'teacher'`), muudetud sõnad; õpetaja rida
+  parandusega (≤ 25 s), õpilase kordus ≤ 15 s pärast seda (✓), „hiljem ise” = sama vorm ≥ 2 min hiljem ilma vale vormita.
+  Kuni 6 rida, arv `taken / total`. Ainult sõnajärje parandus (uut sõna pole) jääb välja.
+- **Võrreldes eelmiste tundidega:** sama õpilase viimased `MAX_PREVIOUS` (4) analüüsitud tundi **samas keeles** enne
+  seda (kõik osad liidetud): kõne tunni keeles (min), pikim vastus, pikad vastused (≥ 30 s), eri sõnad
+  (`profile.vocabulary.lemmas`), vigu 100 sõna kohta (`profile.errorsPer100`; tund < 3 min kõnet ei loe), kõrvallaused
+  (`profile.subordinate.share`). Täna vs eelmiste mediaan, tolerantsi sees „≈”; roheline = õige suund.
+- **Mis jäi eelmisest tunnist:** eelmise tunni märke sõnad tänases kõnes, eelmise tunni parandatud vormid (≤ 3) täna,
+  veateema, mis on täna ja kahes eelmises tunnis („Kordub kolmandat tundi”).
+- **Otsus:** „Andmeid vähe” (hääled koos, õpilane < 3 min või midagi võrrelda pole) või plussid/miinused (kõne, pikim
+  vastus, vead, parandused ≥ 60 % / ≤ 30 %, struktuur) → „Pigem jah” / „Osaliselt” / „Pigem ei” + üks lause.
+
+Andmekuju: `help = { v: 1, name, compared, goal{mark, words{total,said[]}, structure, mismatch}, uptake{total, taken,
+items[{atMs, wrong, teacher, learner, ok, later, laterExamples}]}, trend{days[], rows[{key,label,values[],today,arrow,
+better,min,max}], better, unreliable[]} | null, today, retention{day, mark, words{total,used[]}, forms[], formsUsed[],
+recurring{key,label,example,counts[],today} | null, little} | null, verdict{tone,label,text}, unsure }`.
+CRM: `LessonHelp.jsx` + `lessonHelpModel.js` (vormindus), lab `/opetaja-tagasiside-lab.html?only` (`?vahe`, `?v1`).
+Privaatsus: eelmised tunnid võivad olla teise õpetajaga (sama keel) — plokk näitab ainult õpilase numbreid, sõnu ja vorme.
+Macis vajab `./lessonWords` kausta (ilma selleta sõnade osa jääb tühjaks, muu töötab).
 
 ## CRM
 

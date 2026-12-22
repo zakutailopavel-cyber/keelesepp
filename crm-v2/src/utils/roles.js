@@ -4,6 +4,8 @@ export const ROLES = Object.freeze({
   STUDENT: 'student',
   PARENT: 'parent',
   FINANCE: 'finance',
+  // „Proovimoodul” (docs/PROOVIMOODUL.md): a trial learner without a teacher — no student card, never in finance
+  TRIAL: 'trial',
 });
 
 const defaultSuperAdminEmails = ['zakutailo.pavel@gmail.com'];
@@ -35,6 +37,7 @@ const ROLE_LABELS = Object.freeze({
   student: 'Õpilane',
   parent: 'Lapsevanem',
   finance: 'Raamatupidaja',
+  trial: 'Proovija',
 });
 
 // Roles as people read them (the raw ids „parent”, „teacher” were shown in the menu and Seaded).

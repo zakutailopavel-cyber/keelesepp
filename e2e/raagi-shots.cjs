@@ -207,6 +207,29 @@ async function main() {
     await ap.getByText('„Räägi” piloot').waitFor({ timeout: 30000 });
     await ap.screenshot({ path: path.join(OUT, '6b-admin-piloot.png') });
     await adm.close();
+    // owner 22.12.2026: an admin WITHOUT a student card runs a full „Tutvumine” for real — the session is saved
+    const ad = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'et-EE', timezoneId: 'Europe/Tallinn', permissions: ['microphone'] });
+    const apage = await ad.newPage();
+    apage.on('pageerror', (e) => console.error('pageerror', e.message));
+    await login(apage, A, '/raagi');
+    await apage.getByText('Vali formaat').waitFor({ timeout: 30000 });
+    await apage.goto(`${BASE}/raagi/vestlus`);
+    const amic = apage.getByRole('button', { name: 'Hoia ja räägi' });
+    const asay = async (pick) => { const b = await amic.boundingBox(); await apage.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await apage.mouse.down(); await apage.waitForTimeout(1100); await apage.mouse.up(); await apage.getByRole('button', { name: pick, exact: true }).click(); await apage.waitForTimeout(350); };
+    for (const pick of ['Ma olen pärit Ukrainast.', 'Ma elan Tallinna.', 'Ma elan Tallinnas.', 'Ma räägin vene keelt ja eesti keelt.', 'Mul on kaks last.', 'Kust sa pärit oled?']) await asay(pick);
+    await apage.getByRole('button', { name: /Vaata tulemust/ }).click();
+    await apage.getByText('Tubli töö!').waitFor();
+    await apage.getByText('Salvestatud', { exact: true }).waitFor({ timeout: 15000 });
+    const saved = await admin.firestore().collection('tutorSessions').where('studentId', '==', `staff-${A.uid}`).get();
+    if (saved.size !== 1) throw new Error(`admin session not saved: ${saved.size}`);
+    console.log('admin without a card: saved', saved.docs[0].id, JSON.stringify({ format: saved.docs[0].data().format, score: saved.docs[0].data().score }));
+    await apage.goto(`${BASE}/raagi`);
+    await apage.getByText('Viimased korrad').waitFor({ timeout: 30000 });
+    await fonts(apage);
+    await apage.evaluate(() => globalThis.scrollTo(0, document.body.scrollHeight));
+    await apage.waitForTimeout(400);
+    await shot(apage, '8-admin-viimased-korrad');
+    await ad.close();
     // someone who is not in the pilot sees a closed page
     const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const op = await other.newPage();

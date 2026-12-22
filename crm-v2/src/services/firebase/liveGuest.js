@@ -35,6 +35,13 @@ export const liveGuestService = {
     if (!current || current.uid !== data.uid) await signInWithCustomToken(auth, data.token);
     return data;
   },
+  // a parent of a card without the child's own login: joins the child's open lesson as the child (the server writes the
+  // parent's uid into the invitation) → { invitationId, studentId, studentName, teacherName, title }
+  async joinAsParent({ studentId, invitationId = '' }) {
+    const { auth } = requireFirebaseClient();
+    if (!auth.currentUser) throw new Error('Logi uuesti sisse.');
+    return post('/live/parent-join', { studentId, invitationId }, await auth.currentUser.getIdToken());
+  },
   // the signed-in person (a teacher testing the link, a parent) — the guest page asks before replacing the session
   currentAccount() {
     const { auth } = requireFirebaseClient();
