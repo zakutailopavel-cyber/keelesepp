@@ -10,7 +10,7 @@ import { convertLegacyWorksheet } from '../../features/worksheet-studio/engine/l
 import { catalogueBlocks } from './catalogue.js';
 import { createBlock } from '../../features/worksheet-studio/engine/registry.js';
 import { mathBlocks } from './mathSample.js';
-import { overlayFiles, legacyWorksheetData, personalDoc, coloursDoc, imageFillDoc } from './samples.js';
+import { overlayFiles, legacyWorksheetData, personalDoc, coloursDoc, imageFillDoc, whiteBandsDoc } from './samples.js';
 import { examSheets } from './examSample.js';
 import '../../styles/index.css';
 
@@ -28,6 +28,7 @@ async function loadDoc(set) {
   if (set === 'personal') return personalDoc();
   if (set === 'colours') return coloursDoc();
   if (set === 'imagefill') return imageFillDoc();
+  if (set === 'valged-aared') return whiteBandsDoc();
   // „Põhitekst” beside a picture (owner 2026-12-21): the half-width text block with its instruction line
   if (set === 'pohitekst') {
     const base = sampleDocument();

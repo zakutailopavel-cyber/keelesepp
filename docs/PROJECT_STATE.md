@@ -1,3 +1,32 @@
+## 2026-12-22 — Konstruktor: pildifaili valged ääred eemaldatakse (agent/image-trim)
+
+- **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/image-trim`, PR avatud (ready for review), ühendamata.
+- **Eesmärk:** omanik 22.12: pildiplokis valged ribad pildi kohal ja all, mida ei saa eemaldada — põhjus on pildifailis
+  endas (AI-pildid tulevad sageli valgete ribadega, nt 1600 × 681, ~85 px üleval, ~65 px all).
+- **Tehtud:** `engine/imageMargins.js` (uus, puhas pikslimatemaatika): ühtlane valge riba (või sama värvi ribad
+  vastaskülgedel) ≥ 2 % küljest, pilt algab teravalt äärest ääreni; läbipaistev PNG, SVG ja joonistus valgel jäävad
+  puutumata. `prepareImageFile` lõikab ribad üleslaadimisel (brauseris, canvas). Igas `ImagePick`-is (plokid, read,
+  figuurid, vaba kihi pildid) nupp „Eemalda valged ääred” ainult siis, kui ribad leitakse: uus koopia Storage'is
+  (`curriculum/ws_<ts>_aareta.jpg`, vana fail jääb), ploki `img` (src/storagePath/width/height) vahetub ühe muudatusena
+  (üks undo samm); käsitsi lõigatakse ka valge ruum joonistuse ümber (1 % õhku jääb). „Märgi pildile” numbrid liiguvad
+  kaasa, kui pesa on „Originaal”. Labor: `sheet-lab.html?set=valged-aared`; stuudiolabori võlts-üleslaadimine kasutab
+  nüüd päris sisendit (objekt-URL).
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{imageMargins.js (uus), imageMargins.test.js (uus),
+  image.js, blocks/picture.jsx}`, `editor/{fields.jsx, imageTrim.test.jsx (uus)}`, `crm-v2/src/test/sheetLab/{samples.js,
+  main.jsx, studioLab.jsx}`, `docs/WORKSHEET_STUDIO_V1.md`.
+- **Andmed / lepingud:** uusi välju ei ole; `prepareImageFile(file, maxSide, quality, { trim = true })` tagastab
+  lisaks `trimmed`; `ImagePick onChange(img, { trim })` teine argument. Reeglid, functions, Storage-rajad muutmata.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio/engine/imageMargins.test.js
+  src/features/worksheet-studio/editor/imageTrim.test.jsx` → 20/20; `npx vitest run src/features/worksheet-studio
+  src/features/worksheet-generator` → vt PR (koormusega jooksul 20 aegumist suurtes lehe-testides, eraldi 9 faili
+  117/117 läbi); eslint muudetud failid 0 viga; build vt PR. Proov 211 õpikupildil: üleslaadimine lõikaks 3 (kõigil
+  päris valge riba laua / särgi all), ülejäänud puutumata. Pildid: `printimiseks/valged-aared/enne-parast.png`,
+  `konstruktor-nupp.png`, `konstruktor-parast.png` (lokaalne, mitte repos).
+- **Riskid:** nupp vajab Storage CORS-i (nagu „Lõika / pööra”); käsitsi lõige muudab joonistuse kompositsiooni (undo
+  olemas); ühevärviline raam kõigil neljal küljel lõigatakse üleslaadimisel ainult valgena käsitsi.
+- **Lõpetamata:** päris pildi (omaniku näidis) proov CRM-is pärast deployd.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist ja releasi proovida omaniku pildiga plokis nuppu.
+
 ## 2026-12-22 — Tunnianalüüsi täpsus: õiged variandid, tähenduse muutused, killud (agent/analysis-precision)
 
 - **Main:** `53bff2c` (21.12.2026). **Haru:** `agent/analysis-precision`, PR #1916, ühendamata; Maci uuendus ja

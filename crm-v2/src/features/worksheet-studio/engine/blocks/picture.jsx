@@ -4,6 +4,8 @@ import { gapWidth } from '../gapWidth.js';
 import { norm, splitList } from '../schema.js';
 import { Text, Area, Select, ImagePick, Rows, SentenceInput } from '../../editor/fields.jsx';
 import { seededShuffle } from './tasks.jsx';
+import { ORIGINAL_ASPECT } from '../image.js';
+import { remapPercent } from '../imageMargins.js';
 
 // Picture tasks (owner 2026-10-12, Pinterest references: „нет возможности вот такие листы делать”): words matched to a
 // lettered picture grid, labels on one big picture, character cards, and picture + situation rows. Pictures come from
@@ -111,7 +113,8 @@ export const scenelabel = {
   score: (data, get) => (data.pins || []).map((p, i) => ({ key: `${i}`, ok: accepts(p.answer).includes(norm(get(`${i}`))) })),
   Editor: ({ data, set }) => (
     <>
-      <ImagePick label="Pilt" value={data.img} aspect={data.aspect} onChange={(img) => set({ img })} onAspect={(aspect) => set({ aspect })} />
+      <ImagePick label="Pilt" value={data.img} aspect={data.aspect} onAspect={(aspect) => set({ aspect })}
+        onChange={(img, how) => set(how?.trim && data.aspect === ORIGINAL_ASPECT ? { img, pins: (data.pins || []).map((p) => remapPercent(p, how.trim)) } : { img })} />
       <Text label="Sõnakast (komaga; lisa 1–2 segajat)" value={data.bank} onChange={(bank) => set({ bank })} />
       <div className="ed-row">
         <Select label="Sõnakast" value={data.showBank} onChange={(v) => set({ showBank: v })} options={[['yes', 'Näita'], ['no', 'Peida']]} />

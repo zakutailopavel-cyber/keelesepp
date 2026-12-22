@@ -34,7 +34,13 @@ export async function renderStudioPage(root, doc, user) {
   const repository = {
     load: async () => ({ document: doc, source: 'worksheetDoc', lesson: { id: 'lab-lesson' }, status: 'draft' }),
     save: async () => ({ id: 'lab-lesson', created: false, title: doc.meta?.title || '' }),
-    uploadImage: async () => null, uploadAudio: async () => null,
+    // a picture stays in the browser (the real intake: downscale, white bands cut), nothing is uploaded
+    uploadImage: async (file) => {
+      const { prepareImageFile } = await import('../../features/worksheet-studio/engine/image.js');
+      const { blob, width, height } = await prepareImageFile(file);
+      return { src: URL.createObjectURL(blob), width, height, focus: { x: 50, y: 50 } };
+    },
+    uploadAudio: async () => null,
   };
   const empty = { list: async () => [], save: async () => ({}), create: async () => ({}), remove: async () => {} };
   root.render(

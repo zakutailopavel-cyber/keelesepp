@@ -206,6 +206,13 @@ the title); desktop browsers keep the name.
   (`prepareImageFile`): SVG uploaded unchanged; rasters ≤ 1600 px; transparency → PNG (a PNG needing no downscale is
   uploaded unchanged), otherwise JPEG. Image block: „Alt-tekst” (`data.alt`), screen readers get `altText(data)` =
   alt, else the caption without markup.
+- **White bands in the picture file** (2026-12-22, agent/image-trim, `engine/imageMargins.js`): the JPEG intake
+  (`prepareImageFile`, `trim` on by default) cuts uniform white bands (or same-colour letterbox bars on opposite sides)
+  ≥ 2 % of the side, only when the picture starts with a hard edge running end to end; never a PNG with transparency, an
+  SVG or a drawing on white (`trimmed` = px cut per side). Every `ImagePick` (blocks, rows, figures, free-layer pictures)
+  shows „Eemalda valged ääred” when `findImageMargins(src)` finds bands (by hand also the white space round a drawing,
+  1 % air kept; needs Storage CORS): a trimmed copy is uploaded as a new file (old one stays), one `onChange` = one undo
+  step; `onChange(img, { trim })` lets „Märgi pildile” move its pins when the slot is `orig`. Lab: `?set=valged-aared`.
 - **Teacher voice** (`editor/VoiceRecorder.jsx`): „Salvesta hääl” in `AudioPick` (listening, dialogue, reading,
   examlisten): MediaRecorder (webm/opus, mp4 on Safari), timer, max 10 min, preview, „Salvesta uuesti”, „Kasuta seda” →
   `assets.audio` (the existing `uploadAudio`), stored as `data.audio` with `recorded: true`, file `haal-<ts>.<ext>`.

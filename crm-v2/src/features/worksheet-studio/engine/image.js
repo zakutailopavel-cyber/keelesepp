@@ -1,5 +1,6 @@
 /* global Image, File */
 import { ASPECTS } from './schema.js';
+import { detectMargins, marginRect, NO_MARGINS } from './imageMargins.js';
 
 // Photo intake: any upload is downscaled and recompressed so worksheets stay light,
 // then shown in a fixed-aspect slot with object-fit: cover and an author-chosen focal point.
@@ -149,12 +150,32 @@ function hasAlpha(canvas) {
   for (let i = 3; i < data.length; i += 4) if (data[i] < 255) return true;
   return false;
 }
+// the bands of a drawn canvas; a canvas that cannot be read (no 2D context, a tainted copy) has none
+function canvasMargins(canvas, options) {
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx?.getImageData) return NO_MARGINS;
+    return detectMargins(ctx.getImageData(0, 0, canvas.width, canvas.height), options);
+  } catch {
+    return NO_MARGINS;
+  }
+}
+
+function cutCanvas(canvas, m) {
+  const out = document.createElement('canvas');
+  out.width = canvas.width - m.left - m.right;
+  out.height = canvas.height - m.top - m.bottom;
+  out.getContext('2d').drawImage(canvas, m.left, m.top, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+
 const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 const ALPHA_TYPES = /^image\/(png|webp|gif|avif)$/;
 
 // Upload intake: SVG as it is; a raster picture downscaled to ≤ maxSide; JPEG unless it has transparency (then PNG;
-// a PNG that needs no downscaling is uploaded unchanged). → { blob, type, ext, width, height }
-export async function prepareImageFile(file, maxSide = 1600, quality = 0.86) {
+// a PNG that needs no downscaling is uploaded unchanged). A picture without transparency loses its white / one-colour
+// bands (`trimmed` then says how many px from each side). → { blob, type, ext, width, height, trimmed? }
+export async function prepareImageFile(file, maxSide = 1600, quality = 0.86, { trim = true } = {}) {
   const type = String(file?.type || '');
   const url = URL.createObjectURL(file);
   try {
@@ -175,9 +196,12 @@ export async function prepareImageFile(file, maxSide = 1600, quality = 0.86) {
       if (!png) throw new Error('Pilti ei saanud teisendada.');
       return { blob: png, type: 'image/png', ext: 'png', width: w, height: h };
     }
-    const jpeg = await toBlob(canvas, 'image/jpeg', quality);
+    // white (or one-colour) bands around the picture are cut off before upload (imageMargins.js)
+    const margins = trim ? canvasMargins(canvas) : NO_MARGINS;
+    const out = margins.found ? cutCanvas(canvas, margins) : canvas;
+    const jpeg = await toBlob(out, 'image/jpeg', quality);
     if (!jpeg) throw new Error('Pilti ei saanud teisendada.');
-    return { blob: jpeg, type: 'image/jpeg', ext: 'jpg', width: w, height: h };
+    return { blob: jpeg, type: 'image/jpeg', ext: 'jpg', width: out.width, height: out.height, ...(margins.found ? { trimmed: margins } : {}) };
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -214,4 +238,27 @@ export async function editImage(src, { rotation = 0, crop = { x: 0, y: 0, w: 1, 
   } catch {
     throw new Error('Brauser ei luba seda pilti muuta (failihoidla CORS). Salvesta pilt arvutisse ja lisa see uuesti.');
   }
+}
+
+// Bands of a picture already on the sheet (the „Eemalda valged ääred” button): → { margins, rect } or null when there
+// is nothing to cut, the picture is an SVG drawing or its host does not allow reading the pixels (CORS).
+const marginCache = new Map();
+export function findImageMargins(src) {
+  if (!src || /\.svg(\?|#|$)|^data:image\/svg/i.test(src)) return Promise.resolve(null);
+  if (!marginCache.has(src)) {
+    marginCache.set(src, loadImage(src, true).then((img) => {
+      const nw = img.naturalWidth || img.width;
+      const nh = img.naturalHeight || img.height;
+      const canvas = document.createElement('canvas');
+      canvas.width = nw;
+      canvas.height = nh;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0, nw, nh);
+      // by hand: the white space around a drawing counts too (imageMargins.js requireEdge)
+      const margins = canvasMargins(canvas, { requireEdge: false });
+      return margins.found ? { margins, rect: marginRect(margins, nw, nh) } : null;
+    }).catch(() => null));
+  }
+  return marginCache.get(src);
 }
