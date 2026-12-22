@@ -24,6 +24,7 @@ const { gecGuard } = require('./gecGuard');
 const { lessonErrors } = require('./errorPipeline');
 const { postJson } = require('./httpJson');
 const teacherReview = require('./teacherReview');
+const { helpContext } = require('./lessonHelpSources');
 
 const env = (k, d) => process.env[k] || d;
 const OLLAMA = env('OLLAMA_URL', 'http://127.0.0.1:11434');
@@ -108,7 +109,7 @@ async function main() {
     if (!flags.has('--no-review')) {
       // the review is a summary of the analysis: rebuilt with the new errors (never created anew for an old lesson)
       const analysis = { ...old, errors: found.errors, focus: topics, ...(summary ? { summary } : {}) };
-      await rebuildTeacherReview({ parts, transcript, analysis }).catch((err) => console.log('  teacher review not rebuilt:', String(err?.message || err).slice(0, 200)));
+      await rebuildTeacherReview({ db, parts, transcript, analysis, sources }).catch((err) => console.log('  teacher review not rebuilt:', String(err?.message || err).slice(0, 200)));
     }
     if (flags.has('--pet')) {
       const stats = petLessonStats({ parts, transcript, errors: found.errors, lang });
@@ -118,10 +119,12 @@ async function main() {
 }
 
 // teacher-review.json again from the new analysis; the old file's model items are kept, the response file is not touched
-async function rebuildTeacherReview({ parts, transcript, analysis }) {
+async function rebuildTeacherReview({ db, parts, transcript, analysis, sources }) {
   const io = teacherReview.storageIo(admin.storage().bucket());
   const old = await io.readJson(teacherReview.reviewPath(parts[0].id));
-  const review = teacherReview.rebuildReview(old, { parts, transcript, analysis });
+  if (!old) { console.log('  no teacher review for this lesson: nothing rebuilt'); return; }
+  const context = await helpContext(db, { ...parts[0], analysis }, { sources, log: console.log });
+  const review = teacherReview.rebuildReview(old, { parts, transcript, analysis, context });
   if (!review) { console.log('  no teacher review for this lesson: nothing rebuilt'); return; }
   await teacherReview.writeTeacherReview(io, review);
   console.log(`  teacher review rebuilt (${review.source}, next: ${review.next.length})`);

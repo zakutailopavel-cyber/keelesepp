@@ -29,6 +29,7 @@ const { liveTranscribe } = require('./liveAsr');
 const { createWhisperServer } = require('./whisperServer');
 const { activeLessons, createLessonGuard, fileFlag } = require('./lessonGuard');
 const teacherReview = require('./teacherReview');
+const { helpContext } = require('./lessonHelpSources');
 const studentLocal = require('./studentLocal');
 const { clipKeepDays, isKeptClip, retentionStep, keptFiles, strippedLines, analysisMarks, CLIP_KEEP_DAYS_DEFAULT } = require('./retention');
 
@@ -902,7 +903,7 @@ async function analyzeNext() {
     for (const part of rest) await part.ref.update({ analysis: { version: ANALYSIS_VERSION, partOf: first.id, analyzedAt } });
     await writePetStats(parts, transcript, errors, rec.language || 'et');
     // „Tunni tagasiside õpetajale” (owner 2026-12-20): the teacher's review of a fresh lesson; never fails the analysis
-    await teacherReviewWork(parts, transcript, { errors, focus: errorTopics(errors), summary }, { models });
+    await teacherReviewWork(parts, transcript, { errors, focus: errorTopics(errors), summary, profile }, { models, sources });
     log('analyzed', first.id, `${parts.length} part(s)`, `${errors.length} errors`, summary ? 'summary' : 'no summary');
   } catch (err) {
     // saved so a broken recording is not tried again every minute; a new ANALYSIS_VERSION retries all
@@ -979,7 +980,7 @@ const REVIEW_MAX_AGE_DAYS = Number(env('REVIEW_MAX_AGE_DAYS', '3'));
 const TEACHER_REVIEW_MODEL = env('TEACHER_REVIEW_MODEL', SUMMARY_MODEL);
 // custom metadata teacherUid: storage.rules let only that teacher (and the owner) read the file (teacherReview.storageIo)
 const reviewIo = teacherReview.storageIo(bucket);
-async function teacherReviewWork(parts, transcript, analysis, { models = null, force = false } = {}) {
+async function teacherReviewWork(parts, transcript, analysis, { models = null, force = false, sources = [] } = {}) {
   const first = parts[0];
   if (!TEACHER_REVIEW || !first?.teacherUid) return null;
   if (!force && !teacherReview.isFresh(first.startedAt, Date.now(), REVIEW_MAX_AGE_DAYS)) return null;
@@ -993,7 +994,9 @@ async function teacherReviewWork(parts, transcript, analysis, { models = null, f
     await beat();
     const forms = (await loadDidactics().catch(() => null))?.forms || null;
     const known = teacherReview.knownFrom(forms);
-    const review = await teacherReview.makeReview({ parts, transcript, analysis, ask, known, model: TEACHER_REVIEW_MODEL, log });
+    // „Kas tund aitas?” (lessonHelp.js): the mark, its key words and the learner's earlier lessons — read only
+    const context = await helpContext(db, { ...first, analysis: { parts: parts.map((p) => p.id) } }, { sources, log });
+    const review = await teacherReview.makeReview({ parts, transcript, analysis, ask, known, model: TEACHER_REVIEW_MODEL, context, log });
     await teacherReview.writeTeacherReview(reviewIo, review);
     log('teacher review', first.id, review.source, review.light);
     return review;

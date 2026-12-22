@@ -16,8 +16,10 @@
 // Pure functions + one writer with injected I/O (writeTeacherReview), tested without Firebase or Ollama.
 const { jsonOf, errorTopics } = require('./analysis');
 const { judgeNoise } = require('./gecNoise');
+const { lessonHelp, TOPIC_ET } = require('./lessonHelp');
 
-const REVIEW_VERSION = 1;
+// v2 (22.12.2026): `help` = „Kas tund aitas?” (lessonHelp.js); a v1 file has none and still renders
+const REVIEW_VERSION = 2;
 const CYRILLIC = /[а-яё]/i;
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -196,8 +198,7 @@ function ruleItems(n, { focus = [], all = false } = {}) {
   return all ? { good, better } : { good: good.slice(0, 3), better: distinct(better).slice(0, 3) };
 }
 
-// the error topics in Estonian (analysis.js TOPICS are Russian, for the summary): „teema: N viga” in ruleNext
-const TOPIC_ET = { order: 'sõnajärg', cases: 'käänded', verb: 'tegusõna vorm', form: 'sõnavorm', missing: 'puuduv sõna', extra: 'liigne sõna', vocab: 'sõnavalik' };
+// the error topics in Estonian: TOPIC_ET (lessonHelp.js) — „teema: N viga” in ruleNext
 // a correction that only says the learner's correct Estonian another way („Ma olen nõus sellega” → „Ma olen sellega
 // nõus”, free word order; gecNoise.js acceptedVariants) is not an error: never an example, never counted (22.12.2026)
 const acceptedVariant = (e) => Boolean(e?.said && e.corrected) && judgeNoise(e.said, e.corrected).verdict === 'drop';
@@ -341,8 +342,22 @@ function joinedSegments(parts = []) {
   });
 }
 
-// The whole review file. `answer` = parseReviewAnswer(...) or null.
-function buildReview({ parts = [], transcript = [], analysis = {}, answer = null, model = '', now = new Date() }) {
+// „Kas tund aitas?” (lessonHelp.js) from the lesson and its context (lessonHelpSources.js); null without context or on
+// any failure — the rest of the review never depends on it
+function helpOf({ transcript, analysis, numbers, lang, studentLabel, focus, context, log = () => {} }) {
+  if (!context) return null;
+  try {
+    const previous = (Array.isArray(context.previous) ? context.previous : []).map((p) => ({ ...p, numbers: reviewNumbers(p.transcript || [], { lang, errors: [] }) }));
+    return lessonHelp({ transcript, analysis, numbers, lang, studentLabel, focus }, { ...context, previous });
+  } catch (err) {
+    log('lesson help failed', String(err?.message || err).slice(0, 200));
+    return null;
+  }
+}
+
+// The whole review file. `answer` = parseReviewAnswer(...) or null. `context` = lessonHelpSources.helpContext(...) or
+// null (then no „Kas tund aitas?” block).
+function buildReview({ parts = [], transcript = [], analysis = {}, answer = null, model = '', now = new Date(), context = null, log = () => {} }) {
   const first = parts[0] || {};
   const lang = first.language === 'en' ? 'en' : 'et';
   const segments = joinedSegments(parts);
@@ -354,6 +369,8 @@ function buildReview({ parts = [], transcript = [], analysis = {}, answer = null
   const better = fill(answer?.better || [], rules.better, { concepts: true });
   const next = answer?.next?.length ? answer.next : ruleNext(focus);
   const { timeline, ...rest } = numbers;
+  const studentLabel = shortName(first.studentName);
+  const help = helpOf({ transcript, analysis, numbers, lang, studentLabel, focus, context, log });
   return {
     v: REVIEW_VERSION,
     recordingId: first.id,
@@ -361,7 +378,7 @@ function buildReview({ parts = [], transcript = [], analysis = {}, answer = null
     teacherUid: first.teacherUid || '',
     teacherName: String(first.teacherName || '').slice(0, 120),
     studentId: first.studentId || '',
-    studentLabel: shortName(first.studentName),
+    studentLabel,
     title: String(first.title || '').slice(0, 160),
     mode: first.mode || 'live',
     startedAt: first.startedAt || '',
@@ -373,6 +390,7 @@ function buildReview({ parts = [], transcript = [], analysis = {}, answer = null
     good,
     better,
     next,
+    ...(help ? { help } : {}),
     source: answer ? 'llm' : 'rules',
     ...(answer && model ? { model } : {}),
     createdAt: now.toISOString(),
@@ -382,7 +400,7 @@ function buildReview({ parts = [], transcript = [], analysis = {}, answer = null
 
 // The review of one lesson: the LLM is asked once more when its first answer is unusable; then the rules. `ask(prompt,
 // attempt)` → the model's raw answer (null = no model: rules only). Never throws because of the model.
-async function makeReview({ parts = [], transcript = [], analysis = {}, ask = null, known = null, model = '', now = new Date(), log = () => {} }) {
+async function makeReview({ parts = [], transcript = [], analysis = {}, ask = null, known = null, model = '', now = new Date(), context = null, log = () => {} }) {
   const first = parts[0] || {};
   const lang = first.language === 'en' ? 'en' : 'et';
   const lessonMs = Math.max(0, ...joinedSegments(parts).map((s) => s.startMs + s.durationMs));
@@ -395,7 +413,7 @@ async function makeReview({ parts = [], transcript = [], analysis = {}, ask = nu
     }
     if (!answer) log('teacher review: model answer unusable, rule items used', first.id);
   }
-  return buildReview({ parts, transcript, analysis, answer, model, now });
+  return buildReview({ parts, transcript, analysis, answer, model, now, context, log });
 }
 
 // The model's part of an existing review (good / better / next written by the LLM), so that a rebuild needs no model
@@ -411,9 +429,9 @@ function answerOf(review) {
 // was written once and kept the old error counts). The model's items of the old review are kept (no new model call);
 // the numbers, the rule items and „Järgmiseks tunniks” are counted again. The teacher's answer is another file
 // (teacher-review-response.json) and is not touched. Returns null when there was no review (nothing new is made).
-function rebuildReview(old, { parts = [], transcript = [], analysis = {}, now = new Date() } = {}) {
+function rebuildReview(old, { parts = [], transcript = [], analysis = {}, now = new Date(), context = null } = {}) {
   if (!old || typeof old !== 'object' || !old.recordingId) return null;
-  const review = buildReview({ parts, transcript, analysis, answer: answerOf(old), model: old.model || '', now });
+  const review = buildReview({ parts, transcript, analysis, answer: answerOf(old), model: old.model || '', now, context });
   return { ...review, createdAt: old.createdAt || review.createdAt, rebuiltAt: now.toISOString() };
 }
 

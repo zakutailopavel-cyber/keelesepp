@@ -1,3 +1,25 @@
+## 2026-12-22 — Tunni tagasiside: plokk „Kas tund aitas?” (agent/review-kas-aitas)
+
+- **Main:** `4d231b7` (22.12.2026). **Haru:** `agent/review-kas-aitas` (virnas `agent/review-fixes` peal), PR (ready for
+  review), ühendamata. Makett `printimiseks/kas-tund-aitas` — omaniku „Да” 22.12.
+- **Tehtud:** Mac arvutab `lessonHelp.js`-is (reeglid, ilma mudelita) tunni eesmärgi (märke sõnad + tegelik struktuur
+  alguses vs lõpus), paranduste vastuvõtu, võrdluse 4 eelmise tunniga, eelmise tunni jäägi ja ühe otsuselause;
+  `lessonHelpSources.js` loeb märke (`lessons`), kursuse sõnad (`lessonWords/*.json`) ja eelmised tunnid. Fail
+  `teacher-review.json` v2 väli `help`; v1 näidatakse plokita. Ühendatud: öine töötaja (`index.js`, nüüd ka `profile`
+  ja töölehtede tekstid), `teacher-review-backfill.js`, `reanalyze.js` ümberehitus. CRM: `LessonHelp.jsx`,
+  `lessonHelpModel.js`, CSS, lab `?only/?vahe/?v1`.
+- **Failid:** `tools/lesson-transcriber/{lessonHelp.js, lessonHelpSources.js, lessonHelp.test.js (uued), teacherReview.js,
+  index.js, reanalyze.js, teacher-review-backfill.js, package.json}`, `crm-v2/src/features/teacher-review/{LessonHelp.jsx,
+  lessonHelpModel.js, LessonHelp.test.jsx (uued), TeacherReviewPage.jsx, teacherReview.css, reviewFixture.js}`,
+  `crm-v2/src/test/opetajaTagasisideLab/main.jsx`, `docs/TEACHER_LESSON_REVIEW.md`. `firestore.rules`/`storage.rules`/
+  functions muutmata (Storage-fail on sama, ainult suurem).
+- **Kontroll:** vt PR-i kirjeldus; pildid `printimiseks/kas-tund-aitas/built-*.png` (lokaalne, mitte repos).
+- **Piirangud:** struktuuride ja sõnade äratundmine on reeglipõhine (tüvi, regex) — võib eksida; teemasid (millest räägiti)
+  ei tuvastata; eelmine tund võib olla teise õpetajaga (sama keel).
+- **Käsitsi värav:** Mac pärast 20:00, kui `lesson-active.json` puudub: kopeerida transkriptori failid + `lessonWords`
+  kaust; siis CRM-i release.
+- **Järgmine ohutu samm:** omanik vaatab mõlemat PR-i; pärast ühendamist Maci uuendus õhtul ja üks backfill kuivproov.
+
 ## 2026-12-22 — Tunni tagasiside: teema arv, õiged variandid, uuesti pärast reanalüüsi (agent/review-fixes)
 
 - **Main:** `4d231b7` (22.12.2026). **Haru:** `agent/review-fixes`, PR (ready for review), ühendamata. Selle peal
