@@ -113,6 +113,16 @@ student's persistent board `whiteboards/{studentId}` (same as CRM „Tahvel” a
 Chat uses the student's internal `messages` conversation. Board rules check access once per write (see
 `whiteboardElementCreateValid`, `lessonPageLive`); evaluating it repeatedly exceeds Firestore's 1000-expression limit.
 
+A child without a login of their own (owner 2026-12-22): the teacher's „Kutsu tundi (vanema kaudu)” / the calendar's
+„Alusta tundi” call `/live/guest-link` (`functions/live-guest.js`); for a card with no student account but a parent
+(`parentUid`, `linkedParentId`, `guardianUid`, `linkedParentIds`) the invitation is created with `studentUid` = the main
+parent's uid and `viaParent: true`, the lesson link stays as the fallback. The parent's `LessonInvitationOverlay`
+(„Liitu tunniga (laps)”) and the „Minu pere” join box answer it; another parent of the card (or after the guest link)
+calls `/live/parent-join` (`joinAsParent`: caller must be a parent of the card, the card has no own account, the open
+1:1 invitation of the last 3 h) and the server writes the caller's uid as `studentUid`. `/live-classroom` route access
+includes `parent` (`ACCESS.LIVE_ROOM`, no menu item); `LiveClassroomPage` treats a parent as the learner (display name =
+the child, no pet). No rules change: room rules are `studentUid == uid()`, board/worksheets are `ownsStudent`.
+
 Room video layout (1:1 and group): the camera tiles are movable / resizable windows (`FloatingWindow.jsx`,
 `floatingLayout.js`) in a pointer-transparent layer over the board; layout per window id is kept anchored to a corner
 in `localStorage` `keelesepp.liveLayout.v2` (v1 until 2026-11-05; group strip orientation in `keelesepp.liveGroupStrip`). Screen share in a

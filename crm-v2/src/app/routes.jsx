@@ -172,7 +172,7 @@ export default function AppRoutes() {
             <Route path="board/:studentId" element={staffPage(<BoardPage />)} />
             <Route path="leads" element={staffPage(<LeadsPage />)} />
           </Route>
-          <Route element={<ProtectedRoute roles={ACCESS.LIVE_CLASSROOM} />}>
+          <Route element={<ProtectedRoute roles={ACCESS.LIVE_ROOM} />}>
             <Route path="live-classroom" element={staffPage(<LiveClassroomPage />)} />
           </Route>
           <Route element={<ProtectedRoute roles={ACCESS.ADMIN} />}>

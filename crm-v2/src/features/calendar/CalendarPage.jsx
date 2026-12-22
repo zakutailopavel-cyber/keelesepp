@@ -24,7 +24,7 @@ import { teachersService } from '../../services/firebase/teachers.js';
 import { websiteLeadsService } from '../../services/firebase/websiteLeads.js';
 import { timesFromLeads, withLeadTimes } from './leadTimes.js';
 import ChangeRequestsPanel from './ChangeRequestsPanel.jsx';
-import { studentAccountUid } from '../live-classroom/invitationModel.js';
+import { parentAccountUids, studentAccountUid } from '../live-classroom/invitationModel.js';
 import StudentForm from '../students/StudentForm.jsx';
 import { isLessonKey, looseLessonKey, parseHeld, rememberLessonLink, rememberLessonTiming } from '../live-classroom/lessonLink.js';
 import { handoffFields, handoffTopic, takeLessonHandoff } from '../live-classroom/lessonHandoff.js';
@@ -1191,7 +1191,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
           onStartLive={startLive}
           startingLive={startingLive}
           liveBlocked={panelItem.isGroup ? '' : !studentMap.get(panelItem.studentId) ? 'Õpilase kaarti ei leitud.' : ''}
-          liveHint={!panelItem.isGroup && studentMap.get(panelItem.studentId) && !studentAccountUid(studentMap.get(panelItem.studentId)) ? 'Õpilasel pole kontot: tekib tunnilink, mille saadad õpilasele (kehtib tänase päeva lõpuni).' : ''}
+          liveHint={!panelItem.isGroup && studentMap.get(panelItem.studentId) && !studentAccountUid(studentMap.get(panelItem.studentId)) ? (parentAccountUids(studentMap.get(panelItem.studentId)).length ? 'Lapsel pole oma kontot: kutse läheb vanema kontole (vanem liitub lapse nimel), varuks tekib tunnilink.' : 'Õpilasel pole kontot: tekib tunnilink, mille saadad õpilasele (kehtib tänase päeva lõpuni).') : ''}
           today={today}
         >
           {/* a group lesson opens on the attendance (owner 2026-11-09: groups stay manual, but one tap away) */}

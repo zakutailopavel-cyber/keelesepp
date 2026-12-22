@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { guestExpiry, guestUrl, newToken, teacherMayInvite, tokenHash, validTokenShape, createGuestLink, joinGuestLink } = require("./live-guest");
+const { guestExpiry, guestUrl, newToken, teacherMayInvite, tokenHash, validTokenShape, createGuestLink, joinGuestLink, joinAsParent } = require("./live-guest");
 
 // a tiny in-memory Firestore: enough for the link and the join
 function fakeDb(initial = {}) {
@@ -97,4 +97,79 @@ test("a cancelled, closed or expired lesson does not open", async () => {
   db.store.set(`liveLessonInvitations/${link.invitationId}`, { ...db.store.get(`liveLessonInvitations/${link.invitationId}`), status: "cancelled" });
   await assert.rejects(joinGuestLink({ db, Timestamp, FieldValue, auth, token, nowMs: now }), /tühistas/);
   await assert.rejects(createGuestLink({ db, Timestamp, FieldValue, actor: { uid: "t9" }, studentId: "s1", origin: "x", originAllowed: allowed, nowMs: now }), /ei ole sulle määratud/);
+});
+
+// a child without a login of their own (owner 2026-12-22): the invitation goes to the parent, who joins as the child
+function queryDb(initial) {
+  const db = fakeDb(initial);
+  const base = db.collection;
+  db.collection = (name) => ({
+    ...base(name),
+    where: (field, op, value) => ({
+      async get() {
+        const docs = [...db.store.entries()].filter(([path, data]) => path.startsWith(`${name}/`) && path.split("/").length === 2 && data[field] === value)
+          .map(([path, data]) => ({ id: path.split("/")[1], data: () => data }));
+        return { docs };
+      },
+    }),
+  });
+  return db;
+}
+
+test("a card without the child's login: the link's invitation is addressed to the main parent", async () => {
+  const db = fakeDb({ "students/c1": { name: "Nikita", teacherUids: ["t1"], active: true, parentUid: "p1", linkedParentIds: ["p1", "p2"] } });
+  const link = await createGuestLink({ db, Timestamp, FieldValue, actor: { uid: "t1", name: "Õp" }, studentId: "c1", title: "Inglise keel", origin: "https://crm.epkoolitus.ee", originAllowed: allowed, nowMs: Date.UTC(2026, 11, 22, 10) });
+  const invitation = db.store.get(`liveLessonInvitations/${link.invitationId}`);
+  assert.equal(invitation.studentUid, "p1");
+  assert.equal(invitation.viaParent, true);
+  assert.equal(link.viaParent, true);
+  assert.ok(invitation.guestUrl, "the guest link stays as the fallback");
+});
+
+test("a card with the child's own login: the invitation is not addressed to a parent", async () => {
+  const db = fakeDb({ "students/c1": { name: "Mari", teacherUids: ["t1"], active: true, studentUid: "kid", parentUid: "p1" } });
+  const link = await createGuestLink({ db, Timestamp, FieldValue, actor: { uid: "t1" }, studentId: "c1", title: "", origin: "", originAllowed: allowed, nowMs: Date.UTC(2026, 11, 22, 10) });
+  assert.equal(db.store.get(`liveLessonInvitations/${link.invitationId}`).studentUid, "");
+  assert.equal(link.viaParent, false);
+});
+
+test("joinAsParent: the second parent takes the child's open lesson over (the guest loses its grant)", async () => {
+  const now = Date.UTC(2026, 11, 22, 10, 5);
+  const db = queryDb({
+    "students/c1": { name: "Nikita", teacherUids: ["t1"], active: true, parentUid: "p1", linkedParentIds: ["p1", "p2"] },
+    "liveLessonInvitations/old": { studentId: "c1", status: "accepted", roomKey: "old", studentUid: "p1", createdAt: { toMillis: () => now - 5 * 3600_000 } },
+    "liveLessonInvitations/i1": { studentId: "c1", status: "accepted", roomKey: "i1", studentUid: "guest_abcdefgh12", studentName: "Nikita", teacherName: "Õp", title: "Tund", createdAt: { toMillis: () => now - 600_000 } },
+    "liveGuestGrants/guest_abcdefgh12": { invitationId: "i1", studentId: "c1" },
+  });
+  const joined = await joinAsParent({ db, FieldValue, uid: "p2", studentId: "c1", nowMs: now });
+  assert.equal(joined.invitationId, "i1");
+  assert.equal(db.store.get("liveLessonInvitations/i1").studentUid, "p2");
+  assert.equal(db.store.has("liveGuestGrants/guest_abcdefgh12"), false);
+  assert.equal(db.store.get("liveLessonInvitations/old").studentUid, "p1", "an old lesson is left alone");
+});
+
+test("joinAsParent: a pending invitation is accepted; nothing open → a clear message", async () => {
+  const now = Date.UTC(2026, 11, 22, 10, 5);
+  const db = queryDb({
+    "students/c1": { name: "Nikita", active: true, linkedParentId: "p1" },
+    "liveLessonInvitations/i1": { studentId: "c1", status: "pending", roomKey: "i1", studentUid: "p1", expiresAt: { toMillis: () => now + 3600_000 }, createdAt: { toMillis: () => now - 60_000 } },
+  });
+  await joinAsParent({ db, FieldValue, uid: "p1", studentId: "c1", nowMs: now });
+  assert.equal(db.store.get("liveLessonInvitations/i1").status, "accepted");
+  assert.equal(db.store.get("liveLessonInvitations/i1").respondedAt, "SERVER_TIME");
+  db.store.set("liveLessonInvitations/i1", { ...db.store.get("liveLessonInvitations/i1"), status: "closed" });
+  await assert.rejects(joinAsParent({ db, FieldValue, uid: "p1", studentId: "c1", nowMs: now }), /ei ole tundi veel alustanud/);
+});
+
+test("joinAsParent: only the card's parents, never a card with the child's own login, never a group room", async () => {
+  const now = Date.UTC(2026, 11, 22, 10, 5);
+  const db = queryDb({
+    "students/c1": { name: "Nikita", active: true, parentUid: "p1" },
+    "students/c2": { name: "Mari", active: true, parentUid: "p1", studentUid: "kid" },
+    "students/c3": { name: "Rühm", active: true, parentUid: "p1" },
+    "liveLessonInvitations/g1": { studentId: "c3", status: "accepted", roomKey: "group1", studentUid: "", createdAt: { toMillis: () => now - 60_000 } },
+  });
+  await assert.rejects(joinAsParent({ db, FieldValue, uid: "stranger", studentId: "c1", nowMs: now }), (error) => error.status === 403);
+  await assert.rejects(joinAsParent({ db, FieldValue, uid: "p1", studentId: "c2", nowMs: now }), (error) => error.status === 409);
+  await assert.rejects(joinAsParent({ db, FieldValue, uid: "p1", studentId: "c3", nowMs: now }), (error) => error.status === 404);
 });

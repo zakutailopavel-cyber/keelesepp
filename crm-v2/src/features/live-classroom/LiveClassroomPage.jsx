@@ -78,8 +78,11 @@ export default function LiveClassroomPage({
   const navigate = useNavigate();
   const invitationId = searchParams.get('invitation') || '';
   const groupRoomId = searchParams.get('group') || '';
-  const isStudent = user.roles?.includes('student');
   const isStaff = user.roles?.some((role) => role === 'admin' || role === 'teacher');
+  // a parent joins the lesson of a child without a login of their own (owner 2026-12-22): the invitation is addressed
+  // to the parent's account (functions/live-guest.js) and the parent's session is the learner in the room — as the child
+  const isParent = !isStaff && !user.roles?.includes('student') && user.roles?.includes('parent');
+  const isStudent = user.roles?.includes('student') || isParent;
   // the room's code downloads while the invitation is read, not after it
   useEffect(() => { if (invitationId) loadLiveRoom().catch(() => {}); }, [invitationId]);
   const [studentsState, setStudentsState] = useState({ loading: isStaff, items: [], error: '' });
@@ -268,10 +271,12 @@ export default function LiveClassroomPage({
     ? normalizedInvitations.filter((item) => item.status === INVITATION_STATUS.ACCEPTED && now - (timestampMillis(item.respondedAt) || timestampMillis(item.createdAt)) < 6 * 3600_000)
       .sort((a, b) => (timestampMillis(b.respondedAt) || 0) - (timestampMillis(a.respondedAt) || 0))[0]
     : null;
+  // the parent's session in the child's room: the child's name, no pet of the parent's own (RoomPet)
+  const roomUser = isParent && activeInvitation ? { ...user, displayName: activeInvitation.studentName, actingParent: true } : user;
   const roomProps = (role) => ({
     invitation: activeInvitation,
     role,
-    user,
+    user: role === 'student' ? roomUser : user,
     student: role === 'teacher' ? roomStudent : null,
     callProps,
     boardService,
@@ -333,6 +338,18 @@ export default function LiveClassroomPage({
     }
     if (streamReady && !streamError && activeInvitation?.status === INVITATION_STATUS.ACCEPTED) return view(<LiveRoom key={activeInvitation.id} {...roomProps('student')} />);
     if (!streamReady) return <div className="page-content"><LoadingState label="Laen tunnikutset…" /></div>;
+    if (isParent) {
+      return <div className="page-content"><Card className="live-waiting-room">
+        <div className="live-waiting-room__icon"><Video size={34} /></div>
+        <h2>{resumable ? `Tund käib: ${resumable.studentName}` : 'Tund ei ole veel alanud'}</h2>
+        <p>{resumable ? 'Saad tundi tagasi minna.' : 'Kui õpetaja alustab tundi, näed avalehel nuppu „Liitu tunniga”.'} <span lang="ru">{resumable ? '· можно вернуться на урок' : '· когда учитель начнёт урок, на главной появится кнопка'}</span></p>
+        {streamError ? <p className="form-error" role="alert">{streamError}</p> : null}
+        <div className="live-waiting-room__actions">
+          {resumable ? <Button onClick={() => setSearchParams({ invitation: resumable.id }, { replace: true })}><Video size={17} /> Tagasi tundi</Button> : null}
+          <Button variant="secondary" onClick={() => navigate('/parent')}>Avalehele</Button>
+        </div>
+      </Card></div>;
+    }
     return view(<StudentWorkspace
       user={user}
       studentRepository={studentRepository}

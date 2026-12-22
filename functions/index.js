@@ -9311,6 +9311,13 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       }));
       return;
     }
+    // … a parent of a card without the child's own login joins the child's lesson as the child (owner 2026-12-22)
+    if (req.path === "/live/parent-join") {
+      const decoded = await requireActiveUser(req);
+      const { joinAsParent } = require("./live-guest");
+      res.json(await joinAsParent({ db, FieldValue: admin.firestore.FieldValue, uid: decoded.uid, studentId: req.body?.studentId, invitationId: req.body?.invitationId || "" }));
+      return;
+    }
     // … and whoever opens it joins that one lesson (no account; an earlier guest sign-in on this browser keeps its uid)
     if (req.path === "/live/guest-join") {
       const { joinGuestLink } = require("./live-guest");
