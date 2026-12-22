@@ -1,3 +1,22 @@
+## 2026-12-22 — „KeeleSepp · Räägi”: AI-õpetaja Liis, peidetud piloot (agent/raagi-pilot-data → -app → -crm)
+
+- **Main:** `5486a38` (22.12.2026). **Harud (virn):** `agent/raagi-pilot-data` (reeglid, andmed, mootor) →
+  `agent/raagi-pilot-app` (rakendus `/raagi`, Maci teenus, häälepank) → `agent/raagi-pilot-crm` (vahekaart
+  „AI-õpetaja”). Kolm draft-PR-i, ühendamata; reegleid/functions'it ei ole deploy'tud, Maci teenust ei ole paigaldatud.
+- **Eesmärk:** omanik kiitis makett heaks — eraldi telefonirakendus, õpetaja Liis, teema „Tutvumine” (A2), kolm vormingut
+  (Vihik / Kõne / Vestlus) ühe mootoriga; näevad ainult admin ja piloti õpilased. Omaniku otsus: pilve AI-d veel mitte,
+  „kõik peab TÖÖTAMA, testime Macis” → lisaks skriptitud pakkujale Maci pakkuja (kõnetuvastus + reeglid + kohalik mudel).
+- **Tehtud:** vt `docs/RAAGI_APP.md` (arhitektuur, lipp, andmemudel, mootori liides, Maci paigaldus, hääl, riskid).
+  Uued kogumid `raagiPilot`, `tutorSessions`, `tutorTurns`, `raagiWorker` + reeglid; `functions/raagi-tutor-core.js`
+  (pilve leping piirangutega, ei ole eksporditud); `tools/raagi-worker`; CRM-i vahekaart ainult töötajatele.
+- **Kontroll:** vt PR-ide kirjeldusi (vitest, functions `npm test`, emulaatori reeglitestid, worker'i testid, build,
+  reeglite kompileerimine proovi projektis, pildid `printimiseks/raagi-built/`).
+- **Riskid:** Mac on üks (kinni → rakendus läheb skriptitud režiimi); 24 GB mälu (gemma4 + whisper + transkribeerija);
+  kõnetuvastuse vead → vale „viga”; õppija heli 14 päeva Storage'is.
+- **Lõpetamata:** pilve pakkuja (vajab omaniku luba ja võtmeid); teised teemad; „Lisa tunniplaani” nupp.
+- **Järgmine ohutu samm:** omanik vaatab pilte ja PR-e; pärast ühendamist reeglite deploy (DEPLOY_LEDGER), siis
+  `tools/raagi-worker/install-mac.sh` ja üks piloti õpilane („AI-õpetaja” → „Lisa piloti”).
+
 ## 2026-12-22 — Konstruktor: pildifaili valged ääred eemaldatakse (agent/image-trim)
 
 - **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/image-trim`, PR #1920 (ready for review), ühendamata.

@@ -1,0 +1,169 @@
+# KeeleSepp · Räägi — AI-õpetaja Liis (piloot)
+
+Eraldi telefonirakendus (PWA) aadressil `crm.epkoolitus.ee/raagi`, õpetaja „Liis” ja üks teema „Tutvumine” (A2).
+Omanik kiitis makett 22.12.2026 heaks („Да, очень нравится”); makett: `printimiseks/ai-opetaja-tutvumine/`
+(ei ole repos). Rakendus on **peidetud**: näevad ainult omanik/admin ja piloti õpilased; CRM-i menüüs linki ei ole.
+
+## Mis see on
+
+Üks vestlusmootor, kolm vormingut, ühine edenemine („Tänane tulemus”):
+
+| Vorming | Ekraan | Mida teeb |
+|---|---|---|
+| 1 Vihik | `/raagi/vihik` | käsitsi kirjutatud vihikuleht: selgitus (kus? → -s, kust? → -st, räägin + keelt; töötan, kaks last) + lünkadega kontroll, 2 lehte |
+| 2 Kõne | `/raagi/kone` | täisekraani „kõne” Liisiga: hoia ja räägi, subtiitrid, Aeglasemalt, RU tõlge, faaside riba; „Näita suurel ekraanil” = klassivaade |
+| 3 Vestlus | `/raagi/vestlus` | Telegrami-laadne kiire kordus häälsõnumitega (5 küsimust), parandus mullis koos reegliga |
+| Tulemus | `/raagi/tulemus` | punktid, õnnestumised, „Paranda” (ringitud vale sõna → õige), järgmine kordus ülehomme |
+
+Avaleht näitab eilse tunni ühte õpetaja märgitud viga (`practiceErrors`, ainult `visibleFrom` möödas — sama, mida
+õpilane juba oma kabinetis näeb) ja tänaseid tehtud vorminguid.
+
+## Failid
+
+- `crm-v2/raagi.html` — eraldi Vite'i sisend (oma bundle `raagi-*.js` ~58 KB / 19 KB gzip, CRM-i menüüd ei laadita).
+- `crm-v2/public/raagi/` — `manifest.webmanifest` (start_url/scope `/raagi`), ikoonid (`icon-192/512`,
+  `icon-maskable-512`, `apple-touch-icon`, joonistatud Liisist `e2e/raagi-shots.cjs`-iga), `liis.svg`, `voice/` (häälepank).
+- `crm-v2/public/fonts/raagi/` — Instrument Serif, Caveat, Geist Mono (OFL, oma serverist; Geist on juba `fonts/geist`).
+- `crm-v2/src/features/raagi/`
+  - `content/tutvumine.js` — tunni skript andmetena: sammud (küsimus, kordus, näidis, Liisi vastus, tüüpvead), reeglid
+    (et + ru + „miks”), kohad (Tallinn → Tallinnas/Tallinnast, Kohtla-Järve → -l/-lt), vihik, soovitused õpetajale.
+  - `content/voiceLines.js` — kõik Liisi püsilaused (71) + võti (FNV-1a) häälepanga jaoks.
+  - `engine/match.js` — lause hindamine (õige / viga + parandus + sõnade vahemik / ebaselge), Unicode-sõnapiir.
+  - `engine/conversation.js`, `engine/session.js` — vestluse olek, tulemus, `tutorSessions` kirje.
+  - `engine/scriptedProvider.js` — **skriptitud pakkuja** (võrguta): salvestis → õppija valib, mida ütles (või kirjutab).
+  - `engine/macProvider.js` — **Maci pakkuja** (vt allpool); kui Mac ei vasta 12 s jooksul → skriptitud pakkuja.
+  - `app/*` — ekraanid; `staff/AiTutorTab.jsx` + `staff/staffSummary.js` — CRM-i vahekaart.
+- `crm-v2/src/services/firebase/tutorSessions.js` (`tutorPilotService`, `tutorSessionsService`), `tutorTurns.js`.
+- `crm-v2/src/features/students/StudentProfilePage.jsx` — vahekaart „AI-õpetaja” (ainult töötajad; õpetaja näeb seda
+  ainult piloti kaardil, admin alati, et saaks piloti sisse lülitada).
+- `functions/raagi-tutor-core.js` — pilve liidese leping (EI OLE eksporditud, ei käivitu), vt „Pilve liides”.
+- `tools/raagi-worker/` — Maci teenus (`index.js`, `core.js`, `engine.js`, `install-mac.sh`, plist, `tts/pregen.py`).
+- `vercel.json` — `/raagi` ja `/raagi/<ekraan>` → `raagi.html`; failid (`voice/`, ikoonid, manifest) jäävad failideks;
+  `X-Robots-Tag: noindex`. `vite.config.js` teeb sama `vite dev`/`preview`-is.
+
+## Lipp: kes näeb
+
+- `raagiPilot/{studentId}` = `{ on: true, addedAt, addedBy }`. **Kirjutab ainult admin**: õpilase kaart → „AI-õpetaja”
+  → „Lisa piloti” / „Lülita välja”. Kaardi õpetaja ja kaardi õpilane võivad lugeda; keegi teine ei näe.
+- `/raagi` avaneb õpilasele ainult siis, kui tema konto on seotud aktiivse kaardiga ja selle kaardi `raagiPilot.on`.
+  Teistele: „See leht ei ole avatud” (link ei anna midagi). Admin ilma piloti kaardita → demorežiim (midagi ei salvestata).
+- Lapsevanemad ei näe ei rakendust ega tulemusi (perekonnad näevad ainult seda, mida omanik avab).
+
+### Kuidas lülitada õpilane piloti
+
+1. CRM → Õpilased → kaart → vahekaart „AI-õpetaja” (admin) → „Lisa piloti”.
+2. Saada õpilasele link `https://crm.epkoolitus.ee/raagi` (ta logib sisse oma tavalise kontoga). Telefonis: Jaga →
+   „Lisa avaekraanile” — avaneb eraldi rakendusena.
+
+## Andmemudel ja reeglid (`firestore.rules`)
+
+| Kogum | Kes kirjutab | Kes loeb | Väljad |
+|---|---|---|---|
+| `raagiPilot/{studentId}` | admin (create/update/delete) | kaardi töötajad, kaardi õpilane | `on`, `addedAt`, `addedBy` (= kirjutaja uid) |
+| `tutorSessions/{studentId}_{13 numbrit}` | õpilane ise, ainult loob (piloti kaart, oma uid) | kaardi töötajad, õpilane | `studentId, studentUid, topicId ('tutvumine'), format (vihik/kone/vestlus), provider (scripted/mac/server), version 1, startedAt, endedAt, createdAt, seconds ≤ 3600, ok, total ≤ 50, score 0–10, summary ≤ 300, wins ≤ 10, errors ≤ 20, skills ≤ 20`; kustutab ainult admin |
+| `tutorTurns/{studentId}_{13 numbrit}` | õpilane loob (`status: 'new'`); Mac vastab admin SDK-ga | kaardi töötajad, õpilane | `studentId, studentUid, session, format (kone/vestlus), step, attempt 0–3, audioPath ('' või homework/<kaart>/raagi_<id>.webm/m4a/ogg/mp4), text ≤ 300, status, createdAt` + Maci vastus |
+| `raagiWorker/{id}` | ainult admin SDK (Mac) | iga sisseloginud liige | `at, models, host` (Maci elumärk) |
+
+Vead on samas kujus nagu `practiceErrors`: `{ said, corrected, span: { said: [a,b], corrected: [a,b] }, rule, step, fixed }`
+(sõnaindeksid `[algus, lõpp)`). Heli: olemasolev Storage'i tee `homework/{studentId}/…` (kaardi õpilane ja töötajad;
+`audio/*`, < 20 MB) — `storage.rules` muutmata. Mac kustutab `raagi_` helid 14 päeva pärast ja käigud 30 päeva pärast.
+
+Emulaatori testid: `functions/raagi-tutor-rules-emulator.integration.js` (õpilane kirjutab oma, kaardi õpetaja loeb,
+teine õpetaja / vanem / võõras ei loe ega kirjuta, ainult admin lülitab piloti; vale kuju keeldutakse).
+
+## Mootori liides (pakkujast sõltumatu)
+
+```js
+provider.turn({ stepId, attempt, blob?, text?, format, session }) →
+  { heard: string|null, choices?: string[],            // null = ei kuulnud → õppija valib
+    judgement: { verdict: 'ok'|'error'|'unclear', said, corrected?, span?, rule? },
+    reply: { et, ru }, say: string[],                  // Liisi vastus ja mida ta valjult ütleb
+    advance: boolean, together?: string, answer?: true, // edasi / „ütleme koos” / Liisi enda vastus (küsi-samm)
+    audioUrl?, via: 'scripted'|'mac'|'scripted-fallback'|'server', ms? }
+provider.speak(text, { rate })
+```
+
+Reegel: **reeglid otsustavad alati, kui nad teavad** (tüüpvead on skriptis); mudel ainult siis, kui lause on väljaspool
+skripti (`unclear`). Kolm pakkujat: skriptitud (brauseris, võrguta), Mac (`tools/raagi-worker`), pilv (tulevikus,
+`functions/raagi-tutor-core.js`). Rakendus valib: Mac, kui `raagiWorker/mac.at` on värskem kui 3 min (või `?pakkuja=mac`);
+`?pakkuja=skript` sunnib skriptitud pakkujat.
+
+## Maci pakkuja (`tools/raagi-worker`)
+
+Sama muster nagu tunni elav tekst: brauser laeb õppija käigu heli Storage'i ja kirjutab `tutorTurns` dokumendi →
+Mac võtab selle tehinguga (`status: 'working'`) → kuulab → hindab → kirjutab vastuse samasse dokumenti → rakendus kuulab
+(`onSnapshot`). Kõik jääb Macile: pilve kõne-, keele- ega häälteenust ei kutsuta.
+
+1. heli → 16 kHz wav (ffmpeg);
+2. kõne → tekst: transkribeerija `liveAsr.js` + `whisperServer.js` (vene/eesti tuvastus large-v3-turbo'ga, eesti tekst
+   TalTechi eesti mudeliga), **oma** soojad serverid portidel 18435/18436 (transkribeerija omi 18431/18432 ei puututa),
+   10 min jõudeolekul seisatakse;
+3. hindamine: rakenduse enda reeglid (`crm-v2/src/features/raagi/engine` koopia, `install-mac.sh` kopeerib);
+4. ainult `unclear` korral: kohalik Ollama `gemma4:26b-a4b` (`think: false`, temperatuur 0, ≤ 80 sõne, 6 s piir) —
+   „kas lause on õige ja mis on õige lause”; tõrke korral jääb reeglite vastus;
+5. vene keeles vastus → „Proovi eesti keeles!”, teisel korral „Ütleme koos: …”.
+
+Prioriteet: tunni salvestus jääb esikohale — Liisi teenus jookseb `Nice 5`-ga ja teeb ainult lühikesi käike;
+raske töö (häälepanga tegemine, mõõtmised) ootab tunni lõppu (`lesson-active.json` värske ≤ 120 s).
+
+### Maci paigaldus (omanik pärast ühendamist)
+
+Eeldus: tunni transkribeerija on paigaldatud (`~/KeeleSeppTranscriber`: mudelid, võti, `app/`).
+
+```sh
+cd <repo> && git pull
+bash tools/raagi-worker/install-mac.sh          # kopeerib ~/KeeleSeppRaagi/app, launchd ee.keelesepp.raagi
+tail -f ~/KeeleSeppRaagi/raagi.log              # „raagi worker started”, iga käik: samm, otsus, ajad
+```
+
+Peatada: `launchctl unload ~/Library/LaunchAgents/ee.keelesepp.raagi.plist`. Eemaldada: lisaks `rm -rf ~/KeeleSeppRaagi`.
+Transkribeerija faile ei muudeta. Kontroll ilma Firebase'ita: `cd tools/raagi-worker && npm test` ja
+`node smoke.js <klippide kaust>`; kogu tee emulaatoriga: `smoke-emulator.js` (päis failis).
+
+### Hääl (Liisi häälepank)
+
+Liisi püsilaused (71) tehakse **üks kord** Macis avatud mudeliga OmniVoice (k2-fsa, Apache-2.0, töötab võrguta Apple
+Siliconil): `tools/raagi-worker/tts/pregen.py`. Iga võte kuulatakse eesti whisperiga üle; kui sõnad ei klapi, tehakse
+uus (teine seeme). Tulemus `crm-v2/public/raagi/voice/<võti>.m4a` + `index.json`; rakendus mängib neid, muidu seadme
+eesti häält (kui on), muidu ainult subtiitrid. Elav kõnesüntees iga käigu kohta on Macis liiga aeglane (lühike lause
+17–39 s MPS-il) — dünaamilised laused (nt parandus õppija enda sõnadega) on subtiitrid + seadme hääl.
+
+```sh
+python3 -m venv ~/KeeleSeppRaagi/tts-venv && ~/KeeleSeppRaagi/tts-venv/bin/pip install omnivoice soundfile
+cd tools/raagi-worker && node lines.mjs > /tmp/lines.json
+~/KeeleSeppRaagi/tts-venv/bin/python tts/pregen.py --lines /tmp/lines.json --out ../../crm-v2/public/raagi/voice
+```
+
+## Pilve liides (tulevikus, praegu välja lülitatud)
+
+`functions/raagi-tutor-core.js` — callable'i tuum, mida **ei ekspordita** ja mis ei kutsu ühtegi tasulist teenust;
+võtmeid ei ole. Kontrollib: sisselogitud, piloti õppija, sisendi kuju; piirid enne iga käiku:
+`userTurnsPerDay 120`, `userSecondsPerDay 1200`, `userEurPerDay 0.5`, `userEurPerMonth 5`, `schoolEurPerDay 10`
+(Tallinna päev). Pilve pakkuja peab tagastama sama kuju nagu ülal; rakenduse poolel lisandub `provider: 'server'`.
+Sisse lülitamine vajab omaniku eraldi luba (tasuline teenus, võtmed, deploy).
+
+## Mis on praegu „päris” ja mis mitte
+
+- Päris: rakendus, kolm vormingut, salvestamine `tutorSessions`-isse, õpetaja vahekaart, piloti lüliti, reeglid,
+  Maci kõnetuvastus + reeglid + kohalik mudel (Maci pakkuja), häälepanga generaator.
+- Skriptitud: ilma Macita valib õppija pärast salvestust, mida ta ütles (salvestist ei kuulata). Liisi vastused on
+  skripti laused; vabu vestlusi ei ole.
+- Ei ole: pilve AI (teadlikult), elav kõnesüntees, õpetaja vahekaardi „Lisa tunniplaani” (asemel „Kopeeri tunniplaani
+  jaoks”), teised teemad.
+
+## Kontroll
+
+- `cd crm-v2 && npx vitest run src/features/raagi` (mootor, hindamine, tulemused, kokkuvõte õpetajale).
+- `cd functions && node --test raagi-tutor-core.test.js`; emulaator: `npm run test:emulator` (sh `raagi-tutor-rules`).
+- `cd tools/raagi-worker && npm test`.
+- Pildid: `npx --yes firebase-tools@15.22.3 emulators:exec --project demo-keelesepp-e2e --only auth,firestore,storage
+  "node e2e/raagi-shots.cjs printimiseks/raagi-built"` (telefon 390×844 iga vorming, CRM 1200 px, suletud leht).
+
+## Riskid
+
+- Mac on üks: kui ta on kinni / magab, langeb rakendus 12 s järel skriptitud režiimi (õppija valib).
+- Mälu: gemma4 (16 GB) + kaks whisper-serverit + transkribeerija 24 GB Macis — mudel laaditakse ainult `unclear` korral
+  (`keep_alive 15m`). Kui tund ja Liis jooksevad korraga, võib käik olla aeglasem.
+- Kõnetuvastus lisab mõnikord lõppu sõnu või kuuleb valesti (whisper) — vale „viga” või vale „õige” on võimalik;
+  pilootis vaatab õpetaja „AI-õpetaja” vahekaardil, mida Liis märkis.
+- Õppija heli on isikuandmed: hoitakse 14 päeva kaardi Storage'is, näevad ainult kaardi töötajad ja õppija.
