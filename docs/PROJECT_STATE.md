@@ -15851,3 +15851,8 @@ required corners — see below why module 18 cannot close it).
 - CSS `.ws-vocab-rows` `engine/sheet.css`-is; sheet lab `?set=vocabrows`; test `engine/vocabRows.test.jsx` (3).
 - Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
 - Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.
+
+## 2026-12-22 — Avalik sait: B1 kursuse leht 2000 € (agent/www-b1-price)
+- **Põhjus:** administraator leidis vastuolu: kataloog ja RU avaleht 2000 €, aga `kursus-b1.html` / `ru/kursus-b1.html` 1750 € (21.12 hinnatõstmisel jäi lehele vana hind).
+- **Tehtud:** mõlemal lehel 2000 € (omaniku 21.12 otsus: A1 1400, A2 1800, B1 2000, B2 2000, C1 2500 €). Avaldatud Vercel CLI-ga.
+- **Järgmine ohutu samm:** hinnamuutuse korral otsida `git grep` kõigist juur-HTML-idest, mitte ainult index/kursused/KKK.
