@@ -15827,3 +15827,9 @@ required corners — see below why module 18 cannot close it).
 - CSS `.ws-vocab-rows` `engine/sheet.css`-is; sheet lab `?set=vocabrows`; test `engine/vocabRows.test.jsx` (3).
 - Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
 - Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.
+
+## 2026-12-22 — Lehe märked: mull on muudetav ja saba näitab rääkijat (agent/mark-bubble-edit)
+- **Põhjus:** omanik koostas ülesannet pildiga ja kõik mullid jäid „Pane tähele!”; teksti muutmine käis ainult topeltklõpsuga (keegi ei leidnud) ja saba oli alati all vasakul — polnud näha, kes räägib.
+- **Tehtud:** valitud mulli/teksti tööribal nupp „✎ Tekst” (ja Enter) avab tekstivälja; mullil 6 saba suunda ↙↓↘↖↑↗ (`mark.tail`, vaikimisi `bl`, vanad mullid muutumatud). Failid: `worksheet-studio/engine/marksModel.js` (`NOTE_TAILS`, `tailOf`), `Marks.jsx`, `sheet.css`, test `marks.test.jsx`.
+- **Kontroll:** uus test läbib lokaalselt; täiskomplekt CI-s.
+- **Järgmine ohutu samm:** pärast väljalaset omanik kontrollib oma ülesandes.
