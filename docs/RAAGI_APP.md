@@ -50,6 +50,18 @@ päises kõiki harjutatud teemasid.
 **Andmed:** `tutorSessions.topicId` ∈ `tutvumine | pere | paev | kodu | kohvik` (reegel `firestore.rules`; uus teema =
 reeglisse lisada + rules deploy). Muud skeemi muutust pole.
 
+**Hääl ja Maci kontroll (22.12.2026 õhtul):** 130 uut Liisi lauset sama häälega (`--instruct "female, middle-aged"`,
+samad seemned), tunnivalvur hoidis tööd ~1 h (tund käis), siis 109 lauset 617 s jooksul (mediaan 5,2 s võte,
+`nice 15`, Maci teenus samal ajal üleval); 2 lühikest lauset vajasid 5. võtet. Kokku 201 faili, 323 s heli, 2,2 MB.
+`pregen.py` ei kuku enam, kui whisper lõikab täpitähe pooleks (`errors="replace"`). Maci suitsutest uutel teemadel
+(`smoke.js` + 46 sünteetilist meeshääle klippi, igal sammul õige lause ja tüüpviga, `step` failis `index.json`):
+mediaan **2,4 s** käigu kohta (esimene 1,6 s, p90 3,3 s, max 8,9 s; keeletuvastus ~1,1 s, eesti tekst ~1,25 s, reeglid
+< 5 ms) — aeglasem kui hommikul (0,56 s), sest paigaldatud teenus töötas samal ajal ja test käis `nice 15`-ga.
+**Tulemus:** 23/23 õiget lauset → õige (valehäireid 0); 14/23 tüüpviga → viga õige parandusega; 9/23 kuulis
+kõnetuvastus juba õige vormina („Ma elan korter” → „korteris”, „kaks kord” → „korda”, „tööl” → „tööle”) ja need
+läksid õigeks — sama mure mis „Tallinna” → „Tallinnas”, kuulub kõnetuvastuse peenhäälestusse (#1918), mitte reeglitesse.
+Kohalik mudel (gemma3:12b) oli külm ja jäi 6 s piiri taha → leebe tee „õige” (nagu ette nähtud).
+
 **Uue teema lisamine:** 1) `content/<id>.js` (sammud: `id` unikaalne, `rule`, `key` — subtiitri allajoonitud sõna, `own`
 — „Ütlesid oma …”, `kind: 'ask'` küsimussammul, `examples[0]` õige, `examples[1]` tüüpviga); 2) `engine/judges/<id>.js`
 (`STEP_JUDGES`, `ASK`) + `judges/index.js`; 3) `topics.js` registrisse; 4) iga reegli jaoks õige + vale lause
@@ -171,7 +183,7 @@ Transkribeerija faile ei muudeta. Kontroll ilma Firebase'ita: `cd tools/raagi-wo
 
 ### Hääl (Liisi häälepank)
 
-Liisi püsilaused (71) tehakse **üks kord** Macis avatud mudeliga OmniVoice (k2-fsa, Apache-2.0, töötab võrguta Apple
+Liisi püsilaused (71 → 22.12 õhtul 201, kõik viis teemat) tehakse **üks kord** Macis avatud mudeliga OmniVoice (k2-fsa, Apache-2.0, töötab võrguta Apple
 Siliconil): `tools/raagi-worker/tts/pregen.py`. Iga võte kuulatakse eesti whisperiga üle; kui sõnad ei klapi, tehakse
 uus (teine seeme). Tulemus `crm-v2/public/raagi/voice/<võti>.m4a` + `index.json`; rakendus mängib neid, muidu seadme
 eesti häält (kui on), muidu ainult subtiitrid. Mõõdetud 22.12: vaba Maci peal 2–3 s lause kohta (tunni
