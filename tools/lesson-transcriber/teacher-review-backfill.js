@@ -45,10 +45,7 @@ async function main() {
   if (!flags.has('--write')) { console.log('dry run: nothing written (add --write)'); return; }
   const exists = (await bucket.file(teacherReview.reviewPath(first.id)).exists())[0];
   if (exists && !flags.has('--force')) { console.log('a review exists already: kept (add --force to replace)'); return; }
-  const io = {
-    readJson: async (p) => { try { const [buf] = await bucket.file(p).download(); return JSON.parse(buf.toString('utf8')); } catch (err) { if (err?.code === 404) return null; throw err; } },
-    saveJson: (p, data, { teacherUid } = {}) => bucket.file(p).save(JSON.stringify(data), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store', ...(teacherUid ? { metadata: { teacherUid } } : {}) } }),
-  };
+  const io = teacherReview.storageIo(bucket);
   await teacherReview.writeTeacherReview(io, review);
   console.log('written', teacherReview.reviewPath(first.id));
 }

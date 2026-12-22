@@ -1,3 +1,24 @@
+## 2026-12-22 — Tunni tagasiside: teema arv, õiged variandid, uuesti pärast reanalüüsi (agent/review-fixes)
+
+- **Main:** `4d231b7` (22.12.2026). **Haru:** `agent/review-fixes`, PR (ready for review), ühendamata. Selle peal
+  `agent/review-kas-aitas` („Kas tund aitas?”).
+- **Eesmärk:** varasema kontrolli kolm viga õpetaja tagasisides (`docs/TEACHER_LESSON_REVIEW.md`).
+- **Tehtud (`tools/lesson-transcriber/teacherReview.js`):** (a) `ruleNext` kirjutab teema arvu teemana:
+  „Korda: „x” → „y” (sõnajärg: 14 viga tunnis).” (`TOPIC_ET`), mitte „(14 korda tunnis)” ühe lühikese näite kõrval;
+  (b) `reviewFocus` loeb teemad `analysis.errors`-ist uuesti tänaste reeglitega (`pairTopic`: „segavad neil → neid” =
+  kääne; see parandus oli main-is juba `analysis.js`-is, vana `focus` aga jäi), õige variant (vaba sõnajärg „Ma olen nõus
+  sellega” ↔ „Ma olen sellega nõus”, `gecNoise.judgeNoise` → drop) ei ole näide, ei loe teemasse ega `numbers.recasts`-i;
+  (c) `rebuildReview` + `reanalyze.js --write` teeb `teacher-review.json` uuesti (ainult kui see oli; mudeli punktid
+  jäävad, uut mudelikutset pole; `--no-review` jätab vahele); vastusefail jääb puutumata. `storageIo(bucket)` — üks
+  Storage I/O (index.js, teacher-review-backfill.js, reanalyze.js).
+- **Failid:** `tools/lesson-transcriber/{teacherReview.js, teacherReview.test.js, reanalyze.js, index.js,
+  teacher-review-backfill.js}`, `crm-v2/src/features/teacher-review/reviewFixture.js` (sõnastus),
+  `docs/TEACHER_LESSON_REVIEW.md`. Reeglid, functions, CRM-i loogika muutmata. Uus väli: `rebuiltAt?`.
+- **Kontroll:** vt PR-i kirjeldus (transkriptori `npm test`, `vitest src/features/teacher-review`).
+- **Käsitsi värav:** kooli Mac — pärast ühendamist kopeerida muudetud failid `~/KeeleSeppTranscriber/app`-i **pärast 20:00
+  ja kui `lesson-active.json` puudub**; tootmise reanalüüs ainult omaniku jah-sõnaga.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist Maci uuendus (rsync) õhtul.
+
 ## 2026-12-22 — Peidetud leht „Info 2027” (jaanuari uudis + KKK) otselingiga jagamiseks (agent/www-kkk-news)
 
 - **Main:** `5486a38` (22.12.2026). **Haru:** `agent/www-kkk-news`, PR (ready for review), ühendamata, **avaldamata**.
