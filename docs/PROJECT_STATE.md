@@ -1,3 +1,36 @@
+## 2026-12-22 — Admin-leht „Puuduvad andmed” + vanema telefon + EHIS isikukood (agent/puuduvad-andmed)
+
+- **Main:** `eccbca8` (22.12.2026). **Haru:** `agent/puuduvad-andmed`, PR #1941 „[deploy]”, ühendamata.
+  **Vajab enne release'i Firestore rules deploy'd + rida `docs/DEPLOY_LEDGER.md`-is** (uued `studentPrivate`,
+  `familyContacts`); functions-koodi ei muudetud (ainult uus emulaatoritest + `test:emulator` nimekiri).
+- **Eesmärk (omanik 22.12, makett `printimiseks/puuduvad-andmed/`):** näha, millistel peredel puudub e-post, vanema
+  telefon, nimi, vanema konto või EHIS andmed, ja kirjutada neile WhatsAppis valmis malliga. Otsused: uus väli
+  `parentPhone`; isikukood/sünniaeg ainult admin + omanik; nupp „Saada õpetajale nimekiri” jääb ära.
+- **Tehtud:** leht `/puuduvad-andmed` (`ACCESS.ADMIN`, menüü „Inimesed”): 5 loendurit = filtrid, filtrid õpetaja /
+  puudub / olek / otsing, mallid RU/EE + eelvaade, rea kaupa WhatsApp (`wa.me`, uus aken; telefonita „Telefon puudub”),
+  „Märgi saadetuks” / „Uuesti” / „Vastas” (logi `familyContacts`), „Ava kaart”; telefonivaade. Avalehe kaart „N peret
+  ilma kontaktita” (ainult admin). Õpilase vormis „Lapsevanema telefon” ja adminile väli „EHIS” (isikukood
+  kontrollsummaga, sünniaeg tuleneb koodist, „Eesti isikukoodi pole”) → `studentPrivate/{id}`. Profiilis „Lapsevanema
+  telefon”. Ühekordne migratsioon `tools/parent-phone-migration/migrate.mjs` (dry-run vaikimisi, `--apply` + varukoopia).
+- **Failid:** `crm-v2/src/features/family-contacts/*`, `crm-v2/src/services/firebase/familyContacts.js`,
+  `crm-v2/src/utils/isikukood.js`, `StudentForm.jsx` (+test), `StudentProfilePage.jsx`, `services/firebase/students.js`
+  (`parentPhone` kirjutatav), `DashboardPage.jsx` + `calm.css`, `app/{routes.jsx,accessPolicy.js,navigation.js}`,
+  `firestore.rules`, `functions/family-contacts-rules-emulator.integration.js`, `functions/package.json`, lab
+  `crm-v2/puuduvad-andmed-lab.html`, `tools/parent-phone-migration/migrate.mjs`, `ARCHITECTURE.md`.
+- **Kontroll:** `npx vitest run src/features/family-contacts src/features/students src/features/dashboard src/app
+  src/services` 133 faili / 923 testi rohelised; `npm run lint` 0 viga; `npm run build` ok; emulaator (Java 21)
+  `family-contacts-rules-emulator` + `training-courses-rules-emulator` 2/2; `functions npm test` 816/816;
+  `firestore-rules-shorthand.test.js` 3/3; reeglid kompileeruvad proovi-projektis `rules-size-probe-c1939a`
+  (`probe.sh` compile OK = alla 256 000 B; täpset suurust ei mõõdetud, lisa ~2 lühikest reeglit).
+  Migratsiooni dry-run production'is (ainult lugemine): 245 kaarti, 105 aktiivset (74 last, 11 täiskasvanut, 20 klassita);
+  lastest 9-l juba `parentPhone`, 44-l pole ühtegi telefoni, **21 kopeeritaks**. `--apply` EI käivitatud.
+  Ekraanipildid (väljamõeldud andmed): `printimiseks/puuduvad-andmed/real-{desktop,phone,home}.png`.
+- **Teadaolev:** 20 klassita aktiivset kaarti loetakse täiskasvanuks, kui kaardil pole vanemat (hoiatus „klass puudub”).
+  „Automaatne” keel = kaardi `preferredLanguage` 'et', muidu vene. Logi kirjutab ainult brauser (kuju kontrollib klient,
+  reegel ainult `isAdmin()`).
+- **Järgmine ohutu samm:** omaniku „jah” → merge, `firebase deploy --only firestore:rules` + DEPLOY_LEDGER rida, siis
+  release; seejärel omaniku loal `migrate.mjs --apply`.
+
 ## 2026-12-22 — Töölehe plokk „Mõttemullid” (agent/mottemullid)
 
 - **Main:** `31ed19d` (22.12.2026). **Haru:** `agent/mottemullid`, PR „[deploy]” (ready for review), ühendamata.

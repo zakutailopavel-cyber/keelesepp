@@ -114,3 +114,46 @@ describe('student form business options', () => {
   });
 });
 
+
+describe('EHIS data on the student card (owner 2026-12-22): administrator only, saved apart from the card', () => {
+  const code = '50001010006'; // made-up, checksum-valid
+  const service = (saved = null) => ({ ehisOf: vi.fn(async () => saved), saveEhis: vi.fn(async () => ({})) });
+
+  it('a teacher never sees the EHIS fields, and nothing is read', () => {
+    const ehisService = service();
+    render(<StudentForm {...baseProps} student={{ id: 's1', name: 'Mari' }} ehisService={ehisService} />);
+    expect(screen.queryByLabelText('Isikukood')).not.toBeInTheDocument();
+    expect(ehisService.ehisOf).not.toHaveBeenCalled();
+  });
+
+  it('an administrator types the code: the birth date follows, a wrong code is refused, the code never goes onto the card', async () => {
+    const ehisService = service();
+    const onSubmit = vi.fn(async () => {});
+    render(<StudentForm {...baseProps} onSubmit={onSubmit} canAssignTeacher student={{ id: 's1', name: 'Mari' }} ehisService={ehisService} />);
+    const input = await screen.findByLabelText('Isikukood');
+    fireEvent.change(input, { target: { value: '50001010007' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvesta' }));
+    expect(await screen.findByText(/kontrollnumber/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: code } });
+    expect(screen.getByLabelText('Sünniaeg')).toHaveValue('2000-01-01');
+    fireEvent.click(screen.getByRole('button', { name: 'Salvesta' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(ehisService.saveEhis).toHaveBeenCalledWith('s1', expect.objectContaining({ isikukood: code, birthDate: '2000-01-01' }), undefined);
+    const cardValues = onSubmit.mock.calls[0][0];
+    expect(cardValues).not.toHaveProperty('isikukood');
+    expect(cardValues).not.toHaveProperty('birthDate');
+  });
+
+  it('unchanged EHIS data is not written again; the parent phone is on the form', async () => {
+    const ehisService = service({ isikukood: code, birthDate: '2000-01-01' });
+    const onSubmit = vi.fn(async () => {});
+    render(<StudentForm {...baseProps} onSubmit={onSubmit} canAssignTeacher student={{ id: 's1', name: 'Mari', parentPhone: '5123 4567' }} ehisService={ehisService} />);
+    expect(await screen.findByLabelText('Isikukood')).toHaveValue(code);
+    expect(screen.getByLabelText('Lapsevanema telefon')).toHaveValue('5123 4567');
+    fireEvent.click(screen.getByRole('button', { name: 'Salvesta' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(ehisService.saveEhis).not.toHaveBeenCalled();
+    expect(onSubmit.mock.calls[0][0].parentPhone).toBe('5123 4567');
+  });
+});

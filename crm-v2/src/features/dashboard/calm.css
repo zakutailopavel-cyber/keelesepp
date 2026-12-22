@@ -108,3 +108,4 @@ a.calm-tile { padding-right: 30px; }
 /* a teacher's „Märgi tunnid (N)” on a phone (owner 2026-11-09); the desktop has the nudge and the attention list */
 .calm-mark-cta.button { display: none; }
 @media (max-width: 760px) { .calm-mark-cta.button { display: flex; width: 100%; min-height: 52px; justify-content: center; margin: 0 0 14px; font-size: 1.02rem; } }
+.calm-family { margin-top: 16px; }

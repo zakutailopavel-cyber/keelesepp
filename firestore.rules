@@ -1954,6 +1954,10 @@ service cloud.firestore {
     // clips, write only their own ratings while the set is open, and see the other's only after the admin reveals
     match /pilots/{id} { allow read, write: if isAdmin(); }
     match /ratingKeys/{id} { allow read, write: if isAdmin(); }
+    // „Puuduvad andmed” (owner 2026-12-22): EHIS isikukood / birth date and the family contact log (append-only) —
+    // administrators and the owner only; the shape is checked by the client (services/firebase/familyContacts.js)
+    match /studentPrivate/{id} { allow read, write: if isAdmin(); }
+    match /familyContacts/{id} { allow read, create: if isAdmin(); }
     match /ratingSets/{setId} {
       function rsSet() { return get(/databases/$(database)/documents/ratingSets/$(setId)).data; }
       allow read: if isAdmin() || (isStaff() && uid() in od().raterUids);
