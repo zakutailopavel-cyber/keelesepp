@@ -129,7 +129,7 @@ describe('„Mis muutub jaanuarist 2027”', () => {
     fireEvent.click(screen.getByLabelText('Курс 3'));
     expect(screen.getByText('256 €')).toBeInTheDocument(); // (30 + 25 + 25) × 4 − 20 %
     fireEvent.click(screen.getByRole('button', { name: /Не предупредили или поздно/ }));
-    expect(screen.getByText(/В следующий раз предупредите за день/)).toBeInTheDocument();
+    expect(screen.getByText(/В следующий раз предупредите за 24 часа/)).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/наличн|оплат[а-я]* после каждого урока|sularaha/i);
     expect(container.textContent).toMatch(/до 10-го числа/);
     rerender(<Jaanuar2027 lang="et" read={{ available: true }} onRead={vi.fn()} />);
