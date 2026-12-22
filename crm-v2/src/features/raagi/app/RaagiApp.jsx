@@ -10,6 +10,7 @@ import { tutorTurnsService } from '../../../services/firebase/tutorTurns.js';
 import { createScriptedProvider } from '../engine/scriptedProvider.js';
 import { createMacProvider } from '../engine/macProvider.js';
 import { sessionId, sessionRecord } from '../engine/session.js';
+import { topicById } from '../content/topics.js';
 import { loadProfile, rememberLocal } from './profile.js';
 import HomeScreen from './HomeScreen.jsx';
 import NotebookScreen from './NotebookScreen.jsx';
@@ -38,10 +39,17 @@ function Shell({ user, onSignOut }) {
     return () => { live = false; };
   }, [user]);
   const provider = useMemo(() => (profile?.allowed ? chooseProvider(profile) : null), [profile]);
+  // the chosen topic (home screen picker), remembered on the device; only a topic he has reached
+  const [topicId, setTopicId] = useState(() => { try { return globalThis.localStorage?.getItem(`raagi.topic.${user.uid}`) || 'tutvumine'; } catch { return 'tutvumine'; } });
+  const setTopic = useCallback((id) => {
+    setTopicId(id);
+    try { globalThis.localStorage?.setItem(`raagi.topic.${user.uid}`, id); } catch { /* private mode */ }
+  }, [user.uid]);
+  const topic = topicById(profile?.open?.includes(topicId) ? topicId : 'tutvumine');
 
   // a finished session: saved for the learner's teacher (pilot card) and kept for today's result page
   const finish = useCallback(async (format, result, startedAt, endedAt, then = '/raagi/tulemus') => {
-    const record = sessionRecord({ studentId: profile.studentId || 'demo', studentUid: profile.uid, format, provider: provider?.id === 'mac' ? 'mac' : 'scripted', startedAt, endedAt, result });
+    const record = sessionRecord({ studentId: profile.studentId || 'demo', studentUid: profile.uid, topicId: topic.id, format, provider: provider?.id === 'mac' ? 'mac' : 'scripted', startedAt, endedAt, result });
     let saved = false;
     if (record && !profile.demo) {
       try { await tutorSessionsService.create(sessionId(profile.studentId, startedAt), record); saved = true; } catch { saved = false; }
@@ -51,18 +59,18 @@ function Shell({ user, onSignOut }) {
       setProfile((p) => ({ ...p, today: [...p.today.filter((r) => r.startedAt !== record.startedAt), record] }));
     }
     navigate(then, { state: { saved, format } });
-  }, [navigate, profile, provider]);
+  }, [navigate, profile, provider, topic.id]);
 
   if (error) return <div className="rg rg-gate"><h1>Midagi läks valesti</h1><p>{error}</p></div>;
   if (!profile) return <div className="rg rg-loading">Liis tuleb…</div>;
   if (!profile.allowed) return <ClosedScreen onSignOut={onSignOut} />;
-  const ctx = { profile, provider, finish, onSignOut };
+  const ctx = { profile, provider, finish, onSignOut, topic, setTopic };
   return (
     <Routes>
       <Route path="/raagi" element={<HomeScreen {...ctx} />} />
-      <Route path="/raagi/vihik" element={<NotebookScreen {...ctx} />} />
-      <Route path="/raagi/kone" element={<CallScreen {...ctx} />} />
-      <Route path="/raagi/vestlus" element={<ChatScreen {...ctx} />} />
+      <Route path="/raagi/vihik" element={<NotebookScreen key={topic.id} {...ctx} />} />
+      <Route path="/raagi/kone" element={<CallScreen key={topic.id} {...ctx} />} />
+      <Route path="/raagi/vestlus" element={<ChatScreen key={topic.id} {...ctx} />} />
       <Route path="/raagi/tulemus" element={<ResultScreen {...ctx} />} />
       <Route path="*" element={<Navigate to="/raagi" replace />} />
     </Routes>

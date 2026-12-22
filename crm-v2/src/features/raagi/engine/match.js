@@ -4,42 +4,12 @@
 // `error` always carries the right sentence and the short rule (content RULES); `span` = the changed words [from, to)
 // in `said` and in `corrected` — the same shape as practiceErrors (features/practice/engine/errorLoop.js).
 import { HOME_PLACES, ORIGIN_PLACES } from '../content/tutvumine.js';
+import { stepById, topicOfStep } from '../content/topics.js';
 
-const PUNCT = /[.,!?;:„”“"«»‚‘’'()[\]…–—]/g;
-export function normalize(text) {
-  return String(text ?? '').replace(PUNCT, ' ').replace(/\s+/g, ' ').trim().toLocaleLowerCase('et');
-}
-const words = (text) => String(text ?? '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-const cap = (s) => (s ? s.charAt(0).toLocaleUpperCase('et') + s.slice(1) : s);
-const sentence = (s) => { const t = cap(String(s).trim()); return /[.!?]$/.test(t) ? t : `${t}.`; };
-const bareWord = (w) => normalize(w);
+import { diffSpan, error, normalize, ok, unclear, cap } from './judgeKit.js';
+import { TOPIC_JUDGES } from './judges/index.js';
 
-// the changed words: common start and common end of the two sentences, compared without punctuation and case
-export function diffSpan(said, corrected) {
-  const a = words(said).map(bareWord);
-  const b = words(corrected).map(bareWord);
-  let start = 0;
-  while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
-  let endA = a.length;
-  let endB = b.length;
-  while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) { endA -= 1; endB -= 1; }
-  return { said: [start, endA], corrected: [start, endB] };
-}
-
-// the right sentence keeps the learner's own words (and their capitals) outside the changed part
-function restore(said, corrected) {
-  const own = words(String(said).replace(PUNCT, ' '));
-  const fix = words(corrected);
-  const span = diffSpan(own.join(' '), fix.join(' '));
-  return [...own.slice(0, span.said[0]), ...fix.slice(span.corrected[0], span.corrected[1]), ...own.slice(span.said[1])].join(' ');
-}
-function error(said, corrected, rule) {
-  const question = /\?\s*$/.test(String(corrected));
-  const right = sentence(restore(said, corrected) + (question ? '?' : ''));
-  return { verdict: 'error', said: String(said).trim(), corrected: right, span: diffSpan(said, right), rule };
-}
-const ok = (said, extra = {}) => ({ verdict: 'ok', said: String(said).trim(), ...extra });
-const unclear = (said, rule = '') => ({ verdict: 'unclear', said: String(said).trim(), ...(rule ? { rule } : {}) });
+export { diffSpan, normalize };
 
 // place lookup by any of its forms (lower case) → { place, form }
 function placeIndex(list, forms) {
@@ -158,16 +128,21 @@ function judgeAsk(text, n) {
   return unclear(text, 'kysi');
 }
 
-const JUDGES = { nimi: judgeName, parit: judgeOrigin, elan: judgeHome, too: judgeWork, keeled: judgeLanguages, pere: judgeFamily, kysi: judgeAsk };
+const JUDGES = { nimi: judgeName, parit: judgeOrigin, elan: judgeHome, too: judgeWork, keeled: judgeLanguages, pere: judgeFamily, kysi: judgeAsk, ...TOPIC_JUDGES.steps };
+// the „ask Liis” judge of every topic (its last step)
+const ASKERS = { tutvumine: judgeAsk, ...TOPIC_JUDGES.ask };
 
-// words in front that do not change the answer: „Praegu ma olen kodus.”, „Jah, mul on kaks last.”
-const LEAD = /^((?:praegu|nüüd|hetkel|tegelikult|jah|jaa|noh|nojah|ok|aga|muidu|üldiselt|täna|siin)(?: |$))+/u;
+// words in front that do not change the answer: „Praegu ma olen kodus.”, „Jah, mul on kaks last.”, „Palun üks kohv.”
+const LEAD = /^((?:praegu|nüüd|hetkel|tegelikult|jah|jaa|noh|nojah|ok|aga|muidu|üldiselt|täna|siin|palun|tavaliselt)(?: |$))+/u;
+const QUESTION_START = /^(kus|kust|kuhu|mis|mida|kes|kas|kuidas|mitu|millal|mitmendal|kui|milline|mitmes)(?:(?<!\p{L})(?=\p{L})|(?<=\p{L})(?!\p{L}))/u;
 
-// a question back to Liis inside any step („Kust sa pärit oled?” while she asks the same): right, not an answer yet
-export function askedBack(text) {
+// a question back to Liis inside any step („Kust sa pärit oled?” while she asks the same): right, not an answer yet.
+// The questions of the step's own topic count; `topic` = which of Liis' answers fits.
+export function askedBack(text, stepId = 'parit') {
   const n = normalize(text);
-  if (!n || !(/\?\s*$/.test(String(text).trim()) || /^(kus|kust|mis|mida|kes|kas|kuidas|mitu)(?:(?<!\p{L})(?=\p{L})|(?<=\p{L})(?!\p{L}))/u.test(n))) return null;
-  const j = judgeAsk(text, n);
+  if (!n || !(/\?\s*$/.test(String(text).trim()) || QUESTION_START.test(n))) return null;
+  const ask = ASKERS[topicOfStep(stepId)?.id || 'tutvumine'] || judgeAsk;
+  const j = ask(text, n);
   return j.verdict === 'ok' && j.topic !== 'other' ? j : null;
 }
 
@@ -176,7 +151,8 @@ export function judge(stepId, text) {
   if (!n) return unclear(text);
   const fn = JUDGES[stepId];
   if (!fn) return unclear(text);
-  const lead = stepId === 'kysi' || stepId === 'nimi' ? '' : (n.match(LEAD)?.[0] || '');
+  const step = stepById(stepId);
+  const lead = step?.kind === 'ask' || stepId === 'nimi' ? '' : (n.match(LEAD)?.[0] || '');
   const rest = lead ? n.slice(lead.length).trim() : n;
   if (!rest) return unclear(text);
   const out = fn(lead ? rest : text, rest);

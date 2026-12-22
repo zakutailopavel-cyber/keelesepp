@@ -1,18 +1,58 @@
 {
+ "0031a4f6": {
+  "score": 1.0,
+  "seconds": 1.68,
+  "text": "Ma joon kohvi."
+ },
  "017a7894": {
   "score": 1.0,
   "seconds": 1.62,
   "text": "Mis keeli sa räägid? Ütle veel kord."
+ },
+ "02dbe4ed": {
+  "score": 1.0,
+  "seconds": 1.84,
+  "text": "Ma elan neljandal korrusel."
+ },
+ "04f114a4": {
+  "score": 1.0,
+  "seconds": 1.67,
+  "text": "Minu ema nimi on Olga."
  },
  "06b98e54": {
   "score": 1.0,
   "seconds": 1.36,
   "text": "Ma olen pärit Kasahstanist."
  },
+ "06e10adc": {
+  "score": 1.0,
+  "seconds": 1.89,
+  "text": "Mu vend on pikk ja rõõmsameelne."
+ },
+ "07b1d9ff": {
+  "score": 1.0,
+  "seconds": 2.16,
+  "text": "Toit on hea. Toit maitseb hästi."
+ },
+ "08a74f81": {
+  "score": 1.0,
+  "seconds": 2.31,
+  "text": "Õhtul ma vaatan telerit ja loen raamatut."
+ },
  "08cb3024": {
   "score": 1.0,
   "seconds": 1.4,
   "text": "Kus sa elad? Ütle veel kord."
+ },
+ "0ae86925": {
+  "score": 1.0,
+  "seconds": 2.02,
+  "text": "Küsi näiteks: „Kui palju see maksab?”"
+ },
+ "0b8992e8": {
+  "score": 1.0,
+  "seconds": 1.84,
+  "text": "Mul on üks vend ja kaks õde."
  },
  "0baf9c62": {
   "score": 1.0,
@@ -24,15 +64,40 @@
   "seconds": 1.9,
   "text": "Hea küsimus! Räägime sellest järgmisel korral."
  },
+ "0e82ccfb": {
+  "score": 1.0,
+  "seconds": 1.68,
+  "text": "Minu korteris on kolm tuba."
+ },
+ "109377c6": {
+  "score": 1.0,
+  "seconds": 1.9,
+  "text": "Ma teen sporti kaks korda nädalas."
+ },
+ "135157de": {
+  "score": 1.0,
+  "seconds": 1.53,
+  "text": "Kas sa elad korteris?"
+ },
  "16709f82": {
   "score": 1.0,
   "seconds": 1.07,
   "text": "Ma olen pärit Poolast."
  },
+ "169b4803": {
+  "score": 1.0,
+  "seconds": 2.05,
+  "text": "Milline ta on? Ütle veel kord."
+ },
  "1717d330": {
   "score": 1.0,
   "seconds": 1.71,
   "text": "Ma räägin vene keelt ja eesti keelt."
+ },
+ "17c1eba9": {
+  "score": 1.0,
+  "seconds": 1.36,
+  "text": "Mul ei ole venda."
  },
  "191bbc0f": {
   "score": 1.0,
@@ -44,20 +109,105 @@
   "seconds": 1.59,
   "text": "Ma elan Viljandis."
  },
+ "1dd1282e": {
+  "score": 1.0,
+  "seconds": 1.63,
+  "text": "Jah, palun üks võileib."
+ },
+ "2055add6": {
+  "score": 1.0,
+  "seconds": 0.97,
+  "text": "Selge!"
+ },
+ "219f90bb": {
+  "score": 1.0,
+  "seconds": 1.24,
+  "text": "Mul on üks vend."
+ },
+ "23860fa9": {
+  "score": 1.0,
+  "seconds": 1.95,
+  "text": "Mis kell sa hommikul ärkad?"
+ },
+ "239d68c9": {
+  "score": 1.0,
+  "seconds": 2.08,
+  "text": "Mul on üks vend. Ta elab Tartus."
+ },
+ "23ba6ebb": {
+  "score": 1.0,
+  "seconds": 1.39,
+  "text": "Kui palju see maksab?"
+ },
  "23d7e7c6": {
   "score": 1.0,
   "seconds": 1.47,
   "text": "Ma elan Tartus."
+ },
+ "23f063ab": {
+  "score": 1.0,
+  "seconds": 1.04,
+  "text": "Kui mõnus!"
+ },
+ "24a3cf82": {
+  "score": 1.0,
+  "seconds": 1.98,
+  "text": "Mida sa õhtul teed? Ütle veel kord."
  },
  "24dcb8f7": {
   "score": 1.0,
   "seconds": 1.74,
   "text": "Räägi oma perest. Kas sul on lapsi?"
  },
+ "24fbf9be": {
+  "score": 1.0,
+  "seconds": 1.72,
+  "text": "Mu vend on pikk."
+ },
+ "288a7434": {
+  "score": 1.0,
+  "seconds": 1.04,
+  "text": "Kui ilus!"
+ },
+ "28a9d0c5": {
+  "score": 1.0,
+  "seconds": 1.94,
+  "text": "Mu ema on kuuskümmend aastat vana."
+ },
+ "297a442b": {
+  "score": 1.0,
+  "seconds": 1.34,
+  "text": "Kas sul on lapsi?"
+ },
+ "2a7b4ff0": {
+  "score": 1.0,
+  "seconds": 1.95,
+  "text": "Ma joon kohvi ja söön putru."
+ },
+ "2b3cf2d8": {
+  "score": 1.0,
+  "seconds": 1.79,
+  "text": "Kui tihti sa sporti teed?"
+ },
+ "2ba1e67f": {
+  "score": 1.0,
+  "seconds": 1.52,
+  "text": "Kohe toon!"
+ },
  "2bebff34": {
   "score": 1.0,
   "seconds": 0.89,
   "text": "Mul on üks laps."
+ },
+ "2d6aa967": {
+  "score": 1.0,
+  "seconds": 1.88,
+  "text": "Mu õde on pikk ja sõbralik."
+ },
+ "2ed18113": {
+  "score": 1.0,
+  "seconds": 1.58,
+  "text": "Toit on väga hea, aitäh!"
  },
  "308d9246": {
   "score": 1.0,
@@ -79,30 +229,80 @@
   "seconds": 1.19,
   "text": "Ma elan Kuressaares."
  },
+ "332df8b9": {
+  "score": 1.0,
+  "seconds": 1.47,
+  "text": "Mida sa õhtul teed?"
+ },
  "34b85ee5": {
   "score": 1.0,
   "seconds": 0.7,
   "text": "Nüüd on õige!"
+ },
+ "34baf974": {
+  "score": 1.0,
+  "seconds": 1.5,
+  "text": "Kolm pirukat."
  },
  "3595a3fc": {
   "score": 1.0,
   "seconds": 1.09,
   "text": "Ma räägin eesti keelt."
  },
+ "35a767f4": {
+  "score": 1.0,
+  "seconds": 1.57,
+  "text": "Supp on väga hea."
+ },
+ "373fc64c": {
+  "score": 1.0,
+  "seconds": 1.48,
+  "text": "Kui vana on sinu ema?"
+ },
  "37932b06": {
   "score": 1.0,
   "seconds": 1.0,
   "text": "Õige!"
+ },
+ "37a05e6e": {
+  "score": 1.0,
+  "seconds": 1.74,
+  "text": "Minu kodus on kolm tuba."
+ },
+ "391168d1": {
+  "score": 1.0,
+  "seconds": 1.51,
+  "text": "Mis on sinu köögis?"
  },
  "393685ee": {
   "score": 1.0,
   "seconds": 1.64,
   "text": "Mida sa teed? Kas sa töötad või õpid?"
  },
+ "3a3aa5ec": {
+  "score": 1.0,
+  "seconds": 0.74,
+  "text": "Aitäh!"
+ },
+ "3bd4cd7b": {
+  "score": 1.0,
+  "seconds": 1.4,
+  "text": "Köögis on neli tooli."
+ },
  "3c97099a": {
   "score": 1.0,
   "seconds": 1.08,
   "text": "Ma olen pärit Soomest."
+ },
+ "42aac28f": {
+  "score": 1.0,
+  "seconds": 1.95,
+  "text": "Kuidas te maksate? Ütle veel kord."
+ },
+ "4310c878": {
+  "score": 1.0,
+  "seconds": 1.56,
+  "text": "Ma elan teisel korrusel."
  },
  "436fb6a9": {
   "score": 1.0,
@@ -119,6 +319,11 @@
   "seconds": 2.09,
   "text": "Ma olen pärit Tartust, aga elan nüüd Tallinnas."
  },
+ "4b33adf3": {
+  "score": 1.0,
+  "seconds": 2.03,
+  "text": "Täna on meil kanasupp ja seljanka."
+ },
  "50b64b9c": {
   "score": 1.0,
   "seconds": 0.79,
@@ -129,10 +334,50 @@
   "seconds": 1.36,
   "text": "Kas sul on lapsi? Ütle veel kord."
  },
+ "51895546": {
+  "score": 1.0,
+  "seconds": 1.6,
+  "text": "Õhtul ma loen raamatut."
+ },
+ "55ee18c5": {
+  "score": 1.0,
+  "seconds": 1.74,
+  "text": "Mis sulle oma kodus meeldib?"
+ },
  "56a3e2c5": {
   "score": 1.0,
   "seconds": 1.18,
   "text": "Ma olen pärit Eestist."
+ },
+ "578556b3": {
+  "score": 1.0,
+  "seconds": 2.53,
+  "text": "Aitäh! Sa rääkisid oma kodust väga hästi."
+ },
+ "57cf4b77": {
+  "score": 1.0,
+  "seconds": 1.57,
+  "text": "Õhtul ma vaatan telerit."
+ },
+ "5828c1bb": {
+  "score": 1.0,
+  "seconds": 1.48,
+  "text": "Maitsev!"
+ },
+ "58686542": {
+  "score": 1.0,
+  "seconds": 1.27,
+  "text": "Mul on hea meel!"
+ },
+ "587bdb8f": {
+  "score": 1.0,
+  "seconds": 1.27,
+  "text": "Mis kell sa ärkad?"
+ },
+ "5c0b79ca": {
+  "score": 1.0,
+  "seconds": 1.57,
+  "text": "Mulle meeldib minu kodu."
  },
  "5d19b425": {
   "score": 1.0,
@@ -144,15 +389,85 @@
   "seconds": 1.05,
   "text": "Mis keeli sa räägid?"
  },
+ "5e5978ab": {
+  "score": 1.0,
+  "seconds": 1.74,
+  "text": "Mu poja nimi on Mart."
+ },
+ "60bfaddb": {
+  "score": 1.0,
+  "seconds": 1.66,
+  "text": "Ma ärkan kell kuus."
+ },
  "60e53413": {
   "score": 1.0,
   "seconds": 1.83,
   "text": "Ma olen õpetaja. Ma töötan keelekoolis."
  },
+ "6248d245": {
+  "score": 1.0,
+  "seconds": 1.53,
+  "text": "Ma lähen, sa lähed, ta läheb."
+ },
+ "63a3e5a8": {
+  "score": 1.0,
+  "seconds": 1.39,
+  "text": "Ma loen raamatut."
+ },
+ "640ab4ad": {
+  "score": 1.0,
+  "seconds": 1.8,
+  "text": "Küsi näiteks: „Kas sul on lapsi?”"
+ },
+ "64b5a965": {
+  "score": 1.0,
+  "seconds": 1.65,
+  "text": "Mu vanemad elavad Narvas."
+ },
+ "64be55fe": {
+  "score": 1.0,
+  "seconds": 2.43,
+  "text": "Aitäh! Sa tellisid ja maksid väga hästi."
+ },
+ "6653bd40": {
+  "score": 1.0,
+  "seconds": 1.37,
+  "text": "Kaks kohvi, palun."
+ },
+ "66b54c16": {
+  "score": 0.86,
+  "seconds": 2.19,
+  "text": "Nüüd küsi sina minult minu kodu kohta!"
+ },
+ "672171a2": {
+  "score": 1.0,
+  "seconds": 1.68,
+  "text": "Ma maksan sularahas."
+ },
+ "686445e7": {
+  "score": 1.0,
+  "seconds": 2.02,
+  "text": "Kuidas toit maitseb? Ütle veel kord."
+ },
+ "69258eea": {
+  "score": 1.0,
+  "seconds": 2.01,
+  "text": "Kas sa elad korteris või majas?"
+ },
  "693d4fe7": {
   "score": 1.0,
   "seconds": 1.57,
   "text": "Aitäh! Sa rääkisid endast väga hästi."
+ },
+ "6d2ee569": {
+  "score": 1.0,
+  "seconds": 2.14,
+  "text": "Mis su ema nimi on? Ütle veel kord."
+ },
+ "6fc9d83f": {
+  "score": 1.0,
+  "seconds": 1.99,
+  "text": "Mu vanemad töötavad Tallinnas."
  },
  "701d957e": {
   "score": 1.0,
@@ -169,10 +484,30 @@
   "seconds": 1.15,
   "text": "Ma olen pärit Valgevenest."
  },
+ "73204b4f": {
+  "score": 1.0,
+  "seconds": 2.62,
+  "text": "Kas sul on õdesid või vendi? Ütle veel kord."
+ },
  "73aeb15f": {
   "score": 1.0,
   "seconds": 0.7,
   "text": "Kus sa elad?"
+ },
+ "75477854": {
+  "score": 1.0,
+  "seconds": 2.11,
+  "text": "Mis kell sa ärkad? Ütle veel kord."
+ },
+ "7596cadc": {
+  "score": 1.0,
+  "seconds": 1.16,
+  "text": "Hea!"
+ },
+ "763b6707": {
+  "score": 1.0,
+  "seconds": 1.81,
+  "text": "Ma elan korteris, kesklinnas."
  },
  "77651448": {
   "score": 1.0,
@@ -184,15 +519,75 @@
   "seconds": 1.4,
   "text": "Ma elan Keilas."
  },
+ "7b5703fe": {
+  "score": 1.0,
+  "seconds": 2.15,
+  "text": "Kus sinu vanemad elavad? Ütle veel kord."
+ },
+ "7b5a4f7f": {
+  "score": 1.0,
+  "seconds": 1.25,
+  "text": "Üks kohv, palun."
+ },
+ "7b85ed2d": {
+  "score": 1.0,
+  "seconds": 1.68,
+  "text": "Kus sinu vanemad elavad?"
+ },
+ "7d1827ea": {
+  "score": 1.0,
+  "seconds": 1.97,
+  "text": "Isa on seitsekümmend aastat vana."
+ },
+ "7d2a1a96": {
+  "score": 1.0,
+  "seconds": 1.82,
+  "text": "Ma käin ujumas kaks korda nädalas."
+ },
+ "7f92c2e0": {
+  "score": 1.0,
+  "seconds": 2.36,
+  "text": "Mis kell sa tööle lähed? Ütle veel kord."
+ },
+ "80458e3d": {
+  "score": 1.0,
+  "seconds": 1.72,
+  "text": "Ma soovin teed."
+ },
+ "836ff89f": {
+  "score": 1.0,
+  "seconds": 2.38,
+  "text": "Kui tihti sa sporti teed? Ütle veel kord."
+ },
  "83f7e0f4": {
   "score": 1.0,
   "seconds": 0.88,
   "text": "Ma olen pärit Lätist."
  },
+ "852e4118": {
+  "score": 1.0,
+  "seconds": 1.95,
+  "text": "Minu korteris on kaks tuba."
+ },
  "85c88b42": {
   "score": 1.0,
   "seconds": 1.37,
   "text": "Ütleme koos:"
+ },
+ "86853ffc": {
+  "score": 1.0,
+  "seconds": 2.47,
+  "text": "Kuidas te maksate: kaardiga või sularahas?"
+ },
+ "86a07888": {
+  "score": 1.0,
+  "seconds": 1.31,
+  "text": "Ma elan korteris."
+ },
+ "86dccda5": {
+  "score": 1.0,
+  "seconds": 1.72,
+  "text": "Palun, siin on terminal."
  },
  "88d41ca9": {
   "score": 1.0,
@@ -203,6 +598,11 @@
   "score": 1.0,
   "seconds": 1.57,
   "text": "Ma töötan. Ma õpin."
+ },
+ "8b0dcec8": {
+  "score": 1.0,
+  "seconds": 1.63,
+  "text": "Kas sul on õdesid või vendi?"
  },
  "8b0f0c14": {
   "score": 1.0,
@@ -219,45 +619,200 @@
   "seconds": 1.1,
   "text": "Ma olen pärit Gruusiast."
  },
+ "8d3ef450": {
+  "score": 1.0,
+  "seconds": 1.53,
+  "text": "Ma maksan kaardiga."
+ },
+ "8ef8a841": {
+  "score": 1.0,
+  "seconds": 1.77,
+  "text": "Kohv maksab kaks eurot."
+ },
+ "908461a7": {
+  "score": 1.0,
+  "seconds": 1.74,
+  "text": "Mida sa hommikul sööd ja jood?"
+ },
+ "90c0ced6": {
+  "score": 1.0,
+  "seconds": 2.32,
+  "text": "Hommikul ma joon teed ja söön võileiba."
+ },
+ "957274eb": {
+  "score": 0.86,
+  "seconds": 2.07,
+  "text": "Mida te juua soovite? Ütle veel kord."
+ },
+ "97f6c745": {
+  "score": 1.0,
+  "seconds": 2.11,
+  "text": "Mis sulle meeldib? Ütle veel kord."
+ },
+ "9c5aac14": {
+  "score": 1.0,
+  "seconds": 2.51,
+  "text": "Köögis on laud, neli tooli ja külmkapp."
+ },
+ "9e625c60": {
+  "score": 1.0,
+  "seconds": 1.38,
+  "text": "Kuidas toit maitseb?"
+ },
+ "9ebc87bc": {
+  "score": 1.0,
+  "seconds": 2.2,
+  "text": "Mitu tuba sinu kodus on? Ütle veel kord."
+ },
+ "a0da0706": {
+  "score": 1.0,
+  "seconds": 2.24,
+  "text": "Köögis on laud, kaks tooli ja pliit."
+ },
+ "a3ce164f": {
+  "score": 1.0,
+  "seconds": 2.21,
+  "text": "Mitmendal korrusel sa elad? Ütle veel kord."
+ },
+ "a69d5957": {
+  "score": 1.0,
+  "seconds": 1.52,
+  "text": "Kaks teed."
+ },
+ "a9c0ad34": {
+  "score": 1.0,
+  "seconds": 2.22,
+  "text": "Hommikul ma joon kohvi ja söön putru."
+ },
  "ae10f90d": {
   "score": 1.0,
   "seconds": 1.47,
   "text": "Ma olen pärit Usbekistanist."
+ },
+ "af6a9b15": {
+  "score": 1.0,
+  "seconds": 1.74,
+  "text": "Mulle meeldib minu suur aken."
  },
  "b15ea3e2": {
   "score": 1.0,
   "seconds": 0.92,
   "text": "Ma olen pärit Leedust."
  },
+ "b1d29db6": {
+  "score": 1.0,
+  "seconds": 2.07,
+  "text": "Mida te süüa soovite? Ütle veel kord."
+ },
+ "b29d93d6": {
+  "score": 1.0,
+  "seconds": 1.52,
+  "text": "Ilus nimi!"
+ },
+ "b38dd1e5": {
+  "score": 1.0,
+  "seconds": 1.99,
+  "text": "Nüüd küsi sina minult minu päeva kohta!"
+ },
+ "b4a09b0c": {
+  "score": 1.0,
+  "seconds": 1.49,
+  "text": "Ma ärkan kell seitse."
+ },
  "b4bdfc00": {
   "score": 1.0,
   "seconds": 1.72,
   "text": "Ma räägin eesti, vene ja inglise keelt."
+ },
+ "b52a043d": {
+  "score": 0.8,
+  "seconds": 1.9,
+  "text": "Tere! Mida te juua soovite?"
  },
  "b7658e9e": {
   "score": 1.0,
   "seconds": 0.58,
   "text": "Peaaegu!"
  },
+ "b83de942": {
+  "score": 1.0,
+  "seconds": 2.58,
+  "text": "Aitäh! Sa rääkisid oma päevast väga hästi."
+ },
+ "b897d979": {
+  "score": 1.0,
+  "seconds": 1.52,
+  "text": "Hea valik!"
+ },
+ "bbb3def8": {
+  "score": 1.0,
+  "seconds": 1.42,
+  "text": "Mul on kaks venda."
+ },
+ "bbe85a9a": {
+  "score": 1.0,
+  "seconds": 2.11,
+  "text": "Mis on sinu köögis? Ütle veel kord."
+ },
+ "bd126233": {
+  "score": 1.0,
+  "seconds": 1.68,
+  "text": "Ma elan majas."
+ },
+ "bf23d0c3": {
+  "score": 0.86,
+  "seconds": 2.02,
+  "text": "Nüüd küsi sina minult minu pere kohta!"
+ },
  "bf8f28a5": {
   "score": 1.0,
   "seconds": 1.13,
   "text": "Huvitav!"
+ },
+ "c187a05c": {
+  "score": 1.0,
+  "seconds": 2.42,
+  "text": "Mu ema on kuuskümmend viis aastat vana."
  },
  "c2b85e62": {
   "score": 1.0,
   "seconds": 1.16,
   "text": "Ma elan Kohtla-Järvel."
  },
+ "c41879aa": {
+  "score": 1.0,
+  "seconds": 1.69,
+  "text": "Toas on kaks akent."
+ },
+ "c4c5d737": {
+  "score": 1.0,
+  "seconds": 1.53,
+  "text": "Mulle meeldib minu köök."
+ },
  "c6060b35": {
   "score": 1.0,
   "seconds": 1.09,
   "text": "Ma elan Haapsalus."
  },
+ "c659b5a6": {
+  "score": 1.0,
+  "seconds": 1.44,
+  "text": "Mis su ema nimi on?"
+ },
+ "c6b5dd4a": {
+  "score": 1.0,
+  "seconds": 1.82,
+  "text": "Tualett on seal, paremal."
+ },
  "c8a7f3b4": {
   "score": 1.0,
   "seconds": 1.46,
   "text": "Ma elan Rakveres."
+ },
+ "caddc758": {
+  "score": 1.0,
+  "seconds": 2.64,
+  "text": "Aitäh! Sa rääkisid oma perest väga hästi."
  },
  "cadec3ad": {
   "score": 1.0,
@@ -269,10 +824,20 @@
   "seconds": 1.91,
   "text": "Tere! Mina olen Liis. Mis su nimi on?"
  },
+ "cd49a8d0": {
+  "score": 1.0,
+  "seconds": 1.67,
+  "text": "Kas te soovite ka midagi süüa?"
+ },
  "cf900902": {
   "score": 1.0,
   "seconds": 1.54,
   "text": "Ma elan Tallinnas, Tartus."
+ },
+ "d02d0656": {
+  "score": 1.0,
+  "seconds": 1.96,
+  "text": "Küsi näiteks: „Kas sa elad korteris?”"
  },
  "d2dc100d": {
   "score": 1.0,
@@ -284,6 +849,16 @@
   "seconds": 0.85,
   "text": "Minu nimi on Anna."
  },
+ "d487c210": {
+  "score": 1.0,
+  "seconds": 1.93,
+  "text": "Jah, kaardiga saab maksta."
+ },
+ "d8cf1255": {
+  "score": 1.0,
+  "seconds": 2.46,
+  "text": "Kas sa elad korteris või majas? Ütle veel kord."
+ },
  "d92cb9aa": {
   "score": 1.0,
   "seconds": 1.98,
@@ -294,6 +869,11 @@
   "seconds": 0.91,
   "text": "Minu nimi on Liis."
  },
+ "dbc0bf2c": {
+  "score": 1.0,
+  "seconds": 1.67,
+  "text": "Ma soovin suppi."
+ },
  "dccde422": {
   "score": 1.0,
   "seconds": 0.37,
@@ -303,6 +883,11 @@
   "score": 1.0,
   "seconds": 1.32,
   "text": "Ma olen pärit Venemaalt."
+ },
+ "de86ee0b": {
+  "score": 1.0,
+  "seconds": 1.63,
+  "text": "Ma elan kolmandal korrusel."
  },
  "df59c2bd": {
   "score": 1.0,
@@ -319,10 +904,20 @@
   "seconds": 0.92,
   "text": "Kust sa pärit oled?"
  },
+ "e2555d06": {
+  "score": 1.0,
+  "seconds": 1.83,
+  "text": "Mulle meeldib minu suur köök."
+ },
  "e2a29c13": {
   "score": 1.0,
   "seconds": 0.86,
   "text": "Ma töötan poes."
+ },
+ "e2e2934b": {
+  "score": 1.0,
+  "seconds": 2.08,
+  "text": "Kui vana on sinu ema? Ütle veel kord."
  },
  "e4721b3e": {
   "score": 1.0,
@@ -339,6 +934,31 @@
   "seconds": 1.03,
   "text": "Mul on kaks last."
  },
+ "e783aa05": {
+  "score": 1.0,
+  "seconds": 1.93,
+  "text": "Mu vanemad elavad Tartus."
+ },
+ "e95a89b3": {
+  "score": 1.0,
+  "seconds": 1.45,
+  "text": "Mu õed on pikad."
+ },
+ "eabf3c97": {
+  "score": 0.83,
+  "seconds": 2.23,
+  "text": "Nüüd küsi sina midagi, näiteks hinda!"
+ },
+ "ede2d9c8": {
+  "score": 1.0,
+  "seconds": 1.72,
+  "text": "Mitmendal korrusel sa elad?"
+ },
+ "edfe67e1": {
+  "score": 1.0,
+  "seconds": 1.82,
+  "text": "Ma lähen tööle kell kaheksa."
+ },
  "eef83e4a": {
   "score": 1.0,
   "seconds": 1.16,
@@ -353,5 +973,35 @@
   "score": 1.0,
   "seconds": 0.47,
   "text": "Tore!"
+ },
+ "f38ef74f": {
+  "score": 1.0,
+  "seconds": 1.88,
+  "text": "Küsi näiteks: „Mis kell sa ärkad?”"
+ },
+ "f4a31563": {
+  "score": 1.0,
+  "seconds": 2.05,
+  "text": "Mis kell sa tööle või kooli lähed?"
+ },
+ "f78859f7": {
+  "score": 1.0,
+  "seconds": 1.77,
+  "text": "Mitu tuba sinu kodus on?"
+ },
+ "f90ad971": {
+  "score": 1.0,
+  "seconds": 2.02,
+  "text": "Mida sa hommikul sööd? Ütle veel kord."
+ },
+ "fac07865": {
+  "score": 1.0,
+  "seconds": 1.81,
+  "text": "Milline on sinu õde või vend?"
+ },
+ "fb207cc2": {
+  "score": 1.0,
+  "seconds": 1.6,
+  "text": "Kui hubane!"
  }
 }

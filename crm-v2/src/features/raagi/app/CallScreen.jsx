@@ -2,7 +2,7 @@
 // answers, corrects („Peaaegu! … Ütle veel kord.”) and goes on. „Suur ekraan” shows the same call big for a class.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FINISH, RULES, STEPS } from '../content/tutvumine.js';
+import { ALL_RULES, rulesOf } from '../content/topics.js';
 import { createConversation } from '../engine/conversation.js';
 import { conversationResult } from '../engine/session.js';
 import { playUrl, sayLines, stopSaying, useRecorder } from './media.js';
@@ -12,8 +12,6 @@ import { useLiisReaction } from './liis/hooks.js';
 import { ERROR_BEAT_MS } from './liis/liisState.js';
 import { mmss, spanParts } from './text.js';
 
-const KEY_WORD = { parit: 'pärit', elan: 'elad', too: 'töötad', keeled: 'keeli', pere: 'lapsi' };
-const PHASES = [...new Set(STEPS.map((s) => s.phase))];
 
 function Caption({ dim, text, word }) {
   const i = word ? text.indexOf(word) : -1;
@@ -25,7 +23,8 @@ function Caption({ dim, text, word }) {
   );
 }
 
-export function SaidLine({ entry }) {
+export function SaidLine({ entry, rules = ALL_RULES }) {
+  const RULES = rules;
   if (!entry) return null;
   if (entry.verdict === 'error') {
     const p = spanParts(entry.said, entry.corrected, entry.span);
@@ -41,9 +40,12 @@ export function SaidLine({ entry }) {
   return <span className="txt" style={{ color: '#fff' }}>{entry.said} <Check size={16} color="#7fa6ef" /></span>;
 }
 
-export default function CallScreen({ provider, finish }) {
+export default function CallScreen({ provider, finish, topic }) {
   const navigate = useNavigate();
-  const talk = useMemo(() => createConversation({ format: 'kone', provider }), [provider]);
+  const { STEPS, FINISH } = topic;
+  const RULES = rulesOf(topic.id);
+  const PHASES = [...new Set(STEPS.map((s) => s.phase))];
+  const talk = useMemo(() => createConversation({ format: 'kone', topic: topic.id, provider }), [provider, topic.id]);
   const [, force] = useState(0);
   const [caption, setCaption] = useState(() => ({ dim: '', et: talk.current().ask.et, ru: talk.current().ask.ru, say: [talk.current().ask.et] }));
   const [mode, setMode] = useState('listen'); // listen | recording | thinking | choose
@@ -128,7 +130,7 @@ export default function CallScreen({ provider, finish }) {
       <header className="rg-ctop rg-safe-top">
         <div>
           <b>Liis</b>
-          <span className="st"><i className="rg-live" />{speaking ? 'räägib' : mode === 'recording' ? 'kuulab' : mode === 'thinking' ? 'mõtleb' : 'ootab'} · <span style={{ fontFamily: "'Geist Mono', monospace" }}>{mmss(clock)}</span> · Tutvumine</span>
+          <span className="st"><i className="rg-live" />{speaking ? 'räägib' : mode === 'recording' ? 'kuulab' : mode === 'thinking' ? 'mõtleb' : 'ootab'} · <span style={{ fontFamily: "'Geist Mono', monospace" }}>{mmss(clock)}</span> · {topic.TOPIC.title}</span>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button type="button" className="rg-rb" onClick={toggleBig} aria-label="Näita suurel ekraanil (klass)"><Cast /></button>
@@ -142,12 +144,12 @@ export default function CallScreen({ provider, finish }) {
           <i className="seg part" style={{ '--p': `${part}%` }} />
           {nextLabel ? <span>{nextLabel}</span> : null}
         </div>
-        <Caption dim={caption.dim} text={caption.et} word={KEY_WORD[step?.id]} />
+        <Caption dim={caption.dim} text={caption.et} word={step?.key} />
         {ru ? <div className="rg-cru">{caption.ru}</div> : null}
         {last || mode === 'choose' || mode === 'thinking' ? (
           <div className="rg-said">
             <span className="lab">Sina</span>
-            {mode === 'thinking' ? <span className="txt">…</span> : mode === 'choose' ? <span className="txt">Mida sa ütlesid? · Что ты сказал(а)?</span> : <SaidLine entry={last} />}
+            {mode === 'thinking' ? <span className="txt">…</span> : mode === 'choose' ? <span className="txt">Mida sa ütlesid? · Что ты сказал(а)?</span> : <SaidLine entry={last} rules={RULES} />}
             {mode === 'choose' ? (
               <>
                 <div className="rg-choices">{choices.map((c) => <button key={c} type="button" onClick={() => choose(c)}>{c}</button>)}</div>
@@ -183,7 +185,7 @@ export default function CallScreen({ provider, finish }) {
           <div className="txt">
             <div className="q">{caption.dim ? <span style={{ opacity: 0.6 }}>{caption.dim} </span> : null}{caption.et}</div>
             {ru ? <div className="ru">{caption.ru}</div> : null}
-            {last ? <div className="said"><SaidLine entry={last} /></div> : null}
+            {last ? <div className="said"><SaidLine entry={last} rules={RULES} /></div> : null}
           </div>
           <div className="bar">
             <button type="button" className="rg-rb" onClick={toggleBig} aria-label="Tagasi telefoni vaatesse"><Close /></button>

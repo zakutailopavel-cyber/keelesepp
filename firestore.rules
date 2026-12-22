@@ -1788,7 +1788,7 @@ service cloud.firestore {
         && nd().studentId is string && nd().studentId.matches('^[A-Za-z0-9_-]{1,128}$')
         && sessionId.matches('^' + nd().studentId + '_[0-9]{13}$')
         && nd().studentUid == uid() && raagiMayWrite(nd().studentId)
-        && nd().topicId in ['tutvumine'] && nd().format in ['vihik', 'kone', 'vestlus']
+        && nd().topicId in ['tutvumine', 'pere', 'paev', 'kodu', 'kohvik'] && nd().format in ['vihik', 'kone', 'vestlus']
         && nd().provider in ['scripted', 'mac', 'server'] && nd().version == 1
         && nd().startedAt is string && nd().startedAt.size() <= 40 && nd().endedAt is string && nd().endedAt.size() <= 40
         && nd().createdAt is string && nd().createdAt.size() <= 40

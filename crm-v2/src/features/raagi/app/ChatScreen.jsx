@@ -3,7 +3,7 @@
 // short rule, „Kuula uuesti” and „Vihikusse”.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FINISH, REVIEW_STEPS, RULES } from '../content/tutvumine.js';
+import { ALL_RULES, rulesOf } from '../content/topics.js';
 import { createConversation } from '../engine/conversation.js';
 import { conversationResult } from '../engine/session.js';
 import { playUrl, sayLines, stopSaying, useRecorder } from './media.js';
@@ -70,9 +70,9 @@ function MyBubble({ m }) {
   );
 }
 
-function FixBubble({ m, onListen, onNotebook }) {
+function FixBubble({ m, onListen, onNotebook, rules = ALL_RULES }) {
   const p = spanParts(m.said, m.corrected, m.span);
-  const rule = RULES[m.rule];
+  const rule = rules[m.rule];
   return (
     <>
       <div className="rg-b in">
@@ -91,9 +91,11 @@ function FixBubble({ m, onListen, onNotebook }) {
   );
 }
 
-export default function ChatScreen({ provider, finish }) {
+export default function ChatScreen({ provider, finish, topic }) {
   const navigate = useNavigate();
-  const talk = useMemo(() => createConversation({ format: 'vestlus', stepIds: REVIEW_STEPS, provider }), [provider]);
+  const { REVIEW_STEPS, FINISH } = topic;
+  const RULES = rulesOf(topic.id);
+  const talk = useMemo(() => createConversation({ format: 'vestlus', topic: topic.id, stepIds: topic.REVIEW_STEPS, provider }), [provider, topic]);
   const [first] = useState(() => talk.current());
   const [msgs, setMsgs] = useState(() => [{ id: id(), kind: 'liis', et: first.ask.et, ru: first.ask.ru, say: [first.ask.et], at: Date.now() }]);
   const [ru, setRu] = useState(true);
@@ -197,7 +199,7 @@ export default function ChatScreen({ provider, finish }) {
       <section className="rg-msgs" aria-live="polite">
         {msgs.map((m) => (m.kind === 'liis' ? <LiisBubble key={m.id} m={m} ru={ru} onPlay={play} />
           : m.kind === 'me' ? <MyBubble key={m.id} m={m} />
-            : <FixBubble key={m.id} m={m} onListen={(s) => sayLines([s])} onNotebook={() => { stopSaying(); navigate('/raagi/vihik'); }} />))}
+            : <FixBubble key={m.id} m={m} rules={RULES} onListen={(s) => sayLines([s])} onNotebook={() => { stopSaying(); navigate('/raagi/vihik'); }} />))}
         {choices ? (
           <div className="rg-chips">
             <span className="lab">Mida sa ütlesid? · Что ты сказал(а)?</span>

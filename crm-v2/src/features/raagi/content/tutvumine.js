@@ -102,7 +102,7 @@ export const SUGGESTIONS = Object.freeze({
 // right sentence first, then the typical errors — each one is matched by engine/match.js like a typed answer.
 export const STEPS = Object.freeze([
   {
-    id: 'nimi', phase: 'Nimi',
+    id: 'nimi', phase: 'Nimi', own: 'nime',
     ask: { et: 'Tere! Mina olen Liis. Mis su nimi on?', ru: 'Привет! Я Лиис. Как тебя зовут?' },
     retry: { et: 'Mis su nimi on?', ru: 'Как тебя зовут?' },
     model: 'Minu nimi on Anna.',
@@ -110,7 +110,7 @@ export const STEPS = Object.freeze([
     examples: ['Minu nimi on Anna.', 'Minu nimi Anna.', 'Mina nimi on Anna.'],
   },
   {
-    id: 'parit', phase: 'Päritolu', rule: 'kust-st',
+    id: 'parit', phase: 'Päritolu', rule: 'kust-st', key: 'pärit', own: 'päritolu',
     ask: { et: 'Kust sa pärit oled?', ru: 'Откуда ты родом?' },
     retry: { et: 'Kust sa pärit oled? Ütle veel kord.', ru: 'Откуда ты родом? Скажи ещё раз.' },
     model: 'Ma olen pärit Ukrainast.',
@@ -118,7 +118,7 @@ export const STEPS = Object.freeze([
     examples: ['Ma olen pärit Ukrainast.', 'Ma olen pärit Ukraina.', 'Ma olen pärit Venemaalt.'],
   },
   {
-    id: 'elan', phase: 'Päritolu', rule: 'kus-s',
+    id: 'elan', phase: 'Päritolu', rule: 'kus-s', key: 'elad', own: 'elukoha',
     ask: { et: 'Kus sa elad?', ru: 'Где ты живёшь?' },
     retry: { et: 'Kus sa elad? Ütle veel kord.', ru: 'Где ты живёшь? Скажи ещё раз.' },
     model: 'Ma elan Tallinnas.',
@@ -126,7 +126,7 @@ export const STEPS = Object.freeze([
     examples: ['Ma elan Tallinnas.', 'Ma elan Tallinna.', 'Ma elan Narvas.'],
   },
   {
-    id: 'too', phase: 'Töö', rule: 'ma-n',
+    id: 'too', phase: 'Töö', rule: 'ma-n', key: 'töötad', own: 'töö',
     ask: { et: 'Mida sa teed? Kas sa töötad või õpid?', ru: 'Чем ты занимаешься? Ты работаешь или учишься?' },
     retry: { et: 'Kas sa töötad või õpid? Ütle veel kord.', ru: 'Ты работаешь или учишься? Скажи ещё раз.' },
     model: 'Ma töötan poes.',
@@ -134,7 +134,7 @@ export const STEPS = Object.freeze([
     examples: ['Ma töötan poes.', 'Ma töötab poes.', 'Ma õpin ülikoolis.'],
   },
   {
-    id: 'keeled', phase: 'Keeled', rule: 'keelt',
+    id: 'keeled', phase: 'Keeled', rule: 'keelt', key: 'keeli', win: '„eesti keelt” — õigesti.',
     ask: { et: 'Mis keeli sa räägid?', ru: 'На каких языках ты говоришь?' },
     retry: { et: 'Mis keeli sa räägid? Ütle veel kord.', ru: 'На каких языках ты говоришь? Скажи ещё раз.' },
     model: 'Ma räägin vene keelt ja natuke eesti keelt.',
@@ -142,7 +142,7 @@ export const STEPS = Object.freeze([
     examples: ['Ma räägin vene keelt ja eesti keelt.', 'Ma räägin vene keel ja eesti keel.', 'Ma räägin eestikeelt.'],
   },
   {
-    id: 'pere', phase: 'Pere', rule: 'arv-last',
+    id: 'pere', phase: 'Pere', rule: 'arv-last', key: 'lapsi', own: 'pere',
     ask: { et: 'Räägi oma perest. Kas sul on lapsi?', ru: 'Расскажи о своей семье. У тебя есть дети?' },
     retry: { et: 'Kas sul on lapsi? Ütle veel kord.', ru: 'У тебя есть дети? Скажи ещё раз.' },
     model: 'Mul on kaks last.',
@@ -150,7 +150,7 @@ export const STEPS = Object.freeze([
     examples: ['Mul on kaks last.', 'Mul on kaks lapsed.', 'Mul ei ole lapsi.'],
   },
   {
-    id: 'kysi', phase: 'Küsi', rule: 'kysi',
+    id: 'kysi', phase: 'Küsi', rule: 'kysi', kind: 'ask',
     ask: { et: 'Nüüd küsi sina minult midagi!', ru: 'Теперь ты спроси меня о чём-нибудь!' },
     retry: { et: 'Küsi minult midagi, näiteks: „Kust sa pärit oled?”', ru: 'Спроси меня, например: «Откуда ты родом?»' },
     model: 'Kust sa pärit oled?',
@@ -198,6 +198,7 @@ export const NOTEBOOK = Object.freeze([
       { before: 'Ma räägin eesti', answer: ['keelt'], hint: 'keel', after: '', rule: 'keelt', full: 'Ma räägin eesti keelt.', word: true },
     ],
     remember: ['Pea meeles:', 'kus? -s   kust? -st', 'Nüüd räägime!'],
+    marks: [['kus?', '-s'], ['kust?', '-st']],
   },
   {
     title: 'Töö ja pere',
@@ -212,12 +213,17 @@ export const NOTEBOOK = Object.freeze([
       { before: 'Mul ei ole', answer: ['lapsi'], hint: 'laps', after: '', rule: 'ei-ole-lapsi', full: 'Mul ei ole lapsi.', word: true },
     ],
     remember: ['Pea meeles:', 'kaks last, ei ole lapsi', 'Nüüd räägime!'],
+    marks: [['kaks', 'last']],
   },
 ]);
 
 export const TOPIC = Object.freeze({
   id: 'tutvumine',
   level: 'A2',
+  // the A2 course (docs/A2_CURRICULUM_100.md): module 1 — open from the first lesson
+  module: 1, fromLesson: 'a2-001',
+  // the three small pictures of the home screen's format cards
+  preview: { vihik: ['Kus? → -s', 'Ma elan Tallinnas ✓', 'Kust? → -st'], kone: 'Kust sa pärit oled?', vestlus: 'Ma elan Tallinnas.' },
   title: 'Tutvumine',
   subtitle: 'Nimi, päritolu, elukoht, töö, keeled ja pere.',
   invite: 'Räägi mulle endast!',

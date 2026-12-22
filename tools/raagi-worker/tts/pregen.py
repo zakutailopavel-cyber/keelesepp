@@ -54,8 +54,9 @@ def too_early():
 
 
 def listen(wav16):
-    out = subprocess.run([WHISPER, "-m", MODEL_ET, "-l", "et", "-nt", "-np", "-mc", "0", "-f", wav16], capture_output=True, text=True)
-    return out.stdout.strip()
+    out = subprocess.run([WHISPER, "-m", MODEL_ET, "-l", "et", "-nt", "-np", "-mc", "0", "-f", wav16], capture_output=True)
+    # whisper may cut a multi-byte letter (seen 22.12.2026 on „Pere” lines) — never crash the run on it
+    return out.stdout.decode("utf-8", errors="replace").strip()
 
 
 def main():

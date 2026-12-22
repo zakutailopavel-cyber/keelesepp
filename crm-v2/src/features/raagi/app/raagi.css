@@ -232,3 +232,12 @@ html, body { margin: 0; background: #fff; }
 .rg-recent-row { display: grid; grid-template-columns: 52px 64px 1fr auto; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #eee; font: 400 14px/1.3 Geist, -apple-system, system-ui, sans-serif; }
 .rg-recent-row .s { color: #6b6b6b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rg-recent-row b { font: 600 18px/1 Caveat, cursive; color: var(--blue); }
+
+/* topic picker (home): the topics of the A2 course the learner has reached; module number + title */
+.rg-topics { margin: 4px 0 18px; }
+.rg-topic-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
+.rg-topic-row::-webkit-scrollbar { display: none; }
+.rg .rg-topic { flex: none; white-space: nowrap; line-height: 1; display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--k, #111); background: #fff; color: var(--k, #111); border-radius: 999px; padding: 8px 14px 8px 8px; font: 500 14px/1 Geist, -apple-system, system-ui, sans-serif; cursor: pointer; }
+.rg .rg-topic .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #E6EEFD; color: var(--blue); font: 500 12px/1 'Geist Mono', ui-monospace, monospace; }
+.rg .rg-topic.on { background: var(--k, #111); color: #fff; }
+.rg .rg-topic.on .n { background: var(--blue); color: #fff; }

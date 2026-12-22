@@ -4,7 +4,7 @@
 //     ok, total, score (0–10), summary (Liis' note for the teacher, Estonian), wins: [string],
 //     errors: [{ said, corrected, span: { said: [a, b], corrected: [a, b] }, rule, step, fixed }],
 //     skills: { [rule]: [right, tries] } }
-import { NOTEBOOK, RULES, STEPS } from '../content/tutvumine.js';
+import { ALL_RULES as RULES, TOPIC_IDS, stepById, topicById } from '../content/topics.js';
 import { diffSpan } from './match.js';
 import { stepOutcomes } from './conversation.js';
 
@@ -12,9 +12,10 @@ export const SESSION_VERSION = 1;
 export const FORMATS = Object.freeze(['vihik', 'kone', 'vestlus']);
 export const MAX_ERRORS = 20;
 export const MAX_WINS = 10;
-const RULE_OF_STEP = Object.fromEntries(STEPS.filter((s) => s.rule).map((s) => [s.id, s.rule]));
+const ruleOfStep = (id) => stepById(id)?.rule || '';
+// „Tutvumine” names two steps of one phase apart (päritolu / elukoht); other topics use the step's phase
 const PHASE_NAME = { nimi: 'nimi', parit: 'päritolu', elan: 'elukoht', too: 'töö', keeled: 'keeled', pere: 'pere', kysi: 'küsimus' };
-const OWN_WORD = { nimi: 'nime', parit: 'päritolu', elan: 'elukoha', too: 'töö', pere: 'pere' };
+const phaseName = (id) => PHASE_NAME[id] || (stepById(id)?.kind === 'ask' ? 'küsimus' : String(stepById(id)?.phase || '').toLocaleLowerCase('et'));
 
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 export function listEt(items) {
@@ -38,20 +39,19 @@ export function conversationResult(state) {
   let points = 0;
   outcomes.forEach((o) => {
     points += o.first ? 1 : o.fixed ? 0.5 : 0;
-    addSkill(skills, RULE_OF_STEP[o.step], o.first);
+    addSkill(skills, ruleOfStep(o.step), o.first);
     if (o.error) errors.push({ said: clip(o.error.said, 300), corrected: clip(o.error.corrected, 300), span: o.error.span, rule: o.error.rule || '', step: o.step, fixed: o.fixed });
   });
   const right = outcomes.filter((o) => o.first || o.fixed);
-  const own = right.map((o) => OWN_WORD[o.step]).filter(Boolean);
+  const own = right.map((o) => stepById(o.step)?.own).filter(Boolean);
   if (own.length) wins.push(`Ütlesid oma ${listEt(own)}.`);
-  const lang = outcomes.find((o) => o.step === 'keeled');
-  if (lang && (lang.first || lang.fixed)) wins.push('„eesti keelt” — õigesti.');
-  const asked = outcomes.find((o) => o.step === 'kysi' && (o.first || o.fixed));
+  right.forEach((o) => { const w = stepById(o.step)?.win; if (w) wins.push(w); });
+  const asked = outcomes.find((o) => stepById(o.step)?.kind === 'ask' && (o.first || o.fixed));
   if (asked) {
     const q = asked.tries.find((t) => t.verdict === 'ok')?.text || '';
     wins.push(`Küsisid ise: „${clip(q, 80).replace(/[.?!]*$/, '?')}”`);
   }
-  const phases = [...new Set(outcomes.map((o) => PHASE_NAME[o.step]))];
+  const phases = [...new Set(outcomes.map((o) => phaseName(o.step)).filter(Boolean))];
   const fixedOne = errors.find((e) => e.fixed);
   const summary = state.format === 'vestlus'
     ? (fixedOne ? `Kordus: „${fixedOne.corrected}” — parandas ise` : errors.length ? `Kordus: ${errors.length} viga, vaata allpool` : 'Kordus: kõik õige')
@@ -61,7 +61,8 @@ export function conversationResult(state) {
 const cap = (s) => (s ? s.charAt(0).toLocaleUpperCase('et') + s.slice(1) : s);
 
 // Vihik: the gaps of both pages → the same shape. `answers` = [[{ value, verdict }, …] per page]
-export function notebookResult(answers = []) {
+export function notebookResult(answers = [], topicId = 'tutvumine') {
+  const NOTEBOOK = topicById(topicId).NOTEBOOK;
   const skills = {};
   const errors = [];
   let ok = 0;
@@ -87,12 +88,12 @@ export function notebookResult(answers = []) {
 }
 
 // the document for `tutorSessions/{studentId}_{startMs}`; null without a card (admin's demo is not saved)
-export function sessionRecord({ studentId, studentUid, format, provider = 'scripted', startedAt, endedAt, result, now = Date.now() }) {
-  if (!studentId || !studentUid || !FORMATS.includes(format) || !result) return null;
+export function sessionRecord({ studentId, studentUid, topicId = 'tutvumine', format, provider = 'scripted', startedAt, endedAt, result, now = Date.now() }) {
+  if (!studentId || !studentUid || !FORMATS.includes(format) || !result || !TOPIC_IDS.includes(topicId)) return null;
   const start = Number(startedAt) || now;
   const end = Math.max(start, Number(endedAt) || now);
   return {
-    studentId: String(studentId), studentUid: String(studentUid), topicId: 'tutvumine', format, provider, version: SESSION_VERSION,
+    studentId: String(studentId), studentUid: String(studentUid), topicId, format, provider, version: SESSION_VERSION,
     startedAt: new Date(start).toISOString(), endedAt: new Date(end).toISOString(), createdAt: new Date(now).toISOString(),
     seconds: Math.min(3600, Math.round((end - start) / 1000)),
     ok: Math.min(50, result.ok | 0), total: Math.min(50, result.total | 0), score: Math.max(0, Math.min(10, result.score | 0)),

@@ -1,7 +1,7 @@
 // The teacher's „AI-õpetaja” tab (student card, staff only; docs/RAAGI_APP.md „Õpetaja vaade”): the learner's
 // tutorSessions → week numbers, the session list with Liis' notes, what improved, the errors and a suggestion for the
 // next lesson. Pure; dates in the browser's local time (Tallinn for the school).
-import { SKILLS, SUGGESTIONS } from '../content/tutvumine.js';
+import { ALL_SKILLS as SKILLS, ALL_SUGGESTIONS as SUGGESTIONS, topicById } from '../content/topics.js';
 
 export const FORMAT_NAMES = Object.freeze({ vihik: 'Vihik', kone: 'Kõne', vestlus: 'Vestlus' });
 const DAY_LETTERS = ['P', 'E', 'T', 'K', 'N', 'R', 'L']; // Sunday first, as Date#getDay()
@@ -14,7 +14,7 @@ export function sessionRow(s) {
   const d = new Date(timeOf(s));
   const result = s.format === 'kone' ? `${s.score ?? 0}/10` : `${s.ok ?? 0}/${s.total ?? 0}`;
   return {
-    id: s.id, format: s.format, formatName: FORMAT_NAMES[s.format] || s.format,
+    id: s.id, format: s.format, formatName: FORMAT_NAMES[s.format] || s.format, topic: topicById(s.topicId || 'tutvumine').TOPIC.title,
     when: `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
     summary: s.summary || '', minutes: Math.max(1, Math.round((s.seconds || 0) / 60)), result,
   };
@@ -73,8 +73,10 @@ export function staffSummary(sessions = [], now = Date.now()) {
   const ruleWeight = new Map();
   errors.forEach((e) => { if (SUGGESTIONS[e.rule]) ruleWeight.set(e.rule, (ruleWeight.get(e.rule) || 0) + e.count - e.fixedCount * 0.5); });
   const suggestion = [...new Set([...ruleWeight.entries()].sort((a, b) => b[1] - a[1]).map(([rule]) => SUGGESTIONS[rule]))].slice(0, 3);
+  const topics = [...new Set(list.map((x) => topicById(x.topicId || 'tutvumine').TOPIC.title))];
 
   return {
+    topics,
     minutes: Math.round(week.reduce((m, s) => m + (s.seconds || 0), 0) / 60),
     sessions: week.length,
     formats: new Set(week.map((s) => s.format)).size,
