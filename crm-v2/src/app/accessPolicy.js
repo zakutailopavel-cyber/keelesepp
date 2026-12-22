@@ -74,6 +74,8 @@ export const ROUTE_ACCESS = Object.freeze({
   '/messages/teated': ACCESS.ADMIN,
   '/kampaaniad': ACCESS.ADMIN,
   '/taienduskoolitus': ACCESS.ADMIN,
+  // „Puuduvad andmed” (owner 2026-12-22): admin only — personal codes, the family contact log; teachers are not involved
+  '/puuduvad-andmed': ACCESS.ADMIN,
   '/board': ACCESS.BOARD,
   '/board/:studentId': ACCESS.STAFF,
   '/leads': ACCESS.LEADS,
