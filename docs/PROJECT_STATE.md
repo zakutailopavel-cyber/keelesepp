@@ -15851,3 +15851,9 @@ required corners — see below why module 18 cannot close it).
 - CSS `.ws-vocab-rows` `engine/sheet.css`-is; sheet lab `?set=vocabrows`; test `engine/vocabRows.test.jsx` (3).
 - Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
 - Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.
+
+## 2026-12-22 — Live Classroom „Ülesanded”: tumedas teemas loetav (agent/room-picker-dark)
+- **Põhjus:** tunnis (omaniku foto) oli tumeda teemaga õpetajal õppekava nimekiri valgete tühjade „pillidena” — heledad nupud ja tasemekiibid said tumeda teema heleda teksti.
+- **Tehtud:** `worksheet-studio/worksheetStudio.css` — `.room-sheet-picker` on tumedas teemas hele kaart (nagu paber), nuppudel ja kiipidel selge tume tekst. Ainult CSS.
+- **Kontroll:** CI; pärast väljalaset vaadata tumeda teemaga õpetaja tunnis.
+- **Järgmine ohutu samm:** kui mõni teine tunni sahtel on tumedas teemas sama viga, parandada sama mustriga.
