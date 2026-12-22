@@ -104,7 +104,9 @@ Mac võtab selle tehinguga (`status: 'working'`) → kuulab → hindab → kirju
 5. vene keeles vastus → „Proovi eesti keeles!”, teisel korral „Ütleme koos: …”.
 
 Prioriteet: tunni salvestus jääb esikohale — Liisi teenus jookseb `Nice 5`-ga ja teeb ainult lühikesi käike;
-raske töö (häälepanga tegemine, mõõtmised) ootab tunni lõppu (`lesson-active.json` värske ≤ 120 s).
+raske töö (häälepanga tegemine, mõõtmised, mudelite allalaadimine/laadimine) käib **ainult õhtul pärast
+20:00 (Tallinna aeg) ja kui ükski tund ei käi** (`lesson-active.json` ei ole värske ≤ 120 s) — omaniku reegel 22.12.2026;
+tundide vahelised pausid ei sobi.
 
 ### Maci paigaldus (omanik pärast ühendamist)
 
