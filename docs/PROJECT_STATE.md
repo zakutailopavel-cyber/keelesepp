@@ -15857,3 +15857,8 @@ required corners — see below why module 18 cannot close it).
 - **Tehtud:** valitud mulli/teksti tööribal nupp „✎ Tekst” (ja Enter) avab tekstivälja; mullil 6 saba suunda ↙↓↘↖↑↗ (`mark.tail`, vaikimisi `bl`, vanad mullid muutumatud). Failid: `worksheet-studio/engine/marksModel.js` (`NOTE_TAILS`, `tailOf`), `Marks.jsx`, `sheet.css`, test `marks.test.jsx`.
 - **Kontroll:** uus test läbib lokaalselt; täiskomplekt CI-s.
 - **Järgmine ohutu samm:** pärast väljalaset omanik kontrollib oma ülesandes.
+
+## 2026-12-22 — Avalik sait: 24 h reegel tingimustes, „tasuta” → „hinna sees” (agent/www-cancel-rule)
+- **Omaniku otsused 22.12:** tunnist teatamine vähemalt 24 h ette, muidu tund tasuline; kehtib ka rühmatundides; reegel peab olema saidi tingimustes (on ka lepingus). Sõna „tasuta / бесплатно” saidilt ära ka iseõppe ja Harjuta juurest.
+- **Tehtud:** `tingimused.html` §5 (24 h, individuaal + rühm); `info/2027-r8t4.html` + RU: „kehtib ka rühmatundides”; iseõpe/Harjuta „tasuta” → „hinna sees / входит в стоимость” (index, iseope, kkk, kursused, kursus-b1, RU vasted, JSON-LD). `oppematerjalid/` (päriselt tasuta avalikud materjalid) jäi muutmata.
+- **Avaldamine:** Vercel CLI pärast merge'i.
