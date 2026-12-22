@@ -7,7 +7,9 @@ import { FINISH, REVIEW_STEPS, RULES } from '../content/tutvumine.js';
 import { createConversation } from '../engine/conversation.js';
 import { conversationResult } from '../engine/session.js';
 import { playUrl, sayLines, stopSaying, useRecorder } from './media.js';
-import { BackChevron, Check, Keyboard, LIIS, Mic, Play, Ticks, Wave } from './parts.jsx';
+import { BackChevron, Check, Keyboard, Mic, Play, Ticks, Wave } from './parts.jsx';
+import Liis from './liis/Liis.jsx';
+import { useLiisReaction, useLiisSpeaking } from './liis/hooks.js';
 import { mmss, spanParts } from './text.js';
 
 const hhmm = (t) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -103,6 +105,8 @@ export default function ChatScreen({ provider, finish }) {
   const input = useRef(null);
   const end = useRef(null);
   const rec = useRecorder();
+  const [reaction, react] = useLiisReaction();
+  const speaking = useLiisSpeaking();
   const total = REVIEW_STEPS.length;
   const answered = Math.min(total, talk.state.index + (talk.state.done ? 0 : 1));
 
@@ -122,6 +126,7 @@ export default function ChatScreen({ provider, finish }) {
     if (result.needsChoice) { setChoices(result.choices); return; }
     setChoices(null);
     const j = result.judgement || {};
+    react(j.verdict);
     add({ kind: 'me', text: result.heard, url: mine?.url, seconds: mine?.seconds, ok: j.verdict === 'ok' });
     const next = talk.current();
     if (j.verdict === 'error' || (j.verdict === 'unclear' && result.together)) {
@@ -134,7 +139,7 @@ export default function ChatScreen({ provider, finish }) {
       if (talk.state.done) add({ kind: 'liis', et: `${praise ? `${praise.et} ` : ''}${FINISH.et}`, ru: `${praise ? `${praise.ru} ` : ''}${FINISH.ru}`, say: [...(praise ? result.say || [] : []), FINISH.et] });
       else add({ kind: 'liis', et: `${praise ? `${praise.et} ` : ''}${next.ask.et}`, ru: `${praise ? `${praise.ru} ` : ''}${next.ask.ru}`, say: [...(praise ? result.say || [] : []), next.ask.et] });
     }
-    if (result.audioUrl) await playUrl(result.audioUrl);
+    if (result.audioUrl) await playUrl(result.audioUrl, { voice: true });
     else if (result.advance) sayLines([...(j.verdict === 'ok' ? result.say || [] : []), talk.state.done ? FINISH.et : next.ask.et]);
   };
 
@@ -180,8 +185,8 @@ export default function ChatScreen({ provider, finish }) {
       <header className="rg-hdr rg-safe-top">
         <div className="row">
           <button type="button" className="rg-back" onClick={leave}><BackChevron />&nbsp;Tagasi</button>
-          <div className="rg-ttl"><b>Liis</b><span>kiire kordus · 2 min</span></div>
-          <div className="rg-ava"><img src={LIIS} alt="" /></div>
+          <div className="rg-ttl"><b>Liis</b><span>{rec.recording ? 'kuulab…' : busy ? 'mõtleb…' : speaking ? 'räägib…' : 'kiire kordus · 2 min'}</span></div>
+          <div className={`rg-ava${rec.recording ? ' on' : ''}`}><Liis listening={rec.recording} thinking={busy} reaction={reaction} done={talk.state.done} /></div>
         </div>
       </header>
       <div className="rg-prog" style={{ top: 'calc(46px + max(14px, env(safe-area-inset-top)))' }}>

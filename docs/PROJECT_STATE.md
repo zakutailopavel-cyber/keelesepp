@@ -1,3 +1,22 @@
+## 2026-12-22 — „Räägi”: elav Liis (agent/raagi-liis-alive)
+
+- **Main:** `46b18a5` (22.12.2026). **Haru:** `agent/raagi-liis-alive`, PR pealkirjas `[deploy]`, ühendamata.
+- **Eesmärk:** omanik 22.12 „аватар более живой” — Liis peab tunduma elav, sama must joon / valge / sinine.
+- **Tehtud:** `app/liis/` (Liis.jsx kihtidena, hooks.js, liisState.js olekumasin, liis.css); olekud idle / speaking /
+  listening / thinking / correct / error / goodbye / hello (vt `docs/RAAGI_APP.md` „Elav Liis”). Suu järgib Liisi
+  häälefailide ümbrikku (decodeAudioData, heli ise ei käi läbi Web Audio), mikrofoni ring AnalyserNode'iga, üks rAF
+  ainult heli/salvestuse ajal, prefers-reduced-motion → paigal pilt. Kasutusel: avaleht (lehvitab tere), Kõne
+  (portree + klassivaade; vea korral 650 ms „hmm” enne parandust), Vestluse päis („räägib… / kuulab… / mõtleb…”).
+  `media.js`: signaalisiin `onLiisSignal`, `playUrl(url, { voice: true })` Maci vastusele. Sisu (`content/`) ja teemavalikut
+  ei puudutatud; `HomeScreen.jsx`-is muutus ainult Liisi pilt (2 rida + import).
+- **Kontroll:** vitest `src/features/raagi src/app` → 21 faili / 153 testi läbi (uued: liisState 13, Liis 4); eslint
+  `src/features/raagi` puhas; `vite build` OK (raagi bundle 72 KB / 24 KB gzip). Demo videod (Playwright, telefon 390 +
+  arvuti 1280, kaadrid üle vaadatud): `printimiseks/liis-elav/*.mp4` (omaniku Macis, mitte repos).
+- **Riskid / käsitsi värav:** päris vana iPhone'iga kontrollimata (sujuvus; kas mikrofoni AudioContext muudab heli
+  valjust). Seadme hääl (ilma häälepangata) → üldine suurütm, mitte sünkroon.
+- **Lõpetamata:** Vihiku ja väravalehe Liis on endiselt staatiline pilt.
+- **Järgmine ohutu samm:** omanik vaatab videod; OK korral ühendada PR (release), siis üks proovikõne iPhone'iga.
+
 ## 2026-12-22 — „KeeleSepp · Räägi”: AI-õpetaja Liis, peidetud piloot (agent/raagi-pilot-data → -app → -crm)
 
 - **Main:** `5486a38` (22.12.2026). **Harud (virn):** `agent/raagi-pilot-data` (reeglid, andmed, mootor) →

@@ -6,7 +6,10 @@ import { FINISH, RULES, STEPS } from '../content/tutvumine.js';
 import { createConversation } from '../engine/conversation.js';
 import { conversationResult } from '../engine/session.js';
 import { playUrl, sayLines, stopSaying, useRecorder } from './media.js';
-import { Cast, Check, Close, LIIS, Mic, Slower } from './parts.jsx';
+import { Cast, Check, Close, Mic, Slower } from './parts.jsx';
+import Liis from './liis/Liis.jsx';
+import { useLiisReaction } from './liis/hooks.js';
+import { ERROR_BEAT_MS } from './liis/liisState.js';
 import { mmss, spanParts } from './text.js';
 
 const KEY_WORD = { parit: 'pärit', elan: 'elad', too: 'töötad', keeled: 'keeli', pere: 'lapsi' };
@@ -52,6 +55,7 @@ export default function CallScreen({ provider, finish }) {
   const [clock, setClock] = useState(0);
   const pending = useRef(null);
   const rec = useRecorder();
+  const [reaction, react] = useLiisReaction();
   const step = talk.current();
   const last = talk.state.log[talk.state.log.length - 1] || null;
 
@@ -76,7 +80,9 @@ export default function CallScreen({ provider, finish }) {
       const [d, ...rest] = result.reply.et.split('! ');
       setCaption({ dim: rest.length ? `${d}!` : '', et: rest.length ? rest.join('! ') : result.reply.et, ru: result.reply.ru, say: result.say || [result.reply.et] });
     }
-    if (result.audioUrl) { setSpeaking(true); await playUrl(result.audioUrl); setSpeaking(false); } else await say(result.say || [result.reply.et]);
+    // Liis reacts first: ✓ + smile, or a friendly „hmm” and a short beat before she says the fix
+    if (react(result.judgement?.verdict) === 'error') await new Promise((r) => { globalThis.setTimeout(r, ERROR_BEAT_MS); });
+    if (result.audioUrl) { setSpeaking(true); await playUrl(result.audioUrl, { voice: true }); setSpeaking(false); } else await say(result.say || [result.reply.et]);
     if (!talk.state.done && result.advance) await say([next.ask.et]);
   };
 
@@ -118,7 +124,7 @@ export default function CallScreen({ provider, finish }) {
   return (
     <main className={`rg rg-call${speaking ? ' speaking' : ''}`}>
       <div className="glow" /><div className="ring r2" /><div className="ring" />
-      <img className="portrait" src={LIIS} alt="Liis" />
+      <Liis className="portrait" label="Liis" listening={mode === 'recording'} thinking={mode === 'thinking'} reaction={reaction} done={talk.state.done} />
       <header className="rg-ctop rg-safe-top">
         <div>
           <b>Liis</b>
@@ -173,7 +179,7 @@ export default function CallScreen({ provider, finish }) {
       ) : null}
       {big ? (
         <div className="rg-class" role="dialog" aria-label="Suur ekraan">
-          <img src={LIIS} alt="" />
+          <Liis listening={mode === 'recording'} thinking={mode === 'thinking'} reaction={reaction} done={talk.state.done} />
           <div className="txt">
             <div className="q">{caption.dim ? <span style={{ opacity: 0.6 }}>{caption.dim} </span> : null}{caption.et}</div>
             {ru ? <div className="ru">{caption.ru}</div> : null}
