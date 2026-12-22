@@ -278,7 +278,8 @@ test("(c) „märgi” + a one-off already „Toimunud” in the calendar withou
 });
 
 test("(d) „märgi” and no lesson that day: a one-off ad-hoc entry + its record in the calendar's shapes, once per session", async () => {
-  const db = fakeDb({ "students/s1": card });
+  // the card's standard lesson is 45 min: the entry is 45 min whatever the call's length (52 here)
+  const db = fakeDb({ "students/s1": card, "studentRevenuePlans/s1": { lessonMinutes: 45, lessonPriceCents: 2000 } });
   const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...held(52, unlinked), now: LATE });
   const scheduleId = "live_inv1";
   const lessonId = `schedule_${scheduleId}_2026-11-03_s1`;
@@ -307,12 +308,18 @@ test("(d) „märgi” and no lesson that day: a one-off ad-hoc entry + its reco
   const reconnect = fakeDb({ "students/s1": card, ...room("inv0", -20, 10) });
   assert.equal((await autoMarkClosedRoom({ db: reconnect, invitationId: "inv1", ...held(30, unlinked), now: LATE })).lessonId, "schedule_live_inv0_2026-11-03_s1");
   assert.equal(reconnect.store.get("schedule/live_inv0").time, "09:42");
-  assert.equal(reconnect.store.get("schedule/live_inv0").duration, 45);
-  // length: rounded to 15, 30…120; „märgi” on a short call still counts
-  assert.deepEqual([10, 37, 38, 52, 200].map(core.adHocDuration), [30, 30, 45, 45, 120]);
+  // no revenue plan: the default 60 min
+  assert.equal(reconnect.store.get("schedule/live_inv0").duration, 60);
+  // length = the card's lesson (studentRevenuePlans.lessonMinutes), else 60 — never the call's length
+  assert.deepEqual([{ lessonMinutes: 45 }, { lessonMinutes: 90 }, {}, null, { lessonMinutes: 0 }, { lessonMinutes: 500 }].map(core.adHocDuration), [45, 90, 60, 60, 60, 60]);
+  const long = fakeDb({ "students/s1": card, "studentRevenuePlans/s1": { lessonMinutes: 60 } });
+  await autoMarkClosedRoom({ db: long, invitationId: "inv1", ...held(150, unlinked), now: LATE });
+  assert.equal(long.store.get("schedule/live_inv1").duration, 60);
+  assert.equal(long.store.get("lessons/schedule_live_inv1_2026-11-03_s1").duration, 60);
+  // „märgi” on a short call still counts, with the card's length
   const short = fakeDb({ "students/s1": card });
   assert.equal((await autoMarkClosedRoom({ db: short, invitationId: "inv1", ...held(8, unlinked), now: LATE })).adHoc, true);
-  assert.equal(short.store.get("schedule/live_inv1").duration, 30);
+  assert.equal(short.store.get("schedule/live_inv1").duration, 60);
 });
 
 test("(d) is not used when the card is not the teacher's, the day has a lesson with this teacher, or there was no accepted call", async () => {

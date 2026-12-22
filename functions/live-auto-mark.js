@@ -42,13 +42,15 @@ async function autoMarkClosedRoom({ db, invitationId, before, after, now = new D
   return db.runTransaction(async (transaction) => {
     const lessonRef = db.collection("lessons").doc(lessonId);
     const scheduleRef = db.collection("schedule").doc(scheduleId);
-    const [lessonSnap, lockSnap, studentSnap, sameDaySnap, summarySnap, adHocSnap] = await Promise.all([
+    const [lessonSnap, lockSnap, studentSnap, sameDaySnap, summarySnap, adHocSnap, planSnap] = await Promise.all([
       transaction.get(lessonRef),
       transaction.get(db.collection(LOCKED).doc(occurrenceDate)),
       transaction.get(db.collection("students").doc(studentId)),
       transaction.get(db.collection("lessons").where("studentId", "==", studentId).where("date", "==", occurrenceDate)),
       transaction.get(db.collection("lessonSummaries").doc(invitationId)),
       adHoc ? transaction.get(scheduleRef) : Promise.resolve(null),
+      // the card's standard lesson length for an ad-hoc entry (not the call's length)
+      adHoc ? transaction.get(db.collection("studentRevenuePlans").doc(studentId)) : Promise.resolve(null),
     ]);
     if (lessonSnap.exists) return { status: "skipped", reason: "already-marked", lessonId };
     if (lockSnap.exists) return { status: "skipped", reason: "period-closed" };
@@ -58,7 +60,7 @@ async function autoMarkClosedRoom({ db, invitationId, before, after, now = new D
     // admin's call without a calendar lesson is marked by hand
     if (adHoc && !core.teachesStudent(student, after.teacherUid)) return { status: "skipped", reason: "other-teacher" };
     const entry = adHoc
-      ? (adHocSnap?.exists ? { id: scheduleId, ...adHocSnap.data() } : core.adHocEntry({ invitationId, invitation: after, student, found, nowIso }))
+      ? (adHocSnap?.exists ? { id: scheduleId, ...adHocSnap.data() } : core.adHocEntry({ invitationId, invitation: after, student, plan: planSnap?.exists ? planSnap.data() : null, found, nowIso }))
       : found.entry;
     if (core.alreadyMarked({ entry, occurrenceDate, records: sameDaySnap.docs.map((item) => item.data()) })) return { status: "skipped", reason: "already-marked" };
     const record = core.lessonRecord({ entry, occurrenceDate, invitationId, invitation: after, note: summarySnap.exists ? summarySnap.data().note : "", nowIso });

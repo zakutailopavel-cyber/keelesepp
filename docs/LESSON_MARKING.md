@@ -73,7 +73,8 @@ Every mark is `lessons/schedule_<scheduleId>_<date>_<studentId>` with `accountin
      a cancelled / absent / excluded / later lesson → `no-link`), the card's own teacher (`teacherUid` / `teacherUids`,
      else `other-teacher`), a real `respondedAt` → one transaction creates `schedule/live_<first room of the session>`
      in the calendar's create shape (`recurring: false`, Tallinn date/time of the session start, `day`, `duration` =
-     session minutes rounded to 15 within 30…120, `online: true`, `roomId: ''`, subject as
+     the card's standard lesson `studentRevenuePlans/<studentId>.lessonMinutes` (else 60) — never the call's length, so
+     a long call is not billed as a longer lesson, `online: true`, `roomId: ''`, subject as
      `calendarView.lessonSubjectOf`, status „Toimunud”, `source: 'live-classroom'`, `scheduleVersion: 2`, `createdAt` =
      the date, `createdAtIso`, `updatedAtIso`, `createdBy: 'server'`, `liveAdHoc: true`, `liveInvitationId`) + record.
    - **Without „märgi” (call length only)**: only an unambiguous link — (a) planned, or (b) exactly one planned lesson

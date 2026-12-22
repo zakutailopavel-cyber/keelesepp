@@ -159,10 +159,11 @@ function heldDecision({ after = {}, session = null, invitationId = "", now = new
   return { held: true, byCall: true, minutes: own.minutes };
 }
 
-// the length written on an ad-hoc calendar entry: the call rounded to 15 min, 30…120
-function adHocDuration(minutes) {
-  const rounded = Math.round((Number(minutes) || 0) / 15) * 15;
-  return Math.min(120, Math.max(30, rounded));
+// the length written on an ad-hoc calendar entry: the card's standard lesson (studentRevenuePlans.lessonMinutes, else
+// 60) — never the call's length, so a long call is not billed as a 75- or 120-minute lesson (owner 2026-12-23)
+function adHocDuration(plan) {
+  const minutes = Math.round(Number(plan?.lessonMinutes) || 0);
+  return minutes >= 5 && minutes <= 240 ? minutes : 60;
 }
 
 const near = (entry, startMinutes, window = WINDOW_MINUTES) => {
@@ -181,7 +182,7 @@ function onDateAnyStatus(event, date) {
 /**
  * Which calendar occurrence the closed room belongs to, or why none.
  * → { ok: true, entry, occurrenceDate, via, byCall, minutes, session }
- *   | { ok: true, adHoc: true, occurrenceDate, time, duration, via: 'ad-hoc', byCall: false, minutes, session }
+ *   | { ok: true, adHoc: true, occurrenceDate, time, via: 'ad-hoc', byCall: false, minutes, session }
  *   | { ok: false, reason, confirm? } — `confirm` ({ occurrenceDate, time, minutes, session }) when a call without the
  *     teacher's mark had no calendar lesson at all: the teacher is asked, nothing is written.
  * `via`: 'schedule' (a), 'window' (b), 'marked-unbilled' (c), 'ad-hoc' (d). `entries`: the student's schedule entries;
@@ -235,7 +236,7 @@ function resolveOccurrence({ invitationId, before = {}, after = {}, entries = []
   // entry, dated by the moment the student came in (respondedAt only — never a guessed start)
   if (!nothingThatDay) return { ok: false, reason: "no-link" };
   if (!responded || held.minutes === null) return { ok: false, reason: "no-link" };
-  return { ok: true, adHoc: true, occurrenceDate: started.date, time: started.time, duration: adHocDuration(held.minutes), via: "ad-hoc", ...extra };
+  return { ok: true, adHoc: true, occurrenceDate: started.date, time: started.time, via: "ad-hoc", ...extra };
 }
 
 const adHocScheduleId = (invitationId) => `live_${invitationId}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 200);
@@ -256,7 +257,7 @@ function subjectFromStudent(student = {}, teacherUid = "") {
  * (d) the one-off calendar entry for a lesson held in Live Classroom without one — the field shape of the calendar's
  * own create (crm-v2 services/firebase/schedule.js payload + create), plus who made it and why.
  */
-function adHocEntry({ invitationId, invitation = {}, student = {}, found, nowIso }) {
+function adHocEntry({ invitationId, invitation = {}, student = {}, plan = null, found, nowIso }) {
   const date = found.occurrenceDate;
   const subject = subjectFromStudent(student, invitation.teacherUid);
   return {
@@ -269,7 +270,7 @@ function adHocEntry({ invitationId, invitation = {}, student = {}, found, nowIso
     date,
     day: DAY_IDS[new Date(`${date}T12:00:00Z`).getUTCDay()],
     time: found.time,
-    duration: found.duration,
+    duration: adHocDuration(plan),
     recurring: false,
     online: true,
     roomId: "",

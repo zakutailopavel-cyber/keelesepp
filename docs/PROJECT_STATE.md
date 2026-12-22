@@ -15,7 +15,8 @@
   lessonId, adHoc, via }`. Leping: `docs/LESSON_MARKING.md` p 4.
 - **Kontroll:** `cd functions && node --test live-auto-mark.test.js` → 16/16; `npm test` (functions) → 828/828 läbi.
   Klienti ei muudetud. Emulaatorit ei käivitatud (reegleid ei muudetud).
-- **Riskid:** ad-hoc kirje kestus = sessiooni pikkus ümardatult (30…120 min) → arve; vale automärge võetakse kalendris
+- **Riskid:** ad-hoc kirje kestus = kaardi tavaline tund (`studentRevenuePlans.lessonMinutes`, muidu 60), mitte kõne
+  pikkus → arve; vale automärge võetakse kalendris
   maha. Kohalolu = kutse ajatemplid (õpilase varasemat lahkumist ei näe). Kalendri sünk lükkab ad-hoc kirje
   Google'i kalendrisse nagu käsitsi loodud ühekordse tunni.
 - **Käsitsi värav:** omaniku `firebase deploy --only functions:autoMarkLiveLesson` + DEPLOY_LEDGER.md rida.
