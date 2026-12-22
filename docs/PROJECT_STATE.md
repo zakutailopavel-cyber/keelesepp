@@ -1,6 +1,6 @@
 ## 2026-12-22 — Konstruktor: pildifaili valged ääred eemaldatakse (agent/image-trim)
 
-- **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/image-trim`, PR avatud (ready for review), ühendamata.
+- **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/image-trim`, PR #1920 (ready for review), ühendamata.
 - **Eesmärk:** omanik 22.12: pildiplokis valged ribad pildi kohal ja all, mida ei saa eemaldada — põhjus on pildifailis
   endas (AI-pildid tulevad sageli valgete ribadega, nt 1600 × 681, ~85 px üleval, ~65 px all).
 - **Tehtud:** `engine/imageMargins.js` (uus, puhas pikslimatemaatika): ühtlane valge riba (või sama värvi ribad
