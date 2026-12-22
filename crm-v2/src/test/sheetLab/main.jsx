@@ -40,6 +40,25 @@ async function loadDoc(set) {
       ...base.blocks.slice(0, 2),
     ] };
   }
+  // „Mõttemullid” beside a picture (owner 2026-12-22, blocks/thoughts.jsx): Martin's ideas right of his half-width picture;
+  // &style=speech: speech bubbles, &side=right: the picture on the right, &write=1: the last bubble left to the learner
+  if (set === 'mottemullid') {
+    const base = sampleDocument();
+    const style = params.get('style') === 'speech' ? 'speech' : 'thought';
+    const right = params.get('side') === 'right';
+    const bubbles = [
+      { text: 'Võib-olla lähen pärast kooli trenni.' },
+      { text: 'Ma võiksin sõbraga kinno minna.' },
+      { text: 'Aga homme on kontrolltöö, pean õppima.' },
+      params.get('write') ? { text: 'Ma arvan, et Martin peaks', write: true } : { text: 'Või ma lihtsalt magan terve päeva.' },
+    ];
+    const pic = { ...createBlock('image'), id: 'pic', data: { img: { src: '/textbook-art/words/a2/opilane.webp' }, aspect: '3:4', caption: '' } };
+    const bubblesBlock = { ...createBlock('thoughts'), id: 'mullid', data: { ...createBlock('thoughts').data, title: 'Martini päev', instruction: 'Loe juttumullid ja aita Martinil otsustada, mida täna teha.', style, side: right ? 'right' : 'left', bubbles } };
+    return { ...base, id: 'lab-mottemullid', meta: { ...base.meta, title: 'MINA', level: 'A2' }, blocks: [
+      ...(right ? [bubblesBlock, pic] : [pic, bubblesBlock]),
+      { ...createBlock('writing'), id: 'kirjuta', data: { ...createBlock('writing').data, title: 'Mida Martin teeb?', instruction: 'Kirjuta 3–4 lauset: mida Martin täna teeb ja miks?' } },
+    ] };
+  }
   // „Sõnade tase” (editor/WordLevelTools.jsx, owner mockup 2026-12-21): the Martin text on a B1 sheet (course A2→B1)
   if (set === 'sonatase') {
     const base = sampleDocument();

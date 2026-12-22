@@ -22,6 +22,7 @@ export const EXPECTED = [
   'mathtask',
   'email', 'ankeet', 'summary', 'letterparts',
   'chat', 'decision', 'infogap', 'calc', 'criteria',
+  'thoughts',
 ];
 
 export const doc = (blocks) => ({ ...sampleDocument(), blocks });
@@ -263,6 +264,8 @@ export const CASES = {
     review: (card, block) => expect(card.querySelectorAll('.v7-crit-cell.on')).toHaveLength(block.data.criteria.length),
   },
   comic: { right: () => (key) => `Jutumull ${key}` },
+  // one idea is given, two are left for the learner (one with a sentence start)
+  thoughts: { data: { bubbles: [{ text: 'Võib-olla lähen trenni.' }, { text: 'Ma võiksin', write: true }, { text: '', write: true }] }, right: () => (key) => `Mõte ${key}` },
   guidedletter: { right: () => ({ text: 'Lugupeetud esindaja, kirjutan teile pargi pärast.' }) },
   rubric: {
     drive: (card) => [...card().querySelectorAll('.ws-rubric input[type="checkbox"]')].forEach((_, i) => fireEvent.click(card().querySelectorAll('.ws-rubric input[type="checkbox"]')[i])),

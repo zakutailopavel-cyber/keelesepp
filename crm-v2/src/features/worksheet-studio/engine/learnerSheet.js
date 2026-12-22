@@ -218,6 +218,8 @@ const BLOCK_RULES = {
   counting: rule('visible'),
   letterhunt: rule('visible'),
   comic: rule('open'),
+  // „Mõttemullid”: the ideas are the task's text; a writing bubble holds no answer, only an optional sentence start
+  thoughts: rule('open'),
   mathtask: rule('blank', (d) => ({ ...d, ...field(d, 'parts', (list) => mapList(list, (p) => ({ ...without(p, ['solution']), answer: String(p.answer || '').trim() ? PRESENT : '' }))) })),
   email: rule('open'),
   ankeet: rule('open'),

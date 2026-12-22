@@ -1,3 +1,22 @@
+## 2026-12-22 — Töölehe plokk „Mõttemullid” (agent/mottemullid)
+
+- **Main:** `31ed19d` (22.12.2026). **Haru:** `agent/mottemullid`, PR „[deploy]” (ready for review), ühendamata.
+  **Vajab enne release'i functions-deploy'd + rida `docs/DEPLOY_LEDGER.md`-is**: uuendatud `functions/generated/sheet-kit.cjs`
+  (server annab õpilase koopiasse ainult tuntud plokitüübid). Rules ei muutunud.
+- **Eesmärk (omanik):** A2 leht „Mina” — poole laiusega Martini pildi kõrvale 3–4 mõttemulli, sabad pildi poole.
+- **Tehtud:** uus plokk `thoughts` „Mõttemullid” (`engine/blocks/thoughts.jsx`, grupp „Teemad”, pool laiust): kes
+  (`who`), saba suund (`side` left/right), kuju (`style` mõttemull-pilv / jutumull), tähed A–F, 2–6 mulli; mull
+  `write: true` = õpilane kirjutab (lause algus + rida, vastus salvestub nagu avatud ülesanne, ei hinnata). Lehel:
+  topeltklõps muudab mulli teksti, „+ Lisa mull”, „✎”/„Tekst”, „×”. Registreeritud: `registry.js`, `addItem.js`,
+  `taskTypes.js`, `learnerSheet.js` (reegel `open`), CSS `sheet.css`; labor `set=mottemullid`, kataloogi stress-andmed;
+  labori muutmisvaade annab nüüd `onPatch`/`onAddItem`. Doc: `docs/WORKSHEET_STUDIO_V1.md`.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio src/test` 122 faili / 1013 testi rohelised (uus
+  `thoughts.test.jsx`, plokkide ringkäik `blockAnswerCases.jsx`, learnerSheet/engine loendid); kogu paigutuskontroll
+  `e2e/playwright.layout.config.cjs` 46/46 (esmalt leidis telefonis 12 px teksti — parandatud); eslint 0 viga;
+  `npm run build` ok. Maketid (väljamõeldud andmed, labori pilt on asendus): `printimiseks/mottemullid/`.
+- **Teadaolev:** pilvel on ovaalne kuju (mitte sakiline serv); telefonis on pilt mullide kohal, saba jääb külje poole.
+- **Järgmine ohutu samm:** functions-deploy + DEPLOY_LEDGER rida, siis release; omanik lisab ploki oma lehele „Mina”.
+
 ## 2026-12-22 — Laps ilma oma kontota liitub tunniga vanema konto kaudu (agent/parent-joins-lesson)
 
 - **Main:** `3e471b8` (22.12.2026). **Haru:** `agent/parent-joins-lesson`, PR „[deploy]” (ready for review), ühendamata.
