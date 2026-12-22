@@ -19,3 +19,4 @@ node_modules
 __pycache__/
 tools/v7-audio/.cache/
 .v7-review/
+crm-v2/public/__labtmp/

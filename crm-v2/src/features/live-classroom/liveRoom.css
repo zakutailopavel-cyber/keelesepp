@@ -387,8 +387,10 @@ button.lr-plan-pill:hover, .lr-plan-pill.is-active { background: #eef1ff;backgro
 .lr-countdown-tool__custom { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
 .lr-countdown-tool input { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid #e9eaef;border:1px solid light-dark(#e9eaef,#383a49); border-radius: var(--radius-md); background: var(--surface); font: inherit; font-weight: 500; color: #1c1c1e;color:light-dark(#1c1c1e,#ececf0); box-sizing: border-box; }
 
-/* the student's older worksheet tabs (sheetTabs.js): one dropdown „Varasemad tunnid” after the page tabs */
+/* the student's older worksheet tabs (sheetTabs.js): one dropdown „Varasemad tunnid” after the page tabs
+   on a touch screen its text is 16 px: iOS Safari zooms the whole page into a smaller field or picker (2026-12-22) */
 .lr .lr-older-sheets { flex: none; height: 30px; max-width: 220px; padding: 0 8px; border: 1px dashed #c9cde6;border:1px dashed light-dark(#c9cde6,#3e4260); border-radius: var(--radius-md); background: rgba(255, 255, 255, .95);background:light-dark(rgba(255, 255, 255, .95),rgba(28,33,39,0.95)); font: inherit; font-size: .8rem; font-weight: 700; color: #4a4d57;color:light-dark(#4a4d57,#bcc0d0); }
+@media (pointer: coarse) { .lr .lr-older-sheets { flex: 0 1 auto; min-width: 96px; font-size: 16px; text-overflow: ellipsis; } }
 .lr .sb-page-close { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-left: -4px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: #6b6f7b; cursor: pointer; }
 .lr .sb-page-close:hover, .lr .sb-page-close:focus-visible { background: #f2f3f6; color: #1c1c1e; }
 

@@ -21,6 +21,8 @@ const params = new URLSearchParams(globalThis.location.search);
 const user = { uid: 'lab-student', displayName: 'Mari Lab', roles: ['student'] };
 
 async function loadDoc(set) {
+  // file:<name>: a sheet saved locally under public/__labtmp/<name>.json (never committed) — to replay a real case
+  if (set.startsWith('file:')) return (await globalThis.fetch(`/__labtmp/${set.slice(5)}.json`)).json();
   if (set === 'catalogue') return { ...sampleDocument(), id: 'lab-catalogue', blocks: catalogueBlocks() };
   if (set === 'sample') return sampleDocument();
   if (set === 'vocabrows') return { ...sampleDocument(), id: 'lab-vocabrows', blocks: [{ id: 'v1', type: 'vocab', width: 'full', data: { title: 'Sõnavara', columns: '4', words: 'rahulik, rahuliku, rahulikku – спокойный\nuudishimulik, uudishimuliku, uudishimulikku – любознательный\nkohusetundlik, kohusetundliku, kohusetundlikku – добросовестный\nnõudlik, nõudliku, nõudlikku – требовательный\nseltskondlik, seltskondliku, seltskondlikku – общительный\nkinnine, kinnise, kinnist – замкнутый\nkannatlik, kannatliku, kannatlikku – терпеливый\nkannatamatu, kannatamatu, kannatamatut – нетерпеливый\nenesekindel, enesekindla, enesekindlat – уверенный в себе\notsustusvõimetu, otsustusvõimetu, otsustusvõimetut – нерешительный\navatud, avatud, avatut – открытый\naus, ausa, ausat – честный' } }] };
@@ -222,6 +224,8 @@ async function start() {
     createRoot(document.getElementById('root')).render(<GroupRoomLab />);
     return;
   }
+  // &state=<name>: the assignment's stored live fields (answers, liveFocus, status …) from public/__labtmp/<name>.json
+  if (params.get('state')) Object.assign(assignment, await (await globalThis.fetch(`/__labtmp/${params.get('state')}.json`)).json());
   if (params.get('live')) {
     const { default: LiveRoomLab } = await import('./liveRoomLab.jsx');
     createRoot(document.getElementById('root')).render(<LiveRoomLab assignment={assignment} focus={params.get('focus') || ''} />);
