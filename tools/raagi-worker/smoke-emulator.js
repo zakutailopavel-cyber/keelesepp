@@ -13,7 +13,14 @@ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-keelesepp-e2e';
 const BUCKET = `${PROJECT}.appspot.com`;
 const STEP_OF = [[/elan/i, 'elan'], [/pärit/i, 'parit'], [/last|lapsed|lapsi/i, 'pere'], [/räägin|keel/i, 'keeled'], [/tööt|õpin/i, 'too'], [/nimi/i, 'nimi']];
 
+// owner 2026-12-22: heavy Mac work only in the evening (Europe/Tallinn, from RAAGI_HEAVY_FROM = 20 until 06:00) and
+// never while a recorded lesson is running
+const FLAG = process.env.LESSON_GUARD_FLAG || path.join(require('node:os').homedir(), 'KeeleSeppTranscriber', 'lesson-active.json');
+const lessonRunning = () => { try { return Date.now() - fs.statSync(FLAG).mtimeMs <= 120000; } catch { return false; } };
+const tooEarly = () => { const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Tallinn' }).format(new Date())); return h >= 6 && h < Number(process.env.RAAGI_HEAVY_FROM || 20); };
+
 async function main() {
+  while (lessonRunning() || tooEarly()) { console.log('lesson hours or lesson running — waiting'); await new Promise((r) => setTimeout(r, 60000)); }
   if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_STORAGE_EMULATOR_HOST) throw new Error('run through emulators:exec (firestore + storage)');
   const dir = process.argv[2];
   const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
