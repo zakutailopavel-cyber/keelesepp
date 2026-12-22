@@ -46,6 +46,8 @@ describe('RoomRecorder', () => {
     rerender(<RoomRecorder invitation={invitation} user={user} streams={{ local, remote: stream() }} consent subject="Eesti keel" service={service} />);
     expect(screen.getByText(/õpetaja \+ õpilane/)).toBeInTheDocument();
     expect(FakeRecorder.all).toHaveLength(2);
+    // the learner's incoming track gets more room than the teacher's microphone (it is coded twice)
+    expect(FakeRecorder.all.map((r) => r.opts.audioBitsPerSecond)).toEqual([32000, 48000]);
     fireEvent.click(screen.getByRole('button', { name: /Lõpeta salvestamine/ }));
     await waitFor(() => expect(service.finish).toHaveBeenCalledWith('inv-1_1'), { timeout: 3000 });
     const tracks = service.uploadSegment.mock.calls.map(([seg]) => seg.track).sort();
@@ -177,6 +179,29 @@ describe('RecordingIndicator', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Tundi salvestatakse');
     act(() => push([{ status: 'uploaded' }]));
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps the learner\'s own microphone in files only while the indicator shows the recording', async () => {
+    let push;
+    const service = {
+      subscribeForStudent: vi.fn((_q, onData) => { push = onData; return () => {}; }),
+      uploadStudentLocal: vi.fn(async () => 'ok'),
+    };
+    const mic = stream();
+    render(<RecordingIndicator invitation={invitation} user={{ uid: 'su' }} stream={mic} service={service} />);
+    expect(FakeRecorder.all).toHaveLength(0); // nothing recorded before the teacher's recording runs
+    const startedAt = new Date(Date.now() - 2000).toISOString();
+    act(() => push([{ id: 'inv-1_7', status: 'recording', startedAt }]));
+    expect(screen.getByRole('status')).toHaveTextContent('Tundi salvestatakse');
+    expect(FakeRecorder.all).toHaveLength(1);
+    expect(FakeRecorder.all[0].opts.audioBitsPerSecond).toBe(64000);
+    act(() => push([{ id: 'inv-1_7', status: 'recording', startedAt, transcript: [] }]));
+    expect(FakeRecorder.all).toHaveLength(1); // a new snapshot of the same recording does not restart it
+    act(() => push([]));
+    expect(screen.queryByRole('status')).toBeNull();
+    await waitFor(() => expect(service.uploadStudentLocal).toHaveBeenCalledTimes(1));
+    expect(service.uploadStudentLocal.mock.calls[0][0]).toMatchObject({ recordingId: 'inv-1_7' });
+    expect(service.uploadStudentLocal.mock.calls[0][0].startMs).toBeGreaterThanOrEqual(1500);
   });
 });
 

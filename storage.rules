@@ -171,6 +171,20 @@ service firebase.storage {
         && request.resource != null
         && request.resource.size < 20 * 1024 * 1024
         && request.resource.contentType.matches('^audio/.*$');
+      // „Õpilase oma heli” (2026-12-22, docs/LESSON_RECORDING.md): the recording's own learner (`studentUid`, never set on
+      // classroom / Meet recordings) adds 1-minute files of their own microphone while the recording runs, and for its
+      // last file just after the teacher closed it (`uploaded`; the school Mac waits before it takes the lesson). New
+      // files only — never an overwrite; the learner reads nothing here.
+      allow create: if studentLocalFile(fileName) && resource == null && signedIn()
+        && firestore.exists(/databases/(default)/documents/lessonRecordings/$(recordingId))
+        && recordingDoc(recordingId).get('studentUid', '') == request.auth.uid
+        && recordingDoc(recordingId).status in ['recording', 'uploaded']
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('^audio/.*$');
+    }
+
+    function studentLocalFile(fileName) {
+      return fileName.matches('^studentLocal_[0-9]{8}[.](webm|m4a|ogg)$');
     }
 
     // the review: written by the school Mac (Admin SDK) with custom metadata teacherUid = the lesson's teacher

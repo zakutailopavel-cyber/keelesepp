@@ -616,7 +616,7 @@ export default function LiveRoom({
           {subject ? <span className="lr-pill lr-subject">{subject}</span> : null}
           {remoteScreen.active ? <StageToggle view={stageView} onChange={setStageView} /> : null}
           <span className="lr-pill lr-timer" aria-label="Tunni kestus"><span>{clock(now - startedAt)}</span><Signal status={call.status} label={`Ühendus: ${call.statusLabel}`} /></span>
-          {!teacher ? <RecordingIndicator invitation={invitation} user={user} {...(recordingService ? { service: recordingService } : {})} /> : null}
+          {!teacher ? <RecordingIndicator invitation={invitation} user={user} stream={streams?.local || null} {...(recordingService ? { service: recordingService } : {})} /> : null}
           {teacher && !folded('plan') ? <LessonPlanPill clock={planState.clock} active={panel === 'plan'} onClick={() => toggle(teacherPlan && sidePanel ? 'now' : 'plan')} /> : null}
           {!teacher && studentStep && roomChannelOpen ? <span className="lr-pill lr-plan-pill" role="status">Samm {studentStep.index + 1}/{studentStep.count}</span> : null}
           {call.hasLocalMedia ? <>

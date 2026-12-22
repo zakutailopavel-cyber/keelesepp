@@ -1,5 +1,5 @@
 import { arrayUnion, collection, deleteField, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
-import { getBytes, getDownloadURL, getMetadata, ref, uploadBytesResumable } from 'firebase/storage';
+import { getBytes, getDownloadURL, getMetadata, ref, uploadBytes, uploadBytesResumable } from 'firebase/storage';
 import './storageClient.js';
 import { requireFirebaseClient } from './client.js';
 import { localDate } from '../../utils/localDate.js';
@@ -28,6 +28,12 @@ export function recordingLanguage(subject = '') {
 export const liveChunkName = (seq, startMs, ext = 'webm') => `live-${String(Math.max(0, seq)).padStart(6, '0')}-${Math.max(0, Math.round(startMs))}.${ext}`;
 
 export const LIVE_LINES_FILE = 'live-lines.json';
+
+// „Õpilase oma heli” (2026-12-22): one 1-minute file of the learner's own microphone, recorded in the learner's browser
+// (features/lesson-recording/studentLocalAudio.js); `startMs` = ms from the recording's start on the learner's clock.
+// storage.rules lets only the recording's own learner create it (never overwrite); tools/lesson-transcriber/studentLocal.js reads it.
+export const studentLocalName = (startMs, ext = 'webm') => `studentLocal_${String(Math.max(0, Math.round(Number(startMs) || 0))).padStart(8, '0')}.${ext}`;
+export const STUDENT_LOCAL_MAX_BYTES = 5 * 1024 * 1024;
 
 // a classroom recording's id: never the pattern of a Live one (`<invitationId>_<ms>`), checked by the rules
 export const classroomRecordingId = (studentId, now = Date.now()) => `class_${studentId}_${now}`;
@@ -128,6 +134,17 @@ export const lessonRecordingsService = {
       const task = uploadBytesResumable(ref(storage, path), blob, { contentType: type });
       task.on('state_changed', null, reject, resolve);
     });
+    return path;
+  },
+  // the learner's own 1-minute file (learner side, studentLocalAudio.js): one plain request — a small file, no growing
+  // resumable chunks — with its length as custom metadata for the Mac
+  async uploadStudentLocal({ recordingId, blob, startMs, durationMs }) {
+    if (!recordingId || !blob?.size || blob.size > STUDENT_LOCAL_MAX_BYTES) return null;
+    const { storage } = requireFirebaseClient();
+    const type = String(blob.type || 'audio/webm').split(';')[0];
+    const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+    const path = `lessonRecordings/${recordingId}/${studentLocalName(startMs, ext)}`;
+    await uploadBytes(ref(storage, path), blob, { contentType: type, customMetadata: { durationMs: String(Math.max(0, Math.round(Number(durationMs) || 0))) } });
     return path;
   },
   // the live lines the Mac writes into `lessonRecordings/{recordingId}/live-lines.json` (Storage: the recording's teacher

@@ -294,7 +294,7 @@ export default function GroupRoom({
           </> : null}
         </div>
         <div className="lr-top__group lr-top__center">
-          {!teacher && myInvitation ? <RecordingIndicator invitation={myInvitation} user={user} {...(recordingService ? { service: recordingService } : {})} /> : null}
+          {!teacher && myInvitation ? <RecordingIndicator invitation={myInvitation} user={user} stream={call.localStream || null} {...(recordingService ? { service: recordingService } : {})} /> : null}
           {closed ? <span className="lr-pill">Tund on lõppenud — grupi tahvel jääb alles</span> : call.hasLocalMedia ? <>
             <button type="button" className={`lr-icon ${call.audioEnabled ? '' : 'is-active'}`} aria-label={call.audioEnabled ? 'Lülita mikrofon välja' : 'Lülita mikrofon sisse'} onClick={call.toggleAudio}>{call.audioEnabled ? <Mic size={18} /> : <MicOff size={18} />}</button>
             <button type="button" className={`lr-icon ${call.videoEnabled ? '' : 'is-active'}`} aria-label={call.videoEnabled ? 'Lülita kaamera välja' : 'Lülita kaamera sisse'} onClick={call.toggleVideo}>{call.videoEnabled ? <Video size={18} /> : <VideoOff size={18} />}</button>

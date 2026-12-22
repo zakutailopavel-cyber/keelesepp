@@ -181,6 +181,17 @@ audioCheck.test.js`.
   and hourly. Reading every finished recording in full each minute cost about 5 GB of Firestore download a day in
   October 2026 (Google Cloud bill 18,19 €).
 
+- **The learner's own audio (`studentLocal.js`, 2026-12-22).** While a Live lesson is recorded, the learner's browser
+  also uploads its own microphone in 1-minute files `studentLocal_{startMs 8 digits}.{webm|m4a|ogg}` (64 kbit/s, before
+  the network). For each `student` segment the Mac lays them on one buffer, finds their offset to the teacher's timeline
+  by correlating loudness with the segment's own incoming audio (± 8 s) and transcribes the learner's audio instead;
+  frames without a file keep the incoming audio, no match → the incoming file as before. The choice per file is noted
+  on the recording (`studentAudio.<file>` = `{ src: local|incoming, reason, lagMs, r, cover }`, totals in
+  `asrChecks.localUsed / localFallback`). A `student` segment waits up to `STUDENT_LOCAL_WAIT_SECONDS` (150) after its
+  end for those files in the live pass (not after „Tekst kohe”), and a finished lesson with such files is claimed only
+  that long after its end. `ASR_STUDENT_LOCAL=off` in the plist → incoming audio only, no waiting. Details:
+  `docs/LESSON_RECORDING.md` „Õpilase oma heli”.
+
 - **Weak learners (ASR audit fixes, owner 2026-12-18; `asrPipeline.js`, `lib.js`).** Only the learner's track in an
   Estonian lesson; the teacher's track is unchanged. Each part can be switched off in the plist (`ASR_STUDENT_GROUPING`,
   `ASR_SECOND_PASS`, `ASR_MIXED` = `off`). Details, numbers before/after and rollback: `docs/LESSON_RECORDING.md`
