@@ -1,6 +1,6 @@
 ## 2026-12-22 — Tunnianalüüsi täpsus: õiged variandid, tähenduse muutused, killud (agent/analysis-precision)
 
-- **Main:** `53bff2c` (21.12.2026). **Haru:** `agent/analysis-precision`, PR (vt GitHub), ühendamata; Maci uuendus ja
+- **Main:** `53bff2c` (21.12.2026). **Haru:** `agent/analysis-precision`, PR #1916, ühendamata; Maci uuendus ja
   kolme tunni uus analüüs tegemata (vajavad omaniku jah-sõna).
 - **Eesmärk:** omanik 22.12 „проверь все данные и исправь / улучши что надо”: 21.12 kolme tunni öine analüüs näitas
   palju „vigu”, mis ei olnud vead (õige eesti keel, tähendust muutvad parandused, killud, topelt teemad „raske”-s).
