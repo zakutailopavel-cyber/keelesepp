@@ -1763,6 +1763,14 @@ service cloud.firestore {
     function raagiLearner(studentId) {
       return signedIn() && userRole(uid()) != 'parent' && studentAccountOwns(studentId, uid());
     }
+    // an admin without a student card (owner's pilot 22.12.2026) learns under the pseudo id „staff-<uid>”
+    function raagiAdminLearner(studentId) {
+      return isAdmin() && studentId == 'staff-' + uid();
+    }
+    function raagiMayWrite(studentId) {
+      return raagiAdminLearner(studentId)
+        || (raagiLearner(studentId) && get(/databases/$(database)/documents/raagiPilot/$(studentId)).data.on == true);
+    }
 
     match /raagiPilot/{studentId} {
       allow read: if staffCanAccessStudent(studentId) || raagiLearner(studentId);
@@ -1779,8 +1787,7 @@ service cloud.firestore {
           'createdAt', 'seconds', 'ok', 'total', 'score', 'summary', 'wins', 'errors', 'skills'])
         && nd().studentId is string && nd().studentId.matches('^[A-Za-z0-9_-]{1,128}$')
         && sessionId.matches('^' + nd().studentId + '_[0-9]{13}$')
-        && nd().studentUid == uid() && raagiLearner(nd().studentId)
-        && get(/databases/$(database)/documents/raagiPilot/$(nd().studentId)).data.on == true
+        && nd().studentUid == uid() && raagiMayWrite(nd().studentId)
         && nd().topicId in ['tutvumine'] && nd().format in ['vihik', 'kone', 'vestlus']
         && nd().provider in ['scripted', 'mac', 'server'] && nd().version == 1
         && nd().startedAt is string && nd().startedAt.size() <= 40 && nd().endedAt is string && nd().endedAt.size() <= 40
@@ -1804,8 +1811,7 @@ service cloud.firestore {
         && nd().keys().hasAll(['studentId', 'studentUid', 'session', 'format', 'step', 'attempt', 'status', 'createdAt'])
         && nd().studentId is string && nd().studentId.matches('^[A-Za-z0-9_-]{1,128}$')
         && turnId.matches('^' + nd().studentId + '_[0-9]{13}$') && nd().session.matches('^' + nd().studentId + '_[0-9]{13}$')
-        && nd().studentUid == uid() && raagiLearner(nd().studentId)
-        && get(/databases/$(database)/documents/raagiPilot/$(nd().studentId)).data.on == true
+        && nd().studentUid == uid() && raagiMayWrite(nd().studentId)
         && nd().status == 'new' && nd().format in ['kone', 'vestlus'] && nd().step is string && nd().step.size() <= 20
         && nd().attempt is int && nd().attempt >= 0 && nd().attempt <= 3
         && nd().get('audioPath', '').matches('^(homework/' + nd().studentId + '/raagi_' + turnId + '[.](webm|m4a|ogg|mp4))?$')
