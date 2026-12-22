@@ -59,6 +59,8 @@ export const ROUTE_ACCESS = Object.freeze({
   '/teachers/koormus': ACCESS.ADMIN,
   '/teachers/:teacherId': ACCESS.ADMIN,
   '/trash': ACCESS.ADMIN,
+  // „Proovijad” (owner 2026-12-22, docs/PROOVIMOODUL.md): trial learners — admins only
+  '/proovijad': ACCESS.ADMIN,
   '/vead': ACCESS.ADMIN,
   '/settings': ACCESS.ALL_AUTHENTICATED,
   // „Uudised” (owner 2026-12-13): a learner's own news (matched on the server); staff see article previews

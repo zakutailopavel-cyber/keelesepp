@@ -1113,6 +1113,10 @@ inside the open window (`role="alert"`), not behind it.
   the bookkeeper must list with `where('issuer', '==', 'company')` (`services/firebase/invoices.js`). Owner-only,
   server-written: `invoiceIssuers/fie`, `studentInvoiceIssuers/{studentId}`, `fiePayments`, `fieAudit`,
   `fieEmailQueue`; `fieInvoicePaymentClaims` = „Maksin ära” on an FIE invoice (family writes, owner reads/deletes).
+- `trialLearners/{uid}` (+ `sheets/{lessonId_phase}`, `talks/{1|2|3}`) and `trialConfig/{flag|testers}` — „Proovimoodul”
+  (2026-12-22, docs/PROOVIMOODUL.md): a trial learner (`users.role` `trial`, no approval wait, no student card) owns his
+  doc; admins read all and set `adminState`/`adminNote`; the flag is public to read, only the owner opens it; never in
+  finance, lessons or calendars (no card). The learner UI is a separate app on the same accounts and Firestore.
 - `studentCardMerges` — server-only run records of „Liida kaardid” (one per merged card); `students.mergedInto` marks the tombstone.
 - `students` / `users` trash fields `deletedAt`, `deletedBy`, `purgeAfter`, `trashState`, `purgeBlocked`, `purgedAt`,
   `anonymised` — „Prügikast”, written only by `staffOperationsApi /cards/*` and `purgeCardTrash` (see „Card trash”).

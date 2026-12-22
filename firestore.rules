@@ -434,9 +434,23 @@ service cloud.firestore {
       allow read: if (request.auth != null && uid() == userId && (resource == null || od().get('disabled', false) != true))
         || isAdmin()
         || (isTeacher() && (od().role in ['admin', 'teacher'] || uid() in od().get('staffUids', [])));
+      // Proovimoodul (docs/PROOVIMOODUL.md): a trial learner's account — role 'trial', no approval wait, no student card;
+      // only while the trial is open (trialConfig/flag.open, the owner) or for a tester's e-mail (trialConfig/testers)
+      function trialUserCreate() {
+        return nd().keys().hasOnly(['role', 'displayName', 'email', 'createdAt', 'termsAcceptedAt', 'termsVersion'])
+          && nd().keys().hasAll(['role', 'displayName', 'email', 'createdAt', 'termsAcceptedAt'])
+          && nd().role == 'trial' && nd().email == email() && email() != ''
+          && nd().displayName is string && nd().displayName.size() > 0 && nd().displayName.size() <= 160
+          && validTermsAcceptance(nd())
+          && ((exists(/databases/$(database)/documents/trialConfig/flag)
+              && get(/databases/$(database)/documents/trialConfig/flag).data.get('open', false) == true)
+            || (exists(/databases/$(database)/documents/trialConfig/testers)
+              && email() in get(/databases/$(database)/documents/trialConfig/testers).data.get('emails', [])));
+      }
+
       allow create: if signedIn()
         && uid() == userId
-        && safeSelfUserCreate();
+        && (safeSelfUserCreate() || trialUserCreate());
       allow update: if isAdmin() || (signedIn() && uid() == userId && safeSelfUserFields());
       allow delete: if isAdmin();
     }
@@ -3923,6 +3937,43 @@ service cloud.firestore {
     match /securityConfig/{configId} {
       allow read: if member() && configId == 'teacherDirectoryV1';
       allow write: if false;
+    }
+
+    // Proovimoodul (docs/PROOVIMOODUL.md). flag {open} is public (the future app's sign-up asks it); only the owner opens
+    // it. testers {emails} — admins. A trial learner has no student card: never in invoices, lessons, calendars, finance.
+    match /trialConfig/{id} {
+      allow read: if id == 'flag' || isAdmin();
+      allow write: if id == 'flag' ? superAdmin() : (isAdmin() && id == 'testers');
+    }
+
+    match /trialLearners/{tid} {
+      // the trial learner himself (an admin may walk the module as himself)
+      function tSelf() {
+        return signedIn() && uid() == tid && (userRole(tid) == 'trial' || isAdmin());
+      }
+
+      allow read: if isAdmin() || tSelf();
+      allow create: if tSelf() && nd().uid == tid && nd().talksUsed == 0 && nd().track in ['a2', 'b1']
+        && nd().keys().hasOnly(['uid', 'name', 'track', 'lang', 'goal', 'createdAt', 'lastActiveAt', 'done', 'talksUsed']);
+      // talksUsed only grows, at most 3 (the AI conversations of the trial)
+      allow update: if (tSelf() && nd().diff(od()).affectedKeys().hasOnly(['lang', 'goal', 'lastActiveAt', 'done', 'talksUsed', 'report'])
+          && nd().talksUsed is int && nd().talksUsed >= od().talksUsed && nd().talksUsed <= 3)
+        || (isAdmin() && nd().diff(od()).affectedKeys().hasOnly(['adminState', 'adminNote', 'track']));
+      allow delete: if isAdmin();
+
+      // one sheet of a trial lesson: `${lessonId}_${phase}`, only the two trial modules' lessons 1–5
+      match /sheets/{sid} {
+        allow read: if isAdmin() || tSelf();
+        allow create, update: if tSelf() && sid.matches('^(a2|a2b1)-00[1-5]_(discover|practice|transfer)$')
+          && nd().keys().hasOnly(['lessonId', 'phase', 'status', 'answers', 'score', 'errorLog', 'updatedAt', 'completedAt']);
+      }
+
+      // the AI conversations: ids 1, 2, 3 only (the hard cap); a closed talk does not change
+      match /talks/{n} {
+        allow read: if isAdmin() || tSelf();
+        allow create: if tSelf() && n in ['1', '2', '3'];
+        allow update: if tSelf() && od().get('closed', false) != true;
+      }
     }
 
     // Cloud lesson content (interactiveAssignments, lessonDrafts, lessonVersions, publishedLessons) is accessed only
