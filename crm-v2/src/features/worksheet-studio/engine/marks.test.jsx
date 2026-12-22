@@ -48,6 +48,22 @@ describe('free layer (marks)', () => {
     expect(onChange.mock.calls[2][0].marks.find((m) => m.id === 's1').emoji).toBe('💡');
   });
 
+  it('a callout: „✎ Tekst” edits its words and the arrows turn its tail towards the speaker', () => {
+    const onChange = vi.fn();
+    const block = { id: 'b1', marks: [{ ...newMark('note'), id: 'n1', text: 'Pane tähele!' }] };
+    const { container } = render(<MarksLayer block={block} editable onChange={onChange} />);
+    expect(container.querySelector('.ws-mark.is-note.tail-bl')).not.toBeNull();
+    fireEvent.click(screen.getByText('Pane tähele!'));
+    fireEvent.click(screen.getByRole('button', { name: 'Saba suund ↘' }));
+    expect(onChange.mock.calls[0][0].marks[0].tail).toBe('br');
+    fireEvent.click(screen.getByRole('button', { name: 'Muuda teksti' }));
+    const field = document.querySelector('.ws-float-edit');
+    expect(field).not.toBeNull();
+    fireEvent.change(field, { target: { value: 'Ema: Tere hommikust!' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onChange.mock.calls.at(-1)[0].marks[0].text).toBe('Ema: Tere hommikust!');
+  });
+
   it('a printed or student sheet shows the marks without tools', () => {
     render(<MarksLayer block={{ marks: [{ ...newMark('label'), id: 'l1', text: 'NB!' }] }} />);
     fireEvent.click(screen.getByText('NB!'));

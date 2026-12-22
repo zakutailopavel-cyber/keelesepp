@@ -1,3 +1,241 @@
+## 2026-12-22 — Töölehe plokk „Mõttemullid” (agent/mottemullid)
+
+- **Main:** `31ed19d` (22.12.2026). **Haru:** `agent/mottemullid`, PR „[deploy]” (ready for review), ühendamata.
+  **Vajab enne release'i functions-deploy'd + rida `docs/DEPLOY_LEDGER.md`-is**: uuendatud `functions/generated/sheet-kit.cjs`
+  (server annab õpilase koopiasse ainult tuntud plokitüübid). Rules ei muutunud.
+- **Eesmärk (omanik):** A2 leht „Mina” — poole laiusega Martini pildi kõrvale 3–4 mõttemulli, sabad pildi poole.
+- **Tehtud:** uus plokk `thoughts` „Mõttemullid” (`engine/blocks/thoughts.jsx`, grupp „Teemad”, pool laiust): kes
+  (`who`), saba suund (`side` left/right), kuju (`style` mõttemull-pilv / jutumull), tähed A–F, 2–6 mulli; mull
+  `write: true` = õpilane kirjutab (lause algus + rida, vastus salvestub nagu avatud ülesanne, ei hinnata). Lehel:
+  topeltklõps muudab mulli teksti, „+ Lisa mull”, „✎”/„Tekst”, „×”. Registreeritud: `registry.js`, `addItem.js`,
+  `taskTypes.js`, `learnerSheet.js` (reegel `open`), CSS `sheet.css`; labor `set=mottemullid`, kataloogi stress-andmed;
+  labori muutmisvaade annab nüüd `onPatch`/`onAddItem`. Doc: `docs/WORKSHEET_STUDIO_V1.md`.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio src/test` 122 faili / 1013 testi rohelised (uus
+  `thoughts.test.jsx`, plokkide ringkäik `blockAnswerCases.jsx`, learnerSheet/engine loendid); kogu paigutuskontroll
+  `e2e/playwright.layout.config.cjs` 46/46 (esmalt leidis telefonis 12 px teksti — parandatud); eslint 0 viga;
+  `npm run build` ok. Maketid (väljamõeldud andmed, labori pilt on asendus): `printimiseks/mottemullid/`.
+- **Teadaolev:** pilvel on ovaalne kuju (mitte sakiline serv); telefonis on pilt mullide kohal, saba jääb külje poole.
+- **Järgmine ohutu samm:** functions-deploy + DEPLOY_LEDGER rida, siis release; omanik lisab ploki oma lehele „Mina”.
+
+## 2026-12-22 — Laps ilma oma kontota liitub tunniga vanema konto kaudu (agent/parent-joins-lesson)
+
+- **Main:** `3e471b8` (22.12.2026). **Haru:** `agent/parent-joins-lesson`, PR „[deploy]” (ready for review), ühendamata.
+  **Vajab enne release'i functions-deploy'd + rida `docs/DEPLOY_LEDGER.md`-is** (muutunud `/live/guest-link`, uus
+  `/live/parent-join` `staffOperationsApi`-s). Firestore rules **ei muutunud** — rules-deploy'd pole vaja.
+- **Probleem (omanik, 22.12):** 6-aastasel pole oma kontot (kaart seotud ainult vanemaga); õpetaja kutsus ta tundi, ema
+  logis vanema kontole, nägi „Järgmine tund”, kuid liituda ei saanud (kutse oli õpilasele/lingile) — tegi 6 külalise
+  sisselogimist, enne kui link töötas. Prod (ainult lugemine): kutse `guestLink: true`, `studentUid` = guest-uid;
+  aktiivseid kaarte ilma oma kontota 39, neist 19 vanemaga, 1 kahe vanemaga.
+- **Tehtud:**
+  - Server `functions/live-guest.js`: `createGuestLink` — kui kaardil pole õpilase kontot, kuid on vanem, saab kutse
+    `studentUid` = põhivanema uid (`parentUid` → `linkedParentId` → `guardianUid` → `linkedParentIds`) ja `viaParent: true`;
+    link jääb varuks. Uus `joinAsParent` + marsruut `/live/parent-join` (`requireActiveUser`): ainult kaardi vanem, ainult
+    kaart ilma lapse oma kontota, ainult avatud 1:1 kutse viimase 3 h jooksul; kirjutab kutsele `studentUid` = vanem
+    (pending → accepted); varasem külaline kaotab grandi (nagu teise seadme puhul).
+  - Klient: `LessonInvitationOverlay` ka vanemale („Õpetaja kutsub tundi: laps”, nupp „Liitu tunniga (laps)”, näidatakse
+    30 min); „Minu pere” sinine kast `JoinLessonBox.jsx` iga lapse kohta, kelle tund käib (−15 min … lõpp) või kelle kutse
+    on vanemal — nupp nimetab lapse; `LiveClassroomPage` käsitleb vanemat õppijana (nimi = laps, lemmikloom peidus);
+    `/live-classroom` lubatud ka vanemale (`ACCESS.LIVE_ROOM`), menüüs mitte. Õpetaja: „Kutsu tundi (vanema kaudu)”,
+    õpilaste loendis „vanema konto kaudu”, lingikastis selgitus; kalendri vihje.
+  - Andmed: väli `liveLessonInvitations.viaParent` (bool). Salvestus/analüüs jäävad `studentId` järgi lapse kaardile.
+- **Turvalisus:** vanem näeb ainult kutset, kus `studentUid` = tema; tahvel/töölehed `ownsStudent` (vanem juba omanik).
+  Lapsel oma kontoga: vanem ei saa tundi üle võtta (409).
+- **Kontroll:** `functions npm test` 816/816 (sh 5 uut `live-guest.test.js`-is); `vitest src/features/live-classroom
+  src/features/parents src/services src/components/layout src/app src/features/calendar src/features/students
+  src/features/learner` 287 faili / 1995 testi rohelised (sh uued: `ParentJoinLesson.test.jsx`,
+  `LessonInvitationOverlay.parent.test.jsx`, `invitationModel.test.js`, `LiveClassroomPage.test.jsx`); eslint 0 viga;
+  `npm run build` ok. Pärast main'i ühendamist (CI: News/Consent testid kukkusid, sest vanema `LessonInvitationOverlay`
+  kuulaja viskas ilma Firebase'ita): kuulaja on `try`-s; kogu `crm-v2` vitest 888 faili / 8499 testi rohelised (13 vahele
+  jäetud). Maketid (parent-lab `?live=1[&popup=1]`, väljamõeldud andmed): `printimiseks/vanem-liitub/`.
+- **Teadaolev:** kahe vanema puhul saab hüpikakna ainult põhivanem; teine kasutab kabineti nuppu. Grupitunde vanem ei
+  ava. Rules/emulaatori testi vanema vastuvõtule ei lisatud (rules muutmata, sama haru kui õpilasel).
+- **Järgmine ohutu samm:** functions-deploy + DEPLOY_LEDGER rida, siis release; omanik proovib testkaardiga
+  (vanemaga, ilma lapse kontota) „Kutsu tundi (vanema kaudu)” → vanema kontol „Liitu tunniga”.
+## 2026-12-22 — Kuldkogum telefonis: /margistus/asr (agent/asr-review-mobile)
+
+- **Main:** `c5dd27b` (22.12.2026). **Haru:** `agent/asr-review-mobile`, PR (vt GitHub), draft, ühendamata, deploy'ta.
+- **Eesmärk:** omanik kontrollib kõnetuvastuse hindamiskogumi `eval60` (639 klippi) ise iPhone'is / iPadis; heli ei
+  tohi olla avalik.
+- **Tehtud:** admin-leht `/margistus/asr?set=eval60` (suur ▶, parim lugemine eeltäidetud, „Õige” / „Paranda” / „Ei saa
+  aru” + „Pole eesti keel” / „Müra”, B1 ja A2 enne, „x / 639”, automaatne salvestus telefoni + Storage'isse);
+  `storage.rules` `asrReview/{set}/` = ainult adminid loevad, brauser kirjutab ainult `answers.json`-i (admin, JSON
+  < 3 MB); emulaatoritest. Maci skriptid `review-upload.js` / `review-pull.js` on PR #1918-s.
+- **Failid:** `crm-v2/src/features/speech-labels/{AsrReviewPage.jsx, asrReview.js, asrReview.css, asrReview.test.jsx}`,
+  `crm-v2/src/services/firebase/asrReview.js`, `crm-v2/src/app/{routes.jsx, accessPolicy.js}`, `crm-v2/asr-review-lab.html`,
+  `crm-v2/src/test/asrReviewLab/main.jsx`, `storage.rules`, `functions/storage-rules-emulator.integration.js`,
+  `docs/LESSON_RECORDING.md` („Kuldkogum telefonis”).
+- **Kontroll:** `npx vitest run src/features/speech-labels src/app src/services` → 74 faili, 401 testi läbi; eslint 0;
+  lab-ekraanipildid 390 px telefonil. Storage-reeglite emulaatoritest kirjutatud, käivitamata (vt PR).
+- **Riskid / käsitsi väravad:** vajab `firebase deploy --only storage` + DEPLOY_LEDGER rida + saidi väljalaset; kuni
+  selleni leht ütleb „Kogumit ei saanud laadida”. Klipid laaditakse Storage'isse koolimaci skriptiga (Admin SDK), mida
+  ükski brauser enne reegleid lugeda ei saa. iOS ei pruugi järgmist klippi ise mängida — suur ▶ töötab alati.
+- **Järgmine ohutu samm:** omanik vaatab ekraanipildid üle (makett), ütleb „jah” → merge, storage-reeglite deploy,
+  väljalase; siis avab telefonis `https://<CRM>/margistus/asr?set=eval60`.
+
+## 2026-12-22 — Telefon tunniruumis: iOS-i suum valikus, töölehe sakk kokkuvolditud ribal (agent/phone-landscape-board)
+
+- **Main:** `e9959e5` (22.12.2026). **Haru:** `agent/phone-landscape-board`, PR „[deploy]” (ready for review), ühendamata.
+- **Probleem (omanik, tund 22.12 ~11:20, iPhone iOS 26 Safari, õpetaja vaade):** rõhtsalt tahvli ala tühi, ülemine
+  riba paremalt lõigatud („Lõpeta tun…”); püstiselt lehe pealkirjast ainult „…tamine” vasakus servas, ülejäänu tühi.
+  Leht avati „Varasemad tunnid” valikust.
+- **Reprodutseerimine:** sheet-lab (Chromium + Playwright WebKit 26.5, iPhone emulatsioon) — 932×430, 844×390, 390×844,
+  430×932, pööramine, tahvlivaade, kõik tunni kihid, 12 varasemat lehte, sama lehe koopia tootmisest (ainult lugemine,
+  koopia scratchpadis, mitte repos). **Tühja tahvlit ei õnnestunud reprodutseerida**: emulaator ei tee iOS-i
+  fookussuumi. Leitud defekt: „Varasemad tunnid” valik oli 12,8 px — iOS suumib sellise valiku/välja fookusel kogu lehe
+  sisse ja jätab suumi peale; omaniku rõhtsa pildi lõigatud ülemine riba sobib sellega. Peamine hüpotees, seadmes
+  kinnitamata.
+- **Tehtud:** `features/live-classroom/noFocusZoom.js` (+ test): kui tunniruum on avatud ja seade on iPhone/iPad, saab
+  viewport `maximum-scale=1` (Safari ei suumi fookusel, kasutaja näpusuum töötab); Android/arvuti puutumata; ruumist
+  lahkudes taastub. `LiveRoom.jsx` kutsub seda. Puuteekraanil „Varasemad tunnid” valik 16 px ja võib kahaneda.
+  `BoardPageTabs.jsx` + `board.css`: kokkuvolditud ribal jääb avatud lehe sakk nähtavaks (algusest, min 140 px; „Tahvel”
+  sakk on siis menüüs „Lehed”). Sheet-lab: `&older=N` (N varasema tunni lehte), `&set=file:<nimi>` ja
+  `&state=<nimi>` (leht/olek `public/__labtmp/<nimi>.json`-ist, mida ei commitita; Playwright võib selle suunata).
+- **Kontroll:** `npx eslint src --quiet` puhas; `vitest src/features/live-classroom src/features/board` 685/685,
+  `vitest src/features/worksheet-studio` 1006/1006. Pildid enne/pärast: `printimiseks/telefon-tahvel/` (`before-*`,
+  `real-*`, `after-*`).
+- **Teadaolev:** 844 px laiusel ruumi teine riba (Lehed · Tahvlivaade · Varasemad · Sünkroonitud) ulatub veidi üle oma
+  kasti videoakende poole (oli ka enne). Tühja tahvli põhjus pole seadmes kinnitatud.
+- **Järgmine ohutu samm:** pärast väljalaset omanik avab iPhone'is tunni, valib „Varasemad tunnid” kaudu lehe rõhtsalt ja
+  pöörab püsti; kui tahvel on ikka tühi, saata ekraanipilt + kas leht oli enne valikut suumitud.
+## 2026-12-22 — Lapsevanema kaartide ühendamine „Ühenda teise vanemaga” (agent/parent-merge)
+
+- **Main:** `4dc744f` (22.12.2026). **Haru:** `agent/parent-merge`, PR #1931 (ready for review), ühendamata.
+  **Vajab enne release'i functions-deploy'd + rida `docs/DEPLOY_LEDGER.md`-is** (uued marsruudid `staffOperationsApi`-s).
+- **Eesmärk:** omanik kinnitas maketi `printimiseks/vanemate-duplikaadid` („Да, делай объединение родителей”): üks inimene
+  = üks lapsevanema kaart; topeltkaart arhiveeritakse, midagi ei kustutata, ühendamise saab tagasi võtta.
+- **Tehtud:**
+  - Server: `functions/parent-merge-core.js` (puhtad reeglid) + `functions/parent-merge.js` (eelvaade → kinnitus, üks
+    transaktsioon; tagasivõtmine; „Pole sama”). Marsruudid `/parents/merge-cards`, `/parents/unmerge-cards`,
+    `/parents/not-duplicate` (ainult admin, `requireAdminUser`). Tagasivõtmise kirje `parentMergeOperations/{operationId}`
+    (`kind: parentCardMerge`, iga kirjutuse eelnevad väärtused), `activityLog/parent-merge-*`.
+  - Liiguvad kõik lapse ligipääsu andvad viited: `students.linkedParentId`, `parentUid`, `guardianUid`, `linkedParentIds`
+    (+ `parentName`/`parentEmail`, kui kaart näitas veel arhiveeritava vanema andmeid); `users/{alles}.linkedStudentIds`,
+    `childName`, tühja telefoni ja märkmete täitmine; `users/{arhiiv}`: `active:false`, `mergedIntoParentId`,
+    `mergedIntoParentName`, `parentReviewStatus:'merged'`, `parentMergeOperationId`, `linkedStudentIds: []`.
+  - Ei muudeta: väljastatud arved ja maksed, Firebase Auth kontod (arhiveeritud konto logib sisse, kuid ei näe lapsi;
+    `bootstrapCurrentAccount` ei seo talle sisselogimisel lapsi uuesti — `status: 'merged'`), ajalugu.
+  - `updateParentProfile`: hõivatud e-post → 409 + `details.code: 'email_taken'` ja teise konto nimi, laste arv,
+    loomise ja viimase sisselogimise kuupäev; muutmise aknas kast „Ühenda kaardid… / Ava teine konto / Kasuta teist
+    e-posti”. Kontota kaart: „Sellel kaardil pole kontot. E-post kuulub … — ühenda kaardid.”
+  - CRM: `ParentMergeDialog.jsx` (mis liigub / mis jääb / „Leitud ka” / kinnitus), `parentDuplicates.js` (paarid: sama
+    e-post, nimi, telefon; nõrga kaardi korral sama laps või lapse nimi), Lapsevanemad: järjekord „Võimalikud
+    topeltkaardid” (asendab vana „Täpsed lapsevanema duplikaadid”), hoiatus + nupp kaardil, „Arhiiv: ühendatud kaardid”
+    + „Võta ühendamine tagasi”; õpilase kaart → Lapsevanemad → „Liida kaardid…” (otsing üle kõigi vanemate);
+    `/students/<id>?liida=<id>` avab õpilaskaartide „Liida kaardid” selle paariga.
+- **Maketist erinev:** „Leitud ka” näitab sama nimega õpilase kaarti ainult vihjena (lingiga), seda **ei arhiveerita
+  koos** — automaatne õpilaskaardi arhiveerimine oleks teine, riskantsem toiming. Dialoogi ja järjekorra primaarnupp
+  on saidi sinine (`--green`), nagu maketis. Arhiveeritava kaardi e-post ei „vabane” sisselogimiseks, sest Auth kontosid ei muudeta.
+- **Failid:** `functions/{parent-merge.js, parent-merge-core.js, parent-merge.test.js}` (uued), `functions/index.js`;
+  `crm-v2/src/features/parents/{ParentMergeDialog.jsx, ParentMergeDialog.test.jsx, parentDuplicates.js,
+  parentDuplicates.test.js, parentMerge.css}` (uued), `ParentsPage.jsx`, `ParentsPage.test.jsx`;
+  `crm-v2/src/features/students/{StudentParentsCard.jsx, StudentProfilePage.jsx}`;
+  `crm-v2/src/services/firebase/{accountApprovals.js, parents.js}`; `ARCHITECTURE.md` (uus jaotis „Parent card merge”).
+  `firestore.rules` **muutmata**.
+- **Kontroll:** `functions npm test` 811/811; `crm-v2 vitest` (parents, students, services/firebase) 121 faili / 867
+  testi läbi; `npm run build` õnnestus; eslint 0 viga. Renderdus võltsandmetega 1280 ja 390 px:
+  `printimiseks/vanemate-duplikaadid/built-{desktop-1280,phone-390}-{page,dialog,email}.png` (lokaalne).
+- **Riskid / käsitsi väravad:** functions deploy enne saidi release'i; arved, mille `parentUid` on arhiveeritud vanem ja
+  millel pole `studentId`-d, jäävad alles jäänud vanemale nähtamatuks (arveid ei muudeta); arhiveeritud konto näeb
+  oma e-postile saadetud vanu arveid edasi (`ownsInvoice` e-posti järgi). Vana kliendipoolse `mergeDuplicates`-iga
+  ühendatud kaarte tagasi võtta ei saa (kirjet pole).
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist functions deploy (`staffOperationsApi`) + DEPLOY_LEDGER
+  rida, siis release ja proovida ühel päris topeltpaaril eelvaadet.
+## 2026-12-22 — Tunni tagasiside: plokk „Kas tund aitas?” (agent/review-kas-aitas)
+
+- **Main:** `4d231b7` (22.12.2026). **Haru:** `agent/review-kas-aitas` (virnas `agent/review-fixes` peal), PR (ready for
+  review), ühendamata. Makett `printimiseks/kas-tund-aitas` — omaniku „Да” 22.12.
+- **Tehtud:** Mac arvutab `lessonHelp.js`-is (reeglid, ilma mudelita) tunni eesmärgi (märke sõnad + tegelik struktuur
+  alguses vs lõpus), paranduste vastuvõtu, võrdluse 4 eelmise tunniga, eelmise tunni jäägi ja ühe otsuselause;
+  `lessonHelpSources.js` loeb märke (`lessons`), kursuse sõnad (`lessonWords/*.json`) ja eelmised tunnid. Fail
+  `teacher-review.json` v2 väli `help`; v1 näidatakse plokita. Ühendatud: öine töötaja (`index.js`, nüüd ka `profile`
+  ja töölehtede tekstid), `teacher-review-backfill.js`, `reanalyze.js` ümberehitus. CRM: `LessonHelp.jsx`,
+  `lessonHelpModel.js`, CSS, lab `?only/?vahe/?v1`.
+- **Failid:** `tools/lesson-transcriber/{lessonHelp.js, lessonHelpSources.js, lessonHelp.test.js (uued), teacherReview.js,
+  index.js, reanalyze.js, teacher-review-backfill.js, package.json}`, `crm-v2/src/features/teacher-review/{LessonHelp.jsx,
+  lessonHelpModel.js, LessonHelp.test.jsx (uued), TeacherReviewPage.jsx, teacherReview.css, reviewFixture.js}`,
+  `crm-v2/src/test/opetajaTagasisideLab/main.jsx`, `docs/TEACHER_LESSON_REVIEW.md`. `firestore.rules`/`storage.rules`/
+  functions muutmata (Storage-fail on sama, ainult suurem).
+- **Kontroll:** vt PR-i kirjeldus; pildid `printimiseks/kas-tund-aitas/built-*.png` (lokaalne, mitte repos).
+- **Piirangud:** struktuuride ja sõnade äratundmine on reeglipõhine (tüvi, regex) — võib eksida; teemasid (millest räägiti)
+  ei tuvastata; eelmine tund võib olla teise õpetajaga (sama keel).
+- **Käsitsi värav:** Mac pärast 20:00, kui `lesson-active.json` puudub: kopeerida transkriptori failid + `lessonWords`
+  kaust; siis CRM-i release.
+- **Järgmine ohutu samm:** omanik vaatab mõlemat PR-i; pärast ühendamist Maci uuendus õhtul ja üks backfill kuivproov.
+
+## 2026-12-22 — Tunni tagasiside: teema arv, õiged variandid, uuesti pärast reanalüüsi (agent/review-fixes)
+
+- **Main:** `4d231b7` (22.12.2026). **Haru:** `agent/review-fixes`, PR (ready for review), ühendamata. Selle peal
+  `agent/review-kas-aitas` („Kas tund aitas?”).
+- **Eesmärk:** varasema kontrolli kolm viga õpetaja tagasisides (`docs/TEACHER_LESSON_REVIEW.md`).
+- **Tehtud (`tools/lesson-transcriber/teacherReview.js`):** (a) `ruleNext` kirjutab teema arvu teemana:
+  „Korda: „x” → „y” (sõnajärg: 14 viga tunnis).” (`TOPIC_ET`), mitte „(14 korda tunnis)” ühe lühikese näite kõrval;
+  (b) `reviewFocus` loeb teemad `analysis.errors`-ist uuesti tänaste reeglitega (`pairTopic`: „segavad neil → neid” =
+  kääne; see parandus oli main-is juba `analysis.js`-is, vana `focus` aga jäi), õige variant (vaba sõnajärg „Ma olen nõus
+  sellega” ↔ „Ma olen sellega nõus”, `gecNoise.judgeNoise` → drop) ei ole näide, ei loe teemasse ega `numbers.recasts`-i;
+  (c) `rebuildReview` + `reanalyze.js --write` teeb `teacher-review.json` uuesti (ainult kui see oli; mudeli punktid
+  jäävad, uut mudelikutset pole; `--no-review` jätab vahele); vastusefail jääb puutumata. `storageIo(bucket)` — üks
+  Storage I/O (index.js, teacher-review-backfill.js, reanalyze.js).
+- **Failid:** `tools/lesson-transcriber/{teacherReview.js, teacherReview.test.js, reanalyze.js, index.js,
+  teacher-review-backfill.js}`, `crm-v2/src/features/teacher-review/reviewFixture.js` (sõnastus),
+  `docs/TEACHER_LESSON_REVIEW.md`. Reeglid, functions, CRM-i loogika muutmata. Uus väli: `rebuiltAt?`.
+- **Kontroll:** vt PR-i kirjeldus (transkriptori `npm test`, `vitest src/features/teacher-review`).
+- **Käsitsi värav:** kooli Mac — pärast ühendamist kopeerida muudetud failid `~/KeeleSeppTranscriber/app`-i **pärast 20:00
+  ja kui `lesson-active.json` puudub**; tootmise reanalüüs ainult omaniku jah-sõnaga.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist Maci uuendus (rsync) õhtul.
+
+## 2026-12-22 — Peidetud leht „Info 2027” (jaanuari uudis + KKK) otselingiga jagamiseks (agent/www-kkk-news)
+
+- **Main:** `5486a38` (22.12.2026). **Haru:** `agent/www-kkk-news`, PR (ready for review), ühendamata, **avaldamata**.
+- **Eesmärk:** administraator: uuele inimesele saab saata lingi CRM-i uudisele „Mis muutub jaanuarist 2027” (praegu ainult
+  kabinetis) + KKK. Omanik: leht peab olema saidil **nähtamatu** — ainult otselingiga.
+- **Tehtud:** üks kombineeritud staatiline leht ET + RU: `info/2027-r8t4.html` ja `ru/info/2027-r8t4.html` (keelelüliti
+  viitab teineteisele). Sisu = artikkel `crm-v2/src/features/announcements/articles/jaanuar2027.jsx` ilma kontopõhise
+  osata (nõusolekukast, „Loetud” nupp, pere kalkulaator → üks staatiline näide 220 € → 198 €), administraatori isiklik
+  nimi/e-post asendatud kooli kontaktiga (info@, +372 5434 4155). Artikli siduvad otsused säilivad: sularaha pärast iga
+  tundi ei kuulutata; arve lapsevanema e-postile, tähtaeg 10.; isiklikud hinnad kuni 31.12.2026. Sõna „tasuta” tundide
+  kohta ei kasutata (Harjuta = „sisaldub õppes”). Lisaks plokk 06 „Küsimused ja vastused” (18 küsimust: tunnid, hind ja
+  maksmine, puudumised, kontakt) — reeglid ainult artiklist, olemasolevast KKK-st ja `tingimused.html` §5.
+- **Nähtamatus:** `<meta name="robots" content="noindex, nofollow">`, pole `sitemap.xml`-is, pole menüüs/jaluses/KKK-s,
+  pole hreflang'i ega JSON-LD-d; `vercel.json` muutmata (URL `.html` lõpuga, staatiline fail). `kkk.html` ja
+  `ru/voprosy.html` muutmata. NB: repo on avalik, seega URL on GitHubis nähtav — „peidetud”, mitte salajane.
+- **Failid:** `info/2027-r8t4.html` (uus), `ru/info/2027-r8t4.html` (uus), `site-art/info/jaanuar-2027.webp` (koopia
+  `crm-v2/public/news-art/`-ist), `.vercelignore` (`!/info`; `ru/` oli juba lubatud), `docs/PROJECT_STATE.md`.
+- **Kontroll:** Playwright lokaalselt (python http.server) 1280 ja 390 px, ET + RU: 0 konsooli viga, 0 horisontaalset
+  kerimist; pildid `printimiseks/kkk-uudised/info-2027-{et,ru}-{desktop,phone}.png` (lokaalne, mitte repos).
+- **Lahtised küsimused omanikule:** „päev ette” täpne piir (24 h või eelmise päeva lõpuks?); kas rühmatundidele kehtib
+  sama puudumisreegel; uue õpetaja küsimusi (töökorraldus, tasu) lehele ei pandud — avalikku allikat pole.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist avaldab Claude saidi Vercel CLI-ga värskest `origin/main`-ist
+  ja kontrollib mõlemat linki ning `noindex`-i.
+
+## 2026-12-22 — Konstruktor: pildifaili valged ääred eemaldatakse (agent/image-trim)
+
+- **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/image-trim`, PR #1920 (ready for review), ühendamata.
+- **Eesmärk:** omanik 22.12: pildiplokis valged ribad pildi kohal ja all, mida ei saa eemaldada — põhjus on pildifailis
+  endas (AI-pildid tulevad sageli valgete ribadega, nt 1600 × 681, ~85 px üleval, ~65 px all).
+- **Tehtud:** `engine/imageMargins.js` (uus, puhas pikslimatemaatika): ühtlane valge riba (või sama värvi ribad
+  vastaskülgedel) ≥ 2 % küljest, pilt algab teravalt äärest ääreni; läbipaistev PNG, SVG ja joonistus valgel jäävad
+  puutumata. `prepareImageFile` lõikab ribad üleslaadimisel (brauseris, canvas). Igas `ImagePick`-is (plokid, read,
+  figuurid, vaba kihi pildid) nupp „Eemalda valged ääred” ainult siis, kui ribad leitakse: uus koopia Storage'is
+  (`curriculum/ws_<ts>_aareta.jpg`, vana fail jääb), ploki `img` (src/storagePath/width/height) vahetub ühe muudatusena
+  (üks undo samm); käsitsi lõigatakse ka valge ruum joonistuse ümber (1 % õhku jääb). „Märgi pildile” numbrid liiguvad
+  kaasa, kui pesa on „Originaal”. Labor: `sheet-lab.html?set=valged-aared`; stuudiolabori võlts-üleslaadimine kasutab
+  nüüd päris sisendit (objekt-URL).
+- **Failid:** `crm-v2/src/features/worksheet-studio/engine/{imageMargins.js (uus), imageMargins.test.js (uus),
+  image.js, blocks/picture.jsx}`, `editor/{fields.jsx, imageTrim.test.jsx (uus)}`, `crm-v2/src/test/sheetLab/{samples.js,
+  main.jsx, studioLab.jsx}`, `docs/WORKSHEET_STUDIO_V1.md`.
+- **Andmed / lepingud:** uusi välju ei ole; `prepareImageFile(file, maxSide, quality, { trim = true })` tagastab
+  lisaks `trimmed`; `ImagePick onChange(img, { trim })` teine argument. Reeglid, functions, Storage-rajad muutmata.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio/engine/imageMargins.test.js
+  src/features/worksheet-studio/editor/imageTrim.test.jsx` → 20/20; `npx vitest run src/features/worksheet-studio
+  src/features/worksheet-generator --maxWorkers=4` → 225 faili, 3 776 läbi, 13 vahele jäetud, 0 viga; eslint muudetud
+  failid 0 viga (2 vana hoiatust laborifailides); `npm run build` õnnestus. Proov 211 õpikupildil: üleslaadimine lõikaks 3 (kõigil
+  päris valge riba laua / särgi all), ülejäänud puutumata. Pildid: `printimiseks/valged-aared/enne-parast.png`,
+  `konstruktor-nupp.png`, `konstruktor-parast.png` (lokaalne, mitte repos).
+- **Riskid:** nupp vajab Storage CORS-i (nagu „Lõika / pööra”); käsitsi lõige muudab joonistuse kompositsiooni (undo
+  olemas); ühevärviline raam kõigil neljal küljel lõigatakse üleslaadimisel ainult valgena käsitsi.
+- **Lõpetamata:** päris pildi (omaniku näidis) proov CRM-is pärast deployd.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist ja releasi proovida omaniku pildiga plokis nuppu.
+
 ## 2026-12-22 — Tunnianalüüsi täpsus: õiged variandid, tähenduse muutused, killud (agent/analysis-precision)
 
 - **Main:** `53bff2c` (21.12.2026). **Haru:** `agent/analysis-precision`, PR #1916, ühendamata; Maci uuendus ja
@@ -15822,3 +16060,23 @@ required corners — see below why module 18 cannot close it).
 - CSS `.ws-vocab-rows` `engine/sheet.css`-is; sheet lab `?set=vocabrows`; test `engine/vocabRows.test.jsx` (3).
 - Kontroll: `npx vitest run src/features/worksheet-studio` 110 faili, 915/915; snimok `printimiseks/vocab-rows/built.png`.
 - Järgmine samm: Rahuliku teema (agent/sheet-theme-calm) peab `.ws-vocab-rows` tabelit samuti kujundama.
+
+## 2026-12-22 — Live Classroom „Ülesanded”: tumedas teemas loetav (agent/room-picker-dark)
+- **Põhjus:** tunnis (omaniku foto) oli tumeda teemaga õpetajal õppekava nimekiri valgete tühjade „pillidena” — heledad nupud ja tasemekiibid said tumeda teema heleda teksti.
+- **Tehtud:** `worksheet-studio/worksheetStudio.css` — `.room-sheet-picker` on tumedas teemas hele kaart (nagu paber), nuppudel ja kiipidel selge tume tekst. Ainult CSS.
+- **Kontroll:** CI; pärast väljalaset vaadata tumeda teemaga õpetaja tunnis.
+- **Järgmine ohutu samm:** kui mõni teine tunni sahtel on tumedas teemas sama viga, parandada sama mustriga.
+## 2026-12-22 — Lehe märked: mull on muudetav ja saba näitab rääkijat (agent/mark-bubble-edit)
+- **Põhjus:** omanik koostas ülesannet pildiga ja kõik mullid jäid „Pane tähele!”; teksti muutmine käis ainult topeltklõpsuga (keegi ei leidnud) ja saba oli alati all vasakul — polnud näha, kes räägib.
+- **Tehtud:** valitud mulli/teksti tööribal nupp „✎ Tekst” (ja Enter) avab tekstivälja; mullil 6 saba suunda ↙↓↘↖↑↗ (`mark.tail`, vaikimisi `bl`, vanad mullid muutumatud). Failid: `worksheet-studio/engine/marksModel.js` (`NOTE_TAILS`, `tailOf`), `Marks.jsx`, `sheet.css`, test `marks.test.jsx`.
+- **Kontroll:** uus test läbib lokaalselt; täiskomplekt CI-s.
+- **Järgmine ohutu samm:** pärast väljalaset omanik kontrollib oma ülesandes.
+
+## 2026-12-22 — Avalik sait: 24 h reegel tingimustes, „tasuta” → „hinna sees” (agent/www-cancel-rule)
+- **Omaniku otsused 22.12:** tunnist teatamine vähemalt 24 h ette, muidu tund tasuline; kehtib ka rühmatundides; reegel peab olema saidi tingimustes (on ka lepingus). Sõna „tasuta / бесплатно” saidilt ära ka iseõppe ja Harjuta juurest.
+- **Tehtud:** `tingimused.html` §5 (24 h, individuaal + rühm); `info/2027-r8t4.html` + RU: „kehtib ka rühmatundides”; iseõpe/Harjuta „tasuta” → „hinna sees / входит в стоимость” (index, iseope, kkk, kursused, kursus-b1, RU vasted, JSON-LD). `oppematerjalid/` (päriselt tasuta avalikud materjalid) jäi muutmata.
+- **Avaldamine:** Vercel CLI pärast merge'i.
+## 2026-12-22 — Avalik sait: B1 kursuse leht 2000 € (agent/www-b1-price)
+- **Põhjus:** administraator leidis vastuolu: kataloog ja RU avaleht 2000 €, aga `kursus-b1.html` / `ru/kursus-b1.html` 1750 € (21.12 hinnatõstmisel jäi lehele vana hind).
+- **Tehtud:** mõlemal lehel 2000 € (omaniku 21.12 otsus: A1 1400, A2 1800, B1 2000, B2 2000, C1 2500 €). Avaldatud Vercel CLI-ga.
+- **Järgmine ohutu samm:** hinnamuutuse korral otsida `git grep` kõigist juur-HTML-idest, mitte ainult index/kursused/KKK.

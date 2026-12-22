@@ -71,6 +71,41 @@ describe('ParentsPage', () => {
     expect(status).toHaveTextContent('Uuendatud laste kaardid: Mari');
   });
 
+  it('an e-mail of another parent card: the edit names that card and offers „Ühenda kaardid…”', async () => {
+    const data = repositories();
+    const taken = Object.assign(new Error('See e-post on juba teisel lapsevanema kontol: Teine Vanem.'), { details: { code: 'email_taken', other: { uid: 'parent-2', displayName: 'Teine Vanem', isParent: true, role: 'parent', childCount: 0, createdAt: '2026-08-20T10:00:00Z', lastSignInAt: '2026-11-24T10:00:00Z' } } });
+    data.accountApi = {
+      updateParentProfile: vi.fn().mockRejectedValue(taken),
+      mergeParentCards: vi.fn().mockResolvedValue({ applied: false, keep: { id: 'parent-2', displayName: 'Teine Vanem', hasLogin: true }, source: { id: 'parent-1', displayName: 'Mari Ema', hasLogin: true }, move: { cards: [{ id: 'student-1', name: 'Mari', active: true, becomesMain: true }], childNames: ['Mari'] }, stays: { invoices: { count: 0, statuses: [] } }, alsoFound: {}, warnings: ['both_have_login'] }),
+    };
+    renderPage({ uid: 'admin-1', displayName: 'Admin', roles: ['admin'] }, data);
+    await screen.findByText('Mari Ema');
+    fireEvent.click(screen.getAllByRole('button', { name: /Muuda/ })[0]);
+    const dialog = screen.getByRole('dialog', { name: 'Muuda: Mari Ema' });
+    fireEvent.change(within(dialog).getByLabelText('E-post (ka sisselogimiseks)'), { target: { value: 'teine@example.com' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Salvesta' }));
+    const box = await within(dialog).findByText('See e-post on juba teisel lapsevanema kontol: Teine Vanem.');
+    expect(box.closest('.parent-email-taken')).toHaveTextContent('0 last · konto loodud 20.08 · viimati sisse logitud 24.11');
+    expect(within(dialog).getByRole('link', { name: 'Ava teine konto' })).toHaveAttribute('href', '/parents?parent=parent-2');
+    fireEvent.click(within(dialog).getByRole('button', { name: /Ühenda kaardid/ }));
+    const merge = await screen.findByRole('dialog', { name: 'Ühenda lapsevanema kaardid' });
+    await waitFor(() => expect(data.accountApi.mergeParentCards).toHaveBeenCalledWith({ keepId: 'parent-2', sourceId: 'parent-1' }));
+    expect(merge).toHaveTextContent('Mõlemal kaardil on sisselogimiskonto');
+  });
+
+  it('the duplicates queue proposes two cards of one person; „Pole sama” hides the pair', async () => {
+    const data = repositories();
+    data.repository.list = vi.fn().mockResolvedValue([...parents, { id: 'parent-3', role: 'parent', displayName: 'Mari Ema', email: '', phone: '555', parentContactStatus: 'new' }]);
+    data.accountApi = { markParentsNotDuplicate: vi.fn().mockResolvedValue({ dismissed: true }) };
+    renderPage({ uid: 'admin-1', displayName: 'Admin', roles: ['admin'] }, data);
+    const queue = await screen.findByRole('region', { name: 'Võimalikud topeltkaardid' });
+    expect(queue).toHaveTextContent('Võimalikud topeltkaardid · 1');
+    expect(queue).toHaveTextContent('Sama nimi');
+    fireEvent.click(within(queue).getByRole('button', { name: 'Pole sama' }));
+    await waitFor(() => expect(data.accountApi.markParentsNotDuplicate).toHaveBeenCalledWith({ aId: 'parent-3', bId: 'parent-1' }));
+    expect(screen.getAllByText('Võimalik topeltkaart').length).toBeGreaterThan(0);
+  });
+
   it('an administrator turns a parent account that is really the learner into the learner\'s own login', async () => {
     const data = repositories();
     data.accountApi = { convertParentToStudent: vi.fn().mockResolvedValue({ keepParent: false }) };

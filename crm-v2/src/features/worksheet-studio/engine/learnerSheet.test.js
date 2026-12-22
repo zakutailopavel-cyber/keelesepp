@@ -12,7 +12,7 @@ import { MATH_MODULES } from '../../worksheet-generator/admin/course/math/sheets
 // until learnerSheet.js has a rule for it (without one it is left out of the copy).
 const EXPECTED_KINDS = {
   adsmatch: 'blank', ankeet: 'open', calc: 'blank', chat: 'open', criteria: 'open', decision: 'open', infogap: 'blank', categorize: 'blank', choice: 'blank', clock: 'visible', cloze: 'blank', coloring: 'visible',
-  comic: 'open', counting: 'visible', crossword: 'blank', dialogue: 'blank', diagram: 'blank', dictation: 'blank', email: 'open',
+  comic: 'open', thoughts: 'open', counting: 'visible', crossword: 'blank', dialogue: 'blank', diagram: 'blank', dictation: 'blank', email: 'open',
   errorfix: 'blank', examlisten: 'blank', examrubric: 'open', examwriting: 'open', formtext: 'blank', gaps: 'blank',
   guidedletter: 'open', insertion: 'blank', letterhunt: 'visible', letterparts: 'blank', listening: 'blank',
   manymatch: 'open', match: 'positional', mathtask: 'blank', picmatch: 'positional', picrows: 'open', pictures: 'blank',

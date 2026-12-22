@@ -38,6 +38,7 @@ const FirmMonthPage = lazyComponent(() => import('../features/finance/FirmMonthP
 const TeacherReviewPage = lazyComponent(() => import('../features/teacher-review/TeacherReviewPage.jsx'));
 const TeacherReviewsListPage = lazyComponent(() => import('../features/teacher-review/TeacherReviewsListPage.jsx'));
 const SpeechLabelsPage = lazyComponent(() => import('../features/speech-labels/SpeechLabelsPage.jsx'));
+const AsrReviewPage = lazyComponent(() => import('../features/speech-labels/AsrReviewPage.jsx'));
 const FinanceSettingsPage = lazyComponent(() => import('../features/finance/FinanceSettingsPage.jsx'));
 const AccountingPage = lazyComponent(() => import('../features/accounting/AccountingPage.jsx'));
 const PurchasesPage = lazyComponent(() => import('../features/purchases/PurchasesPage.jsx'));
@@ -173,10 +174,11 @@ export default function AppRoutes() {
             <Route path="board/:studentId" element={staffPage(<BoardPage />)} />
             <Route path="leads" element={staffPage(<LeadsPage />)} />
           </Route>
-          <Route element={<ProtectedRoute roles={ACCESS.LIVE_CLASSROOM} />}>
+          <Route element={<ProtectedRoute roles={ACCESS.LIVE_ROOM} />}>
             <Route path="live-classroom" element={staffPage(<LiveClassroomPage />)} />
           </Route>
           <Route element={<ProtectedRoute roles={ACCESS.ADMIN} />}>
+            <Route path="margistus/asr" element={staffPage(<AsrReviewPage />)} />
             {/* administrator watching a lesson going on now (receive-only; both sides see it) */}
             <Route path="live-classroom/vaatle/:invitationId" element={staffPage(<LiveObserverPage />)} />
             {/* course production and maintenance: the links are in the administrator's Õppevara menu */}

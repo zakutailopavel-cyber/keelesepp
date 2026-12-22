@@ -598,6 +598,12 @@
 .ws-mark { position: absolute; box-sizing: border-box; outline: none; }
 .ws-mark.is-note { padding: 2mm 3mm; background: #fffbe6; color: #3d2f05; border: .45mm solid var(--mark-c); border-radius: 3mm; font-size: 10.5pt; line-height: 1.3; box-shadow: 0 .8mm 2mm rgba(23, 58, 99, .15); white-space: pre-wrap; }
 .ws-mark.is-note::after { content: ''; position: absolute; left: 5mm; bottom: -2.6mm; width: 4mm; height: 4mm; background: #fffbe6; border-right: .45mm solid var(--mark-c); border-bottom: .45mm solid var(--mark-c); transform: rotate(45deg); }
+.ws-mark.is-note.tail-bc::after { left: calc(50% - 2mm); }
+.ws-mark.is-note.tail-br::after { left: auto; right: 5mm; }
+.ws-mark.is-note.tail-tl::after, .ws-mark.is-note.tail-tc::after, .ws-mark.is-note.tail-tr::after { bottom: auto; top: -2.6mm; transform: rotate(225deg); }
+.ws-mark.is-note.tail-tc::after { left: calc(50% - 2mm); }
+.ws-mark.is-note.tail-tr::after { left: auto; right: 5mm; }
+.ws-mark-bar button.is-text { padding: 0 7px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .ws-mark.is-label { color: var(--mark-c); font-weight: 800; font-size: 12pt; line-height: 1.2; }
 .ws-mark.is-sticker { line-height: 1; transform: translate(-0%, -0%); filter: drop-shadow(0 .5mm .8mm rgba(0, 0, 0, .18)); }
 .ws-mark.is-circle { border: .7mm solid var(--mark-c); border-radius: 50%; }
@@ -1464,3 +1470,47 @@ button.ws-pt { cursor: pointer; }
 .ws-root .ws-card.has-bg[data-block][style*='--ws-bg'] { background: var(--ws-bg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .ws-root .ws-card.has-accent h4 { color: var(--ws-accent); }
 .ws-card.has-edge > .ws-body { border-left: .9mm solid var(--ws-accent); padding-left: 3.5mm; }
+
+/* ===== „Mõttemullid” (blocks/thoughts.jsx, owner 2026-12-22): a character's ideas stacked beside a half-width picture.
+   Thought clouds trail two small circles towards the picture, speech bubbles a pointed tail; `tail-left` = the picture
+   stands left of the block. KeeleSepp black / white / blue, explicit colours: the bubble stays readable on any shell. */
+.ws-thoughts { --th-ink: #111827; --th-blue: var(--md-blue, #1f4fd8); --th-line: .45mm; display: flex; flex-direction: column; gap: 2.6mm; height: 100%; }
+.ws-thoughts-who { font: 800 .74em/1.2 var(--font-head); letter-spacing: .09em; text-transform: uppercase; color: var(--th-blue); }
+.ws-thoughts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 4.5mm; flex: 1; }
+.ws-thought { position: relative; display: flex; align-items: flex-start; gap: 2.4mm; background: #fff; color: var(--th-ink); border: var(--th-line) solid var(--th-ink); padding: 2.8mm 4.2mm; line-height: 1.35; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ws-thoughts.tail-left .ws-thought { margin-left: 9.5mm; }
+.ws-thoughts.tail-right .ws-thought { margin-right: 9.5mm; }
+/* a cloud: uneven round corners (no two alike), never a plain box */
+.ws-thoughts.is-thought .ws-thought { border-radius: 9mm 11mm 10mm 12mm / 8mm 10mm 9mm 11mm; padding: 3.2mm 5mm; }
+.ws-thoughts.is-thought .ws-thought:nth-child(2n) { border-radius: 11mm 9mm 12mm 10mm / 10mm 8mm 11mm 9mm; }
+.ws-thoughts.is-speech .ws-thought { border-radius: 4mm; }
+.ws-thought-mark { flex: none; display: grid; place-items: center; width: 6mm; height: 6mm; margin-top: .15em; border-radius: 50%; background: var(--th-blue); color: #fff; font: 800 .72em/1 var(--font-head); }
+.ws-thought-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1mm; }
+.ws-thought-text { font-weight: 600; }
+.ws-thought.is-write { border-style: dashed; }
+.ws-thought.is-write .ws-line { min-height: 8mm; border-bottom: .3mm solid #6b7280; }
+/* the tail: two circles (thought) or a pointed corner (speech), half-way down the bubble's picture side */
+.ws-thought-tail { position: absolute; top: 50%; width: 0; height: 0; pointer-events: none; }
+.ws-thoughts.tail-left .ws-thought-tail { left: 0; }
+.ws-thoughts.tail-right .ws-thought-tail { right: 0; }
+.ws-thoughts.is-thought .ws-thought-tail i { position: absolute; display: block; box-sizing: border-box; border: var(--th-line) solid var(--th-ink); border-radius: 50%; background: #fff; }
+.ws-thoughts.is-thought .ws-thought-tail i:first-child { width: 4.2mm; height: 4.2mm; top: -1.4mm; }
+.ws-thoughts.is-thought .ws-thought-tail i:last-child { width: 2.5mm; height: 2.5mm; top: 1.8mm; }
+.ws-thoughts.is-thought.tail-left .ws-thought-tail i:first-child { left: -5.2mm; }
+.ws-thoughts.is-thought.tail-left .ws-thought-tail i:last-child { left: -8.9mm; }
+.ws-thoughts.is-thought.tail-right .ws-thought-tail i:first-child { right: -5.2mm; }
+.ws-thoughts.is-thought.tail-right .ws-thought-tail i:last-child { right: -8.9mm; }
+.ws-thoughts.is-speech .ws-thought-tail i:last-child { display: none; }
+.ws-thoughts.is-speech .ws-thought-tail i:first-child { position: absolute; display: block; top: -1.9mm; width: 3.8mm; height: 3.8mm; background: #fff; transform: rotate(45deg); }
+.ws-thoughts.is-speech.tail-left .ws-thought-tail i:first-child { left: -2.15mm; border-left: var(--th-line) solid var(--th-ink); border-bottom: var(--th-line) solid var(--th-ink); }
+.ws-thoughts.is-speech.tail-right .ws-thought-tail i:first-child { right: -2.15mm; border-right: var(--th-line) solid var(--th-ink); border-top: var(--th-line) solid var(--th-ink); }
+/* the constructor's tools on a bubble: leave it to the learner (✎) / back to text, delete (×) */
+.ws-thought-tools { position: absolute; top: -3.2mm; right: 3mm; display: flex; gap: 1mm; }
+.ws-thought-tools button { min-width: 6.4mm; height: 6.4mm; padding: 0 1.4mm; border: .3mm solid #c9cfdb; border-radius: 3.2mm; background: #fff; color: var(--th-ink); font: 700 .66em/1 var(--font-body); cursor: pointer; }
+.ws-thought-tools button:hover { border-color: var(--th-blue); color: var(--th-blue); }
+.ws-thought-tools button[aria-pressed='true'] { background: var(--th-blue); border-color: var(--th-blue); color: #fff; }
+@media print { .ws-thought-tools { display: none; } }
+/* the phone (layout check: no text under 14 px): the name, the letters and the tools keep a readable size */
+.ws-narrow .ws-root :is(.ws-thoughts-who, .ws-thought-mark, .ws-thought-tools button) { font-size: 14px; }
+.ws-narrow .ws-root .ws-thought-mark { width: 24px; height: 24px; }
+.ws-narrow .ws-root .ws-thought-tools button { min-width: 32px; height: 32px; }

@@ -82,6 +82,21 @@ Validation before save: known block types only, ≤ 150 blocks, ≤ 800 KB JSON,
   plain `text` block, `width: 'half'` (beside a half-width picture), data `{ instruction: 'Loe teksti.', heading:
   'Marko', text: … }`. So pictures-in-text, gates, media bank etc. need no change. `sheetKit` hides aliases from the
   block catalogue/types and rejects a stored `pohitekst` type. A text block stays a non-task (no number).
+- „Mõttemullid” `thoughts` (2026-12-22, agent/mottemullid; `engine/blocks/thoughts.jsx`, CSS `.ws-thoughts*` in
+  `sheet.css`): a character's ideas stacked beside a half-width picture (owner's A2 sheet „Mina”: „Loe juttumullid ja
+  aita Martinil otsustada, mida täna teha.”). Task, group „Teemad”, `width: 'half'`, tone white. Data `{ title,
+  instruction, who, side: 'left'|'right' (where the picture stands = where the tails point), style: 'thought' (oval
+  cloud + two trailing circles) | 'speech' (rounded bubble + pointed tail), letters: bool (A, B, C … before the
+  bubbles, default on), bubbles: [{ text, write? }] }` (2–6, `MIN_BUBBLES`/`MAX_BUBBLES`). `write: true` = „Õpilane
+  kirjutab”: the bubble keeps its text as a sentence start and gets a writing line; `answerKeys` = the indexes of the
+  writing bubbles (open answer, never scored; learner copy rule `open`). On the sheet (edit): double-click a bubble
+  edits `bubbles.N.text` (data-edit), „+ Lisa mull” (addItem.js, max 6), per-bubble „✎”/„Tekst” toggles `write`, „×”
+  deletes (hidden at 2 bubbles); the tools need `ctx.patch` (constructor only), never print. Phone: the picture goes
+  above, bubbles full width; `.ws-narrow` keeps name/letters/tools ≥ 14 px. Lab: `sheet-lab.html?set=mottemullid`
+  (`&style=speech`, `&side=right`, `&write=1`, `&view=edit&pick=thoughts`; the lab's edit view now passes `onPatch` /
+  `onAddItem`). Adding the type regenerates `functions/generated/sheet-kit.cjs` (`npm run build:sheet-kit`) — the
+  server's learner copy only passes on types it knows, so **functions must be deployed** before students see the block
+  in assigned homework.
 
 Authors choose tones only from the brand palette; photos are downscaled (1600 px, JPEG) and shown in fixed-aspect
 slots with an author-set focal point, so any photo fits the layout.
@@ -206,6 +221,13 @@ the title); desktop browsers keep the name.
   (`prepareImageFile`): SVG uploaded unchanged; rasters ≤ 1600 px; transparency → PNG (a PNG needing no downscale is
   uploaded unchanged), otherwise JPEG. Image block: „Alt-tekst” (`data.alt`), screen readers get `altText(data)` =
   alt, else the caption without markup.
+- **White bands in the picture file** (2026-12-22, agent/image-trim, `engine/imageMargins.js`): the JPEG intake
+  (`prepareImageFile`, `trim` on by default) cuts uniform white bands (or same-colour letterbox bars on opposite sides)
+  ≥ 2 % of the side, only when the picture starts with a hard edge running end to end; never a PNG with transparency, an
+  SVG or a drawing on white (`trimmed` = px cut per side). Every `ImagePick` (blocks, rows, figures, free-layer pictures)
+  shows „Eemalda valged ääred” when `findImageMargins(src)` finds bands (by hand also the white space round a drawing,
+  1 % air kept; needs Storage CORS): a trimmed copy is uploaded as a new file (old one stays), one `onChange` = one undo
+  step; `onChange(img, { trim })` lets „Märgi pildile” move its pins when the slot is `orig`. Lab: `?set=valged-aared`.
 - **Teacher voice** (`editor/VoiceRecorder.jsx`): „Salvesta hääl” in `AudioPick` (listening, dialogue, reading,
   examlisten): MediaRecorder (webm/opus, mp4 on Safari), timer, max 10 min, preview, „Salvesta uuesti”, „Kasuta seda” →
   `assets.audio` (the existing `uploadAudio`), stored as `data.audio` with `recorded: true`, file `haal-<ts>.<ext>`.

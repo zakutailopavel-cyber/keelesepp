@@ -113,6 +113,16 @@ student's persistent board `whiteboards/{studentId}` (same as CRM „Tahvel” a
 Chat uses the student's internal `messages` conversation. Board rules check access once per write (see
 `whiteboardElementCreateValid`, `lessonPageLive`); evaluating it repeatedly exceeds Firestore's 1000-expression limit.
 
+A child without a login of their own (owner 2026-12-22): the teacher's „Kutsu tundi (vanema kaudu)” / the calendar's
+„Alusta tundi” call `/live/guest-link` (`functions/live-guest.js`); for a card with no student account but a parent
+(`parentUid`, `linkedParentId`, `guardianUid`, `linkedParentIds`) the invitation is created with `studentUid` = the main
+parent's uid and `viaParent: true`, the lesson link stays as the fallback. The parent's `LessonInvitationOverlay`
+(„Liitu tunniga (laps)”) and the „Minu pere” join box answer it; another parent of the card (or after the guest link)
+calls `/live/parent-join` (`joinAsParent`: caller must be a parent of the card, the card has no own account, the open
+1:1 invitation of the last 3 h) and the server writes the caller's uid as `studentUid`. `/live-classroom` route access
+includes `parent` (`ACCESS.LIVE_ROOM`, no menu item); `LiveClassroomPage` treats a parent as the learner (display name =
+the child, no pet). No rules change: room rules are `studentUid == uid()`, board/worksheets are `ownsStudent`.
+
 Room video layout (1:1 and group): the camera tiles are movable / resizable windows (`FloatingWindow.jsx`,
 `floatingLayout.js`) in a pointer-transparent layer over the board; layout per window id is kept anchored to a corner
 in `localStorage` `keelesepp.liveLayout.v2` (v1 until 2026-11-05; group strip orientation in `keelesepp.liveGroupStrip`). Screen share in a
@@ -829,6 +839,46 @@ Activity-log time is deliberately a capped estimate and remains separate from ap
 The scheduled `refreshSchoolAssistant` function derives owner-only alerts from invoices, tasks,
 work sessions and sanitized Google Calendar status. It runs without an external AI provider, so
 school and payroll records remain inside the Firebase project.
+
+### Parent card merge — „Ühenda teise vanemaga” (2026-12-22)
+
+One person = one parent card. Administrators only. UI: Lapsevanemad → „Võimalikud topeltkaardid” (pairs from
+`features/parents/parentDuplicates.js`: same e-mail, same name after transliteration, same phone (last 8 digits), or —
+only when one card is weak (placeholder name like „VALI”, or neither e-mail nor phone) — a shared child card or a child
+with the same first name and surname / initial; „Pole sama” → `users.notDuplicateParentIds` on both cards via
+`/parents/not-duplicate`), the card button „Ühenda teise vanemaga…”, the student card's „Lapsevanemad” → „Liida
+kaardid…” (search any parent card), and the edit dialog when the new e-mail is another account's. All open
+`ParentMergeDialog.jsx` → `staffOperationsApi /parents/merge-cards` → `functions/parent-merge.js` (rules in
+`functions/parent-merge-core.js`). Preview first; apply needs `confirmed: true` and an `operationId`
+(`parentMergeOperations/{operationId}`, idempotent). One Firestore transaction writes:
+
+- every `students` doc that names the archived parent in `linkedParentId`, `parentUid`, `guardianUid` or
+  `linkedParentIds` (the fields `firestore.rules ownsStudentProfile`, `studentsService.listOwned`, `linkpay` and
+  `staff-uids` read): the uid is replaced by the kept uid (list deduplicated; the kept uid is always in the list);
+  `parentName` / `parentEmail` become the kept parent's where the card was led by the archived parent and still shows
+  its name / e-mail (new invoices);
+- `users/{kept}`: `linkedStudentIds` (+ the moved cards and the archived card's list), `childName` united, `phone` when
+  empty, `parentContactNotes` (copied when empty, else a line „Ühendatud kaardilt „…”: e-post …, telefon …, notes”),
+  `mergedDuplicateParentIds`, `parentMergedAt/By`;
+- `users/{archived}`: the shape of the older client `parentsService.mergeDuplicates` — `active: false`,
+  `mergedIntoParentId`, `mergedIntoParentName`, `parentReviewStatus: 'merged'`, `parentMergedAt/By` — plus
+  `parentMergeOperationId` and `linkedStudentIds: []` (so the invoice-PDF check by `linkedStudentIds` no longer opens
+  the children's invoices for that login);
+- `parentMergeOperations/{operationId}` (`kind: 'parentCardMerge'`, `undoVersion: 1`, every write with its before
+  values and absent fields) and `activityLog/parent-merge-{operationId}`.
+
+Never written: issued invoices and payments (their `parentUid` / e-mail stay; the kept parent sees the children's
+invoices through the moved student links), Firebase Auth accounts (not deleted, not changed — the archived login still
+signs in but sees no child; `bootstrapCurrentAccount` returns `status: 'merged'` for it, so sign-in does not re-link
+children by e-mail / child name), history, per-account own documents. Staff accounts, trashed cards and cards already
+merged are refused (409). „Võta ühendamine tagasi” (Lapsevanemad → „Arhiiv: ühendatud kaardid”, `parentsService.listMerged`
+→ `/parents/unmerge-cards`): preview, then apply in one transaction; scalar fields return to the before value only when
+unchanged since the merge (else kept and reported as a conflict), list fields are reverted as a set difference (links
+added later stay); the operation becomes `status: 'undone'`. Merges made by the old client `mergeDuplicates` have no
+record and cannot be reversed here. No `firestore.rules` change: the server writes with the Admin SDK and the client
+only reads `users` (admin). `updateParentProfile` answers a taken e-mail with 409 + `details: { code: 'email_taken',
+other: { uid, displayName, isParent, role, childCount, createdAt, lastSignInAt, merged } }` (a staff account is named
+only); a card without a login whose new e-mail is taken gets „Sellel kaardil pole kontot. E-post kuulub …”.
 
 ### Card trash — „Prügikast” for student and teacher cards (2026-11-03)
 

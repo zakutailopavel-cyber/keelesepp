@@ -1,3 +1,4 @@
+/* global File */
 import { catalogueBlocks } from './catalogue.js';
 import { sampleDocument } from '../../features/worksheet-studio/engine/sample.js';
 
@@ -70,5 +71,56 @@ export function imageFillDoc() {
     pic('f-half', { width: 'half', widthPct: 58.5, span: 7, minHeightMm: 95.5, marks: [{ id: 'm3', kind: 'circle', color: 'red', x: 38, y: 30, w: 26, h: 24 }] }, { aspect: '4:3', img: { ...img, focus: { x: 30, y: 40 } } }),
     pic('f-auto', { width: 'half' }),
     { id: 'f-text', type: 'text', tone: 'white', width: 'half', data: { heading: 'Võrdluseks', text: 'Vasakul pilt ilma lisakõrguseta: see jääb täpselt nagu enne.' } },
+  ] };
+}
+
+// „Eemalda valged ääred” (owner 2026-12-22): an AI-like picture with white bands above and below (1600×681, 85 px on top,
+// 65 px at the bottom) before and after the upload intake (engine/image.js prepareImageFile → imageMargins.js), and a
+// textbook drawing before and after the teacher's own click (findImageMargins + editImage). ?set=valged-aared
+export async function whiteBandsDoc() {
+  const { prepareImageFile, findImageMargins, editImage } = await import('../../features/worksheet-studio/engine/image.js');
+  const canvas = document.createElement('canvas');
+  canvas.width = 1600;
+  canvas.height = 681;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, 1600, 681);
+  ctx.save();
+  ctx.translate(0, 85);
+  const sky = ctx.createLinearGradient(0, 0, 0, 531);
+  sky.addColorStop(0, '#6fa8dc');
+  sky.addColorStop(1, '#d9ecf7');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1600, 531);
+  ctx.fillStyle = '#ffd966';
+  ctx.beginPath(); ctx.arc(1320, 120, 70, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6aa84f';
+  ctx.beginPath(); ctx.moveTo(0, 380); ctx.quadraticCurveTo(400, 260, 800, 360); ctx.quadraticCurveTo(1200, 450, 1600, 330); ctx.lineTo(1600, 531); ctx.lineTo(0, 531); ctx.fill();
+  ctx.fillStyle = '#38761d';
+  ctx.fillRect(0, 470, 1600, 61);
+  ctx.fillStyle = '#cc4125';
+  ctx.fillRect(560, 300, 220, 160);
+  ctx.fillStyle = '#5b0f00';
+  ctx.beginPath(); ctx.moveTo(540, 300); ctx.lineTo(670, 210); ctx.lineTo(800, 300); ctx.fill();
+  ctx.fillStyle = '#fff2cc';
+  ctx.fillRect(600, 340, 50, 50); ctx.fillRect(690, 340, 50, 50);
+  ctx.restore();
+  const blob = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.9); });
+  const file = new File([blob], 'ai-pilt.jpg', { type: 'image/jpeg' });
+  const before = { src: URL.createObjectURL(file), width: 1600, height: 681 };
+  const done = await prepareImageFile(file);
+  const after = { src: URL.createObjectURL(done.blob), width: done.width, height: done.height };
+  const art = { src: '/textbook-art/b2/b1b2-043/b1b2-043-kasuta-1.webp', width: 1600, height: 1066 };
+  const artBands = await findImageMargins(art.src);
+  const artFile = artBands ? await editImage(art.src, { crop: artBands.rect }) : null;
+  const artDone = artFile ? await prepareImageFile(artFile) : null;
+  const artAfter = artDone ? { src: URL.createObjectURL(artDone.blob), width: artDone.width, height: artDone.height } : art;
+  const pic = (id, img, caption) => ({ id, type: 'image', tone: 'white', width: 'half', data: { img: { ...img, focus: { x: 50, y: 50 } }, aspect: 'orig', caption, bubble: '' } });
+  const t = done.trimmed || {};
+  return { ...sampleDocument(), id: 'lab-valged-aared', meta: { ...sampleDocument().meta, title: 'Valged ääred' }, blocks: [
+    pic('b-before', before, 'Enne: fail 1600 × 681, valged ribad üleval ja all'),
+    pic('b-after', after, `Pärast üleslaadimist: ${after.width} × ${after.height} (lõigatud ${t.top || 0} / ${t.bottom || 0} px)`),
+    pic('a-before', art, 'Joonistus: üleslaadimisel jääb nagu on'),
+    pic('a-after', artAfter, artDone ? `„Eemalda valged ääred”: ${artDone.width} × ${artDone.height}` : 'Nuppu ei näidata'),
   ] };
 }

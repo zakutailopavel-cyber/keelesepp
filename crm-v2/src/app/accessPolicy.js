@@ -8,6 +8,9 @@ export const ACCESS = Object.freeze({
   PARENT: Object.freeze([ROLES.PARENT]),
   STUDENT: Object.freeze([ROLES.STUDENT]),
   LIVE_CLASSROOM: Object.freeze([ROLES.ADMIN, ROLES.TEACHER, ROLES.STUDENT]),
+  // the room itself also opens for a parent who joins a child's lesson (a child without a login, owner 2026-12-22);
+  // the menu item stays LIVE_CLASSROOM — a parent comes in only from „Liitu tunniga”
+  LIVE_ROOM: Object.freeze([ROLES.ADMIN, ROLES.TEACHER, ROLES.STUDENT, ROLES.PARENT]),
   DASHBOARD: Object.freeze([ROLES.ADMIN, ROLES.TEACHER, ROLES.FINANCE]),
   HOMEWORK: Object.freeze([ROLES.ADMIN, ROLES.TEACHER, ROLES.STUDENT, ROLES.PARENT]),
   MESSAGES: Object.freeze([ROLES.ADMIN, ROLES.TEACHER, ROLES.STUDENT, ROLES.PARENT]),
@@ -52,7 +55,9 @@ export const ROUTE_ACCESS = Object.freeze({
   '/tagasiside/:recordingId': ACCESS.STAFF,
   // „Kõnevigade märgistus” (2026-12-21): admins label the school's newest lessons, a teacher the own ones
   '/margistus': ACCESS.STAFF,
-  '/live-classroom': ACCESS.LIVE_CLASSROOM,
+  // „Kõnetuvastuse kuldkogum” (2026-12-22): the recogniser's eval clips; storage.rules asrReview/ = admins only
+  '/margistus/asr': ACCESS.ADMIN,
+  '/live-classroom': ACCESS.LIVE_ROOM,
   '/live-classroom/vaatle/:invitationId': ACCESS.ADMIN,
   '/teachers': ACCESS.ADMIN,
   '/accounts': ACCESS.ADMIN,

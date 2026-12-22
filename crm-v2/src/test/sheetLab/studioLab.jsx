@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Sheet from '../../features/worksheet-studio/engine/Sheet.jsx';
+import { addItem } from '../../features/worksheet-studio/engine/addItem.js';
 import { BlockInspector } from '../../features/worksheet-studio/editor/Inspector.jsx';
 import '../../features/worksheet-studio/worksheetStudio.css';
 import TeacherPagePanel from '../../features/worksheet-studio/TeacherPagePanel.jsx';
@@ -13,6 +14,8 @@ export function StudioLab({ doc: initial, view, pick = 'notice' }) {
   const [doc, setDoc] = useState(initial);
   const [selectedId, setSelectedId] = useState(() => initial.blocks.find((block) => block.type === pick)?.id || null);
   const selected = doc.blocks.find((block) => block.id === selectedId) || null;
+  // the sheet's own tools (a bubble's ✎ / ×, „+ Lisa …”) change the block as in the constructor
+  const patch = (id, data) => setDoc((current) => ({ ...current, blocks: current.blocks.map((block) => (block.id === id ? { ...block, data: { ...block.data, ...data } } : block)) }));
   const update = (next) => setDoc((current) => ({ ...current, blocks: current.blocks.map((block) => (block.id === next.id ? next : block)) }));
   if (view === 'teacher') {
     const staff = { uid: 'lab-teacher', roles: ['teacher'] };
@@ -20,7 +23,7 @@ export function StudioLab({ doc: initial, view, pick = 'notice' }) {
   }
   if (view === 'print') return <div className="ws-studio" style={{ background: '#fff' }}><Sheet doc={doc} mode="print" /></div>;
   return <div className="ws-studio lab-studio" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, padding: 12, background: '#f3f5fa', alignItems: 'flex-start' }}>
-    <div style={{ flex: '1 1 320px', minWidth: 0, overflow: 'auto' }}><Sheet doc={doc} mode="edit" selectedId={selectedId} onSelect={setSelectedId} /></div>
+    <div style={{ flex: '1 1 320px', minWidth: 0, overflow: 'auto' }}><Sheet doc={doc} mode="edit" selectedId={selectedId} onSelect={setSelectedId} onPatch={patch} onAddItem={(id) => setDoc((current) => ({ ...current, blocks: current.blocks.map((block) => (block.id === id ? addItem(block) : block)) }))} /></div>
     {selected ? <aside className="lab-inspector" style={{ flex: '0 1 340px', minWidth: 0, padding: 12, border: '1px solid #d6d9e4', borderRadius: 12, background: '#fff' }}><BlockInspector key={selected.id} block={selected} doc={doc} update={update} /></aside> : null}
   </div>;
 }
@@ -34,7 +37,13 @@ export async function renderStudioPage(root, doc, user) {
   const repository = {
     load: async () => ({ document: doc, source: 'worksheetDoc', lesson: { id: 'lab-lesson' }, status: 'draft' }),
     save: async () => ({ id: 'lab-lesson', created: false, title: doc.meta?.title || '' }),
-    uploadImage: async () => null, uploadAudio: async () => null,
+    // a picture stays in the browser (the real intake: downscale, white bands cut), nothing is uploaded
+    uploadImage: async (file) => {
+      const { prepareImageFile } = await import('../../features/worksheet-studio/engine/image.js');
+      const { blob, width, height } = await prepareImageFile(file);
+      return { src: URL.createObjectURL(blob), width, height, focus: { x: 50, y: 50 } };
+    },
+    uploadAudio: async () => null,
   };
   const empty = { list: async () => [], save: async () => ({}), create: async () => ({}), remove: async () => {} };
   root.render(

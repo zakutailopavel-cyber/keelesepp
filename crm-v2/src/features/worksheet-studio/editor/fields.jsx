@@ -1,7 +1,7 @@
-import { Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { lazyComponent } from '../../../app/lazyComponent.js';
 import { ASPECTS } from '../engine/schema.js';
-import { ORIGINAL_ASPECT, aspectOfCrop, aspectRatioOf, objectPosition } from '../engine/image.js';
+import { ORIGINAL_ASPECT, aspectOfCrop, aspectRatioOf, editImage, findImageMargins, objectPosition } from '../engine/image.js';
 import { useAssets } from '../engine/assets.jsx';
 import ImageEdit from './ImageEdit.jsx';
 
@@ -91,6 +91,31 @@ export function ImagePick({ label = 'Foto', value, onChange, aspect = '4:3', onA
   const [editing, setEditing] = useState(false);
   const [searching, setSearching] = useState(false);
   const canSearch = word !== undefined && Boolean(assets.imageSearch);
+  // white / one-colour bands in the picture file itself (owner 2026-12-22): the button shows only when they are found
+  const src = value?.src || '';
+  const [found, setFound] = useState({ src: '', bands: null });
+  const bands = found.src === src ? found.bands : null;
+  useEffect(() => {
+    let alive = true;
+    if (src) findImageMargins(src).then((result) => { if (alive) setFound({ src, bands: result }); });
+    return () => { alive = false; };
+  }, [src]);
+  // a trimmed copy is a new upload (the old file stays); one change = one undo step; `trim` = the part that stayed
+  const trimBands = async () => {
+    if (!bands) return;
+    setBusy(true);
+    setErr('');
+    try {
+      const file = await editImage(src, { crop: bands.rect }, 'aareta');
+      const img = await assets.image(file);
+      if (!img?.src) throw new Error('Pilti ei saanud üles laadida.');
+      onChange({ ...img, focus: { x: 50, y: 50 } }, { trim: bands.rect });
+    } catch (e) {
+      setErr(e?.message || 'Ääri ei saanud eemaldada.');
+    } finally {
+      setBusy(false);
+    }
+  };
   const pickFound = async ({ file, img, credit, tags = [], item }) => {
     const uploaded = img || await assets.image(file, { caption: credit.caption, credit: credit.credit, source: item?.source || 'search', words: tags });
     onChange({ focus: { x: 50, y: 50 }, ...uploaded });
@@ -137,6 +162,7 @@ export function ImagePick({ label = 'Foto', value, onChange, aspect = '4:3', onA
         <button type="button" className="ed-btn" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Laadin…' : value?.src ? 'Vaheta foto' : 'Lisa foto'}</button>
         {canSearch ? <button type="button" className="ed-btn ghost" aria-expanded={searching} onClick={() => setSearching(!searching)}>Otsi pilti</button> : null}
         {value?.src && <button type="button" className="ed-btn ghost" aria-expanded={editing} onClick={() => setEditing(!editing)}>Lõika / pööra</button>}
+        {value?.src && bands ? <button type="button" className="ed-btn ghost" disabled={busy} onClick={trimBands} title="Pildifailil on ümber tühjad valged (või ühevärvilised) ribad. Tehakse uus koopia ilma nendeta.">Eemalda valged ääred</button> : null}
         {value?.src && <button type="button" className="ed-btn ghost" onClick={() => onChange(null)}>Eemalda</button>}
         {allowAspect && onAspect && (
           <select className="ed-input small" value={aspect} onChange={(e) => onAspect(e.target.value)} aria-label="Kuvasuhe">

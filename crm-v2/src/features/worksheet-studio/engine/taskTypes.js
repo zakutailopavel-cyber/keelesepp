@@ -6,6 +6,6 @@ export const TASK_TYPES = new Set([
   'crossword', 'decision', 'diagram', 'dialogue', 'dictation', 'email', 'errorfix', 'examlisten', 'examrubric',
   'examwriting', 'formtext', 'gaps', 'guidedletter', 'infogap', 'insertion', 'letterhunt', 'letterparts', 'listening',
   'manymatch', 'match', 'mathtask', 'picmatch', 'picrows', 'pictures', 'planning', 'profiles', 'reading', 'rolecards',
-  'rubric', 'scenelabel', 'selfcheck', 'speakcard', 'speaking', 'summary', 'table', 'tracing', 'transformation',
+  'rubric', 'scenelabel', 'selfcheck', 'speakcard', 'speaking', 'summary', 'table', 'thoughts', 'tracing', 'transformation',
   'translation', 'truefalse', 'video', 'wordforms', 'wordorder', 'wordsearch', 'writing',
 ]);
