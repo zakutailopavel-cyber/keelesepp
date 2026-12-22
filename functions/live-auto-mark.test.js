@@ -10,7 +10,7 @@ const { autoMarkClosedRoom } = require("./live-auto-mark");
 function fakeDb(seed = {}) {
   const store = new Map(Object.entries(seed));
   let auto = 0;
-  const docRef = (path) => ({ path, id: path.split("/").pop() });
+  const docRef = (path) => ({ path, id: path.split("/").pop(), set: async (data) => { store.set(path, data); } });
   const snap = (path) => ({ exists: store.has(path), id: path.split("/").pop(), data: () => (store.has(path) ? { ...store.get(path) } : undefined) });
   const query = (name, filters = []) => ({
     where: (field, op, value) => query(name, [...filters, [field, value]]),
@@ -144,21 +144,25 @@ test("a linked calendar lesson of another teacher (or without a teacher) is neve
   assert.ok(![...other.store.keys(), ...legacy.store.keys()].some((path) => path.startsWith("lessons/")));
 });
 
-// ── v2 (owner 2026-12-22): the call length, an unbilled „Toimunud” one-off, an ad-hoc entry ──────────────────────────
+// ── v2 (owner 2026-12-22, tightened after a second-opinion review) ─────────────────────────────────────────────────
 const unlinked = { scheduleId: undefined, occurrenceDate: undefined };
-// accepted 10:02 Tallinn, closed after `minutes`
-const call = (minutes, extra = {}) => closing({ endMark: undefined, closedAt: new Date(Date.parse("2026-11-03T08:02:00.000Z") + minutes * 60000).toISOString(), ...extra });
-const notices = (db) => [...db.store.entries()].filter(([path, data]) => path.startsWith("activityLog/") && data.type === "lesson.auto_marked_live").map(([, data]) => data);
+const T0 = Date.parse("2026-11-03T08:02:00.000Z"); // 10:02 in Tallinn
+const iso = (minutes) => new Date(T0 + minutes * 60000).toISOString();
+// accepted at 10:02 (+ `from` min), closed `minutes` later, no end mark (tab closed)
+const call = (minutes, extra = {}, from = 0) => closing({ endMark: undefined, createdAt: iso(from - 1), respondedAt: iso(from), closedAt: iso(from + minutes), ...extra });
+// the same with the teacher's „märgi”
+const held = (minutes, extra = {}, from = 0) => call(minutes, { endMark: "held", ...extra }, from);
+// an earlier room of the same student + teacher, stored
+const room = (id, from, minutes, extra = {}) => ({ [`liveLessonInvitations/${id}`]: { status: "closed", studentId: "s1", studentName: "Mia", teacherUid: "t1", roomKey: id, createdAt: iso(from - 1), respondedAt: iso(from), closedAt: iso(from + minutes), ...extra } });
+const logs = (db, type) => [...db.store.entries()].filter(([path, data]) => path.startsWith("activityLog/") && data.type === type).map(([path, data]) => ({ path, ...data }));
+const notices = (db) => logs(db, "lesson.auto_marked_live");
+const wrote = (db) => [...db.store.keys()].some((path) => path.startsWith("lessons/") || path.startsWith("schedule/live_"));
+const card = { name: "Mia", active: true, teacherUid: "t1", teacher: "Anna", enrollments: [{ subject: "Eesti keel", teacherUid: "t1" }, { subject: "Inglise keel", teacherUid: "t9" }] };
+const LATE = new Date(T0 + 6 * 3600000);
 
-test("held by the call: ≥ 20 min without the teacher's mark is marked (with a notice), shorter or 'skip' is not", async () => {
-  assert.deepEqual(core.heldDecision({ after: { respondedAt: "2026-11-03T08:02:00.000Z", closedAt: "2026-11-03T08:22:00.000Z" } }), { held: true, byCall: true, minutes: 20 });
-  assert.equal(core.heldDecision({ after: { respondedAt: "2026-11-03T08:02:00.000Z", closedAt: "2026-11-03T08:21:00.000Z" } }).reason, "short-call");
-  // a room left open and closed hours later says nothing about the lesson
-  assert.equal(core.heldDecision({ after: { respondedAt: "2026-11-03T08:02:00.000Z", closedAt: "2026-11-03T12:30:00.000Z" } }).reason, "stale-room");
-  // closedAt not in the data yet: the trigger's time
-  assert.equal(core.heldDecision({ after: { respondedAt: "2026-11-03T08:02:00.000Z" }, now: NOW }).minutes, 58);
+test("no „märgi”: a ≥ 20 min session linked to a planned lesson is marked (with a notice); shorter, 'skip', a left-open room are not", async () => {
   const db = fakeDb(seed());
-  const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(45), now: NOW });
+  const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(45), now: LATE });
   assert.equal(result.status, "marked");
   assert.equal(result.via, "schedule");
   const [notice] = notices(db);
@@ -167,25 +171,93 @@ test("held by the call: ≥ 20 min without the teacher's mark is marked (with a 
   assert.deepEqual({ via: notice.meta.via, byCall: notice.meta.byCall, minutes: notice.meta.minutes, adHoc: notice.meta.adHoc }, { via: "schedule", byCall: true, minutes: 45, adHoc: false });
   // the teacher's own „märgi” on a linked planned lesson: no notice (they know)
   const ticked = fakeDb(seed());
-  await autoMarkClosedRoom({ db: ticked, invitationId: "inv1", ...closing(), now: NOW });
+  await autoMarkClosedRoom({ db: ticked, invitationId: "inv1", ...held(45), now: LATE });
   assert.equal(notices(ticked).length, 0);
-  const short = fakeDb(seed());
-  assert.equal((await autoMarkClosedRoom({ db: short, invitationId: "inv1", ...call(12), now: NOW })).reason, "short-call");
-  const skipped = fakeDb(seed());
-  assert.equal((await autoMarkClosedRoom({ db: skipped, invitationId: "inv1", ...call(50, { endMark: "skip" }), now: NOW })).reason, "teacher-skipped");
-  assert.ok(![...short.store.keys(), ...skipped.store.keys()].some((path) => path.startsWith("lessons/")));
+  for (const [extra, minutes, reason] of [[{}, 19, "short-call"], [{ endMark: "skip" }, 50, "teacher-skipped"], [{}, 200, "stale-room"]]) {
+    const other = fakeDb(seed());
+    assert.equal((await autoMarkClosedRoom({ db: other, invitationId: "inv1", ...call(minutes, extra), now: LATE })).reason, reason);
+    assert.ok(!wrote(other));
+  }
+  // 'skip' wins over a long call and over the teacher's earlier „märgi” in the session alike
+  assert.equal(core.heldDecision({ after: { endMark: "skip" }, session: { minutes: 60, marks: {} } }).reason, "teacher-skipped");
+});
+
+test("no „märgi”: the planned lesson must be within ±90 min (the teacher's „märgi” keeps ±3 h)", async () => {
+  const at = (time) => seed({ "schedule/e1": { ...entry, time } });
+  const near = fakeDb(at("11:30"));
+  assert.equal((await autoMarkClosedRoom({ db: near, invitationId: "inv1", ...call(40, unlinked), now: LATE })).status, "marked");
+  const far = fakeDb(at("12:00"));
+  assert.equal((await autoMarkClosedRoom({ db: far, invitationId: "inv1", ...call(40, unlinked), now: LATE })).reason, "no-link");
+  assert.ok(!wrote(far));
+  const ticked = fakeDb(at("12:00"));
+  assert.equal((await autoMarkClosedRoom({ db: ticked, invitationId: "inv1", ...held(40, unlinked), now: LATE })).via, "window");
+  // two planned lessons near: ambiguous, nothing
+  const two = fakeDb(seed({ "schedule/e2": { ...entry, time: "11:00" } }));
+  assert.equal((await autoMarkClosedRoom({ db: two, invitationId: "inv1", ...call(40, unlinked), now: LATE })).reason, "ambiguous");
+});
+
+test("no „märgi” and nothing in the calendar that day: no entry is invented, the teacher is asked once per session", async () => {
+  const db = fakeDb({ "students/s1": card, ...room("inv0", -30, 12) });
+  // inv0 (09:32–09:44) + inv1 (10:02–10:22): 18 min apart → one session of 32 min
+  const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(20, unlinked), now: LATE });
+  assert.deepEqual(result, { status: "skipped", reason: "needs-confirm" });
+  assert.ok(!wrote(db));
+  const asks = logs(db, "lesson.auto_mark_needs_confirm");
+  assert.equal(asks.length, 1);
+  assert.equal(asks[0].path, "activityLog/liveConfirm_inv0");
+  assert.equal(asks[0].teacherUid, "t1");
+  assert.equal(asks[0].label, "Был звонок с Mia 03.11.2026 09:32 (32 мин), урока нет в календаре — отметь, если урок был.");
+  assert.deepEqual(asks[0].meta.invitationIds, ["inv0", "inv1"]);
+  // another reconnect in the same session rewrites the same notice
+  db.store.set("liveLessonInvitations/inv1", { ...call(20, unlinked).after, roomKey: "inv1" });
+  await autoMarkClosedRoom({ db, invitationId: "inv2", ...call(10, { ...unlinked, roomKey: "inv2" }, 25), now: LATE });
+  assert.equal(logs(db, "lesson.auto_mark_needs_confirm").length, 1);
+  assert.equal(logs(db, "lesson.auto_mark_needs_confirm")[0].meta.minutes, 42);
+  // a one-off already „Toimunud” without a record is not linked without „märgi” either
+  const marked = fakeDb(seed({ "schedule/e1": { ...entry, status: "Toimunud" }, "students/s1": card }));
+  assert.equal((await autoMarkClosedRoom({ db: marked, invitationId: "inv1", ...call(40, unlinked), now: LATE })).reason, "no-link");
+  assert.ok(!marked.store.has("lessons/schedule_e1_2026-11-03_s1"));
+});
+
+test("sessions: reconnects within 30 min are summed by presence overlap; one session is never marked twice", async () => {
+  // two short rooms 10 min apart: 12 + 10 = 22 min → marked once
+  const db = fakeDb(seed(room("inv0", -22, 12)));
+  const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(10), now: LATE });
+  assert.equal(result.status, "marked");
+  assert.equal(notices(db)[0].meta.minutes, 22);
+  // the next reconnect of the same session finds the mark
+  db.store.set("liveLessonInvitations/inv1", { ...call(10).after, roomKey: "inv1", autoMark: { status: "marked" } });
+  const size = db.store.size;
+  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv2", ...call(15, { roomKey: "inv2" }, 15), now: LATE })).reason, "session-marked");
+  assert.equal(db.store.size, size);
+  // 31 min apart: two sessions, each short
+  const apart = fakeDb(seed(room("inv0", -43, 12)));
+  assert.equal((await autoMarkClosedRoom({ db: apart, invitationId: "inv1", ...call(10), now: LATE })).reason, "short-call");
+  // overlapping rooms (two tabs) count once; the student's presence starts at respondedAt, not at the invitation
+  const session = core.sessionOf({ invitationId: "b", after: { teacherUid: "t1", studentId: "s1", createdAt: iso(0), respondedAt: iso(5), closedAt: iso(30) },
+    invitations: [{ id: "a", status: "closed", teacherUid: "t1", studentId: "s1", createdAt: iso(-10), respondedAt: iso(0), closedAt: iso(20) }] });
+  assert.deepEqual({ firstId: session.firstId, minutes: session.minutes }, { firstId: "a", minutes: 30 });
+  // another teacher's or a group room is not part of it
+  const mixed = core.sessionOf({ invitationId: "b", after: { teacherUid: "t1", studentId: "s1", respondedAt: iso(0), closedAt: iso(10) },
+    invitations: [{ id: "x", status: "closed", teacherUid: "t2", studentId: "s1", respondedAt: iso(-12), closedAt: iso(-2) }, { id: "g", roomKey: "grp", status: "closed", teacherUid: "t1", studentId: "s1", respondedAt: iso(-12), closedAt: iso(-2) }] });
+  assert.equal(mixed.minutes, 10);
+  // the session's earlier „märgi” decided it; its 'skip' wins over a long reconnect
+  const markedBefore = fakeDb(seed(room("inv0", -22, 12, { endMark: "held" })));
+  assert.equal((await autoMarkClosedRoom({ db: markedBefore, invitationId: "inv1", ...call(30), now: LATE })).reason, "session-marked");
+  const skippedBefore = fakeDb(seed(room("inv0", -22, 12, { endMark: "skip" })));
+  assert.equal((await autoMarkClosedRoom({ db: skippedBefore, invitationId: "inv1", ...call(30), now: LATE })).reason, "teacher-skipped");
 });
 
 test("a group room is never marked, not by the call length and not ad hoc", async () => {
-  const db = fakeDb(seed({ "students/s1": { name: "Mia", active: true, teacherUid: "t1" } }));
-  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(60, { roomKey: "group-room-7", ...unlinked }), now: NOW })).reason, "group");
-  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...closing({ roomKey: "group-room-7", ...unlinked }), now: NOW })).reason, "group");
-  assert.ok(![...db.store.keys()].some((path) => path.startsWith("lessons/") || path.startsWith("schedule/live_")));
+  const db = fakeDb(seed({ "students/s1": card }));
+  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(60, { roomKey: "group-room-7", ...unlinked }), now: LATE })).reason, "group");
+  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...held(60, { roomKey: "group-room-7", ...unlinked }), now: LATE })).reason, "group");
+  assert.ok(!wrote(db));
 });
 
-test("(c) a one-off already „Toimunud” in the calendar without a record gets its record (same id), once", async () => {
+test("(c) „märgi” + a one-off already „Toimunud” in the calendar without a record: its record (same id), once", async () => {
   const db = fakeDb(seed({ "schedule/e1": { ...entry, status: "Toimunud" } }));
-  const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(40, unlinked), now: NOW });
+  const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...held(40, unlinked), now: LATE });
   assert.deepEqual(result, { status: "marked", reason: "", lessonId: "schedule_e1_2026-11-03_s1", adHoc: false, via: "marked-unbilled" });
   const record = db.store.get("lessons/schedule_e1_2026-11-03_s1");
   assert.equal(record.scheduleId, "e1");
@@ -198,62 +270,66 @@ test("(c) a one-off already „Toimunud” in the calendar without a record gets
   assert.equal((await autoMarkClosedRoom({ db: linked, invitationId: "inv1", ...closing(), now: NOW })).via, "marked-unbilled");
   // a record already there (manual or ours): nothing
   const size = db.store.size;
-  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(40, unlinked), now: NOW })).reason, "already-marked");
+  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...held(40, unlinked), now: LATE })).reason, "already-marked");
   assert.equal(db.store.size, size);
   // a series' marked occurrence is not (c): only one-off entries
-  const series = fakeDb(seed({ "schedule/e1": { ...entry, recurring: true, day: "Tue", startDate: "2026-10-06", occurrenceStatuses: { [DAY]: { status: "Puudus_eta" } } }, "students/s1": { name: "Mia", active: true, teacherUid: "t1" } }));
-  assert.equal((await autoMarkClosedRoom({ db: series, invitationId: "inv1", ...call(40, unlinked), now: NOW })).reason, "no-link");
+  const series = fakeDb(seed({ "schedule/e1": { ...entry, recurring: true, day: "Tue", startDate: "2026-10-06", occurrenceStatuses: { [DAY]: { status: "Puudus_eta" } } }, "students/s1": card }));
+  assert.equal((await autoMarkClosedRoom({ db: series, invitationId: "inv1", ...held(40, unlinked), now: LATE })).reason, "no-link");
 });
 
-test("(d) no lesson that day: a one-off ad-hoc entry + its record in the calendar's shapes, once, own teacher only", async () => {
-  const card = { name: "Mia", active: true, teacherUid: "t1", teacher: "Anna", enrollments: [{ subject: "Eesti keel", teacherUid: "t1" }, { subject: "Inglise keel", teacherUid: "t9" }] };
+test("(d) „märgi” and no lesson that day: a one-off ad-hoc entry + its record in the calendar's shapes, once per session", async () => {
   const db = fakeDb({ "students/s1": card });
-  const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(52, unlinked), now: NOW });
+  const result = await autoMarkClosedRoom({ db, invitationId: "inv1", ...held(52, unlinked), now: LATE });
   const scheduleId = "live_inv1";
   const lessonId = `schedule_${scheduleId}_2026-11-03_s1`;
   assert.deepEqual(result, { status: "marked", reason: "", lessonId, adHoc: true, via: "ad-hoc" });
   assert.deepEqual(db.store.get(`schedule/${scheduleId}`), {
     studentId: "s1", studentName: "Mia", teacher: "Anna", teacherUid: "t1", subject: "Eesti keel", date: DAY, day: "Tue", time: "10:02", duration: 45,
     recurring: false, online: true, roomId: "", status: "Toimunud", source: "live-classroom", scheduleVersion: 2, createdAt: DAY,
-    createdAtIso: NOW.toISOString(), updatedAtIso: NOW.toISOString(), createdBy: "server", liveAdHoc: true, liveInvitationId: "inv1",
+    createdAtIso: LATE.toISOString(), updatedAtIso: LATE.toISOString(), createdBy: "server", liveAdHoc: true, liveInvitationId: "inv1",
   });
   assert.deepEqual(db.store.get(`lessons/${lessonId}`), {
     scheduleId, occurrenceDate: DAY, studentId: "s1", studentName: "Mia", teacher: "Anna", teacherUid: "t1", subject: "Eesti keel",
     topic: "", topicLevel: "", topicModule: "", topicLessonId: "", notes: "", date: DAY, time: "10:02", duration: 45,
-    status: "Toimunud", accountingSource: "crm_v2", createdAt: NOW.toISOString(), createdByUid: "t1", createdByName: "Anna",
+    status: "Toimunud", accountingSource: "crm_v2", createdAt: LATE.toISOString(), createdByUid: "t1", createdByName: "Anna",
     liveAutoMarked: true, liveInvitationId: "inv1",
   });
   const [notice] = notices(db);
   assert.equal(notice.meta.adHoc, true);
   assert.match(notice.label, /^✅ Отметил урок с Mia 03\.11\.2026 10:02 \(по звонку на сайте, 52 мин\)/);
-  // the trigger again (a retry) and a second room of the same lesson (reconnect): nothing new
+  // a retry, and a reconnect of the same session ticked again: nothing new
+  db.store.set("liveLessonInvitations/inv1", { ...held(52, unlinked).after, roomKey: "inv1" });
   const size = db.store.size;
-  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(52, unlinked), now: NOW })).reason, "already-marked");
-  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv2", ...call(30, { ...unlinked, roomKey: "inv2" }), now: NOW })).reason, "already-marked");
+  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...held(52, unlinked), now: LATE })).reason, "already-marked");
+  assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv2", ...held(10, { ...unlinked, roomKey: "inv2" }, 60), now: LATE })).reason, "already-marked");
   assert.equal(db.store.size, size);
-  // length: rounded to 15, 30…120
+  // a session's ad-hoc entry is named after its first room
+  const reconnect = fakeDb({ "students/s1": card, ...room("inv0", -20, 10) });
+  assert.equal((await autoMarkClosedRoom({ db: reconnect, invitationId: "inv1", ...held(30, unlinked), now: LATE })).lessonId, "schedule_live_inv0_2026-11-03_s1");
+  assert.equal(reconnect.store.get("schedule/live_inv0").time, "09:42");
+  assert.equal(reconnect.store.get("schedule/live_inv0").duration, 45);
+  // length: rounded to 15, 30…120; „märgi” on a short call still counts
   assert.deepEqual([10, 37, 38, 52, 200].map(core.adHocDuration), [30, 30, 45, 45, 120]);
-  // the teacher's „märgi” on a short call still counts; the entry is at least 30 min
-  const ticked = fakeDb({ "students/s1": card });
-  assert.equal((await autoMarkClosedRoom({ db: ticked, invitationId: "inv1", ...closing({ ...unlinked, closedAt: "2026-11-03T08:10:00.000Z" }), now: NOW })).adHoc, true);
-  assert.equal(ticked.store.get("schedule/live_inv1").duration, 30);
+  const short = fakeDb({ "students/s1": card });
+  assert.equal((await autoMarkClosedRoom({ db: short, invitationId: "inv1", ...held(8, unlinked), now: LATE })).adHoc, true);
+  assert.equal(short.store.get("schedule/live_inv1").duration, 30);
 });
 
 test("(d) is not used when the card is not the teacher's, the day has a lesson with this teacher, or there was no accepted call", async () => {
   const notMine = fakeDb({ "students/s1": { name: "Mia", active: true, teacherUid: "t2" } });
-  assert.equal((await autoMarkClosedRoom({ db: notMine, invitationId: "inv1", ...call(50, unlinked), now: NOW })).reason, "other-teacher");
+  assert.equal((await autoMarkClosedRoom({ db: notMine, invitationId: "inv1", ...held(50, unlinked), now: LATE })).reason, "other-teacher");
   const coTeacher = fakeDb({ "students/s1": { name: "Mia", active: true, teacherUid: "t2", teacherUids: ["t2", "t1"] } });
-  assert.equal((await autoMarkClosedRoom({ db: coTeacher, invitationId: "inv1", ...call(50, unlinked), now: NOW })).adHoc, true);
+  assert.equal((await autoMarkClosedRoom({ db: coTeacher, invitationId: "inv1", ...held(50, unlinked), now: LATE })).adHoc, true);
   const own = { "students/s1": { name: "Mia", active: true, teacherUid: "t1" } };
   // a lesson with this teacher later that day, a cancelled one, an absence: the calendar decides, not a new entry
   for (const other of [{ ...entry, time: "18:00" }, { ...entry, status: "Tühistatud" }, { ...entry, status: "Puudus_eta" }]) {
     const db = fakeDb({ ...own, "schedule/e1": other });
-    assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...call(50, unlinked), now: NOW })).reason, "no-link");
-    assert.ok(![...db.store.keys()].some((path) => path.startsWith("lessons/") || path.startsWith("schedule/live_")));
+    assert.equal((await autoMarkClosedRoom({ db, invitationId: "inv1", ...held(50, unlinked), now: LATE })).reason, "no-link");
+    assert.ok(!wrote(db));
   }
   // a closed period and an archived card stop it too
   const locked = fakeDb({ ...own, [`financialLockedDates/${DAY}`]: { date: DAY } });
-  assert.equal((await autoMarkClosedRoom({ db: locked, invitationId: "inv1", ...call(50, unlinked), now: NOW })).reason, "period-closed");
+  assert.equal((await autoMarkClosedRoom({ db: locked, invitationId: "inv1", ...held(50, unlinked), now: LATE })).reason, "period-closed");
   assert.ok(!locked.store.has("schedule/live_inv1"));
   // the teacher's mark without respondedAt: no start time to write
   const noStart = fakeDb(own);

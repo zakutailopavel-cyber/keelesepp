@@ -11,17 +11,27 @@
 // Never for a group room, never in a closed financial period, never twice, never „Puudus_eta” (an absence stays the
 // teacher's own mark in the calendar).
 //
-// v2 (owner 2026-12-22 „если ученик зашел на урок через сайт, то урок бы отмечался”): a room is held when the teacher
-// ticked „märgi” (endMark 'held') OR, without any end mark, the accepted call lasted 20…180 min (respondedAt → closedAt);
-// 'skip' always wins. Linking: (a) the room's scheduleId, (b) the student's one planned lesson with this teacher ±3 h,
-// (c) a one-off lesson with this teacher ±3 h already „Toimunud” in the calendar but never written to `lessons` (so
-// never billed), (d) no lesson of this student with this teacher on that date at all → a one-off calendar entry
-// `schedule/live_<invitationId>` (liveAdHoc) is created with the record. (c)/(d)/call-length marks leave an activityLog
-// `lesson.auto_marked_live` for the teacher (there is no server-side Telegram outbox for teachers).
+// v2 (owner 2026-12-22 „если ученик зашел на урок через сайт, то урок бы отмечался”, tightened after a second-opinion
+// review). Rooms of the same student + teacher less than 30 min apart are one session (reconnects); its length is the
+// overlap of the teacher's and the student's presence (createdAt…closedAt ∩ respondedAt…closedAt), summed over the
+// session. 'skip' always wins.
+// - The teacher's „märgi” (endMark 'held'): (a) the room's scheduleId, (b) the student's one planned lesson with this
+//   teacher ±3 h, (c) a one-off lesson with this teacher ±3 h already „Toimunud” in the calendar but never written to
+//   `lessons` (never billed), (d) no lesson of this student with this teacher on that date at all → a one-off calendar
+//   entry `schedule/live_<first room of the session>` (liveAdHoc) with the record.
+// - No end mark (tab closed) and a session of 20…180 min: only an unambiguous link — (a) planned, or exactly one planned
+//   lesson with this teacher ±90 min. Nothing in the calendar that day → no entry is invented; the teacher is asked
+//   (activityLog `lesson.auto_mark_needs_confirm`).
+// Call-length / (c) / (d) marks leave an activityLog `lesson.auto_marked_live` for the teacher (there is no server-side
+// Telegram outbox for teachers). One session never gets two marks (same lesson id / ad-hoc id from the first room).
 // Pure: the trigger (live-auto-mark.js) reads Firestore and hands the data in.
 
 const TIME_ZONE = "Europe/Tallinn";
 const WINDOW_MINUTES = 180;
+// the no-button path (call length only) links a planned lesson only this close to the session's start
+const CALL_WINDOW_MINUTES = 90;
+// rooms of the same student + teacher this close together are one session (reconnects)
+const SESSION_GAP_MINUTES = 30;
 // a call without the teacher's end mark counts as a lesson from 20 min; over 3 h the room was left open (closed later)
 const MIN_CALL_MINUTES = 20;
 const MAX_CALL_MINUTES = 180;
@@ -74,20 +84,79 @@ function toDate(value) {
   return Number.isNaN(at.getTime()) ? null : at;
 }
 
+const millisOf = (value) => toDate(value)?.getTime() ?? null;
+const oneToOne = (invitation) => !invitation.roomKey || invitation.roomKey === invitation.id;
+
+/**
+ * The session the closing room belongs to: the student's 1:1 rooms with this teacher whose presence overlaps are less
+ * than 30 min apart. A room's presence = teacher (createdAt…closedAt) ∩ student (respondedAt…closedAt); the closing room
+ * without closedAt yet ends at `now`.
+ * → { firstId, ids, start: Date | null, minutes: number | null, marks: { [id]: endMark }, markedIds }
+ * `invitations`: the student's invitations (id + data); the closing one is taken from `after`.
+ */
+function sessionOf({ invitationId, after = {}, invitations = [], now = new Date() }) {
+  const current = { ...after, id: invitationId };
+  const all = [current, ...invitations.filter((item) => item.id !== invitationId)];
+  const interval = (item) => {
+    const start = Math.max(millisOf(item.respondedAt) ?? NaN, millisOf(item.createdAt) ?? millisOf(item.createdAtIso) ?? -Infinity);
+    const end = millisOf(item.closedAt) ?? (item.id === invitationId ? millisOf(now) : null);
+    return Number.isFinite(start) && Number.isFinite(end) && end > start ? { id: item.id, start, end, endMark: item.endMark || "", autoMarked: item.autoMark?.status === "marked" } : null;
+  };
+  const mine = interval(current);
+  if (!mine) return { firstId: invitationId, ids: [invitationId], start: toDate(after.respondedAt), minutes: null, marks: { [invitationId]: after.endMark || "" }, markedIds: [] };
+  const rooms = all
+    .filter((item) => item.id === invitationId || (item.status === "closed" && item.teacherUid === after.teacherUid && item.studentId === after.studentId && oneToOne(item)))
+    .map(interval).filter(Boolean).sort((left, right) => left.start - right.start);
+  // chains: the next room starts within 30 min of the end of everything before it
+  let chain = [];
+  let chainEnd = -Infinity;
+  let found = null;
+  for (const room of rooms) {
+    if (chain.length && room.start - chainEnd > SESSION_GAP_MINUTES * 60000) {
+      if (chain.some((item) => item.id === invitationId)) { found = chain; break; }
+      chain = [];
+      chainEnd = -Infinity;
+    }
+    chain.push(room);
+    chainEnd = Math.max(chainEnd, room.end);
+  }
+  if (!found) found = chain;
+  // the union of the presences (overlapping rooms count once)
+  let total = 0;
+  let cursor = -Infinity;
+  for (const room of found) {
+    const from = Math.max(room.start, cursor);
+    if (room.end > from) total += room.end - from;
+    cursor = Math.max(cursor, room.end);
+  }
+  return {
+    firstId: found[0].id,
+    ids: found.map((room) => room.id),
+    start: new Date(found[0].start),
+    minutes: Math.round(total / 60000),
+    marks: Object.fromEntries(found.map((room) => [room.id, room.endMark])),
+    // rooms of the session the server already marked a lesson for
+    markedIds: found.filter((room) => room.autoMarked && room.id !== invitationId).map((room) => room.id),
+  };
+}
+
 /**
  * Did the closed 1:1 room count as a lesson? → { held: true, byCall, minutes } | { held: false, reason }
- * `minutes`: the accepted call's length (respondedAt → closedAt, or `now` when closedAt is not there yet), or null.
+ * 'skip' (on this room or, without a mark here, any room of the session) always wins; 'held' on this room is the
+ * teacher's word; else the session's presence must be 20…180 min, and a session another room of which was ticked
+ * 'held' or already auto-marked was decided there.
  */
-function heldDecision({ after = {}, now = new Date() }) {
+function heldDecision({ after = {}, session = null, invitationId = "", now = new Date() }) {
+  const own = session || sessionOf({ invitationId, after, now });
   if (after.endMark === "skip") return { held: false, reason: "teacher-skipped" };
-  const responded = toDate(after.respondedAt);
-  const closed = toDate(after.closedAt) || toDate(now);
-  const minutes = responded && closed ? Math.round((closed.getTime() - responded.getTime()) / 60000) : null;
-  if (after.endMark === "held") return { held: true, byCall: false, minutes };
-  if (minutes === null) return { held: false, reason: "no-end-mark" };
-  if (minutes < MIN_CALL_MINUTES) return { held: false, reason: "short-call" };
-  if (minutes > MAX_CALL_MINUTES) return { held: false, reason: "stale-room" };
-  return { held: true, byCall: true, minutes };
+  if (after.endMark === "held") return { held: true, byCall: false, minutes: own.minutes };
+  const others = Object.entries(own.marks || {}).filter(([id]) => id !== invitationId).map(([, mark]) => mark);
+  if (others.includes("skip")) return { held: false, reason: "teacher-skipped" };
+  if (others.includes("held") || (own.markedIds || []).length) return { held: false, reason: "session-marked" };
+  if (own.minutes === null) return { held: false, reason: "no-end-mark" };
+  if (own.minutes < MIN_CALL_MINUTES) return { held: false, reason: "short-call" };
+  if (own.minutes > MAX_CALL_MINUTES) return { held: false, reason: "stale-room" };
+  return { held: true, byCall: true, minutes: own.minutes };
 }
 
 // the length written on an ad-hoc calendar entry: the call rounded to 15 min, 30…120
@@ -96,9 +165,9 @@ function adHocDuration(minutes) {
   return Math.min(120, Math.max(30, rounded));
 }
 
-const near = (entry, startMinutes) => {
+const near = (entry, startMinutes, window = WINDOW_MINUTES) => {
   const lessonMinutes = minutesOf(entry.time);
-  return lessonMinutes === null || startMinutes === null || Math.abs(lessonMinutes - startMinutes) <= WINDOW_MINUTES;
+  return lessonMinutes === null || startMinutes === null || Math.abs(lessonMinutes - startMinutes) <= window;
 };
 // a one-off lesson already „Toimunud” in the calendar on that date (the status was set, the record never written)
 const markedOneOff = (entry, date) => !entry.recurring && (entry.date || "") === date && entry.status === "Toimunud";
@@ -111,16 +180,21 @@ function onDateAnyStatus(event, date) {
 
 /**
  * Which calendar occurrence the closed room belongs to, or why none.
- * → { ok: true, entry, occurrenceDate, via, byCall, minutes } | { ok: true, adHoc: true, occurrenceDate, time, duration, via: 'ad-hoc', byCall, minutes }
- *   | { ok: false, reason }
- * `via`: 'schedule' (a), 'window' (b), 'marked-unbilled' (c), 'ad-hoc' (d). `entries`: the student's schedule entries.
+ * → { ok: true, entry, occurrenceDate, via, byCall, minutes, session }
+ *   | { ok: true, adHoc: true, occurrenceDate, time, duration, via: 'ad-hoc', byCall: false, minutes, session }
+ *   | { ok: false, reason, confirm? } — `confirm` ({ occurrenceDate, time, minutes, session }) when a call without the
+ *     teacher's mark had no calendar lesson at all: the teacher is asked, nothing is written.
+ * `via`: 'schedule' (a), 'window' (b), 'marked-unbilled' (c), 'ad-hoc' (d). `entries`: the student's schedule entries;
+ * `invitations`: the student's other Live Classroom invitations (for the session).
  */
-function resolveOccurrence({ invitationId, before = {}, after = {}, entries = [], now = new Date() }) {
+function resolveOccurrence({ invitationId, before = {}, after = {}, entries = [], invitations = [], now = new Date() }) {
   if (after.status !== "closed" || before.status === "closed") return { ok: false, reason: "not-closing" };
   if (after.roomKey && after.roomKey !== invitationId) return { ok: false, reason: "group" };
-  const held = heldDecision({ after, now });
+  const session = sessionOf({ invitationId, after, invitations, now });
+  const held = heldDecision({ after, session, invitationId, now });
   if (!held.held) return { ok: false, reason: held.reason };
-  const extra = { byCall: held.byCall, minutes: held.minutes };
+  const byCall = held.byCall;
+  const extra = { byCall, minutes: held.minutes, session };
   if (!after.studentId || !after.teacherUid) return { ok: false, reason: "no-link" };
   const own = (entry) => entry && !entry.isGroup && entry.studentId === after.studentId;
   // (a) the lesson the room was started from (calendar „Alusta tundi”)
@@ -131,18 +205,27 @@ function resolveOccurrence({ invitationId, before = {}, after = {}, entries = []
     // teacher's scheduleId and get that lesson marked held and billed); a substitute marks it in the calendar by hand
     if (!entry.teacherUid || entry.teacherUid !== after.teacherUid) return { ok: false, reason: "other-teacher" };
     if (plannedOn(entry, after.occurrenceDate)) return { ok: true, entry, occurrenceDate: after.occurrenceDate, via: "schedule", ...extra };
-    if (markedOneOff(entry, after.occurrenceDate)) return { ok: true, entry, occurrenceDate: after.occurrenceDate, via: "marked-unbilled", ...extra };
+    if (!byCall && markedOneOff(entry, after.occurrenceDate)) return { ok: true, entry, occurrenceDate: after.occurrenceDate, via: "marked-unbilled", ...extra };
     return { ok: false, reason: "not-planned" };
   }
-  // (b) a room started from the Live Classroom page: the student's one planned lesson with this teacher within ±3 h
+  // (b) a room started from the Live Classroom page: the student's one planned lesson with this teacher near the start
+  // of the session (±3 h after the teacher's „märgi”, ±90 min on the call length alone)
   const responded = toDate(after.respondedAt);
-  const started = tallinnLocal(responded || toDate(after.createdAt) || after.createdAtIso);
+  const startAt = session.start || responded || toDate(after.createdAt) || toDate(after.createdAtIso);
+  const started = tallinnLocal(startAt);
   if (!started) return { ok: false, reason: "no-link" };
   const startMinutes = minutesOf(started.time);
+  const window = byCall ? CALL_WINDOW_MINUTES : WINDOW_MINUTES;
   const mine = entries.filter((entry) => own(entry) && entry.teacherUid === after.teacherUid);
-  const planned = mine.filter((entry) => plannedOn(entry, started.date) && near(entry, startMinutes));
+  const planned = mine.filter((entry) => plannedOn(entry, started.date) && near(entry, startMinutes, window));
   if (planned.length > 1) return { ok: false, reason: "ambiguous" };
   if (planned.length === 1) return { ok: true, entry: planned[0], occurrenceDate: started.date, via: "window", ...extra };
+  const nothingThatDay = !mine.some((entry) => onDateAnyStatus(entry, started.date));
+  // without the teacher's „märgi” only a planned lesson is linked; an empty day is asked, never invented
+  if (byCall) {
+    if (nothingThatDay && responded) return { ok: false, reason: "needs-confirm", confirm: { occurrenceDate: started.date, time: started.time, minutes: held.minutes, session } };
+    return { ok: false, reason: "no-link" };
+  }
   // (c) a one-off lesson already „Toimunud” but never written to `lessons` (the transaction checks the record)
   const marked = mine.filter((entry) => markedOneOff(entry, started.date) && near(entry, startMinutes));
   if (marked.length > 1) return { ok: false, reason: "ambiguous" };
@@ -150,7 +233,7 @@ function resolveOccurrence({ invitationId, before = {}, after = {}, entries = []
   // (d) no lesson of this student with this teacher on that date at all (any time, any status — a cancelled, absent,
   // excluded or far-off one stops it: that is a moved / extra lesson for the calendar, not a guess): an ad-hoc one-off
   // entry, dated by the moment the student came in (respondedAt only — never a guessed start)
-  if (mine.some((entry) => onDateAnyStatus(entry, started.date))) return { ok: false, reason: "no-link" };
+  if (!nothingThatDay) return { ok: false, reason: "no-link" };
   if (!responded || held.minutes === null) return { ok: false, reason: "no-link" };
   return { ok: true, adHoc: true, occurrenceDate: started.date, time: started.time, duration: adHocDuration(held.minutes), via: "ad-hoc", ...extra };
 }
@@ -177,7 +260,7 @@ function adHocEntry({ invitationId, invitation = {}, student = {}, found, nowIso
   const date = found.occurrenceDate;
   const subject = subjectFromStudent(student, invitation.teacherUid);
   return {
-    id: adHocScheduleId(invitationId),
+    id: adHocScheduleId(found.session?.firstId || invitationId),
     studentId: invitation.studentId,
     studentName: clean(student.name || invitation.studentName, 160),
     teacher: clean(invitation.teacherName || student.teacher, 160),
@@ -289,4 +372,24 @@ function noticeRecord({ record, lessonId, found, nowIso }) {
   };
 }
 
-module.exports = { WINDOW_MINUTES, MIN_CALL_MINUTES, MAX_CALL_MINUTES, heldDecision, adHocDuration, adHocScheduleId, adHocEntry, teachesStudent, subjectFromStudent, needsNotice, noticeText, noticeRecord, lessonDocumentId, tallinnLocal, occursOn, statusOn, plannedOn, resolveOccurrence, alreadyMarked, lessonRecord, activityRecord };
+// a call without the teacher's mark and without any calendar lesson that day: the teacher decides (one notice per
+// session — the id is the session's first room, a reconnect rewrites it)
+const confirmNoticeId = (session, invitationId) => `liveConfirm_${session?.firstId || invitationId}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 200);
+function confirmNoticeRecord({ invitationId, invitation = {}, confirm, nowIso }) {
+  const minutes = Number.isFinite(confirm.minutes) ? confirm.minutes : null;
+  return {
+    type: "lesson.auto_mark_needs_confirm",
+    label: `Был звонок с ${clean(invitation.studentName, 160) || "учеником"} ${dotted(confirm.occurrenceDate)} ${confirm.time}${minutes === null ? "" : ` (${minutes} мин)`}, урока нет в календаре — отметь, если урок был.`,
+    studentId: invitation.studentId || "",
+    studentName: clean(invitation.studentName, 160),
+    teacherUid: invitation.teacherUid || "",
+    byUid: "",
+    byName: "Live Classroom",
+    byRole: "system",
+    createdAt: nowIso,
+    date: confirm.occurrenceDate,
+    meta: { invitationId, invitationIds: confirm.session?.ids || [invitationId], minutes, time: confirm.time, auto: true },
+  };
+}
+
+module.exports = { WINDOW_MINUTES, CALL_WINDOW_MINUTES, SESSION_GAP_MINUTES, sessionOf, confirmNoticeId, confirmNoticeRecord, MIN_CALL_MINUTES, MAX_CALL_MINUTES, heldDecision, adHocDuration, adHocScheduleId, adHocEntry, teachesStudent, subjectFromStudent, needsNotice, noticeText, noticeRecord, lessonDocumentId, tallinnLocal, occursOn, statusOn, plannedOn, resolveOccurrence, alreadyMarked, lessonRecord, activityRecord };

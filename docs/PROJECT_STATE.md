@@ -4,16 +4,20 @@
 - **Eesmärk:** omanik 22.12 „если ученик зашел на урок через сайт, то урок бы отмечался”. Detsembris 73 „held” ruumist
   märgiti 22; 39 jäi `no-link` (20 ilma kalendrikirjeta, ülejäänud ühekordsed „Toimunud” ilma `lessons` kirjeta → arvele ei
   läinud), lõpumärgita suletud ruume ei märgitud üldse.
-- **Tehtud:** `functions/live-auto-mark-core.js` + `live-auto-mark.js`: toimunud = `endMark 'held'` või (märgita) kõne
-  20…180 min; `skip` võidab. Seos (a) scheduleId, (b) ±3 h planeeritud, (c) uus: ühekordne „Toimunud” ilma kirjeta →
-  kirje kalendri id-ga, (d) uus: sel päeval selle õpetajaga ühtki kirjet → `schedule/live_<kutse>` (`liveAdHoc: true`,
-  kalendri loomise kuju) + kirje samas tehingus, ainult kaardi oma õpetajale. Teade õpetajale: activityLog
-  `lesson.auto_marked_live` (vene keeles); serveripoolset Telegrami väljundkasti õpetajatele ei ole, uut kanalit ei
-  ehitatud. `autoMark { status, reason, lessonId, adHoc, via }`. Leping: `docs/LESSON_MARKING.md` p 4.
-- **Kontroll:** `cd functions && node --test live-auto-mark.test.js` → 13/13; `npm test` (functions) → 825/825 läbi.
+- **Tehtud:** `functions/live-auto-mark-core.js` + `live-auto-mark.js` (teise arvamuse järel teadlikult rangemaks):
+  sama õpilase + õpetaja ruumid < 30 min vahega = üks sessioon, pikkus = õpetaja ja õpilase kohaloleku ülekate; `skip`
+  võidab alati. „Märgi” (`held`): seos (a) scheduleId, (b) ±3 h planeeritud, (c) uus: ühekordne „Toimunud” ilma kirjeta
+  → kirje kalendri id-ga, (d) uus: sel päeval selle õpetajaga ühtki kirjet → `schedule/live_<sessiooni 1. ruum>`
+  (`liveAdHoc: true`) + kirje samas tehingus, ainult kaardi oma õpetajale. Ilma märgita, sessioon 20…180 min: ainult
+  üheselt (a) või üks planeeritud ±90 min; kalendris tühi päev → midagi ei looda, ainult küsimus õpetajale
+  (activityLog `lesson.auto_mark_needs_confirm`). Automärke teade: activityLog `lesson.auto_marked_live`.
+  Serveripoolset Telegrami väljundkasti õpetajatele ei ole, uut kanalit ei ehitatud. `autoMark { status, reason,
+  lessonId, adHoc, via }`. Leping: `docs/LESSON_MARKING.md` p 4.
+- **Kontroll:** `cd functions && node --test live-auto-mark.test.js` → 16/16; `npm test` (functions) → 828/828 läbi.
   Klienti ei muudetud. Emulaatorit ei käivitatud (reegleid ei muudetud).
-- **Riskid:** ad-hoc kirje kestus = kõne pikkus ümardatult (30…120 min) → arve; vale automärge võetakse kalendris maha.
-  Kalendri sünk lükkab ad-hoc kirje Google'i kalendrisse nagu käsitsi loodud ühekordse tunni.
+- **Riskid:** ad-hoc kirje kestus = sessiooni pikkus ümardatult (30…120 min) → arve; vale automärge võetakse kalendris
+  maha. Kohalolu = kutse ajatemplid (õpilase varasemat lahkumist ei näe). Kalendri sünk lükkab ad-hoc kirje
+  Google'i kalendrisse nagu käsitsi loodud ühekordse tunni.
 - **Käsitsi värav:** omaniku `firebase deploy --only functions:autoMarkLiveLesson` + DEPLOY_LEDGER.md rida.
 - **Lõpetamata:** teade jõuab ainult activityLogi, mitte Telegrami (Paspartu võiks selle hiljem lugeda).
 - **Järgmine ohutu samm:** omanik vaatab PR-i; OK korral ühendada ja deploy'da ainult `autoMarkLiveLesson`.

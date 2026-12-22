@@ -1,10 +1,11 @@
 "use strict";
 
 // The trigger of live-auto-mark-core.js: a Live Classroom invitation goes accepted → closed and counts as held (the
-// teacher's endMark 'held', or no end mark and a 20…180 min call) → the calendar lesson is marked held on the server, in
+// teacher's endMark 'held', or no end mark and a 20…180 min session) → the calendar lesson is marked held on the server, in
 // one transaction, idempotent (the lesson document id is the calendar's own; an existing record, a record of that
-// student that day, a closed financial day or an archived card stops it). Without any calendar lesson the room gets a
-// one-off entry `schedule/live_<invitationId>` (v2, owner 2026-12-22). The result is written back to the invitation as
+// student that day, a closed financial day or an archived card stops it). After the teacher's „märgi” without any
+// calendar lesson the session gets a one-off entry `schedule/live_<first room>`; a call without „märgi” only asks the
+// teacher (v2, owner 2026-12-22; rules in live-auto-mark-core.js). The result is written back to the invitation as
 // `autoMark` ({ status, reason, lessonId, adHoc, via }) for support.
 const functions = require("firebase-functions/v1");
 const admin = require("firebase-admin");
@@ -20,11 +21,20 @@ async function autoMarkClosedRoom({ db, invitationId, before, after, now = new D
   if (after?.status !== "closed" || before?.status === "closed") return { status: "skipped", reason: "not-closing" };
   const entriesSnap = after.studentId ? await db.collection("schedule").where("studentId", "==", after.studentId).get() : { docs: [] };
   const entries = entriesSnap.docs.map((item) => ({ id: item.id, ...item.data() }));
-  const found = core.resolveOccurrence({ invitationId, before, after, entries, now });
+  // the student's other rooms: reconnects within 30 min are one session (one mark, the presence summed)
+  const roomsSnap = after.studentId && after.teacherUid ? await db.collection("liveLessonInvitations").where("studentId", "==", after.studentId).get() : { docs: [] };
+  const invitations = roomsSnap.docs.map((item) => ({ id: item.id, ...item.data() }));
+  const found = core.resolveOccurrence({ invitationId, before, after, entries, invitations, now });
+  if (!found.ok && found.confirm) {
+    // a call without „märgi” and without any calendar lesson: ask the teacher, write nothing else
+    await db.collection("activityLog").doc(core.confirmNoticeId(found.confirm.session, invitationId))
+      .set(core.confirmNoticeRecord({ invitationId, invitation: after, confirm: found.confirm, nowIso: now.toISOString() }));
+    return { status: "skipped", reason: found.reason };
+  }
   if (!found.ok) return { status: "skipped", reason: found.reason };
   const { occurrenceDate } = found;
   const adHoc = Boolean(found.adHoc);
-  const scheduleId = adHoc ? core.adHocScheduleId(invitationId) : found.entry.id;
+  const scheduleId = adHoc ? core.adHocScheduleId(found.session?.firstId || invitationId) : found.entry.id;
   const studentId = adHoc ? after.studentId : found.entry.studentId;
   const lessonId = core.lessonDocumentId(scheduleId, occurrenceDate, studentId);
   const nowIso = now.toISOString();
