@@ -25,7 +25,9 @@
   src/features/parents src/services src/components/layout src/app src/features/calendar src/features/students
   src/features/learner` 287 faili / 1995 testi rohelised (sh uued: `ParentJoinLesson.test.jsx`,
   `LessonInvitationOverlay.parent.test.jsx`, `invitationModel.test.js`, `LiveClassroomPage.test.jsx`); eslint 0 viga;
-  `npm run build` ok. Maketid (parent-lab `?live=1[&popup=1]`, väljamõeldud andmed): `printimiseks/vanem-liitub/`.
+  `npm run build` ok. Pärast main'i ühendamist (CI: News/Consent testid kukkusid, sest vanema `LessonInvitationOverlay`
+  kuulaja viskas ilma Firebase'ita): kuulaja on `try`-s; kogu `crm-v2` vitest 888 faili / 8499 testi rohelised (13 vahele
+  jäetud). Maketid (parent-lab `?live=1[&popup=1]`, väljamõeldud andmed): `printimiseks/vanem-liitub/`.
 - **Teadaolev:** kahe vanema puhul saab hüpikakna ainult põhivanem; teine kasutab kabineti nuppu. Grupitunde vanem ei
   ava. Rules/emulaatori testi vanema vastuvõtule ei lisatud (rules muutmata, sama haru kui õpilasel).
 - **Järgmine ohutu samm:** functions-deploy + DEPLOY_LEDGER rida, siis release; omanik proovib testkaardiga

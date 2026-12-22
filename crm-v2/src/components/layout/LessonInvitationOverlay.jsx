@@ -24,11 +24,16 @@ export default function LessonInvitationOverlay({ service = liveLessonInvitation
 
   useEffect(() => {
     if (!isStudent || readOnlyPreview) return undefined;
-    return service.subscribeIncoming(
-      user.uid,
-      setInvitations,
-      (nextError) => setError(nextError?.message || 'Tunnikutsungit ei saanud laadida.'),
-    );
+    // the listener must never break the shell around it (a parent's home, the announcement gate): no Firebase → no popup
+    try {
+      return service.subscribeIncoming(
+        user.uid,
+        setInvitations,
+        (nextError) => setError(nextError?.message || 'Tunnikutsungit ei saanud laadida.'),
+      );
+    } catch {
+      return undefined;
+    }
   }, [isStudent, readOnlyPreview, service, user.uid]);
 
   useEffect(() => {
