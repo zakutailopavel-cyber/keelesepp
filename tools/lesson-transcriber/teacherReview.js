@@ -14,9 +14,12 @@
 // The teacher's answer („✓ Loetud” / „Ei ole nõus”) is written by the CRM into
 //   lessonRecordings/{firstPartId}/teacher-review-response.json.
 // Pure functions + one writer with injected I/O (writeTeacherReview), tested without Firebase or Ollama.
-const { jsonOf } = require('./analysis');
+const { jsonOf, errorTopics } = require('./analysis');
+const { judgeNoise } = require('./gecNoise');
+const { lessonHelp, TOPIC_ET } = require('./lessonHelp');
 
-const REVIEW_VERSION = 1;
+// v2 (22.12.2026): `help` = „Kas tund aitas?” (lessonHelp.js); a v1 file has none and still renders
+const REVIEW_VERSION = 2;
 const CYRILLIC = /[а-яё]/i;
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -188,25 +191,40 @@ function ruleItems(n, { focus = [], all = false } = {}) {
     better.push(item('long-task', 'Anna üks pikem rääkimisülesanne', 'Õpilane võiks rääkida 1–2 minutit järjest, näiteks „Räägi oma eilsest päevast”. Sina kuulad ja märgid vead üles.'));
   }
   if (n.separated && n.teacherTalkShare > 0.65) better.push(item('less-talk', 'Lase õpilasel rohkem rääkida', `Sinu kõne oli ${pct(n.teacherTalkShare)} % tunni kõnest. Lühemad selgitused, rohkem küsimusi.`));
-  const topic = (Array.isArray(focus) ? focus : []).find((t) => Array.isArray(t?.examples) && t.examples[0]?.said && !CYRILLIC.test(t.examples[0].corrected || '') && t.examples[0].said.length <= SHORT_EXAMPLE && String(t.examples[0].corrected).length <= SHORT_EXAMPLE);
+  const topic = (Array.isArray(focus) ? focus : []).find((t) => Array.isArray(t?.examples) && t.examples[0]?.said && !acceptedVariant(t.examples[0]) && !CYRILLIC.test(t.examples[0].corrected || '') && t.examples[0].said.length <= SHORT_EXAMPLE && String(t.examples[0].corrected).length <= SHORT_EXAMPLE);
   if (topic) better.push(item('topic', 'Korda üht viga', `Õpilasel kordus viga, näiteks „${topic.examples[0].said}” → „${topic.examples[0].corrected}”. Tee sellest järgmises tunnis lühike harjutus.`.slice(0, 240)));
   if (!n.separated) better.push(item('voices', 'Salvesta võimalusel kahe rajaga', 'Klassitunnis olid hääled koos — veebitunnis või Meet-salvestusega näeb süsteem täpsemalt, kes rääkis.'));
   better.push(item('wrap-up', 'Lõpeta tund kokkuvõttega', 'Viimasel minutil ütleb õpilane oma sõnadega, mida ta täna õppis.'));
   return all ? { good, better } : { good: good.slice(0, 3), better: distinct(better).slice(0, 3) };
 }
 
-// „Järgmiseks tunniks” without AI: the counted error topics with one example each (topic names are Russian in the
-// analysis, so only the Estonian example is shown)
+// the error topics in Estonian: TOPIC_ET (lessonHelp.js) — „teema: N viga” in ruleNext
+// a correction that only says the learner's correct Estonian another way („Ma olen nõus sellega” → „Ma olen sellega
+// nõus”, free word order; gecNoise.js acceptedVariants) is not an error: never an example, never counted (22.12.2026)
+const acceptedVariant = (e) => Boolean(e?.said && e.corrected) && judgeNoise(e.said, e.corrected).verdict === 'drop';
+// The topics the review uses: counted again from the analysis' errors with today's rules (pairTopic, accepted variants),
+// so an older analysis' `focus` (where „segavad neil → neid” was a verb form) does not come back; no errors → `focus`.
+function reviewFocus(analysis = {}) {
+  const errors = Array.isArray(analysis.errors) ? analysis.errors : null;
+  if (!errors || !errors.length) return (Array.isArray(analysis.focus) ? analysis.focus : []).map((t) => ({ ...t, examples: (t.examples || []).filter((x) => !acceptedVariant(x)) }));
+  return errorTopics(errors.filter((e) => !acceptedVariant(e)));
+}
+
+// „Järgmiseks tunniks” without AI: the counted error topics with one example each. The count belongs to the TOPIC, not
+// to the example (22.12.2026: „„Ma olen nõus sellega.” → … (14 korda tunnis)” read as if that one sentence was said 14
+// times), so the line says „Korda: „x” → „y” (sõnajärg: 14 viga tunnis).”
 function ruleNext(focus = []) {
   const seen = new Set();
   const out = [];
   for (const t of Array.isArray(focus) ? focus : []) {
     // the shortest Estonian example of the topic; a whole long sentence is no help on one line
-    const x = (t?.examples || []).filter((e) => e?.said && e.corrected && !CYRILLIC.test(e.corrected) && e.said.length <= SHORT_EXAMPLE && e.corrected.length <= SHORT_EXAMPLE)
+    const x = (t?.examples || []).filter((e) => e?.said && e.corrected && !CYRILLIC.test(e.corrected) && e.said.length <= SHORT_EXAMPLE && e.corrected.length <= SHORT_EXAMPLE && !acceptedVariant(e))
       .sort((a, b) => a.said.length - b.said.length)[0];
     if (!x || seen.has(x.said)) continue;
     seen.add(x.said);
-    out.push(`Korda: „${x.said}” → „${x.corrected}”${t.count > 1 ? ` (${t.count} korda tunnis)` : ''}.`);
+    const count = Number(t.count) || 0;
+    const topic = TOPIC_ET[t.key] || 'teema';
+    out.push(`Korda: „${x.said}” → „${x.corrected}” (${topic}: ${count > 1 ? `${count} viga tunnis` : '1 viga'}).`);
     if (out.length >= 2) break;
   }
   return out;
@@ -324,18 +342,35 @@ function joinedSegments(parts = []) {
   });
 }
 
-// The whole review file. `answer` = parseReviewAnswer(...) or null.
-function buildReview({ parts = [], transcript = [], analysis = {}, answer = null, model = '', now = new Date() }) {
+// „Kas tund aitas?” (lessonHelp.js) from the lesson and its context (lessonHelpSources.js); null without context or on
+// any failure — the rest of the review never depends on it
+function helpOf({ transcript, analysis, numbers, lang, studentLabel, focus, context, log = () => {} }) {
+  if (!context) return null;
+  try {
+    const previous = (Array.isArray(context.previous) ? context.previous : []).map((p) => ({ ...p, numbers: reviewNumbers(p.transcript || [], { lang, errors: [] }) }));
+    return lessonHelp({ transcript, analysis, numbers, lang, studentLabel, focus }, { ...context, previous });
+  } catch (err) {
+    log('lesson help failed', String(err?.message || err).slice(0, 200));
+    return null;
+  }
+}
+
+// The whole review file. `answer` = parseReviewAnswer(...) or null. `context` = lessonHelpSources.helpContext(...) or
+// null (then no „Kas tund aitas?” block).
+function buildReview({ parts = [], transcript = [], analysis = {}, answer = null, model = '', now = new Date(), context = null, log = () => {} }) {
   const first = parts[0] || {};
   const lang = first.language === 'en' ? 'en' : 'et';
   const segments = joinedSegments(parts);
   const lessonMs = Math.max(0, ...segments.map((s) => s.startMs + s.durationMs));
-  const numbers = reviewNumbers(transcript, { lang, lessonMs, errors: analysis.errors || [] });
-  const rules = ruleItems(numbers, { focus: analysis.focus || [], all: true });
+  const numbers = reviewNumbers(transcript, { lang, lessonMs, errors: (analysis.errors || []).filter((e) => !acceptedVariant(e)) });
+  const focus = reviewFocus(analysis);
+  const rules = ruleItems(numbers, { focus, all: true });
   const good = fill(answer?.good || [], rules.good);
   const better = fill(answer?.better || [], rules.better, { concepts: true });
-  const next = answer?.next?.length ? answer.next : ruleNext(analysis.focus || []);
+  const next = answer?.next?.length ? answer.next : ruleNext(focus);
   const { timeline, ...rest } = numbers;
+  const studentLabel = shortName(first.studentName);
+  const help = helpOf({ transcript, analysis, numbers, lang, studentLabel, focus, context, log });
   return {
     v: REVIEW_VERSION,
     recordingId: first.id,
@@ -343,7 +378,7 @@ function buildReview({ parts = [], transcript = [], analysis = {}, answer = null
     teacherUid: first.teacherUid || '',
     teacherName: String(first.teacherName || '').slice(0, 120),
     studentId: first.studentId || '',
-    studentLabel: shortName(first.studentName),
+    studentLabel,
     title: String(first.title || '').slice(0, 160),
     mode: first.mode || 'live',
     startedAt: first.startedAt || '',
@@ -355,6 +390,7 @@ function buildReview({ parts = [], transcript = [], analysis = {}, answer = null
     good,
     better,
     next,
+    ...(help ? { help } : {}),
     source: answer ? 'llm' : 'rules',
     ...(answer && model ? { model } : {}),
     createdAt: now.toISOString(),
@@ -364,20 +400,50 @@ function buildReview({ parts = [], transcript = [], analysis = {}, answer = null
 
 // The review of one lesson: the LLM is asked once more when its first answer is unusable; then the rules. `ask(prompt,
 // attempt)` → the model's raw answer (null = no model: rules only). Never throws because of the model.
-async function makeReview({ parts = [], transcript = [], analysis = {}, ask = null, known = null, model = '', now = new Date(), log = () => {} }) {
+async function makeReview({ parts = [], transcript = [], analysis = {}, ask = null, known = null, model = '', now = new Date(), context = null, log = () => {} }) {
   const first = parts[0] || {};
   const lang = first.language === 'en' ? 'en' : 'et';
   const lessonMs = Math.max(0, ...joinedSegments(parts).map((s) => s.startMs + s.durationMs));
   let answer = null;
   if (ask) {
-    const numbers = reviewNumbers(transcript, { lang, lessonMs, errors: analysis.errors || [] });
-    const prompt = reviewPrompt({ transcript, numbers, summary: analysis.summary || null, focus: analysis.focus || [] });
+    const numbers = reviewNumbers(transcript, { lang, lessonMs, errors: (analysis.errors || []).filter((e) => !acceptedVariant(e)) });
+    const prompt = reviewPrompt({ transcript, numbers, summary: analysis.summary || null, focus: reviewFocus(analysis) });
     for (let attempt = 0; attempt < 2 && !answer; attempt += 1) {
       try { answer = parseReviewAnswer(await ask(prompt, attempt), { lessonMs: numbers.lessonMs, known }); } catch (err) { log('teacher review model error', String(err?.message || err).slice(0, 200)); }
     }
     if (!answer) log('teacher review: model answer unusable, rule items used', first.id);
   }
-  return buildReview({ parts, transcript, analysis, answer, model, now });
+  return buildReview({ parts, transcript, analysis, answer, model, now, context, log });
+}
+
+// The model's part of an existing review (good / better / next written by the LLM), so that a rebuild needs no model
+// call; null when the review was made by the rules. A „Korda: „…” line in `next` is a rule line (ruleNext): recounted.
+function answerOf(review) {
+  if (!review || review.source !== 'llm') return null;
+  const mine = (list) => (Array.isArray(list) ? list : []).filter((x) => String(x?.key || '').startsWith('llm-'));
+  const next = Array.isArray(review.next) && !review.next.some((x) => /^Korda: „/.test(String(x))) ? review.next : [];
+  return { good: mine(review.good), better: mine(review.better), next };
+}
+
+// After `reanalyze.js --write` (new errors and topics) the review is made again from the new analysis (22.12.2026: it
+// was written once and kept the old error counts). The model's items of the old review are kept (no new model call);
+// the numbers, the rule items and „Järgmiseks tunniks” are counted again. The teacher's answer is another file
+// (teacher-review-response.json) and is not touched. Returns null when there was no review (nothing new is made).
+function rebuildReview(old, { parts = [], transcript = [], analysis = {}, now = new Date(), context = null } = {}) {
+  if (!old || typeof old !== 'object' || !old.recordingId) return null;
+  const review = buildReview({ parts, transcript, analysis, answer: answerOf(old), model: old.model || '', now, context });
+  return { ...review, createdAt: old.createdAt || review.createdAt, rebuiltAt: now.toISOString() };
+}
+
+// Storage I/O for writeTeacherReview from a firebase-admin bucket (the night worker, the backfill and reanalyze.js)
+function storageIo(bucket) {
+  return {
+    readJson: async (p) => {
+      try { const [buf] = await bucket.file(p).download(); return JSON.parse(buf.toString('utf8')); } catch (err) { if (err?.code === 404) return null; throw err; }
+    },
+    // custom metadata teacherUid: storage.rules let only that teacher (and the owner) read the file
+    saveJson: (p, data, { teacherUid } = {}) => bucket.file(p).save(JSON.stringify(data), { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'private, no-store', ...(teacherUid ? { metadata: { teacherUid } } : {}) } }),
+  };
 }
 
 // the short entry of one review in an index file
@@ -422,7 +488,7 @@ const isFresh = (startedAt, now = Date.now(), days = 3) => {
 
 module.exports = {
   REVIEW_VERSION, GOAL_MIN_PER_HOUR, LONG_TURN_MS, TIMELINE_SLICES, REVIEW_FILE, RESPONSE_FILE, OWNER_INDEX_PATH,
-  clock, parseClock, duration, studentTurns, reviewNumbers, lightOf, homeLine, ruleItems, ruleNext, reviewPrompt,
+  clock, parseClock, duration, studentTurns, reviewNumbers, lightOf, homeLine, ruleItems, ruleNext, reviewFocus, TOPIC_ET, reviewPrompt,
   parseReviewAnswer, knownFrom, buildReview, makeReview, joinedSegments, shortName, indexEntry, mergeIndex, reviewPath, teacherIndexPath,
-  writeTeacherReview, isFresh,
+  writeTeacherReview, isFresh, answerOf, rebuildReview, storageIo,
 };

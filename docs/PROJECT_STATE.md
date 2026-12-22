@@ -41,6 +41,48 @@
   ühendatud kaarte tagasi võtta ei saa (kirjet pole).
 - **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist functions deploy (`staffOperationsApi`) + DEPLOY_LEDGER
   rida, siis release ja proovida ühel päris topeltpaaril eelvaadet.
+## 2026-12-22 — Tunni tagasiside: plokk „Kas tund aitas?” (agent/review-kas-aitas)
+
+- **Main:** `4d231b7` (22.12.2026). **Haru:** `agent/review-kas-aitas` (virnas `agent/review-fixes` peal), PR (ready for
+  review), ühendamata. Makett `printimiseks/kas-tund-aitas` — omaniku „Да” 22.12.
+- **Tehtud:** Mac arvutab `lessonHelp.js`-is (reeglid, ilma mudelita) tunni eesmärgi (märke sõnad + tegelik struktuur
+  alguses vs lõpus), paranduste vastuvõtu, võrdluse 4 eelmise tunniga, eelmise tunni jäägi ja ühe otsuselause;
+  `lessonHelpSources.js` loeb märke (`lessons`), kursuse sõnad (`lessonWords/*.json`) ja eelmised tunnid. Fail
+  `teacher-review.json` v2 väli `help`; v1 näidatakse plokita. Ühendatud: öine töötaja (`index.js`, nüüd ka `profile`
+  ja töölehtede tekstid), `teacher-review-backfill.js`, `reanalyze.js` ümberehitus. CRM: `LessonHelp.jsx`,
+  `lessonHelpModel.js`, CSS, lab `?only/?vahe/?v1`.
+- **Failid:** `tools/lesson-transcriber/{lessonHelp.js, lessonHelpSources.js, lessonHelp.test.js (uued), teacherReview.js,
+  index.js, reanalyze.js, teacher-review-backfill.js, package.json}`, `crm-v2/src/features/teacher-review/{LessonHelp.jsx,
+  lessonHelpModel.js, LessonHelp.test.jsx (uued), TeacherReviewPage.jsx, teacherReview.css, reviewFixture.js}`,
+  `crm-v2/src/test/opetajaTagasisideLab/main.jsx`, `docs/TEACHER_LESSON_REVIEW.md`. `firestore.rules`/`storage.rules`/
+  functions muutmata (Storage-fail on sama, ainult suurem).
+- **Kontroll:** vt PR-i kirjeldus; pildid `printimiseks/kas-tund-aitas/built-*.png` (lokaalne, mitte repos).
+- **Piirangud:** struktuuride ja sõnade äratundmine on reeglipõhine (tüvi, regex) — võib eksida; teemasid (millest räägiti)
+  ei tuvastata; eelmine tund võib olla teise õpetajaga (sama keel).
+- **Käsitsi värav:** Mac pärast 20:00, kui `lesson-active.json` puudub: kopeerida transkriptori failid + `lessonWords`
+  kaust; siis CRM-i release.
+- **Järgmine ohutu samm:** omanik vaatab mõlemat PR-i; pärast ühendamist Maci uuendus õhtul ja üks backfill kuivproov.
+
+## 2026-12-22 — Tunni tagasiside: teema arv, õiged variandid, uuesti pärast reanalüüsi (agent/review-fixes)
+
+- **Main:** `4d231b7` (22.12.2026). **Haru:** `agent/review-fixes`, PR (ready for review), ühendamata. Selle peal
+  `agent/review-kas-aitas` („Kas tund aitas?”).
+- **Eesmärk:** varasema kontrolli kolm viga õpetaja tagasisides (`docs/TEACHER_LESSON_REVIEW.md`).
+- **Tehtud (`tools/lesson-transcriber/teacherReview.js`):** (a) `ruleNext` kirjutab teema arvu teemana:
+  „Korda: „x” → „y” (sõnajärg: 14 viga tunnis).” (`TOPIC_ET`), mitte „(14 korda tunnis)” ühe lühikese näite kõrval;
+  (b) `reviewFocus` loeb teemad `analysis.errors`-ist uuesti tänaste reeglitega (`pairTopic`: „segavad neil → neid” =
+  kääne; see parandus oli main-is juba `analysis.js`-is, vana `focus` aga jäi), õige variant (vaba sõnajärg „Ma olen nõus
+  sellega” ↔ „Ma olen sellega nõus”, `gecNoise.judgeNoise` → drop) ei ole näide, ei loe teemasse ega `numbers.recasts`-i;
+  (c) `rebuildReview` + `reanalyze.js --write` teeb `teacher-review.json` uuesti (ainult kui see oli; mudeli punktid
+  jäävad, uut mudelikutset pole; `--no-review` jätab vahele); vastusefail jääb puutumata. `storageIo(bucket)` — üks
+  Storage I/O (index.js, teacher-review-backfill.js, reanalyze.js).
+- **Failid:** `tools/lesson-transcriber/{teacherReview.js, teacherReview.test.js, reanalyze.js, index.js,
+  teacher-review-backfill.js}`, `crm-v2/src/features/teacher-review/reviewFixture.js` (sõnastus),
+  `docs/TEACHER_LESSON_REVIEW.md`. Reeglid, functions, CRM-i loogika muutmata. Uus väli: `rebuiltAt?`.
+- **Kontroll:** vt PR-i kirjeldus (transkriptori `npm test`, `vitest src/features/teacher-review`).
+- **Käsitsi värav:** kooli Mac — pärast ühendamist kopeerida muudetud failid `~/KeeleSeppTranscriber/app`-i **pärast 20:00
+  ja kui `lesson-active.json` puudub**; tootmise reanalüüs ainult omaniku jah-sõnaga.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist Maci uuendus (rsync) õhtul.
 
 ## 2026-12-22 — Peidetud leht „Info 2027” (jaanuari uudis + KKK) otselingiga jagamiseks (agent/www-kkk-news)
 
@@ -15906,3 +15948,12 @@ required corners — see below why module 18 cannot close it).
 - **Tehtud:** valitud mulli/teksti tööribal nupp „✎ Tekst” (ja Enter) avab tekstivälja; mullil 6 saba suunda ↙↓↘↖↑↗ (`mark.tail`, vaikimisi `bl`, vanad mullid muutumatud). Failid: `worksheet-studio/engine/marksModel.js` (`NOTE_TAILS`, `tailOf`), `Marks.jsx`, `sheet.css`, test `marks.test.jsx`.
 - **Kontroll:** uus test läbib lokaalselt; täiskomplekt CI-s.
 - **Järgmine ohutu samm:** pärast väljalaset omanik kontrollib oma ülesandes.
+
+## 2026-12-22 — Avalik sait: 24 h reegel tingimustes, „tasuta” → „hinna sees” (agent/www-cancel-rule)
+- **Omaniku otsused 22.12:** tunnist teatamine vähemalt 24 h ette, muidu tund tasuline; kehtib ka rühmatundides; reegel peab olema saidi tingimustes (on ka lepingus). Sõna „tasuta / бесплатно” saidilt ära ka iseõppe ja Harjuta juurest.
+- **Tehtud:** `tingimused.html` §5 (24 h, individuaal + rühm); `info/2027-r8t4.html` + RU: „kehtib ka rühmatundides”; iseõpe/Harjuta „tasuta” → „hinna sees / входит в стоимость” (index, iseope, kkk, kursused, kursus-b1, RU vasted, JSON-LD). `oppematerjalid/` (päriselt tasuta avalikud materjalid) jäi muutmata.
+- **Avaldamine:** Vercel CLI pärast merge'i.
+## 2026-12-22 — Avalik sait: B1 kursuse leht 2000 € (agent/www-b1-price)
+- **Põhjus:** administraator leidis vastuolu: kataloog ja RU avaleht 2000 €, aga `kursus-b1.html` / `ru/kursus-b1.html` 1750 € (21.12 hinnatõstmisel jäi lehele vana hind).
+- **Tehtud:** mõlemal lehel 2000 € (omaniku 21.12 otsus: A1 1400, A2 1800, B1 2000, B2 2000, C1 2500 €). Avaldatud Vercel CLI-ga.
+- **Järgmine ohutu samm:** hinnamuutuse korral otsida `git grep` kõigist juur-HTML-idest, mitte ainult index/kursused/KKK.
