@@ -39,6 +39,7 @@ const STRESS = {
   examrubric: { criteria: [{ name: 'Ülesande täitmine', hint: 'Kõik sisupunktid on kirjas.', max: 10 }, { name: 'Sõnavara', hint: 'Sobiv ja mitmekesine.', max: 3 }] },
   speakcard: { ideas: [1, 2, 3, 4].map((n) => ({ text: `idee ${n}`, img: PIC(n * 40) })) },
   video: { url: 'https://youtu.be/dQw4w9WgXcQ?t=30', end: '1:20', caption: `Intervjuu turul: ${LONG}`, questions: 'Kus nad on? [turul]\nMida nad ostavad? [kartuleid]\nMis sulle videos meeldis?' },
+  thoughts: { style: 'thought', bubbles: [{ text: `Võib-olla lähen pärast kooli ${LONG} trenni.` }, { text: 'Ma võiksin sõbraga kinno minna, kui ta ei ole haige.' }, { text: 'Aga homme on kontrolltöö.' }, { text: 'Ma arvan, et', write: true }, { text: '', write: true }, { text: 'Või lihtsalt magan.' }] },
   adsmatch: { ads: [{ title: 'Ujula', text: 'Avatud iga päev kell 7–21. Laste ujumistunnid laupäeviti.' }, { title: LONG, text: 'Uued raamatud ja ajakirjad.' }, { title: 'Rattarent', text: 'Jalgrattad päevaks.' }] },
 };
 

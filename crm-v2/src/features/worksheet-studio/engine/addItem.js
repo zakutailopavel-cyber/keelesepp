@@ -1,7 +1,7 @@
 // "+ Lisa" on the sheet (edit mode): append one more item of the same kind to a task block.
 // Arrays get a blank copy of the last item; newline lists get a placeholder line the teacher then edits.
 
-const MAX_ITEMS = { pictures: 12 };
+const MAX_ITEMS = { pictures: 12, thoughts: 6 };
 const DEFAULT_MAX = 30;
 
 const blank = (item) => Object.fromEntries(Object.entries(item).map(([k, v]) => [k, typeof v === 'string' ? '' : v && typeof v === 'object' ? null : v]));
@@ -14,6 +14,8 @@ const ARRAY_ITEMS = {
   match: { key: 'pairs', label: 'paar', make: () => ({ left: 'uus sõna', right: 'vaste' }) },
   dialogue: { key: 'lines', label: 'repliik', make: (last) => ({ who: last?.who === 'A' ? 'B' : 'A', text: 'Uus repliik [vastus].' }) },
   categorize: { key: 'groups', label: 'grupp', make: () => ({ name: 'Uus grupp', words: '' }) },
+  // „Mõttemullid”: a new idea as text (the bubble's „✎” on the sheet leaves it to the learner)
+  thoughts: { key: 'bubbles', label: 'mull', make: () => ({ text: 'Uus mõte.', write: false }) },
 };
 
 const LINE_ITEMS = {
