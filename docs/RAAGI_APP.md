@@ -84,7 +84,11 @@ provider.speak(text, { rate })
 ```
 
 Reegel: **reeglid otsustavad alati, kui nad teavad** (tüüpvead on skriptis); mudel ainult siis, kui lause on väljaspool
-skripti (`unclear`). Kolm pakkujat: skriptitud (brauseris, võrguta), Mac (`tools/raagi-worker`), pilv (tulevikus,
+skripti (`unclear`). **Õige lause on õige kohe** (omanik 22.12.2026): sõnad ees („Praegu…”, „Jah, …”, „Nüüd…”) ei
+peida vastust; küsimus Liisile mis tahes sammus („Kust sa pärit oled?”) on õige — Liis vastab ja küsib uuesti
+(`stay: true`, katset ei kulu, punkte ei mõjuta); lause, mida reeglid ei otsusta ja milles pole teadaolevat viga, on õige
+(`lenient`). Mac küsib enne mudelilt (`respond({ lenient: false })`), aga mudel võib leida ainult **vea päris
+parandusega**; vastuseta / ebakindel / ainult sisu lisav mudel → õige, mitte kunagi „ebaselge”. Kolm pakkujat: skriptitud (brauseris, võrguta), Mac (`tools/raagi-worker`), pilv (tulevikus,
 `functions/raagi-tutor-core.js`). Rakendus valib: Mac, kui `raagiWorker/mac.at` on värskem kui 3 min (või `?pakkuja=mac`);
 `?pakkuja=skript` sunnib skriptitud pakkujat.
 
@@ -147,10 +151,11 @@ cd tools/raagi-worker && node lines.mjs > /tmp/lines.json
 | sellest: keele tuvastus / eesti tekst / reeglid | ~0,25 s / ~0,27 s / < 5 ms |
 | vene keeles vastus (tuvastus + vene tekst) | 0,8–1,3 s |
 | väljaspool reegleid: + kohalik mudel `gemma3:12b` | + 0,6–1,3 s (soe), + 3,5 s (külm) |
+| õige lause, mida reeglid enne ei tundnud („Praegu ma olen kodus lastega.”, küsimus „Kust sa pärit oled?” päritolu sammus) | enne: „ebaselge” pärast 6 s mudeli ootamist; nüüd: **õige kiirteel, < 5 ms, mudelit ei küsita** |
 
 Päris telefonis lisandub üleslaadimine üle võrgu (sõltub ühendusest). Eesmärk ≤ 3–4 s on täidetud.
 Testlausetest (8 eesti + 1 vene) tunti ära kõik; 4 seemnevigast 3 jäid vigadeks, **„Ma elan Tallinna.” kuuldi kui
-„Tallinnas”** (whisper „parandas” vea) — riskide all.
+„Tallinnas”** (whisper „parandas” vea) — see kuulub kõnetuvastuse treenimisse (#1918), mitte mootori reeglitesse.
 
 ## Pilve liides (tulevikus, praegu välja lülitatud)
 

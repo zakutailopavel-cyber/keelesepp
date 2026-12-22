@@ -16,6 +16,11 @@
   üle kuulatud whisperiga (inimene ei ole kuulanud). Pildid `printimiseks/raagi-built/` (omaniku Macis).
 - **Riskid:** Mac on üks (kinni → rakendus läheb skriptitud režiimi); 24 GB mälu (gemma4 ei mahu → gemma3:12b);
   kõnetuvastus „parandas” 1 testviga 4-st („Tallinna” → „Tallinnas”); õppija heli 14 päeva Storage'is.
+- **Õige lause kohe (omanik 22.12 „исправь чтобы правильные фразы засчитывались сразу”):** eessõnad („Praegu…”,
+  „Jah, …”) ei peida vastust; küsimus Liisile igas sammus = õige (Liis vastab, samm jääb lahti); reeglitele tundmatu
+  veata lause = õige; Maci mudel võib leida ainult päris parandusega vea. „Praegu ma olen kodus lastega.” ja „Kust sa
+  pärit oled?” enne „ebaselge” ~6 s → nüüd õige < 5 ms; vead (Ukraina, kaks lapsed, Ma töötab) jäävad vigadeks.
+  Testid: vitest raagi 70/70, worker 7/7. „Tallinna” → „Tallinnas” on kõnetuvastuse viga → #1918.
 - **Lõpetamata:** pilve pakkuja (vajab omaniku luba ja võtmeid); teised teemad; „Lisa tunniplaani” nupp.
 - **Järgmine ohutu samm:** omanik vaatab pilte ja PR-e; pärast ühendamist reeglite deploy (DEPLOY_LEDGER), siis
   `tools/raagi-worker/install-mac.sh` ja üks piloti õpilane („AI-õpetaja” → „Lisa piloti”).
