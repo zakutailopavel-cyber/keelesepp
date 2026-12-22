@@ -57,8 +57,36 @@ function sameWord(w, x) {
   if (w.length <= 2 || x.length <= 2) return false;
   return w.slice(0, 3) === x.slice(0, 3) || (Math.min(w.length, x.length) <= 4 && w.slice(0, 2) === x.slice(0, 2));
 }
-const CASE_END = /(sse|kku|st|lt|le|ks|ga|ni|na|ta|s|l)$/;
-const VERB_END = /(ma|da|ta|n|b|d|me|te|vad|sin|sid|si|s)$/;
+// The topic of one changed word by what changed — the same rule as the school Mac's pairTopic (tools/lesson-transcriber/
+// analysis.js, 22.12.2026; keep both alike): a pronoun's form → cases; a verb's person / tense / infinitive → verb; a
+// place / „with” case → cases; any other ending → form. Before, only the new word's last letters were read, so
+// „segavad neil → neid” and „kodutööd → kodutöid” became verb forms.
+const PRONOUN_FORMS = new Set(['ma', 'mina', 'mind', 'minu', 'mul', 'mulle', 'minul', 'minult', 'minuga', 'minust', 'minule', 'sa', 'sina', 'sind', 'sinu', 'sul', 'sulle', 'sinul', 'sinuga', 'sinust',
+  'ta', 'tema', 'teda', 'tal', 'talle', 'temal', 'temalt', 'temaga', 'temast', 'me', 'meie', 'meid', 'meil', 'meile', 'meiega', 'meist', 'te', 'teie', 'teid', 'teil', 'teile', 'teiega', 'teist',
+  'nad', 'nemad', 'neid', 'nende', 'neil', 'neile', 'nendega', 'nendest', 'nendele', 'nendel', 'nendes', 'see', 'seda', 'selle', 'sellel', 'sellele', 'sellelt', 'selles', 'sellest', 'sellesse', 'sellega', 'selleks',
+  'need', 'mis', 'mida', 'mille', 'millel', 'millele', 'milles', 'millest', 'millega', 'kes', 'keda', 'kelle', 'kellel', 'kellele', 'kellega', 'kellest']);
+const VERB_LEMMA_FORMS = new Set(['olema', 'olla', 'olen', 'oled', 'on', 'oleme', 'olete', 'ole', 'olin', 'oli', 'olid', 'olime', 'oleks', 'minema', 'minna', 'lähen', 'lähed', 'läheb', 'läheme', 'lähete', 'lähevad', 'läksin', 'läks',
+  'tegema', 'teha', 'teen', 'teed', 'teeb', 'teeme', 'teete', 'teevad', 'tegin', 'tegi', 'tehtud', 'nägema', 'näha', 'näen', 'näeb', 'nägin', 'tulema', 'tulla', 'tulen', 'tuleb', 'tulevad', 'tulin', 'tuli',
+  'sööma', 'süüa', 'söön', 'sööb', 'jooma', 'juua', 'joon', 'joob', 'pidama', 'pidada', 'pean', 'peab', 'peavad']);
+const VERB_ONLY_END = /(vad|ma|mas|mast|maks|mata|nud|tud|takse|ksin|ksid|ksime|sime|site|des|tes)$/;
+const LOCATIVE = /(sse|kku|st|lt|le|ga|s|l)$/;
+function suffixes(w, x) {
+  let p = 0;
+  while (p < w.length && p < x.length && w[p] === x[p]) p += 1;
+  return [w.slice(p), x.slice(p)];
+}
+export function pairTopic(w, x, prev = '') {
+  if (PRONOUN_FORMS.has(w) || PRONOUN_FORMS.has(x)) return 'cases';
+  if (VERB_LEMMA_FORMS.has(w) && VERB_LEMMA_FORMS.has(x)) return 'verb';
+  if (prev === 'ei') return 'verb';
+  if (VERB_ONLY_END.test(w) || VERB_ONLY_END.test(x)) return 'verb';
+  if (/b$/.test(w) || /b$/.test(x)) return 'verb';
+  if (w.length > 4 && x.length > 4 && /(da|ta|ma)$/.test(w) && /(da|ta|ma)$/.test(x)) return 'verb';
+  const [a, b] = suffixes(w, x);
+  if (b === 't' && !a) return 'form';
+  if ((x.length > 4 && LOCATIVE.test(x)) || (w.length > 4 && LOCATIVE.test(w) && a)) return 'cases';
+  return 'form';
+}
 // The catalogue rule of one sure correction (P1, owner 2026-12-16): ruleForFix reads what changed („ostma → osta”
 // after „tahan” → „tahan + da-vorm”). The topic keys above stay the coarse buckets every count uses; the rule is the
 // precise name the teacher sees and the homework practises. An unsure line (misheard) gets no rule.
@@ -89,7 +117,7 @@ export function errorTopicKeys(e = {}) {
   if (kind.includes('vorm')) {
     const a = plain(e.said); const b = plain(e.corrected);
     const pairs = a.filter((w) => !b.includes(w)).flatMap((w) => b.filter((x) => !a.includes(x) && sameWord(w, x)).map((x) => [w, x]));
-    for (const [, x] of pairs) keys.add(CASE_END.test(x) && x.length > 4 ? 'cases' : VERB_END.test(x) ? 'verb' : 'form');
+    for (const [w, x] of pairs) keys.add(pairTopic(w, x, a[a.indexOf(w) - 1] || ''));
     if (!pairs.length) keys.add('form');
   }
   return [...keys];

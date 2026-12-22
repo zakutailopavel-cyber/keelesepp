@@ -158,7 +158,9 @@ describe('„Järgmises tunnis” examples are trustworthy', () => {
 
   it('a correction that is another sentence is not shown as „õige”: only „ütles” + the place to listen', () => {
     const focus = nextFocus([lesson('g1', '08', [{ ...GARBAGE_SWAP, startMs: 1200 }, { ...GARBAGE_REWRITE, startMs: 2400 }])]);
-    expect(focus.find((t) => t.key === 'form').count).toBe(2); // still counted (the count is the Mac's; only the example is guarded)
+    // still counted (the count is the Mac's; only the example is guarded); a pronoun's form („see → selge”, „selle → seda”)
+    // is a case topic since 22.12.2026 (errorReview.js pairTopic)
+    expect(focus.find((t) => t.key === 'cases').count).toBe(2);
     const examples = focus.flatMap((t) => t.examples);
     expect(examples).toHaveLength(2); // each sentence once, though the rewrite is in two topics
     for (const x of examples) expect(x).toMatchObject({ correct: null, recordingId: 'g1', audio: true });

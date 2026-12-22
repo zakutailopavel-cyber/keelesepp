@@ -207,6 +207,11 @@ audioCheck.test.js`.
   Word order alone, forms of one word (keskusse → keskusesse) and known pairs (seda/see, ma/mina, saad/võid, kus/kui,
   koju/kodus) are fine; a sound-alike word („uja” → „tuju”) or one unrelated content word in a long sentence is kept
   with `unsure: true`. The dropped ones are saved in `analysis.noise.dropped` for checking.
+  Since 2026-12-22 (`acceptedVariants`, docs/LESSON_RECORDING.md „Täpsus 2”) changes that are accepted variants or
+  meaning changes (free order, ega + ei, mood / tense, modal swap, plural total object, a cut end, the learner's own
+  repair) are put back: nothing left → dropped, else the error shows the cleaned correction (`reverted`). The steps
+  from the transcript to the summary are one module, `errorPipeline.js`; `reanalyze.js <recordingId>… [--write]`
+  re-runs them for chosen lessons (dry run + backup of `analysis` first; writing needs the owner's yes).
 - „Kuidas õpilane räägib”: with each lesson analysis also the learner's speech profile without AI
   (`profile.py`, EstNLTK 1.7.5 in `~/KeeleSeppTranscriber/venv`, made by `install-mac.sh`) → `analysis.profile`;
   missing EstNLTK only logs „speech profile skipped”. Version 2 leaves out what the learner read aloud from the lesson's

@@ -1,3 +1,43 @@
+## 2026-12-22 — Tunnianalüüsi täpsus: õiged variandid, tähenduse muutused, killud (agent/analysis-precision)
+
+- **Main:** `53bff2c` (21.12.2026). **Haru:** `agent/analysis-precision`, PR (vt GitHub), ühendamata; Maci uuendus ja
+  kolme tunni uus analüüs tegemata (vajavad omaniku jah-sõna).
+- **Eesmärk:** omanik 22.12 „проверь все данные и исправь / улучши что надо”: 21.12 kolme tunni öine analüüs näitas
+  palju „vigu”, mis ei olnud vead (õige eesti keel, tähendust muutvad parandused, killud, topelt teemad „raske”-s).
+- **Mõõdetud (prod ainult lugemine):** 21.12 kolm tundi (183 näidatud viga) + kontrolliks 20.12 kaks nägemata tundi (59);
+  iga viga käsitsi märgitud R (päris) / F (õige lause) / B (vale parandus) / U (ebaselge). Märgendid ja skriptid ainult
+  lokaalselt (päris tunnitekst). Leitud ka: teine pilk vastas 21.12 kahes tunnis 0/91 ja 0/36 (pikk loend tuli tagasi
+  kasutuskõlbmatuna) — need tunnid jäid teise pilguta.
+- **Tehtud (`tools/lesson-transcriber`):** `gecNoise.js acceptedVariants` paneb tagasi õiged variandid ja tähenduse
+  muutused (lõppu lisatud sõna, ega + ei, kõneviis, ajavorm, modaalverb, täissihitis mitmuse nimetavas, pooleli lause
+  lõpp, täitesõna / enda parandus / uus algus, kokku-lahku kirjutus, ühine lõpp); sõna kaks korda kordav parandus välja;
+  ≤ 3-sõnaline GEC-kild ilma aluse ja pöördsõnata välja (kui juba kahtlane) või „kontrolli”; V2 ka kahesõnalise eesosa ja
+  eesoleva kõrvallause järel; õpetaja „parandus” = õpilase sõna alus → mitte parandus; teine pilk 15 kaupa + kordus +
+  katkise JSON-i lugemine, uus otsus `correct`, pikk „noise” → „kontrolli”; teemad muudetud sõna järgi (`pairTopic`, ka
+  CRM `errorReview.js`); teemad loevad ainult kindlaid vigu; „raske” ei korda loetud teemat. Vigade sammud ühes moodulis
+  `errorPipeline.js` (öötöö ja `reanalyze.js` sama kood).
+- **Tulemus (simulatsioon: uued filtrid salvestatud vigadel, teine pilk uuesti kohaliku mudeliga, GEC-i ei jooksutatud):**
+  näidatud 242 → 197, täpsus 28 % → 34 % (kontrolltundidel 26 % → 30 %); loetud 48 → 33, täpsus 44 % → 64 %; päris vigu
+  ei kadunud (näidatud 67/67, loetud 21/21); valed „vead” (F) 34 → 13. Suurim allesjäänud rühm on U (valesti kuuldud,
+  ette loetud tekst), enamasti juba „kontrolli”.
+- **Failid:** `tools/lesson-transcriber/{gecNoise,analysis,index,errorPipeline,reanalyze}.js`, `precision.test.js` (uus),
+  `gecNoise.test.js`, `httpJson.test.js`, `package.json`; `crm-v2/src/features/lesson-recording/{errorReview.js,
+  errorReview.test.jsx, correctionNoise.js, correctionNoise.test.js}`, `crm-v2/src/features/learner/{skillDetail,
+  studentPicture}.test.js`; `docs/LESSON_RECORDING.md` („Täpsus 2”, „Second look”).
+- **Andmed / lepingud:** uued väljad ainult `analysis`-is: vea `reverted` (põhjused), `noise.trimmed`, ülevaate otsus
+  `correct` (`review.dropped[].why` algab „õige: ”), `reanalyzedAt`. `ANALYSIS_VERSION` jääb 7 (vanu tunde ei analüüsita
+  automaatselt uuesti). Reeglid, functions, Storage muutmata.
+- **Kontroll:** `cd tools/lesson-transcriber && npm test` → 256 testi, 255 läbi, 0 viga (1 vahele jäetud nagu enne);
+  `npx vitest run src/features/lesson-recording src/features/learner src/features/calendar src/features/live-classroom`
+  → 1 259 läbi; eslint muudetud CRM-failid 0 viga.
+- **Riskid:** märgendid on ühe lugeja otsus tekstist (mitte kuulamine); reeglid häälestatud 21.12 tundidele, nägemata B2
+  tunnis jäi 9 F-i (teised liigid: „autoid → autosid”, stiil, minevik → tingiv); teine pilk on endiselt ebatäpne (pikk
+  lause → „kontrolli”, mitte välja). CRM-i „õige” näitamine (`correctionNoise.js`) kasutab ainult sõnareegleid.
+- **Lõpetamata:** Maci uuendus; 21.12 kolme tunni uus analüüs (`reanalyze.js`, käsud PR-is); CRM-is „kontrolli” vigade
+  kokkuvolditud plokk (vajab makett enne).
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist `reanalyze.js` kuivkäik kolmele tunnile (ainult lugemine
+  + varukoopia), siis omaniku jah-sõnaga `--write`.
+
 ## 2026-12-22 — Kakskeelne tuvastus (et + ru) + tunni kaitse koolimacis (agent/asr-ru-et)
 
 - **Main:** `106902e` (21.12.2026). **Haru:** `agent/asr-ru-et`, PR #1913, ühendamata; Maci uuendus tegemata (juhis PR-is).

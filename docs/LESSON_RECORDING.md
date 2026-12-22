@@ -198,6 +198,11 @@ corrections are not used (its Estonian was weaker than the GEC model's in tests)
 answered, dropped[], doubtful }`; `ANALYSIS_VERSION` stays 7, so old lessons are not re-analysed. Test (one lesson 30.11):
 31 checked, 6 noise (repeats, „davai”, fragments), 3 doubtful, 51 s. Code: `tools/lesson-transcriber/analysis.js`
 `reviewPrompt` / `parseReview` / `applyReview`.
+Since 2026-12-22 („Täpsus 2” below): asked in batches of 15 (`REVIEW_BATCH`; a whole lesson in one prompt came back
+unusable — `answered: 0` — in two of three lessons on 21.12), a batch with fewer than half usable answers is asked once
+more, a broken JSON is read item by item, a fourth verdict `correct` (the learner's sentence was already right) is taken
+out like `noise`, and `noise` / `correct` remove only a line of at most 6 words (`REVIEW_DROP_WORDS`); a longer one stays
+for the teacher as `unsure` (the model called 7 real long, halting sentences „noise”).
 
 ## „Kuidas õpilane räägib”: speech profile without AI (2026-12-09, step 1 of 2)
 
@@ -861,6 +866,75 @@ The audit review page (`docs/ASR_ACCURACY_AUDIT_2026-12.md`) is the place to lab
 keeps `node_modules`, `models`, `didactics` inside the backup only if they were there — they were not copied, so move the
 three files back instead: `cp app-backup-20261218-bankbrain/{analysis.js,gecNoise.js,index.js} app/`), then
 `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`. Code: revert the PR.
+
+## Täpsus 2: accepted variants, meaning changes, fragments (2026-12-22, PR „analysis-precision”)
+
+Owner 22.12: „проверь все данные и исправь / улучши что надо” — too many shown errors were not errors. Basis: the night
+analysis of three lessons of 21.12 (A2 + 2 × B1, 183 shown errors) and, as an unseen check, two lessons of 20.12 (A1,
+B2, 59), prod read only. Every shown error labelled by hand: **R** real learner error with a usable correction, **F** the
+learner's sentence was right, **B** a real error but the correction is wrong or changes the meaning, **U** unclear
+(misheard speech, a fragment, a text read aloud). Labels and scripts stay local (real lesson text), not in the repo.
+
+Rules (`tools/lesson-transcriber`, no new model):
+1. **Accepted variants are put back** (`gecNoise.js acceptedVariants`, after the old word rules). Each change of a
+   correction (a gap between the words both sentences share) is judged alone and put back to what the learner said when
+   it is: words added after the learner's last word / a trailing „ja” taken out (the line was cut); „ei” added after
+   „ega”; indicative ↔ conditional of one verb outside an et- / kui-clause („ei tea” → „ei teaks”); olema's past ↔
+   present or a negated past ↔ present (a tense change changes the meaning); one modal verb for another („ei pea
+   tulema” → „ei tohi tulla”); a plural total object in the nominative after a finished action („saime uued raamatud”);
+   the last word of a short line that is a subject pronoun („Ma arvan nad…”); a verb added to, or the conjunction
+   swapped in, a cut clause of ≤ 3 words at the end („…, sest tihti internet.”); a discourse word („samuti
+   esiteks”, „nagu”), the learner's own try next to it („puhkata, puhata”, „kinnis, kinnisvara”), a restart („kui lund
+   sajab, vihma sajab”); words only joined or split („üllatus pidu”); the shared ending of two joined words
+   („sõpradega või vendadega”). Nothing left → the error is dropped (`noise.dropped`, why „õige variant: …”); something
+   left → judged again by the word rules on the cleaned correction, which the error then shows (`corrected`, `kind` made
+   again, `reverted: [reasons]`; `noise.trimmed` counts them). Word order alone stays free except verb-second, which is
+   now also found after a two-word front („Minu arvates see film on…”) and after a clause in front („Kui ilm on ilus,
+   lapsed mängivad…”); a front with a subject or a verb in it („Ma olen rahul sellega”) is free order.
+2. **A correction that says one word twice** („sinult või sinust” → „sinust või sinust”) is dropped.
+3. **GEC fragments** (`fragmentOnly`): ≤ 3 words, no subject pronoun and no finite verb („Pildistada metsas.”, „Korra
+   päev.”) — dropped when the line was already doubtful (misheard words), else „kontrolli”. Teacher recasts are not
+   touched by this rule.
+4. **Teacher recast = the base of the learner's word** („Pühapäevane turg …” — „Pühapäev.”: the teacher names the word,
+   does not correct it) is not a recast (`analysis.js baseOf`).
+5. **Second look** in batches, never „answered 0” silently; long „noise” → „kontrolli” (see „Second look” above).
+6. **Topics by what changed** (`analysis.js pairTopic`, the same in `crm-v2/…/errorReview.js`): a pronoun's form → cases
+   („segavad neil → neid” was „verb forms”), a verb's person / tense / infinitive → verb, a place or „with” case → cases,
+   any other ending → form („kodutööd → kodutöid” was „verb forms” because of the final -d).
+7. **The topics count only sure errors** (`errorTopics`): the Mac counted „kontrolli” errors in `focus` and in the
+   „— N раз” lines of `summary.raske` (the CRM recounted them, the summary text did not). `withFocus` leaves out the
+   model's own „raske” lines that repeat a counted topic (the model is told the topics and said them again).
+8. The steps between the transcript and the summary are one module, `errorPipeline.js` (`lessonErrors`), used by the
+   night worker (`index.js analyzeNext`) and by `reanalyze.js` — the same code for a re-run.
+
+**Before → after** (simulation: the new filters on the stored errors, the second look run again with the local model;
+the GEC model itself was not re-run). Shown = what the teacher sees; counted = not „kontrolli”.
+
+| | shown before | shown after | counted before | counted after |
+|---|---|---|---|---|
+| tuned on: 21.12 A2 + 21.12 B1 (134) | 134 (R 39 / F 19 / B 8 / U 68), P 29 % | 103 (R 39 / F 2 / B 6 / U 56), P 38 % | 28, P 50 % | 19, P 74 % |
+| checked on: 21.12 B1 + 20.12 A1 + 20.12 B2 (108) | 108 (R 28 / F 15 / B 8 / U 57), P 26 % | 94 (R 28 / F 11 / B 8 / U 47), P 30 % | 20, P 35 % | 14, P 50 % |
+| all five (242) | 242, P 28 % | 197, P 34 % | 48, P 44 % | 33, P 64 % |
+
+Recall: no real error was lost from the shown list (67 / 67) nor from the counted list (21 / 21). False errors (F)
+shown 34 → 13. The tuned rules generalise only partly to the unseen B2 lesson: most of its F are other kinds („autoid”
+→ „autosid”, „kõikides kohtades” → „kõikjal”, past → conditional).
+
+**Still open:** U (misheard speech, a text read aloud that is not on the lesson's worksheets) is the largest group (47 of
+94 shown on the check set) and is mostly „kontrolli” already; a reader-side fold for „kontrolli” errors in the CRM list
+needs a mockup first. Partitive ↔ total object of a singular noun („valin rahulikku puhkust” → „rahuliku puhkuse”) is
+left to the GEC guard's „osastav võis olla õige”.
+
+**Re-run of chosen lessons** (`reanalyze.js`, dry run by default): backs up each lesson's `analysis` to
+`~/.keelesepp-helpers/backups/analysis-<YYYYMMDD>-<id>.json` (never overwritten), runs `lessonErrors` with the local
+GEC and review models and the GEC guard, prints old vs new counts (`--list`: every error and every drop). `--write`
+updates only the error fields of the first part (errors, noise, asrGate, guard, review, focus, checked, the counted
+lines of `summary.raske`, `reanalyzedAt`) and refuses when the analysis changed since the backup; `--pet` also rewrites
+the learner's practice in `petLessonStats` (student-visible). The audio cross-check is not run again (its „kontrolli”
+marks are carried over). Restore: `node reanalyze.js --restore <backup.json> --write`. Writing needs the owner's yes.
+`ANALYSIS_VERSION` stays 7: old lessons are not re-analysed by the worker.
+
+**Rollback:** revert the PR; for re-analysed lessons, `reanalyze.js --restore` with the backup file.
 
 ## Täpsus: teacher corrections as ground truth (2026-12-18, PR „asr-corrections”)
 

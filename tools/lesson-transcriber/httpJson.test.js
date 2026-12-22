@@ -52,5 +52,5 @@ test('index.js asks Ollama through postJson with 8–10 min limits, not through 
   assert.match(ollama, /postJson\(`\$\{OLLAMA\}\/api\/generate`/);
   assert.doesNotMatch(ollama, /fetch\(/);
   assert.match(ollama, /timeoutMs = 10 \* 60 \* 1000/);
-  assert.match(src, /reviewPrompt\(toReview\)[^\n]*8 \* 60 \* 1000/);
+  assert.match(src, /model: REVIEW_MODEL, prompt[^\n]*8 \* 60 \* 1000/);
 });

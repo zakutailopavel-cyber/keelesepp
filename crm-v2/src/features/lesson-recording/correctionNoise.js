@@ -1,6 +1,8 @@
 // The client copy of the school Mac's noise check for one correction (tools/lesson-transcriber/gecNoise.js
 // `judgeNoise`, owner 2026-12-11) — the same words, groups and rules, as an ES module for the CRM. Keep the two in step:
-// correctionNoise.test.js runs both on the same sentences and fails when they disagree.
+// correctionNoise.test.js runs both on the same sentences and fails when they disagree. Since 22.12.2026 the Mac's
+// judgeNoise = these word rules (`judgeWords`) + a put-back of accepted variants (free order, total object, ega, mood…);
+// that second step cleans or drops a correction before it is stored, so only the word rules are copied here.
 // The CRM uses it where a correction is shown as „õige” to a person (Õpilase pilt „Järgmises tunnis”): a lesson analysed
 // before the Mac had the filter still carries „corrections” that are another sentence (misheard speech).
 

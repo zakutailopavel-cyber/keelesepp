@@ -8,7 +8,7 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
-const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
+const { dismissedPairs, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, isCorrection, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
 const { applyCorrections } = require('./accuracy');
 const { RU_SURE, RU_CONF, isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes, parseWhisperJson, isEnglishNoise } = require('./lib');
 const { transcribeChunks } = require('./asrPipeline');
@@ -19,8 +19,7 @@ const writingProfiles = require('./writing_profiles');
 const { postJson } = require('./httpJson');
 const { readMatcher } = require('./readAloud');
 const { gecGuard } = require('./gecGuard');
-const { gecNoise } = require('./gecNoise');
-const { asrGate } = require('./asrGate');
+const { lessonErrors } = require('./errorPipeline');
 const audioCheck = require('./audioCheck');
 const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
@@ -779,69 +778,25 @@ async function analyzeNext() {
     // the teacher's recasts first (the most reliable errors); their sentences are not sent to the GEC model
     const forms = (await loadDidactics().catch(() => null))?.forms || null;
     const dismissed = await dismissedFeedback();
-    let recasts = teacherRecasts(transcript, rec.language || 'et', forms);
-    // a recast holds only when GEC keeps the teacher's changed words (analysis.js recastHolds, 18.12.2026)
-    const recastDropped = [];
-    if (hasGec) {
-      const held = [];
-      for (const e of recasts) {
-        const out = (await ollama({ model: GEC_MODEL, prompt: GEC_PROMPT(e.corrected), raw: true, options: { temperature: 0, num_predict: 200, stop: ['\n', '###'] } }, 60 * 1000).catch(() => '')).trim();
-        if (recastHolds(e, out)) held.push(e); else recastDropped.push({ said: e.said, corrected: e.corrected, source: 'teacher', why: `õpetaja „parandus” ei pea GEC-is: ${out}`.slice(0, 200) });
-      }
-      recasts = held;
-    }
-    const recast = new Set(recasts.map((e) => e.said));
-    const errors = recasts.filter((e) => !isDismissed(dismissed, e.said, e.corrected));
+    // the learner's errors (errorPipeline.js: recasts, GEC, noise filter + accepted variants, level gate, audio check,
+    // GEC guard, second look) — the same code as reanalyze.js
+    const lang = rec.language || 'et';
     // the lesson's worksheet texts (profile v2) — also for GEC: a sentence read aloud from them is not the learner's error
-    const sources = (rec.language || 'et') === 'et' ? await lessonSources(db, parts[0], { log }) : [];
-    const sentences = learnerSentences(transcript, rec.language || 'et', forms, { isRead: readMatcher(sources) }).filter((s) => !recast.has(s.text));
-    if (hasGec) {
-      for (const [i, s] of sentences.entries()) {
-        if (i % 8 === 0) { current = { ...current, detail: `vead ${i}/${sentences.length}` }; await beat(); }
-        const corrected = (await ollama({ model: GEC_MODEL, prompt: GEC_PROMPT(s.text), raw: true, options: { temperature: 0, num_predict: 200, stop: ['\n', '###'] } }, 60 * 1000)).trim();
-        const judged = judgeCorrection(s.text, corrected);
-        if (judged && !isDismissed(dismissed, s.text, corrected)) errors.push({ startMs: s.startMs, said: s.text, corrected, kind: judged.kind, ...(s.unsure ? { unsure: true } : {}) });
-        progress();
-      }
-    }
-    // noise filter (owner 2026-12-11, gecNoise.js): a „correction” that is another sentence (misheard speech, the
-    // teacher's next line taken as a recast, an interjection) is not the learner's error and is not counted anywhere
-    const cleaned = gecNoise(errors, { known: forms ? (w) => Boolean(wordLevel(w, forms)) : null });
-    errors.splice(0, errors.length, ...cleaned.errors);
-    const noise = { ...cleaned.noise, dropped: [...recastDropped, ...cleaned.noise.dropped] };
-    // level gate (2026-12-18, asrGate.js): a weak learner's error counts only when both ASR readings agree; a word-order
-    // error with a lost word and an ending-only error the readings disagree on → „kontrolli” at every level
+    const sources = lang === 'et' ? await lessonSources(db, parts[0], { log }) : [];
     const level = parts[0].studentId ? (await db.collection('students').doc(parts[0].studentId).get().catch(() => null))?.data()?.level || '' : '';
-    const gated = (rec.language || 'et') === 'et' ? asrGate(errors, transcript, { level }) : null;
-    if (gated) errors.splice(0, errors.length, ...gated.errors);
-    // audio cross-check (2026-12-20, audioCheck.js): a second recogniser (xls-r, CTC) listens to the learner's audio around
-    // each error; not heard or not clearly better than the correction → „kontrolli”; an asrGate „kontrolli” it confirms
-    // counts again. AUDIO_CHECK=off (default) or no model → unchanged.
-    const audio = gated ? await audioCheckWork(parts, transcript, errors) : null;
-    if (audio) errors.splice(0, errors.length, ...audio.errors);
-    // GEC guard (2026-12-10): corrections that teach something wrong out, doubtful ones „kontrolli”, worksheet words kept
-    let guard = null;
-    if (hasGec) {
-      current = { ...current, detail: 'vigade kontroll' };
-      await beat();
-      const guarded = await gecGuard(errors, { log, sources });
-      errors.splice(0, errors.length, ...guarded.errors);
-      guard = guarded.guard;
-    }
-    // second look: recogniser garbage out of the errors, doubtful corrections marked unsure (owner 2026-12-03)
-    let review = null;
-    const toReview = errors.filter((e) => e.source !== 'teacher');
-    if (models.includes(REVIEW_MODEL) && toReview.length) {
-      current = { ...current, detail: 'teine pilk' };
-      await beat();
-      try {
-        const verdicts = parseReview(await ollama({ model: REVIEW_MODEL, prompt: reviewPrompt(toReview), think: false, options: { temperature: 0.1, num_ctx: 16384 } }, 8 * 60 * 1000), toReview.length);
-        const applied = applyReview(errors, toReview, verdicts);
-        errors.splice(0, errors.length, ...applied.errors);
-        review = { model: REVIEW_MODEL, checked: toReview.length, answered: verdicts.size, dropped: applied.dropped, doubtful: applied.doubtful };
-      } catch (err) { review = { model: REVIEW_MODEL, error: String(err.message || err).slice(0, 200) }; }
-      progress();
-    }
+    const found = await lessonErrors({
+      transcript, lang, forms, sources, level, dismissed,
+      gec: hasGec ? (text) => ollama({ model: GEC_MODEL, prompt: GEC_PROMPT(text), raw: true, options: { temperature: 0, num_predict: 200, stop: ['\n', '###'] } }, 60 * 1000) : null,
+      review: models.includes(REVIEW_MODEL) ? (prompt, attempt) => ollama({ model: REVIEW_MODEL, prompt, think: false, options: { temperature: attempt ? 0.3 : 0.1, num_ctx: 16384 } }, 8 * 60 * 1000) : null,
+      reviewModel: REVIEW_MODEL,
+      guard: (list) => gecGuard(list, { log, sources }),
+      audio: (list) => audioCheckWork(parts, transcript, list),
+      step: async (detail) => { current = { ...current, detail }; await beat(); },
+      tick: progress,
+    });
+    const { errors, noise, guard, review } = found;
+    const gated = found.gate ? { gate: found.gate } : null;
+    const audio = found.audio ? { stats: found.audio } : null;
     let summary = null;
     if (hasSummary) {
       current = { ...current, detail: 'kokkuvõte' };
@@ -866,7 +821,7 @@ async function analyzeNext() {
       ...(profile && Array.isArray(profile.learningPoints) && profile.learningPoints.length ? { learningPoints: profile.learningPoints } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
       // what the CRM's „Rääkimine” counts: the sentences that were checked and the learner's (Estonian) words
-      checked: (hasGec ? sentences.length : 0) + recast.size, speech: learnerSpeech(transcript, rec.language || 'et'),
+      checked: found.checked, speech: learnerSpeech(transcript, rec.language || 'et'),
       models: { ...(hasGec ? { gec: GEC_MODEL } : {}), ...(hasSummary ? { summary: SUMMARY_MODEL } : {}), ...(review && !review.error ? { review: REVIEW_MODEL } : {}) },
       analyzedAt, petStatsAt: analyzedAt, seconds: Math.round((Date.now() - started) / 1000),
     } });

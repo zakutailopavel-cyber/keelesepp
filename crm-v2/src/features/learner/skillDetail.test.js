@@ -57,7 +57,8 @@ describe('topicAnalysis — the deeper look', () => {
 
   it('counts each topic per lesson and sees which falls', () => {
     const cases = a.topics.find((t) => t.key === 'cases');
-    expect(cases.perLesson.map((p) => p.count)).toEqual([2, 1, 2, 0, 0, 0]);
+    // „koolis → kooli” (kus → kuhu) is a case topic since 22.12.2026 (errorReview.js pairTopic), not a plain form
+    expect(cases.perLesson.map((p) => p.count)).toEqual([3, 2, 2, 0, 0, 0]);
     expect(cases.trend.dir).toBe('better');
     expect(a.improved.map((t) => t.key)).toContain('cases');
   });

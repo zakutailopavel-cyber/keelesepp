@@ -89,7 +89,7 @@ test('gecNoise: dropped ones are listed and not counted in the topics; unsure on
 });
 
 test('gecNoise: empty and odd input', () => {
-  assert.deepEqual(gecNoise([]), { errors: [], noise: { checked: 0, dropped: [], marked: 0 } });
+  assert.deepEqual(gecNoise([]), { errors: [], noise: { checked: 0, dropped: [], marked: 0, trimmed: 0 } });
   assert.deepEqual(gecNoise(null).errors, []);
 });
 
@@ -122,6 +122,9 @@ test('a short line with a word in no vocabulary is kept but unsure', () => {
   const [f] = gecNoise([{ startMs: 2, said: 'Ta loeb raamatu.', corrected: 'Ta loeb raamatut.', kind: 'vorm' }], { known }).errors;
   assert.equal(f.unsure, undefined);                                   // a known word: a real error, counted
   assert.equal(gecNoise([{ startMs: 1, said: 'Teedab väga.', corrected: 'Teeb väga.' }]).errors[0].unsure, undefined); // no vocabulary
+  // a piece without a subject or a finite verb (22.12.2026) → „kontrolli”, also without a vocabulary
+  assert.equal(gecNoise([{ startMs: 1, said: 'Korra päev.', corrected: 'Korra päevas.' }]).errors[0].guard, 'lühike lõik ilma aluseta, kontrolli');
+  assert.equal(gecNoise([{ startMs: 1, said: 'Ta loeb raamatu.', corrected: 'Ta loeb raamatut.' }]).errors[0].unsure, undefined);
 });
 
 // ── level gate (asrGate.js, 2026-12-18): anonymised examples of the ASR audit AUTO_LABEL.md ──
