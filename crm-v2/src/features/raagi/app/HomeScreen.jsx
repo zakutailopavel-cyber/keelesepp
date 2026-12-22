@@ -1,6 +1,7 @@
 // Screen 1 „Avaleht” (mockup 1-avaleht.png): today's topic, the last lesson's note, the three formats.
 import { useNavigate } from 'react-router-dom';
 import { TOPIC } from '../content/tutvumine.js';
+import { FORMAT_NAMES } from '../staff/staffSummary.js';
 import { useState } from 'react';
 import { Check, LIIS, Wave } from './parts.jsx';
 import { WEEKDAYS, ddmm, greeting, spanParts } from './text.js';
@@ -78,8 +79,21 @@ export default function HomeScreen({ profile, provider, onSignOut }) {
         <button type="button" className="rg-link" onClick={() => navigate('/raagi/tulemus')} disabled={!profile.today.length} style={{ opacity: profile.today.length ? 1 : 0.4 }}><u>Tänane tulemus</u></button>
         <button type="button" className="rg-link" onClick={onSignOut}><u>Logi välja</u></button>
       </div>
+      {profile.recent?.length ? (
+        <section className="rg-recent" aria-label="Viimased korrad">
+          <div className="rg-mono rg-ink">Viimased korrad</div>
+          {profile.recent.map((r) => (
+            <div key={r.id || r.startedAt} className="rg-recent-row">
+              <span className="rg-mono">{ddmm(Date.parse(r.startedAt))}</span>
+              <span>{FORMAT_NAMES[r.format] || r.format}</span>
+              <span className="s">{r.summary}</span>
+              <b>{r.format === 'vihik' ? `${r.ok}/${r.total}` : `${r.score}/10`}</b>
+            </div>
+          ))}
+        </section>
+      ) : null}
       <p className="rg-demo">
-        {profile.demo ? 'Proovirežiim (administraator, õpilase kaarti ei ole): kõik töötab, tulemusi ei salvestata. ' : ''}
+        {profile.demo ? 'Proovirežiim: tulemusi ei salvestata. ' : ''}
         Liis: {provider?.id === 'mac' ? 'kooli arvuti kuulab sinu kõnet' : 'kõnetuvastus tuleb peagi — pärast salvestust vali, mida ütlesid'}.
       </p>
     </main>

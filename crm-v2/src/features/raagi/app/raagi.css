@@ -223,3 +223,9 @@ html, body { margin: 0; background: #fff; }
 .rg-loading { min-height: 100dvh; display: grid; place-items: center; font: 600 26px Caveat, cursive; color: var(--blue); }
 
 @media (prefers-reduced-motion: reduce) { .rg-call.speaking .portrait, .rg-typing i { animation: none; } }
+
+/* „Viimased korrad” — the learner's own saved sessions (also an admin learning without a card) */
+.rg-recent { margin: 18px 0 6px; border-top: 1px solid var(--line, #e5e5e5); padding-top: 12px; }
+.rg-recent-row { display: grid; grid-template-columns: 52px 64px 1fr auto; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #eee; font: 400 14px/1.3 Geist, -apple-system, system-ui, sans-serif; }
+.rg-recent-row .s { color: #6b6b6b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rg-recent-row b { font: 600 18px/1 Caveat, cursive; color: var(--blue); }
