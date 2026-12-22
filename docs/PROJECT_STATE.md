@@ -1,3 +1,27 @@
+## 2026-12-23 — Live-tund märgitakse ka ilma kalendrikirjeta (agent/live-auto-mark-v2)
+
+- **Main:** `8c73d85` (23.12.2026). **Haru:** `agent/live-auto-mark-v2`, draft-PR, ühendamata, deploy'mata.
+- **Eesmärk:** omanik 22.12 „если ученик зашел на урок через сайт, то урок бы отмечался”. Detsembris 73 „held” ruumist
+  märgiti 22; 39 jäi `no-link` (20 ilma kalendrikirjeta, ülejäänud ühekordsed „Toimunud” ilma `lessons` kirjeta → arvele ei
+  läinud), lõpumärgita suletud ruume ei märgitud üldse.
+- **Tehtud:** `functions/live-auto-mark-core.js` + `live-auto-mark.js` (teise arvamuse järel teadlikult rangemaks):
+  sama õpilase + õpetaja ruumid < 30 min vahega = üks sessioon, pikkus = õpetaja ja õpilase kohaloleku ülekate; `skip`
+  võidab alati. „Märgi” (`held`): seos (a) scheduleId, (b) ±3 h planeeritud, (c) uus: ühekordne „Toimunud” ilma kirjeta
+  → kirje kalendri id-ga, (d) uus: sel päeval selle õpetajaga ühtki kirjet → `schedule/live_<sessiooni 1. ruum>`
+  (`liveAdHoc: true`) + kirje samas tehingus, ainult kaardi oma õpetajale. Ilma märgita, sessioon 20…180 min: ainult
+  üheselt (a) või üks planeeritud ±90 min; kalendris tühi päev → midagi ei looda, ainult küsimus õpetajale
+  (activityLog `lesson.auto_mark_needs_confirm`). Automärke teade: activityLog `lesson.auto_marked_live`.
+  Serveripoolset Telegrami väljundkasti õpetajatele ei ole, uut kanalit ei ehitatud. `autoMark { status, reason,
+  lessonId, adHoc, via }`. Leping: `docs/LESSON_MARKING.md` p 4.
+- **Kontroll:** `cd functions && node --test live-auto-mark.test.js` → 16/16; `npm test` (functions) → 828/828 läbi.
+  Klienti ei muudetud. Emulaatorit ei käivitatud (reegleid ei muudetud).
+- **Riskid:** ad-hoc kirje kestus = kaardi tavaline tund (`studentRevenuePlans.lessonMinutes`, muidu 60), mitte kõne
+  pikkus → arve; vale automärge võetakse kalendris
+  maha. Kohalolu = kutse ajatemplid (õpilase varasemat lahkumist ei näe). Kalendri sünk lükkab ad-hoc kirje
+  Google'i kalendrisse nagu käsitsi loodud ühekordse tunni.
+- **Käsitsi värav:** omaniku `firebase deploy --only functions:autoMarkLiveLesson` + DEPLOY_LEDGER.md rida.
+- **Lõpetamata:** teade jõuab ainult activityLogi, mitte Telegrami (Paspartu võiks selle hiljem lugeda).
+- **Järgmine ohutu samm:** omanik vaatab PR-i; OK korral ühendada ja deploy'da ainult `autoMarkLiveLesson`.
 ## 2026-12-22 — „Räägi”: elav Liis (agent/raagi-liis-alive)
 
 - **Main:** `46b18a5` (22.12.2026). **Haru:** `agent/raagi-liis-alive`, PR pealkirjas `[deploy]`, ühendamata.
