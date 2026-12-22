@@ -37,6 +37,38 @@
   kokkuvolditud plokk (vajab makett enne).
 - **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist `reanalyze.js` kuivkäik kolmele tunnile (ainult lugemine
   + varukoopia), siis omaniku jah-sõnaga `--write`.
+## 2026-12-22 — Õpilase oma heli: õppija mikrofon 1-min failidena tema enda brauserist (agent/student-local-audio)
+
+- **Main:** `53bff2c` (21.12.2026). **Haru:** `agent/student-local-audio`, PR #1915 (draft), ühendamata; reeglite deploy ja
+  Maci uuendus tegemata.
+- **Eesmärk:** omanik „улучшить звук ученика” — Mac kuuleb õppijat paremini.
+- **Mõõdetud (prod ainult lugemine, 5 eesti veebitundi 20.–21.12, 10 õppija + 10 õpetaja 5-min faili, heli kustutatud):**
+  õppija fail 19–30 kbit/s, müratase −63 … −75 dBFS (õpetajal −80 … −85), üle 8 kHz müra rohkem, 0–518 lõigatud näidist
+  faili kohta, digitaalseid auke pole (paketikaod peidetud), 1/10 failist terve 5 min vaikne; õpetaja hääl õppija
+  rajal puudub (kajasummutus töötab). 14 päeva: õppija rada kattis 2 276 / 2 304 minutit.
+- **Tehtud:** õppija brauser salvestab salvestuse ajal (sama „Tundi salvestatakse” näit, uut kasutajaliidest pole)
+  kõnesse saadetava mikrofoniraja 64 kbit/s 1-min failidena `lessonRecordings/{id}/studentLocal_{startMs}.webm`;
+  üleslaadimine üks fail korraga, paus, korduskatsed; aeglane ühendus / järjekord / andmesääst → õppija pool lõpetab.
+  Õpetaja ruumis õppija sissetulev rada 48 kbit/s (õpetaja 32). Mac (`studentLocal.js`) leiab nihke helikõverate
+  korrelatsiooniga ja kasutab õppija oma heli `student` lõigu asemel; katmata kohad jäävad sissetulevast, sobivuseta →
+  vana fail. Märge `studentAudio.<fail>`, kokku `asrChecks.localUsed/localFallback`; ootamine ≤ 150 s.
+- **Failid:** `storage.rules`, `functions/storage-rules-emulator.integration.js`; `crm-v2/src/features/lesson-recording/
+  {studentLocalAudio.js (+test), RecordingIndicator.jsx, trackRecorder.js, RoomRecorder.jsx, lessonRecording.test.jsx}`,
+  `live-classroom/{LiveRoom,GroupRoom}.jsx`, `services/firebase/lessonRecordings.js`; `tools/lesson-transcriber/
+  {studentLocal.js (+test), index.js, package.json, README.md}`; `docs/LESSON_RECORDING.md` („Õpilase oma heli”).
+- **Reeglid / andmed:** Storage — õppija (`studentUid`) **loob** (ei kirjuta üle) `studentLocal_{8 numbrit}` faili
+  staatuses `recording`/`uploaded`, < 5 MB, ainult heli; Firestore reegleid ei muudetud (suurus sama). Uued Maci
+  väljad: `studentAudio.*`, `asrChecks.localUsed/localFallback`.
+- **Kontroll:** Storage emulaator (Java 21, firebase-tools 15.22.3) `storage-rules-emulator.integration.js` 6/6 läbi
+  (uus „student local audio …”); `tools/lesson-transcriber npm test` 254 testi, 253 läbi, 0 viga (1 vahele nagu enne);
+  `npx vitest run src/features/lesson-recording src/features/live-classroom src/services/firebase` 158 faili läbi;
+  eslint muudetud failid 0 viga; `npm run build` OK. Nihke leidmine kontrollitud ka ffmpeg-iga kodeeritud sünteetilise
+  kõnega (kellaviga 0 / +3 / −4,5 s → täpne). Päris brauseris ega päris tunnis EI proovitud.
+- **Riskid:** mõju ASR-ile mõõtmata (esimese nädala `studentAudio` märked); telefoni CPU/üleslaadimine hinnang, mitte
+  mõõtmine; õppija kell > 8 s vale → sobivust pole → vana fail; tunni lõpu tekst ≈ 2,5 min hiljem.
+- **Käsitsi väravad (järjekord vaba):** (1) omanik ühendab; (2) `firebase deploy --only storage` → „Deploy complete” →
+  `DEPLOY_LEDGER.md`; (3) release; (4) Mac: `tools/lesson-transcriber` failid → `~/KeeleSeppTranscriber/app`, `kickstart`.
+- **Järgmine ohutu samm:** omanik ühendab PR-i ja teeb storage-reeglite deploy.
 
 ## 2026-12-22 — Kakskeelne tuvastus (et + ru) + tunni kaitse koolimacis (agent/asr-ru-et)
 

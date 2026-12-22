@@ -11,16 +11,21 @@ function pickMime() {
 
 // speech needs far less than music: 32 kbit/s Opus keeps the transcript as good and the files ~4× smaller
 export const AUDIO_BITS = 32000;
+// the learner's incoming track on the teacher's side (2026-12-22): it already went through the call's own Opus coding,
+// so the second coding gets more room — it is the fallback when the learner's own files (studentLocalAudio.js) are missing
+export const STUDENT_TRACK_BITS = 48000;
 
 // One audio track recorded in standalone 5-minute files (each file plays and transcribes on its own).
 // `nextSeq` numbers the files per track across restarts (reconnect, another microphone), so a restarted track never
 // overwrites an uploaded file (Storage allows overwrites while the recording is open).
 export class TrackRecorder {
-  constructor({ track, stream, t0, onSegment, nextSeq, onFail = () => {} }) {
+  // `segmentMs` / `bits`: the file length and the bitrate (the learner's own files: 1 minute, 64 kbit/s)
+  constructor({ track, stream, t0, onSegment, nextSeq, onFail = () => {}, segmentMs = SEGMENT_MS, bits = AUDIO_BITS }) {
     this.track = track; this.t0 = t0; this.onSegment = onSegment; this.nextSeq = nextSeq; this.onFail = onFail; this.stopped = false;
+    this.segmentMs = segmentMs; this.bits = bits;
     this.source = stream;
     this.mime = pickMime();
-    if (this.next()) this.timer = setInterval(() => this.rotate(), SEGMENT_MS);
+    if (this.next()) this.timer = setInterval(() => this.rotate(), this.segmentMs);
   }
   // clientErrors 2026-12 (45× „Failed to execute 'start' on 'MediaRecorder'”): every new file takes the source's audio
   // tracks as they are now — a microphone switched or reconnected meanwhile left the old copy with an ended track, and
@@ -39,7 +44,7 @@ export class TrackRecorder {
       return rec;
     };
     let rec;
-    try { rec = attempt({ ...(this.mime ? { mimeType: this.mime } : {}), audioBitsPerSecond: AUDIO_BITS }); } catch {
+    try { rec = attempt({ ...(this.mime ? { mimeType: this.mime } : {}), audioBitsPerSecond: this.bits }); } catch {
       try { rec = attempt(undefined); } catch (err) { this.fail(err); return false; }
     }
     const seq = this.nextSeq();
@@ -68,7 +73,7 @@ export class TrackRecorder {
     if (this.stopped) return;
     clearInterval(this.timer);
     this.rotate();
-    this.timer = setInterval(() => this.rotate(), SEGMENT_MS);
+    this.timer = setInterval(() => this.rotate(), this.segmentMs);
   }
   // returns a promise that settles when the last file is handed to onSegment (or at once when nothing records)
   stop() {

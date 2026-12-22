@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Circle, FileText, Square } from 'lucide-react';
 import { Button } from '../../components/ui/index.js';
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
-import { AUDIO_BITS, TrackRecorder, clock } from './trackRecorder.js';
+import { AUDIO_BITS, STUDENT_TRACK_BITS, TrackRecorder, clock } from './trackRecorder.js';
 import { LiveChunker } from './liveChunker.js';
 import { Transcript } from './TranscriptView.jsx';
 import './lessonRecording.css';
@@ -26,7 +26,7 @@ export default function RoomRecorder({
   const [busy, setBusy] = useState(false);
   const ctx = useRef({ id: '', t0: 0, teacher: null, student: null, uploads: [], seq: { teacher: 0, student: 0 } });
   const recorder = (track, stream) => new TrackRecorder({
-    track, stream, t0: ctx.current.t0, onSegment: upload,
+    track, stream, t0: ctx.current.t0, onSegment: upload, bits: track === 'student' ? STUDENT_TRACK_BITS : AUDIO_BITS,
     onFail: () => { if (alive.current) setError(track === 'teacher' ? 'Salvestus katkes: mikrofoni ei saanud kasutada. Kontrolli mikrofoni ja alusta uuesti.' : 'Õpilase heli salvestus katkes.'); },
     nextSeq: () => { const c = ctx.current; const value = c.seq[track]; c.seq[track] = value + 1; return value; },
   });
