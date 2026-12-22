@@ -9,10 +9,13 @@
 - **Tehtud:** vt `docs/RAAGI_APP.md` (arhitektuur, lipp, andmemudel, mootori liides, Maci paigaldus, hääl, riskid).
   Uued kogumid `raagiPilot`, `tutorSessions`, `tutorTurns`, `raagiWorker` + reeglid; `functions/raagi-tutor-core.js`
   (pilve leping piirangutega, ei ole eksporditud); `tools/raagi-worker`; CRM-i vahekaart ainult töötajatele.
-- **Kontroll:** vt PR-ide kirjeldusi (vitest, functions `npm test`, emulaatori reeglitestid, worker'i testid, build,
-  reeglite kompileerimine proovi projektis, pildid `printimiseks/raagi-built/`).
-- **Riskid:** Mac on üks (kinni → rakendus läheb skriptitud režiimi); 24 GB mälu (gemma4 + whisper + transkribeerija);
-  kõnetuvastuse vead → vale „viga”; õppija heli 14 päeva Storage'is.
+- **Kontroll:** vitest `src/features/students src/features/raagi src/app` → 71 faili / 571 testi läbi; functions
+  `npm test` → 809/809; emulaator (`raagi-tutor-rules` + 2 naabrit) → 4/4; `tools/raagi-worker npm test` → 6/6; `vite
+  build` OK; reeglid kompileeruvad proovi projektis (suurust ei õnnestunud mõõta — proovi polsterdus ületas lähteteksti
+  piiri). Maci käik emulaatoriga mediaan 0,56 s (esimene 2,0 s), kohalik mudel + 0,6–1,3 s; häälepank 71 lauset
+  üle kuulatud whisperiga (inimene ei ole kuulanud). Pildid `printimiseks/raagi-built/` (omaniku Macis).
+- **Riskid:** Mac on üks (kinni → rakendus läheb skriptitud režiimi); 24 GB mälu (gemma4 ei mahu → gemma3:12b);
+  kõnetuvastus „parandas” 1 testviga 4-st („Tallinna” → „Tallinnas”); õppija heli 14 päeva Storage'is.
 - **Lõpetamata:** pilve pakkuja (vajab omaniku luba ja võtmeid); teised teemad; „Lisa tunniplaani” nupp.
 - **Järgmine ohutu samm:** omanik vaatab pilte ja PR-e; pärast ühendamist reeglite deploy (DEPLOY_LEDGER), siis
   `tools/raagi-worker/install-mac.sh` ja üks piloti õpilane („AI-õpetaja” → „Lisa piloti”).
