@@ -43,9 +43,9 @@ const TEXT = {
       trial: 'Пробный урок: если ученику не понравилось и он не продолжает — урок бесплатный; если продолжает — оплачивается по полной стоимости.',
       pick: 'Что случилось? Нажмите:', todo: 'Что делать',
       cases: [
-        { icon: '📅', h: 'Предупредили за день', p: 'Не оплачивается. Сумма остаётся на балансе и переходит на следующий месяц.', todo: 'Нажмите «Ei saa tulla?» рядом с уроком в кабинете или напишите Алексею — не позже чем за день до урока.' },
+        { icon: '📅', h: 'Предупредили за 24 часа', p: 'Не оплачивается. Сумма остаётся на балансе и переходит на следующий месяц.', todo: 'Нажмите «Ei saa tulla?» рядом с уроком в кабинете или напишите Алексею — не позже чем за 24 часа до урока.' },
         { icon: '🤒', h: 'Внезапная болезнь или форс-мажор', p: 'Не оплачивается. Напишите Алексею, как только сможете.', todo: 'Напишите Алексею, как только сможете, — урок не будет оплачен.' },
-        { icon: '🚫', h: 'Не предупредили или поздно', p: 'Оплачивается как проведённый урок — списывается с баланса.', todo: 'Урок оплачивается. В следующий раз предупредите за день — и деньги останутся на балансе.', dark: true },
+        { icon: '🚫', h: 'Не предупредили или поздно', p: 'Оплачивается как проведённый урок — списывается с баланса.', todo: 'Урок оплачивается. В следующий раз предупредите за 24 часа — и деньги останутся на балансе.', dark: true },
       ],
       hand: 'Предупредить — Алексею или кнопкой «Ei saa tulla?» в кабинете',
     },
@@ -104,9 +104,9 @@ const TEXT = {
       trial: 'Proovitund: kui õpilasele ei meeldinud ja ta ei jätka, on tund tasuta; kui ta jätkab, makstakse proovitunni eest täishind.',
       pick: 'Mis juhtus? Vajutage:', todo: 'Mida teha',
       cases: [
-        { icon: '📅', h: 'Teatasite päev ette', p: 'Maksta ei ole vaja. Summa jääb saldole ja läheb järgmisse kuusse.', todo: 'Vajutage kabinetis tunni juures „Ei saa tulla?” või kirjutage Alekseile — hiljemalt päev enne tundi.' },
+        { icon: '📅', h: 'Teatasite 24 tundi ette', p: 'Maksta ei ole vaja. Summa jääb saldole ja läheb järgmisse kuusse.', todo: 'Vajutage kabinetis tunni juures „Ei saa tulla?” või kirjutage Alekseile — hiljemalt 24 tundi enne tundi.' },
         { icon: '🤒', h: 'Äkiline haigus või vääramatu jõud', p: 'Maksta ei ole vaja. Kirjutage Alekseile niipea, kui saate.', todo: 'Kirjutage Alekseile niipea, kui saate — tunni eest ei maksa.' },
-        { icon: '🚫', h: 'Ei teatanud või teatasite hilja', p: 'Tund loetakse toimunuks ja arvestatakse saldost maha.', todo: 'Tund on tasuline. Järgmisel korral teatage päev ette — siis jääb raha saldole.', dark: true },
+        { icon: '🚫', h: 'Ei teatanud või teatasite hilja', p: 'Tund loetakse toimunuks ja arvestatakse saldost maha.', todo: 'Tund on tasuline. Järgmisel korral teatage 24 tundi ette — siis jääb raha saldole.', dark: true },
       ],
       hand: 'Teatage Alekseile või nupuga „Ei saa tulla?” kabinetis',
     },
