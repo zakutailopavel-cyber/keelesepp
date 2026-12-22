@@ -1,6 +1,6 @@
 ## 2026-12-22 — Admin-leht „Puuduvad andmed” + vanema telefon + EHIS isikukood (agent/puuduvad-andmed)
 
-- **Main:** `eccbca8` (22.12.2026). **Haru:** `agent/puuduvad-andmed`, PR „[deploy]” (PR_NUMBER), ühendamata.
+- **Main:** `eccbca8` (22.12.2026). **Haru:** `agent/puuduvad-andmed`, PR #1941 „[deploy]”, ühendamata.
   **Vajab enne release'i Firestore rules deploy'd + rida `docs/DEPLOY_LEDGER.md`-is** (uued `studentPrivate`,
   `familyContacts`); functions-koodi ei muudetud (ainult uus emulaatoritest + `test:emulator` nimekiri).
 - **Eesmärk (omanik 22.12, makett `printimiseks/puuduvad-andmed/`):** näha, millistel peredel puudub e-post, vanema
