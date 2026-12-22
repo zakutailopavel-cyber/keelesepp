@@ -62,6 +62,12 @@ test('outside the rules the local model decides; the rules always win when they 
   assert.equal(broken.judgement.verdict, 'unclear', 'model trouble → the rules answer');
 });
 
+test('a „correction” that only adds content to a right sentence is not an error', async () => {
+  const engine = await loadEngine();
+  const out = await processTurn({ step: 'too', attempt: 0, text: 'Praegu ma olen kodus lastega' }, base(engine, { hear: fakeHear(''), llm: async () => '```json\n{"ok": false, "corrected": "Praegu ma olen kodus lastega, aga ma ei tööta."}\n```' }));
+  assert.equal(out.judgement.verdict, 'ok');
+});
+
 test('parseLlm reads the JSON inside the answer', () => {
   assert.deepEqual(parseLlm('```json\n{"ok": false, "corrected": "Ma elan Narvas."}\n```'), { ok: false, corrected: 'Ma elan Narvas.' });
   assert.equal(parseLlm('ei tea'), null);

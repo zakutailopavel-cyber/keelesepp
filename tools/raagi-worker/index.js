@@ -28,16 +28,21 @@ const MODEL_LID = env('WHISPER_MODEL', path.join(MODELS, 'ggml-large-v3-turbo.bi
 const MODEL_ET = env('WHISPER_MODEL_ET', path.join(MODELS, 'ggml-taltech-et-verbatim-2604.bin'));
 const FFMPEG = env('FFMPEG_BIN', '/opt/homebrew/bin/ffmpeg');
 const OLLAMA = env('OLLAMA_URL', 'http://127.0.0.1:11434');
-const LLM_MODEL = env('RAAGI_LLM_MODEL', 'gemma4:26b-a4b');
+// gemma3:12b (8 GB): answers in ~1 s warm and fits next to the whisper servers; gemma4:26b-a4b (16 GB) failed with
+// „Insufficient Memory” (Metal) while the live-lesson whisper servers were up on the 24 GB Mac (measured 22.12.2026)
+const LLM_MODEL = env('RAAGI_LLM_MODEL', 'gemma3:12b');
 const LLM_TIMEOUT_MS = Number(env('RAAGI_LLM_TIMEOUT_MS', '6000'));
 const THREADS = env('WHISPER_THREADS', String(Math.max(2, Math.min(6, os.cpus().length - 4))));
+// greedy decoding by default: a wider beam „corrects” the learner's errors (beam 3 heard „Ma elan Tallinna.” as
+// „Ma elan Tallinnas.” on 22.12.2026; greedy heard it right) — for a tutor the error must survive recognition
+const BEAM = env('RAAGI_BEAM', '1');
 const IDLE_MS = Number(env('RAAGI_IDLE_MIN', '10')) * 60000;
 const KEEP_AUDIO_DAYS = Number(env('RAAGI_KEEP_AUDIO_DAYS', '14'));
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'raagi-'));
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 const servers = {
-  et: fs.existsSync(SERVER_BIN) ? createWhisperServer({ bin: SERVER_BIN, model: MODEL_ET, port: Number(env('RAAGI_ET_PORT', '18435')), spawn, log, args: ['-t', THREADS, '-l', 'et', '-mc', '0', '-sns', '-nlp', '-bs', '3', '-bo', '3'] }) : null,
+  et: fs.existsSync(SERVER_BIN) ? createWhisperServer({ bin: SERVER_BIN, model: MODEL_ET, port: Number(env('RAAGI_ET_PORT', '18435')), spawn, log, args: ['-t', THREADS, '-l', 'et', '-mc', '0', '-nlp'] }) : null,
   lid: fs.existsSync(SERVER_BIN) ? createWhisperServer({ bin: SERVER_BIN, model: MODEL_LID, port: Number(env('RAAGI_LID_PORT', '18436')), spawn, log, args: ['-t', THREADS, '-mc', '0', '-sns'] }) : null,
 };
 const allServers = () => [servers.et, servers.lid].filter(Boolean);
@@ -50,7 +55,7 @@ async function cli(wav) {
 
 async function hear(wav) {
   await Promise.all(allServers().map((s) => s.ensure().catch((err) => log('whisper-server', err.message))));
-  const out = await liveTranscribe(wav, { lid: servers.lid?.running ? servers.lid : null, et: servers.et?.running ? servers.et : null, cli, beam: '3', log });
+  const out = await liveTranscribe(wav, { lid: servers.lid?.running ? servers.lid : null, et: servers.et?.running ? servers.et : null, cli, beam: BEAM, log });
   return { text: out.lines.map((l) => l.text).join(' '), lang: out.lang, ms: out.ms };
 }
 

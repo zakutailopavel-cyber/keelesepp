@@ -11,7 +11,7 @@ const admin = require('firebase-admin');
 
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-keelesepp-e2e';
 const BUCKET = `${PROJECT}.appspot.com`;
-const STEP_OF = [[/elan/i, 'elan'], [/pärit/i, 'parit'], [/last|lapsed|lapsi/i, 'pere'], [/räägin|keel/i, 'keeled'], [/tööt|õpin/i, 'too'], [/nimi/i, 'nimi']];
+const STEP_OF = [[/^(kust|kus) sa/i, 'kysi'], [/elan/i, 'elan'], [/pärit/i, 'parit'], [/last|lapsed|lapsi/i, 'pere'], [/räägin|keel/i, 'keeled'], [/tööt|õpin/i, 'too'], [/nimi/i, 'nimi']];
 
 // never while a recorded lesson is running; optional RAAGI_HEAVY_FROM (e.g. 20) = only from that hour until 06:00
 const FLAG = process.env.LESSON_GUARD_FLAG || path.join(require('node:os').homedir(), 'KeeleSeppTranscriber', 'lesson-active.json');

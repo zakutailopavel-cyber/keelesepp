@@ -19,7 +19,7 @@ WHISPER="$(command -v whisper-cli)"; FFMPEG="$(command -v ffmpeg)"; NODE="$(comm
 command -v whisper-server >/dev/null || echo "HOIATUS: whisper-server puudub — iga vastus käivitab whisper-cli (aeglasem)"
 
 say "Kohalik keelemudel (Ollama)"
-if command -v ollama >/dev/null && ollama list 2>/dev/null | grep -q '^gemma4:26b-a4b'; then echo "olemas: gemma4:26b-a4b"; else echo "HOIATUS: gemma4:26b-a4b puudub — Liis vastab ainult reeglitega"; fi
+if command -v ollama >/dev/null && ollama list 2>/dev/null | grep -q '^gemma3:12b'; then echo "olemas: gemma3:12b"; else echo "HOIATUS: gemma3:12b puudub — Liis vastab ainult reeglitega"; fi
 
 say "Programm ($APP)"
 mkdir -p "$APP/engine-src"

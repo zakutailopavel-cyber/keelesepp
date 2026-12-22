@@ -99,27 +99,38 @@ def main():
             torch.manual_seed(1000 + t)
             started = time.time()
             kw = {"voice_clone_prompt": prompt} if prompt else {"instruct": a.instruct}
-            audio = model.generate(text=text, language="et", generation_config=cfg, **kw)[0]
+            try:
+                audio = model.generate(text=text, language="et", generation_config=cfg, **kw)[0]
+            except Exception as err:  # an empty take (seen 22.12.2026) → next seed
+                print(f"{key} try {t + 1}: failed ({err})", flush=True)
+                continue
+            seconds = len(audio) / 24000
             wav = os.path.join(tmp, f"{key}.wav")
             wav16 = os.path.join(tmp, f"{key}.16k.wav")
             sf.write(wav, audio, 24000)
             subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", wav, "-ar", "16000", "-ac", "1", wav16], check=True)
             heard = listen(wav16)
             score = match_score(text, heard)
+            if seconds > 0.12 * len(text) + 1.5:  # much longer than the line: extra speech the check would not see
+                score = min(score, 0.5)
             print(f"{key} try {t + 1}: {score:.2f} {time.time() - started:.1f}s „{text}” → „{heard[:80]}”", flush=True)
             if not best or score > best[0]:
-                best = (score, wav, heard, t + 1)
+                best = (score, wav, heard, t + 1, round(seconds, 2))
                 subprocess.run(["cp", wav, os.path.join(tmp, f"{key}.best.wav")], check=True)
             if score >= a.min_score:
                 break
+        if not best:
+            print(f"{key}: no usable take — skipped (device voice / captions in the app)", flush=True)
+            continue
         dest = os.path.join(a.out, f"{key}.m4a")
         # trim the silence at both ends, loudness to speech level, AAC mono 48 kbit/s
         subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", os.path.join(tmp, f"{key}.best.wav"), "-af",
                         "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-18:TP=-2",
                         "-ac", "1", "-ar", "24000", "-c:a", "aac", "-b:a", "48k", dest], check=True)
-        index[key] = {"text": text, "score": round(best[0], 2), "tries": best[3], "heard": best[2][:120]}
+        index[key] = {"text": text, "score": round(best[0], 2), "tries": best[3], "seconds": best[4], "heard": best[2][:120]}
         json.dump(index, open(index_path, "w"), ensure_ascii=False, indent=1, sort_keys=True)
-    bad = [v["text"] for v in index.values() if v["score"] < a.min_score]
+    missing = [i["text"] for i in lines if i["key"] not in index]
+    bad = [v["text"] for v in index.values() if v["score"] < a.min_score] + missing
     print(f"done: {len(index)} lines, {len(bad)} below {a.min_score}: {bad}", flush=True)
 
 

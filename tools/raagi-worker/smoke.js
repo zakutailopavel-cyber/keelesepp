@@ -17,7 +17,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const tooEarly = () => { if (!process.env.RAAGI_HEAVY_FROM) return false; const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Tallinn' }).format(new Date())); return h >= 6 && h < Number(process.env.RAAGI_HEAVY_FROM); };
 
 // which step each test sentence answers (the sentence decides the expected verdict through the app's rules)
-const STEP_OF = [[/elan/i, 'elan'], [/pärit/i, 'parit'], [/last|lapsed|lapsi/i, 'pere'], [/räägin|keel/i, 'keeled'], [/tööt|õpin/i, 'too'], [/^(kust|kus) sa/i, 'kysi'], [/nimi/i, 'nimi']];
+const STEP_OF = [[/^(kust|kus) sa/i, 'kysi'], [/elan/i, 'elan'], [/pärit/i, 'parit'], [/last|lapsed|lapsi/i, 'pere'], [/räägin|keel/i, 'keeled'], [/tööt|õpin/i, 'too'], [/nimi/i, 'nimi']];
 
 async function main() {
   const dir = process.argv[2];

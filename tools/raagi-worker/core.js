@@ -16,11 +16,17 @@ function llmPrompt({ question, answer }) {
   return [
     'Sa oled eesti keele õpetaja. Õppija tase on A2. Küsimus ja õppija vastus on allpool.',
     'Otsusta, kas vastus on grammatiliselt õige eesti keel ja sobib küsimusele. Kui ei ole, kirjuta sama mõttega õige lause,',
-    'muuda võimalikult vähe. Vasta AINULT JSON-iga: {"ok": true|false, "corrected": "õige lause või tühi"}',
+    'muuda võimalikult vähe ja ära lisa uut sisu. Kui lause on õige, siis ok: true ka siis, kui vastus on lühike või kaudne.',
+    'Vasta AINULT JSON-iga: {"ok": true|false, "corrected": "õige lause või tühi"}',
     `Küsimus: ${question}`,
     `Vastus: ${answer}`,
   ].join('\n');
 }
+
+// the model sometimes „corrects” a right sentence by adding content: the learner's whole sentence at the start of the
+// correction (punctuation aside) is not an error
+const flat = (s) => String(s || '').toLocaleLowerCase('et').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function sameStart(heard, corrected) { const h = flat(heard); return Boolean(h) && (flat(corrected) === h || flat(corrected).startsWith(`${h} `)); }
 
 function parseLlm(text) {
   const m = String(text || '').match(/\{[\s\S]*\}/);
@@ -76,10 +82,10 @@ async function processTurn(turn, deps) {
     const verdict = parseLlm(await deps.llm(llmPrompt({ question: step.ask.et, answer: heard })).catch((err) => { deps.log?.('llm', err.message); return ''; }));
     ms.llm = now() - t;
     model = deps.llmModel || 'llm';
-    if (verdict?.ok) {
+    if (verdict?.ok || (verdict && verdict.corrected && sameStart(heard, verdict.corrected))) {
       result = await deps.engine.respond({ stepId: turn.step, text: step.model, attempt: turn.attempt || 0 });
       result = { ...result, judgement: { verdict: 'ok', said: heard, via: 'llm' } };
-    } else if (verdict && verdict.corrected && verdict.corrected.toLowerCase() !== heard.toLowerCase()) {
+    } else if (verdict && verdict.corrected && !sameStart(heard, verdict.corrected)) {
       const judgement = { verdict: 'error', said: heard, corrected: verdict.corrected, span: deps.engine.diffSpan(heard, verdict.corrected), rule: step.rule && step.rule !== 'kysi' ? step.rule : '', via: 'llm' };
       const base = await deps.engine.respond({ stepId: turn.step, text: '', attempt: turn.attempt || 0 }).catch(() => null);
       result = (turn.attempt || 0) > 0
@@ -90,4 +96,4 @@ async function processTurn(turn, deps) {
   return { status: 'done', heard, lang, ...result, ms: { ...ms, total: now() - t0 }, ...(model ? { models: { llm: model } } : {}) };
 }
 
-module.exports = { processTurn, llmPrompt, parseLlm, RU_COACH };
+module.exports = { processTurn, llmPrompt, parseLlm, sameStart, RU_COACH };

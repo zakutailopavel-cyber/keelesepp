@@ -18,7 +18,7 @@
     <key>RAAGI_ENGINE_DIR</key><string>__HOME__/KeeleSeppRaagi/app/engine-src</string>
     <key>WHISPER_BIN</key><string>__WHISPER__</string>
     <key>FFMPEG_BIN</key><string>__FFMPEG__</string>
-    <key>RAAGI_LLM_MODEL</key><string>gemma4:26b-a4b</string>
+    <key>RAAGI_LLM_MODEL</key><string>gemma3:12b</string>
     <key>RAAGI_ET_PORT</key><string>18435</string>
     <key>RAAGI_LID_PORT</key><string>18436</string>
   </dict>
