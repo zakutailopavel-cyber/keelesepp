@@ -336,7 +336,7 @@ def main(argv=None):
     s.add_argument('--log-every', type=int, default=10)
     s.add_argument('--window', default='22-02', help="local hours 'start-end'; '' = any time")
     s.add_argument('--on-guard', choices=('wait', 'exit'), default='wait')
-    s.add_argument('--min-free-gb', type=float, default=6.0)
+    s.add_argument('--min-free-gb', type=float, default=4.0)  # merge + convert need ≈ 3.3 GB after training
     s.add_argument('--cpu', action='store_true')
     s.set_defaults(fn=cmd_train)
     s = sub.add_parser('merge')

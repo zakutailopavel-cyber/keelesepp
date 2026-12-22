@@ -1323,7 +1323,7 @@ whisper.cpp (`<|et|><|transcribe|><|t0|> text <|t1|>…<|endoftext|>`, `<|et|>`/
 TalTech's checkpoint ends every reading with a timestamp even when asked for `<|notimestamps|>`; plain-text labels cost
 10 nats at `<|endoftext|>`); clips packed into ≤ 28-s windows (5× faster than one clip per 30-s window); checkpoint every
 50 steps and at every stop, the same command resumes; **lesson guard** (fresh `lesson-active.json` → save and wait),
-**night window** `--window 22-02` (before the transcriber's 02–07 batch), disk guard (< 6 GB free → save and exit).
+**night window** `--window 22-02` (before the transcriber's 02–07 batch), disk guard (< 4 GB free → save and exit; merge + convert need ≈ 3.3 GB).
 `merge` (LoRA into the weights, fp16) → `convert` (whisper.cpp's `convert-h5-to-ggml.py`) → `recognise --ggml` on the
 eval set → `compare`. **Conversion check:** the untouched HF checkpoint converted by our pipeline reads the 123 first-check
 clips **identically** to the production ggml file. `night-run.sh <run> <set>` does the whole round (opt-out sync,
