@@ -187,6 +187,8 @@ function replaceWord(text, from, to) {
   const re = new RegExp(`(^|[^\\p{L}])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}])`, 'iu');
   return re.test(text) ? text.replace(re, (m, pre) => `${pre}${to}`) : '';
 }
+// `x` is the base of the longer word `w` (neljapäev ~ neljapäevane, Tallinna ~ Tallinnasse): the same start, two letters more
+const baseOf = (x, w) => w.length - x.length >= 2 && w.startsWith(x);
 function teacherRecasts(transcript = [], lang = 'et', forms = null) {
   const learner = rawLearnerSentences(transcript, lang, null);
   const teacher = transcript.filter((l) => l.speaker === 'teacher' && (l.lang ? l.lang === lang : !CYRILLIC.test(l.text)));
@@ -204,7 +206,9 @@ function teacherRecasts(transcript = [], lang = 'et', forms = null) {
         if (m >= 2 && m <= n + 4 && matched(s.text, t) / n >= 0.5 && matched(t, s.text) / m >= 0.5 && judgeCorrection(s.text, t)) { corrected = t; break; }
         // only the corrected word, one word alone („Raamatukokku.”, „Järgmiseks.”)
         if (m === 1) {
-          const pair = bag(s.text).flatMap((w) => bag(t).filter((x) => x !== w && sameWord(w, x) && x.length >= 3).map((x) => [w, x]))[0];
+          // the teacher naming the base of the learner's longer word („Pühapäevane turg” — „Pühapäev.”) explains,
+          // it does not correct (22.12.2026): such a word is not a recast
+          const pair = bag(s.text).flatMap((w) => bag(t).filter((x) => x !== w && sameWord(w, x) && x.length >= 3 && !baseOf(x, w)).map((x) => [w, x]))[0];
           const fixed = pair ? replaceWord(s.text, pair[0], pair[1]) : '';
           if (fixed && plain(fixed) !== plain(s.text)) { corrected = fixed; break; }
         }
@@ -228,8 +232,6 @@ function recastHolds(e, gecOut) {
 }
 
 // ── error topics for the teacher (counted, with examples) ──
-const CASE_END = /(sse|kku|st|lt|le|ks|ga|ni|na|ta|s|l)$/;
-const VERB_END = /(ma|da|ta|n|b|d|me|te|vad|sin|sid|si|s)$/;
 const TOPICS = {
   order: 'Порядок слов: глагол на втором месте (Õhtuti teen ma…, Kuna…, ei tulnud ma)',
   cases: 'Падеж после глагола и места: kuhu? kus? kust? kellega? (lähen raamatukokku, ostan poest)',
@@ -239,6 +241,45 @@ const TOPICS = {
   extra: 'Лишние слова',
   vocab: 'Выбор слова',
 };
+// The topic of one changed word, by what changed (22.12.2026: the old test looked only at the new word's last letters,
+// so „segavad neil → neid” and „kodutööd → kodutöid” became verb forms because they end in -d). The same rule is in
+// crm-v2/src/features/lesson-recording/errorReview.js (pairTopic) — keep both alike.
+//   a pronoun's form (neil → neid, mind → minult)            → cases
+//   a verb's person / tense / infinitive (tahab → tahavad,
+//   tegema → teha, puhkata → puhata, meeldib → meeldivad)    → verb
+//   a place / with case (reisis → reisile, kool → kooli is form) → cases
+//   any other ending (kodutööd → kodutöid, sünnipäev → -päeva) → form
+const PRONOUN_FORMS = new Set(['ma', 'mina', 'mind', 'minu', 'mul', 'mulle', 'minul', 'minult', 'minuga', 'minust', 'minule', 'sa', 'sina', 'sind', 'sinu', 'sul', 'sulle', 'sinul', 'sinuga', 'sinust',
+  'ta', 'tema', 'teda', 'tal', 'talle', 'temal', 'temalt', 'temaga', 'temast', 'me', 'meie', 'meid', 'meil', 'meile', 'meiega', 'meist', 'te', 'teie', 'teid', 'teil', 'teile', 'teiega', 'teist',
+  'nad', 'nemad', 'neid', 'nende', 'neil', 'neile', 'nendega', 'nendest', 'nendele', 'nendel', 'nendes', 'see', 'seda', 'selle', 'sellel', 'sellele', 'sellelt', 'selles', 'sellest', 'sellesse', 'sellega', 'selleks',
+  'need', 'mis', 'mida', 'mille', 'millel', 'millele', 'milles', 'millest', 'millega', 'kes', 'keda', 'kelle', 'kellel', 'kellele', 'kellega', 'kellest']);
+const VERB_LEMMA_FORMS = new Set(['olema', 'olla', 'olen', 'oled', 'on', 'oleme', 'olete', 'ole', 'olin', 'oli', 'olid', 'olime', 'oleks', 'minema', 'minna', 'lähen', 'lähed', 'läheb', 'läheme', 'lähete', 'lähevad', 'läksin', 'läks',
+  'tegema', 'teha', 'teen', 'teed', 'teeb', 'teeme', 'teete', 'teevad', 'tegin', 'tegi', 'tehtud', 'nägema', 'näha', 'näen', 'näeb', 'nägin', 'tulema', 'tulla', 'tulen', 'tuleb', 'tulevad', 'tulin', 'tuli',
+  'sööma', 'süüa', 'söön', 'sööb', 'jooma', 'juua', 'joon', 'joob', 'pidama', 'pidada', 'pean', 'peab', 'peavad']);
+// verb endings that a noun does not have (a noun ends in -d / -s / -n too, so those decide nothing alone)
+const VERB_ONLY_END = /(vad|ma|mas|mast|maks|mata|nud|tud|takse|ksin|ksid|ksime|sime|site|des|tes)$/;
+const INFINITIVE = /(da|ta|a)$/;
+const LOCATIVE = /(sse|kku|st|lt|le|ga|s|l)$/;
+function suffixes(w, x) {
+  let p = 0; while (p < w.length && p < x.length && w[p] === x[p]) p += 1;
+  return [w.slice(p), x.slice(p)];
+}
+// prev: the word before the learner's word („ei jõu” → „ei jõua” is a verb form)
+function pairTopic(w, x, prev = '') {
+  if (PRONOUN_FORMS.has(w) || PRONOUN_FORMS.has(x)) return 'cases';
+  if (VERB_LEMMA_FORMS.has(w) && VERB_LEMMA_FORMS.has(x)) return 'verb';
+  if (prev === 'ei') return 'verb';
+  if (VERB_ONLY_END.test(w) || VERB_ONLY_END.test(x)) return 'verb';
+  // person endings of one verb: tahab → tahan, meeldib → meeldivad (-b is not a noun ending)
+  if (/b$/.test(w) || /b$/.test(x)) return 'verb';
+  // two infinitives (puhkata → puhata, sõitma → sõita)
+  if (w.length > 4 && x.length > 4 && /(da|ta|ma)$/.test(w) && /(da|ta|ma)$/.test(x)) return 'verb';
+  const [a, b] = suffixes(w, x);
+  // a partitive -t (vabadus → vabadust) is a form; a place / „with” case in either word is a case
+  if (b === 't' && !a) return 'form';
+  if ((x.length > 4 && LOCATIVE.test(x)) || (w.length > 4 && LOCATIVE.test(w) && a)) return 'cases';
+  return 'form';
+}
 function errorTopicKeys(e) {
   const keys = new Set();
   const kind = String(e.kind || '');
@@ -249,14 +290,17 @@ function errorTopicKeys(e) {
   if (kind.includes('vorm')) {
     const a = bag(e.said); const b = bag(e.corrected);
     const pairs = a.filter((w) => !b.includes(w)).flatMap((w) => b.filter((x) => !a.includes(x) && sameWord(w, x)).map((x) => [w, x]));
-    for (const [, x] of pairs) keys.add(CASE_END.test(x) && x.length > 4 ? 'cases' : VERB_END.test(x) ? 'verb' : 'form');
+    for (const [w, x] of pairs) keys.add(pairTopic(w, x, a[a.indexOf(w) - 1] || ''));
     if (!pairs.length) keys.add('form');
   }
   return [...keys];
 }
+// the topics count only sure errors: an unsure one („kontrolli salvestisest”) stays in the list but not in the counts
+// (as the CRM counts them, countableErrors.js); 22.12.2026: the Mac counted them, so „raske” said „13 раз” for 3 sure ones
+const sureError = (e) => e && e.unsure !== true && !(Array.isArray(e.unsure) && e.unsure.length);
 function errorTopics(errors = [], limit = 4) {
   const map = new Map();
-  for (const e of errors) for (const key of errorTopicKeys(e)) {
+  for (const e of errors.filter(sureError)) for (const key of errorTopicKeys(e)) {
     const item = map.get(key) || { key, topic: TOPICS[key], count: 0, teacher: 0, examples: [] };
     item.count += 1;
     if (e.source === 'teacher') item.teacher += 1;
@@ -268,12 +312,26 @@ function errorTopics(errors = [], limit = 4) {
   return [...map.values()].sort((a, b) => b.teacher - a.teacher || b.count - a.count).slice(0, limit);
 }
 const focusLine = (t) => `${t.topic} — ${t.count} раз: ${t.examples.map((x) => `«${x.said}» → «${x.corrected}»`).join('; ')}`.slice(0, 300);
-// the summary's „raske” starts with the counted topics (at most 3), the model's own points follow
+// the words by which a model's own „raske” line is about a counted topic (it is told the topics, so it often says the
+// same again: 22.12.2026 „Формы глагола … 13 раз” and then „Трудности с глагольными формами …”)
+const TOPIC_WORDS = {
+  order: /порядок слов|порядк[еа] слов|глагол\S* на втором|инверси/i,
+  cases: /падеж|kuhu|kust|местн/i,
+  verb: /глагол|инфинитив|спряжени|ma-|da-/i,
+  form: /падеж|числ[оа]|форм\S* (сло|сущ|прил)|окончани/i,
+  missing: /пропущ|пропуск/i,
+  extra: /лишн/i,
+  vocab: /выбор\S* слов|лексик|словар/i,
+};
+// the summary's „raske” starts with the counted topics (at most 3), the model's own points follow unless they repeat a
+// topic already there
 function withFocus(summary, topics = []) {
-  const lines = topics.filter((t) => t.count >= 2).slice(0, 3).map(focusLine);
+  const shown = topics.filter((t) => t.count >= 2).slice(0, 3);
+  const lines = shown.map(focusLine);
   if (!lines.length) return summary;
   const base = summary || { kokkuvote: '', meeldis: [], raske: [], jargmiseks: [] };
-  return { ...base, raske: [...lines, ...(base.raske || [])].slice(0, 5) };
+  const repeats = (line) => shown.some((t) => TOPIC_WORDS[t.key] && TOPIC_WORDS[t.key].test(line));
+  return { ...base, raske: [...lines, ...(base.raske || []).filter((line) => !repeats(line))].slice(0, 5) };
 }
 
 // ── teachers' „Pole viga” (owner 2026-11-04) ──
@@ -712,6 +770,10 @@ function ekiGrammar(profile, key) {
 // marks each one: real (kept), doubtful (kept with unsure: true — the CRM leaves unsure errors out of homework and the
 // after-lesson list) or noise (taken out, kept in review.dropped for checking). The teacher's recasts are not sent: they
 // are the most reliable errors. Its own corrections are not used: in tests its Estonian was weaker than the GEC model's.
+// 22.12.2026 (precision check): the model also says when the learner's sentence was already right („correct”: free word
+// order where both orders are fine, a plural total object in the nominative, „ega” without „ei”, the speaker's choice of
+// mood or tense, the learner's own repair) — such an error is taken out like noise; a correction that changes the
+// meaning or adds words the learner did not say is „doubtful”.
 function reviewPrompt(items = []) {
   // an error from a sentence with unsure words (2026-12-10) is marked, so the model weighs a possible mishearing
   // a form close to a worksheet word (gecGuard.js, 2026-12-10) is the learner's try at the lesson word, not garbage
@@ -719,39 +781,60 @@ function reviewPrompt(items = []) {
   return `Ты опытный преподаватель эстонского языка. Ниже автоматические исправления речи ученика на уроке. Фразы получены распознаванием речи, поэтому часть «ошибок» — ошибки распознавания (бессмыслица, обрывки, повторы, русские слова) или неудачные исправления.
 Для КАЖДОЙ строки верни вердикт:
 - "real" — настоящая ошибка ученика, исправление верное;
-- "doubtful" — ошибка, возможно, есть, но исправление сомнительное или смысл неясен;
+- "correct" — фраза ученика и так правильная, исправлять нечего: полный объект во множественном числе в именительном падеже (Saime uued raamatud); ega без ei (Ega ta tea); выбор наклонения или времени говорящим; ученик сам себя исправил; перестановка слов, где верны оба варианта (Ma olen rahul sellega). Но глагол на втором месте после обстоятельства в начале предложения — правило: «Minu arvates see film on…» → «Minu arvates on see film…», «Esiteks lastel oleks…» → «Esiteks oleks lastel…» — это "real";
+- "doubtful" — ошибка, возможно, есть, но исправление сомнительное, меняет смысл или добавляет слова, которых ученик не говорил;
 - "noise" — мусор распознавания, обрывок, повтор, заикание или исправлять нечего.
-Ответь ТОЛЬКО JSON без пояснений вокруг: {"items":[{"n":1,"verdict":"real","why":"коротко по-русски"}]}
+Ответь ТОЛЬКО JSON без пояснений вокруг, в "why" не используй кавычки: {"items":[{"n":1,"verdict":"real","why":"коротко по-русски"}]}
 
 ${list}`;
 }
+// the second look asks about at most this many errors at once: a long list came back unusable (two of three lessons on
+// 2026-12-22 got no verdict at all for 91 and 36 errors)
+const REVIEW_BATCH = 15;
+function reviewBatches(items = [], size = REVIEW_BATCH) {
+  const out = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+const VERDICTS = ['real', 'correct', 'doubtful', 'noise'];
+// the model's answer → Map(n → { verdict, why }); a broken JSON (a quote inside „why”, a cut end) is read item by item
 function parseReview(text = '', count = 0) {
   const data = jsonOf(String(text ?? ''));
   const out = new Map();
-  for (const item of (data && Array.isArray(data.items) ? data.items : [])) {
-    const n = Number(item && item.n);
-    const verdict = String(item && item.verdict || '').toLowerCase();
-    if (Number.isInteger(n) && n >= 1 && n <= count && ['real', 'doubtful', 'noise'].includes(verdict)) out.set(n, { verdict, why: String(item.why || '').slice(0, 200) });
+  const take = (n, verdict, why) => {
+    const v = String(verdict || '').toLowerCase();
+    if (Number.isInteger(n) && n >= 1 && n <= count && VERDICTS.includes(v) && !out.has(n)) out.set(n, { verdict: v, why: String(why || '').slice(0, 200) });
+  };
+  for (const item of (data && Array.isArray(data.items) ? data.items : Array.isArray(data) ? data : [])) take(Number(item && item.n), item && item.verdict, item && item.why);
+  if (out.size < count) {
+    const re = /"n"\s*:\s*"?(\d+)"?\s*,\s*"verdict"\s*:\s*"(\w+)"(?:\s*,\s*"why"\s*:\s*"((?:[^"\\]|\\.)*))?/g;
+    for (const m of String(text ?? '').matchAll(re)) take(Number(m[1]), m[2], m[3]);
   }
   return out;
 }
 // errors: the lesson's errors; reviewed: the ones that were sent (same objects), verdicts: parseReview's map.
 // A sentence without a verdict stays as it was (a model that answered badly changes nothing).
+// 22.12.2026 (precision check, 3 lessons labelled): the model calls a long, halting but real sentence „noise” too („Kui mul,
+// mul on aega, ma, …, mulle meeldib tegema sport”; 7 of 22 „noise” verdicts were real errors, all of them
+// sentences of 7+ words). So „noise” / „correct” takes out only a short line (≤ REVIEW_DROP_WORDS words); a longer one is
+// kept for the teacher as „kontrolli” (unsure: not counted, not in homework, Harjuta or the pet).
+const REVIEW_DROP_WORDS = 6;
 function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
   const byItem = new Map(reviewed.map((e, i) => [e, verdicts.get(i + 1)]));
   const kept = []; const dropped = []; let doubtful = 0;
   for (const e of errors) {
     const v = byItem.get(e);
     if (!v || v.verdict === 'real') { kept.push(e); continue; }
+    const out = v.verdict === 'noise' || v.verdict === 'correct';
+    const why = v.verdict === 'correct' ? `õige: ${v.why}`.slice(0, 200) : v.why;
     // a try at a worksheet word (lessonWord) is never thrown away as garbage: kept for the teacher to check
-    if (v.verdict === 'noise' && e.lessonWord) { doubtful += 1; kept.push({ ...e, unsure: true, review: v.why }); continue; }
-    if (v.verdict === 'noise') { dropped.push({ said: e.said, corrected: e.corrected, why: v.why }); continue; }
+    if (out && !e.lessonWord && bag(e.said).length <= REVIEW_DROP_WORDS) { dropped.push({ said: e.said, corrected: e.corrected, why }); continue; }
     doubtful += 1;
-    kept.push({ ...e, unsure: true, review: v.why });
+    kept.push({ ...e, unsure: true, review: why });
   }
   return { errors: kept, dropped, doubtful };
 }
 
-module.exports = { reviewPrompt, vocabularyCheck, knownEnough, MAX_SENTENCES, parseReview, applyReview,
+module.exports = { reviewPrompt, reviewBatches, REVIEW_BATCH, REVIEW_DROP_WORDS, vocabularyCheck, knownEnough, MAX_SENTENCES, parseReview, applyReview,
   FEEDBACK_MIN, feedbackPair, dismissedPairs, isDismissed,
-  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, summaryComplete, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate };
+  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, errorTopicKeys, pairTopic, withFocus, baseOf, GEC_PROMPT, summaryPrompt, parseSummary, summaryComplete, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate };

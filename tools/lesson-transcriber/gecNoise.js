@@ -138,8 +138,8 @@ function diff(said, corrected) {
   return { A, B, pairs, swapped, loose, changed: forms / 2 + (pairs.length - forms) + swapped.length + loose };
 }
 
-// verdict for one correction: { verdict: 'drop' | 'unsure' | 'keep', why }
-function judgeNoise(said, corrected) {
+// verdict for one correction on its words: { verdict: 'drop' | 'unsure' | 'keep', why }
+function judgeWords(said, corrected) {
   const d = diff(said, corrected);
   const n = d.A.length; const m = d.B.length;
   if (!n || !m) return { verdict: 'drop', why: 'tühi' };
@@ -161,6 +161,22 @@ function judgeNoise(said, corrected) {
   const style = styleOnly(d);
   if (style) return { verdict: 'drop', why: style };
   return { verdict: 'keep', why: '' };
+}
+
+// verdict for one correction: { verdict: 'drop' | 'unsure' | 'keep', why, corrected?, reverted? }. The rules above run
+// on the model's correction first (a rewrite stays a rewrite); then a correction that repeats a word is dropped, and the
+// changes that are accepted variants or meaning changes are put back (acceptedVariants): nothing left → dropped; some
+// left → judged again on the cleaned correction, which the error then shows (`corrected`, `reverted`: the reasons).
+function judgeNoise(said, corrected) {
+  const first = judgeWords(said, corrected);
+  if (first.verdict === 'drop') return first;
+  const dup = duplicatedWord(plain(said), plain(corrected));
+  if (dup) return { verdict: 'drop', why: `parandus kordab sõna (${dup})` };
+  const v = acceptedVariants(said, corrected);
+  if (!v.reverted.length) return first;
+  if (v.same) return { verdict: 'drop', why: `õige variant: ${v.reverted.join('; ')}` };
+  const again = judgeWords(said, v.corrected);
+  return { ...again, corrected: v.corrected, reverted: v.reverted };
 }
 
 // ── style, not an error (brain check 18.12.2026, 10 B1 lessons, docs/LESSON_RECORDING.md „Aju kontroll”) ──
@@ -185,11 +201,24 @@ const NO_INVERSION = new Set(['ja', 'aga', 'ning', 'või', 'sest', 'et', 'kui', 
   'ehk', 'ka', 'ju']);
 const PRONOUNS = new Set(['ma', 'mina', 'sa', 'sina', 'ta', 'tema', 'me', 'meie', 'te', 'teie', 'nad', 'nemad', 'see', 'need']);
 const PARTICLES = new Set(['ka', 'ju', 'veel', 'juba', 'ikka', 'nüüd', 'praegu', 'küll', 'isegi', 'ainult', 'siis', 'seal', 'siin']);
-// verb-second: the first word stays, the second word is new and was further back (a verb moved forward)
+// verb-second: the fronted part (one to three words, the same in both) stays, the next word is new and was further back
+// (a verb moved forward): „Esmaspäeval ma mängisin” → „Esmaspäeval mängisin ma”, „Minu arvates see film on” →
+// „Minu arvates on see film” (22.12.2026: a two-word front was taken for free word order and dropped)
 function inversion(A, B) {
-  if (A.length < 3 || A[0] !== B[0] || NO_INVERSION.has(A[0]) || A[1] === B[1]) return false;
-  const k = A.indexOf(B[1]);
-  return k >= 2 && !PRONOUNS.has(B[1]) && !PARTICLES.has(B[1]);
+  if (A.length < 3) return false;
+  // after a clause in front („Kui ilm on ilus, lapsed mängivad…” → „…, mängivad lapsed…”): a subject and
+  // the verb right after it swap places, and the word before them does not make the order free (näiteks, ja, et…)
+  for (let i = 1; i + 1 < A.length; i += 1) {
+    const j = B.indexOf(A[i + 1]);
+    if (j > 0 && B[j + 1] === A[i] && B[j - 1] === A[i - 1] && !NO_INVERSION.has(A[i - 1]) && !PRONOUNS.has(A[i + 1]) && (VERB_GROUPS.has(A[i + 1]) || (A[i + 1].length > 3 && FINITE.test(A[i + 1])))) return true;
+  }
+  if (A[0] !== B[0] || NO_INVERSION.has(A[0])) return false;
+  let p = 1; while (p < A.length && p < B.length && A[p] === B[p]) p += 1;
+  if (p > 3 || p >= A.length) return false;
+  // a longer front is an adverbial only without a subject or a verb in it („Ma olen rahul sellega” is free order)
+  if (p >= 2 && A.slice(0, p).some((w) => SUBJECTS.has(w) || VERB_GROUPS.has(w) || (w.length > 3 && FINITE.test(w)))) return false;
+  const k = A.indexOf(B[p], p + 1);
+  return k > p && !PRONOUNS.has(B[p]) && !PARTICLES.has(B[p]);
 }
 // the learner's hesitation: a word (or two) said twice in a row
 function hasRepeat(A) {
@@ -221,28 +250,204 @@ function unknownShort(said, corrected, known) {
   return gone.length ? `lühike lõik, sõna pole sõnastikus (${gone.join(', ')}), kontrolli` : '';
 }
 
-// all corrections of a lesson (GEC and the teacher's recasts): { errors, noise: { checked, dropped, marked } }
-function gecNoise(errors = [], { known = null } = {}) {
+// ── accepted variants and meaning changes (precision check 22.12.2026, docs/LESSON_RECORDING.md „Täpsus 2”) ──
+// Three B1/A2 lessons, 183 shown errors labelled by hand: only about a third were real. Besides misheard speech the GEC
+// model (and now and then a teacher's line) „corrects” Estonian that was already right, or changes what the learner
+// meant. Each change of a correction (a gap between the words both sentences share) is looked at alone; these are put
+// back to what the learner said:
+//   appended  — words added after the learner's last word, or a trailing „ja / sest” taken out (the line was cut);
+//   ega       — „ei” added after „ega” („Ega keegi tea…” is right);
+//   self-fix  — a word changed into the form the learner said right next to it („puhkata, puhata”);
+//   mood      — indicative ↔ conditional of one verb („ei tea” → „ei teaks”, „ei tohiks” → „ei tohi”), not in an et- / kui-
+//               clause, where the conditional is the rule („et me saaksime”);
+//   tense     — olema's past ↔ present, a negated past ↔ present („olin” → „olen”, „ei kirjutanud” → „ei kirjuta”);
+//   modal     — one modal verb for another („ei pea tulema” → „ei tohi tulla”: a different meaning);
+//   object    — a plural total object in the nominative after a finished action („Saime uued raamatud” is right);
+//   cut       — the last word of a short line is a subject pronoun that starts the next clause („Ma arvan nad…”);
+//   tail      — a verb added to, or the conjunction swapped in, a cut clause of at most three words at the end
+//               („…, sest tihti internet.”, „…, sest kui koolis.”);
+//   filler    — a discourse word taken out („Samuti esiteks võib…”, „nagu”), a hesitation („kinnis, kinnisvara”), a
+//               restart („kui lund sajab, vihma sajab”) or a word said twice;
+//   joined    — words only written together or apart („üllatus pidu” → „üllatuspidu”: speech has no spaces);
+//   shared    — the first of two joined words without the shared ending („sõpradega või vendadega” → „sõprade või…”).
+// Word order alone is handled by styleOnly (verb-second inversion stays an error). Dropped outright: a correction that
+// says one word twice („sinult või sinust” → „sinust või sinust”), and a GEC fragment of ≤ 3 words without a subject
+// or a finite verb when the line was already doubtful (fragmentOnly; else „kontrolli”).
+const SUBJECTS = new Set(['ma', 'mina', 'sa', 'sina', 'ta', 'tema', 'me', 'meie', 'te', 'teie', 'nad', 'nemad']);
+const CONJ = new Set(['ja', 'ning', 'sest', 'et', 'kui', 'aga', 'kuid', 'või', 'nagu', 'siis', 'vaid']);
+const TRAILING = new Set(['ja', 'ning', 'sest', 'et', 'aga', 'või', 'kui']);
+const COPULA = new Set(['on', 'oli', 'olla', 'ole', 'olema', 'olid']);
+const DISCOURSE = new Set(['esiteks', 'teiseks', 'kolmandaks', 'samuti', 'lihtsalt', 'nagu', 'no', 'noh', 'ju', 'vot', 'tähendab', 'ee', 'eee', 'mm', 'okei']);
+// a clause where the conditional is the rule: „et me saaksime”, „kui ma oleksin”
+const MOOD_CLAUSE = new Set(['et', 'kui', 'justkui', 'nagu et']);
+const OLEMA_PAST = new Set(['olin', 'olid', 'oli', 'olime', 'olite', 'olnud']);
+const OLEMA_NOW = new Set(['olen', 'oled', 'on', 'oleme', 'olete', 'ole']);
+const MODALS = {
+  pidama: ['pean', 'pead', 'peab', 'peame', 'peate', 'peavad', 'pea', 'peaks', 'peaksin', 'peaksid', 'peaksime', 'pidi', 'pidin', 'pidid', 'pidime', 'pidanud', 'pidama'],
+  tohtima: ['tohin', 'tohid', 'tohib', 'tohime', 'tohite', 'tohivad', 'tohi', 'tohiks', 'tohiksin', 'tohiksid', 'tohtis', 'tohtisin', 'tohtinud', 'tohtima'],
+  võima: ['võin', 'võid', 'võib', 'võime', 'võite', 'võivad', 'võiks', 'võiksin', 'võiksid', 'võiksime', 'võis', 'võisin', 'võisid', 'võinud', 'võima'],
+};
+const MODAL_OF = new Map(Object.entries(MODALS).flatMap(([lemma, list]) => list.map((w) => [w, lemma])));
+// a finished action: its plural total object stands in the nominative („saime uued raamatud”, „ostsin uued kingad”)
+const RESULT_VERB = /^(sai|sain|said|saime|saite|ostis|ostsin|ostsid|ostsime|tegi|tegin|tegid|tegime|leidis|leidsin|leidsid|lõpetas|lõpetasin|lõpetasid|võttis|võtsin|võtsid|kirjutas|kirjutasin|tõi|tõin|tõid|pani|panin|panid|kinkis|kinkisin|valis|valisin|sõi|sõin)$/;
+const PRESENT_ENDS = ['', 'n', 'd', 'b', 'me', 'te', 'vad'];
+// indicative ↔ conditional of one verb: „tea” ~ „teaks”, „peab” ~ „peaks”, „saame” ~ „saaksime”, „on” ~ „oleks”
+function moodPair(a, b) {
+  const one = (cond, now) => {
+    const m = /^(.+?)ks(in|id|ime|ite)?$/.exec(cond);
+    return Boolean(m) && PRESENT_ENDS.some((end) => `${m[1]}${end}` === now);
+  };
+  return one(a, b) || one(b, a) || (a === 'on' && /^oleks/.test(b)) || (b === 'on' && /^oleks/.test(a));
+}
+const isPast = (w) => /(nud|tud|dud)$/.test(w);
+// the word right before index i that opens the clause (a conjunction), '' when none
+function clauseStart(words, i) {
+  for (let k = i - 1; k >= 0; k -= 1) if (CONJ.has(words[k])) return words[k];
+  return '';
+}
+// „X või X”, „X ja X” in the correction that the learner did not say („sinult või sinust” → „sinust või sinust”)
+function duplicatedWord(A, B) {
+  const count = (W, w) => W.filter((x, i) => x === w && (W[i + 1] === 'või' || W[i + 1] === 'ja' || W[i + 1] === 'ning') && W[i + 2] === w).length;
+  const found = B.find((w, i) => (B[i + 1] === 'või' || B[i + 1] === 'ja' || B[i + 1] === 'ning') && B[i + 2] === w && count(B, w) > count(A, w));
+  return found ? `${found} ${B[B.indexOf(found) + 1]} ${found}` : '';
+}
+// the words as written and their plain key („e-kiri” → „ekiri”; a token of only punctuation is left out)
+const tokens = (s) => String(s || '').trim().split(/\s+/).map((surface) => ({ surface, key: plain(surface).join('') })).filter((t) => t.key);
+// the gaps between the words both sentences share, in order: { a: [from, to), b: [from, to), last }
+function gapsOf(A, B) {
+  const dp = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i -= 1) for (let j = B.length - 1; j >= 0; j -= 1) dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = []; let i = 0; let j = 0; let gap = null;
+  const close = () => { if (gap) out.push(gap); gap = null; };
+  while (i < A.length || j < B.length) {
+    if (i < A.length && j < B.length && A[i] === B[j]) { close(); out.push({ same: true, a: [i, i + 1], b: [j, j + 1] }); i += 1; j += 1; continue; }
+    gap = gap || { a: [i, i], b: [j, j] };
+    if (j >= B.length || (i < A.length && dp[i + 1][j] >= dp[i][j + 1])) { i += 1; gap.a[1] = i; } else { j += 1; gap.b[1] = j; }
+  }
+  close();
+  return out;
+}
+// why one change goes back to what the learner said ('' = it stays). gone / added: the words of the change that did not
+// only move (a moved word is judged by styleOnly); at: the change's place in A
+function revertReason({ gone, added, at, end, goneAll = [] }, A, isLast) {
+  if (!gone.length && !added.length) return '';
+  // words only joined or split („linna lähedal” → „linnalähedal”, „üllatus pidu” → „üllatuspidu”): speech has no spaces
+  if (gone.length && added.length && gone.join('') === added.join('')) return 'kokku- / lahkukirjutus (kõnes ei kuule)';
+  // added at the end, and not another form of a word taken out elsewhere („reeglid siin olla” → „olla siin reegleid”)
+  const elsewhere = (x) => goneAll.some((w) => sameStem(w, x) || closeSound(w, x));
+  if (isLast && !gone.length && added.length && !added.some(elsewhere)) return 'lõppu lisatud sõna (lause jäi pooleli)';
+  if (isLast && !added.length && gone.every((w) => TRAILING.has(w))) return 'lõpu sidesõna (lause jäi pooleli)';
+  if (!gone.length && added.length === 1 && added[0] === 'ei' && A.slice(0, at).includes('ega')) return 'ega + tegusõna ilma „ei”-ta on õige';
+  const modalsGone = new Set(gone.map((w) => MODAL_OF.get(w)).filter(Boolean));
+  const modalsAdded = new Set(added.map((w) => MODAL_OF.get(w)).filter(Boolean));
+  if (modalsGone.size && modalsAdded.size && ![...modalsAdded].some((m) => modalsGone.has(m))) return 'modaalverb vahetati (tähendus muutus)';
+  // the last clause, when it is short and cut: from the last conjunction to the end
+  let tail = -1; for (let k = A.length - 1; k >= 0; k -= 1) if (CONJ.has(A[k])) { tail = k; break; }
+  const shortTail = tail >= 0 && A.length - tail <= 3 && at >= tail;
+  if (shortTail && !gone.length && added.every((w) => COPULA.has(w))) return 'pooleli kõrvallause (tegusõna lisatud)';
+  if (shortTail && gone.length === 1 && added.length === 1 && at === tail && CONJ.has(added[0])) return 'pooleli kõrvallause (sidesõna vahetati)';
+  if (!added.length && gone.every((w) => DISCOURSE.has(w))) return 'täitesõna (stiil)';
+  // the learner's own try next to it: „kinnis, kinnisvara”, „puhkata, puhata”, „sõbrad, sõpradele”
+  const near = [A[at - 1], A[end]].filter(Boolean);
+  const tryOf = (w) => near.some((x) => x !== w && (sameStem(w, x) || closeSound(w, x) || (w.length >= 3 && x.startsWith(w))));
+  if (!added.length && gone.every(tryOf)) return 'õpilase enda parandus / kõhklus';
+  if (!gone.length && added.every((x) => near.includes(x))) return 'kordus (õpilase enda parandus)';
+  // a restart: the words taken out are said again right before or after („kui lund sajab, vihma sajab”, „see on väga,
+  // see on väga hea”)
+  if (!added.length && gone.length <= 3 && (gone.every((w) => A.slice(Math.max(0, at - 4), at).includes(w)) || A.slice(end, end + 2).includes(gone[gone.length - 1]))) return 'kordus (uus algus)';
+  if (gone.length !== 1 || added.length !== 1) return '';
+  const w = gone[0]; const x = added[0];
+  if (near.includes(x)) return 'õpilane parandas ise';
+  // the first of two joined words may drop the ending („sõpradega või vendadega” = „sõprade või vendadega”)
+  const shortened = (long, short) => ['ga', 'ta', 'na', 'ni', 'ks'].find((end) => long === `${short}${end}`);
+  const end2 = shortened(w, x) || shortened(x, w);
+  if (end2 && ['ja', 'või', 'ning'].includes(A[at + 1]) && String(A[at + 2] || '').endsWith(end2)) return 'ühine lõpp: mõlemad kujud on õiged';
+  if (moodPair(w, x) && !MOOD_CLAUSE.has(clauseStart(A, at))) return 'kindel / tingiv kõneviis: kõneleja valik';
+  if ((OLEMA_PAST.has(w) && OLEMA_NOW.has(x)) || (OLEMA_NOW.has(w) && OLEMA_PAST.has(x))) return 'ajavorm muutus (tähendus)';
+  if (A[at - 1] === 'ei' && sameStem(w, x) && isPast(w) !== isPast(x)) return 'ajavorm muutus (tähendus)';
+  if (w.endsWith('d') && sameStem(w, x) && /(id|e|i|u)$/.test(x) && A.slice(Math.max(0, at - 3), at).some((y) => RESULT_VERB.test(y))) return 'täissihitis mitmuse nimetavas on õige';
+  if (end === A.length && A.length <= 4 && SUBJECTS.has(w)) return 'lause jäi pooleli (asesõna alustab uut lauset)';
+  return '';
+}
+// the correction with the accepted variants put back: { corrected, reverted: [reasons], same: nothing left changed }
+function acceptedVariants(said, corrected) {
+  const a = tokens(said); const b = tokens(corrected);
+  const A = a.map((t) => t.key); const B = b.map((t) => t.key);
+  const parts = gapsOf(A, B);
+  const gaps = parts.filter((p) => !p.same);
+  // a word taken out in one gap and put back in another only moved: it stays where the correction put it
+  const goneAll = gaps.flatMap((g) => A.slice(...g.a)); const addedAll = gaps.flatMap((g) => B.slice(...g.b));
+  const moved = new Set(goneAll.filter((w) => addedAll.includes(w)));
+  const lastSame = parts.map((p) => p.same).lastIndexOf(true);
+  const reverted = []; const out = [];
+  const put = (t, from) => {
+    // a word in the middle keeps the learner's small letter („Kinnis, kinnisvara” — not „Kinnis, Kinnisvara”)
+    const lower = out.length && from && /^\p{Ll}/u.test(from.surface);
+    out.push(lower ? t.surface.charAt(0).toLocaleLowerCase('et') + t.surface.slice(1) : t.surface);
+  };
+  parts.forEach((p, k) => {
+    if (p.same) { put(b[p.b[0]], a[p.a[0]]); return; }
+    const goneT = a.slice(...p.a); const addedT = b.slice(...p.b);
+    const gone = goneT.filter((t) => !moved.has(t.key)); const added = addedT.filter((t) => !moved.has(t.key));
+    // with moved words in the change only a pure addition or a pure taking out can be put back
+    const mixed = gone.length !== goneT.length || added.length !== addedT.length;
+    const why = mixed && gone.length && added.length ? '' : revertReason({ gone: gone.map((t) => t.key), added: added.map((t) => t.key), at: p.a[0], end: p.a[1], goneAll }, A, k > lastSame);
+    if (!why) { addedT.forEach((t) => put(t)); return; }
+    reverted.push(why);
+    if (!mixed) { goneT.forEach((t) => put(t)); return; }
+    // the moved words stay as corrected, the added ones go, the taken-out ones come back first
+    gone.forEach((t) => put(t)); addedT.filter((t) => moved.has(t.key)).forEach((t) => put(t));
+  });
+  if (!reverted.length) return { corrected, reverted, same: false };
+  // the correction's end mark may now stand inside (a word put back after it): only the last word keeps one
+  let text = out.map((w, i) => (i < out.length - 1 ? w.replace(/[.!?…]+$/, '') : w)).join(' ').replace(/[,;:]+$/, '');
+  const end = (String(corrected).trim().match(/[.!?…]+$/) || String(said).trim().match(/[.!?…]+$/) || [''])[0];
+  if (end && !/[.!?…]$/.test(text)) text += end;
+  if (/^\p{Lu}/u.test(String(corrected).trim())) text = text.charAt(0).toLocaleUpperCase('et') + text.slice(1);
+  return { corrected: text, reverted: [...new Set(reverted)], same: plain(text).join(' ') === plain(said).join(' ') };
+}
+
+// a GEC correction of a line of at most three words without a subject pronoun and without a finite verb („Pildistada
+// metsas.”, „Korra päev.”, „Aja puudust.”): a piece of a sentence, the context that decides the form is missing.
+// Already doubtful (misheard words) → dropped; else kept for the teacher as unsure. A short clause („Õpilane puudub
+// tunnist.”, „Teiseks lapsed mängisid.”) is judged as before.
+const FINITE = /(b|vad|sin|sid|ksin|ksid|ks|nud|tud|takse|sime|site)$/;
+const VERB_GROUPS = new Set(GROUPS.slice(15).flat());
+function fragmentOnly(said) {
+  const A = plain(said);
+  return A.length <= SHORT_UNKNOWN && !A.some((w) => SUBJECTS.has(w) || w === 'see' || w === 'need' || VERB_GROUPS.has(w) || (w.length > 3 && FINITE.test(w)));
+}
+
+// all corrections of a lesson (GEC and the teacher's recasts): { errors, noise: { checked, dropped, marked, trimmed } }.
+// A kept error whose correction had accepted variants put back shows the cleaned correction (`corrected`, `kind` made
+// again by kindOf) and the reasons in `reverted`.
+function gecNoise(errors = [], { known = null, kindOf = null } = {}) {
   const list = Array.isArray(errors) ? errors : [];
-  const out = []; const dropped = []; let marked = 0; let checked = 0;
+  const out = []; const dropped = []; let marked = 0; let checked = 0; let trimmed = 0;
   const seen = new Set();
-  for (const e of list) {
-    if (!e || !e.said || !e.corrected) { out.push(e); continue; }
+  const kind = typeof kindOf === 'function' ? kindOf : require('./analysis').errorKind;
+  for (const e0 of list) {
+    if (!e0 || !e0.said || !e0.corrected) { out.push(e0); continue; }
     // one line that repeats a sentence („Muuseumis on kaks püssi näitust. Muuseumis on kaks püssi näitust.”) is one error
-    const key = `${e.startMs}|${e.said}|${e.corrected}`;
+    const key = `${e0.startMs}|${e0.said}|${e0.corrected}`;
     if (seen.has(key)) continue;
     seen.add(key);
     checked += 1;
-    const v = judgeNoise(e.said, e.corrected);
-    if (v.verdict === 'drop') { dropped.push({ said: e.said, corrected: e.corrected, source: e.source || 'gec', why: v.why }); continue; }
-    const unknown = v.verdict === 'keep' ? unknownShort(e.said, e.corrected, known) : '';
+    const v = judgeNoise(e0.said, e0.corrected);
+    if (v.verdict === 'drop') { dropped.push({ said: e0.said, corrected: e0.corrected, source: e0.source || 'gec', why: v.why }); continue; }
+    let e = e0;
+    if (v.corrected && v.corrected !== e0.corrected) { e = { ...e0, corrected: v.corrected, kind: kind(e0.said, v.corrected), reverted: v.reverted }; trimmed += 1; }
+    // a GEC fragment without a subject: misheard as well → out; else „kontrolli”
+    const fragment = e.source !== 'teacher' && fragmentOnly(e.said);
+    if (fragment && e.unsure === true) { dropped.push({ said: e0.said, corrected: e0.corrected, source: 'gec', why: 'lühike lõik ilma aluseta, tuvastus ebakindel' }); continue; }
+    const unknown = v.verdict === 'keep' ? unknownShort(e.said, e.corrected, known) || (fragment ? 'lühike lõik ilma aluseta, kontrolli' : '') : '';
     if (v.verdict === 'unsure' || unknown) {
       out.push(e.unsure ? e : { ...e, unsure: true, guard: e.guard || v.why || unknown });
       marked += 1; continue;
     }
     out.push(e);
   }
-  return { errors: out, noise: { checked, dropped, marked } };
+  return { errors: out, noise: { checked, dropped, marked, trimmed } };
 }
 
-module.exports = { gecNoise, judgeNoise, sameStem, closeSound, styleOnly, isVariant, inversion };
+module.exports = { gecNoise, judgeNoise, judgeWords, acceptedVariants, duplicatedWord, moodPair, fragmentOnly, sameStem, closeSound, styleOnly, isVariant, inversion };

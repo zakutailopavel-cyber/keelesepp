@@ -21,9 +21,11 @@ const PAIRS = [
   ['Minu vend töötab haiglas ja ta on arst', 'Minu vend töötab haiglas ja ta on kokk'],
 ];
 
-describe('correctionNoise = gecNoise.judgeNoise', () => {
+// the word rules (gecNoise.judgeWords); the Mac's later put-back of accepted variants (acceptedVariants, 22.12.2026) cleans
+// or drops a correction before it is stored, so it is not copied here
+describe('correctionNoise = gecNoise.judgeWords', () => {
   it.each(PAIRS)('%s → %s', (said, corrected) => {
-    expect(judgeNoise(said, corrected)).toEqual(mac.judgeNoise(said, corrected));
+    expect(judgeNoise(said, corrected)).toEqual(mac.judgeWords(said, corrected));
   });
 });
 

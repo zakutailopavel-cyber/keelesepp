@@ -28,9 +28,14 @@ describe('errorReview', () => {
   });
 
   it('counts the topics like the school Mac', () => {
-    expect(errorTopicKeys(vend)).toEqual(['verb']); // „venda” ends like a verb form: the Mac's own heuristic
+    expect(errorTopicKeys(vend)).toEqual(['form']); // „vend → venda”: a noun's ending (22.12.2026: was „verb” by its last letters)
     expect(errorTopicKeys(order)).toEqual(['order']);
     expect(errorTopicKeys({ said: 'Ma lähen raamatukogu.', corrected: 'Ma lähen raamatukokku.', kind: 'vorm' })).toEqual(['cases']);
+    // by what changed, as the Mac's pairTopic (tools/lesson-transcriber/analysis.js)
+    expect(errorTopicKeys({ said: 'Seega segavad neil.', corrected: 'Seega segavad neid.', kind: 'vorm' })).toEqual(['cases']);
+    expect(errorTopicKeys({ said: 'Neil on palju kodutööd.', corrected: 'Neil on palju kodutöid.', kind: 'vorm' })).toEqual(['form']);
+    expect(errorTopicKeys({ said: 'Kui inimesed tahab.', corrected: 'Kui inimesed tahavad.', kind: 'vorm' })).toEqual(['verb']);
+    expect(errorTopicKeys({ said: 'Ma ei jõu.', corrected: 'Ma ei jõua.', kind: 'vorm' })).toEqual(['verb']);
   });
 
   it('leaves dismissed errors out and counts the topics again; an undone mark counts nothing', () => {
