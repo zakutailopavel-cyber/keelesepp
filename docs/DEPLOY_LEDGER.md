@@ -30,7 +30,8 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-22 14:08 UTC | `1b51df1` (#1921 Räägi piloot: `raagiPilot/{studentId}`, `tutorSessions/{id}`, `tutorTurns/{id}`, `raagiWorker/{id}`; admin ilma kaardita `staff-<uid>`). Fresh origin/main, „Deploy complete”. |
+| Firestore rules (`firestore.rules`) | 2026-12-22 16:34 UTC | `5fc6a41` (#1945 Räägi teemad: `tutorSessions` / `tutorTurns` lubavad uusi teemasid (pere, paev, kodu, kohvik)). Fresh origin/main, „Deploy complete”. NB: release gate lasi #1945 väljalaske enne seda deploy'd läbi (vt #1938). |
+| Firestore rules, previous deploy | 2026-12-22 14:08 UTC | `1b51df1` (#1921 Räägi piloot: `raagiPilot/{studentId}`, `tutorSessions/{id}`, `tutorTurns/{id}`, `raagiWorker/{id}`; admin ilma kaardita `staff-<uid>`). Fresh origin/main, „Deploy complete”. |
 | Firestore rules, previous deploy | 2026-12-22 12:22 UTC | `2441a82` (#1919 proovimoodul: roll `trial`, `trialLearners/{uid}` (+ `sheets`, `talks`), `trialConfig/flag` (kirjutab ainult omanik) ja `trialConfig/testers`; #1941 puuduvad andmed: `studentPrivate/{id}` ainult admin/omanik, `familyContacts` admin loeb + lisab, muuta/kustutada ei saa). Fresh origin/main, „Deploy complete”. NB: release gate lasi #1941 väljalaske enne seda deploy'd läbi (vt #1938). |
 | Firestore rules, previous deploy | 2026-12-21 20:27 UTC | `69323d8` (#1881 Vea ring: new `practiceErrors/{id}` + #1880 Kõnevigade märgistus: new `speechLabels/{id}`, staff only; nothing else changed; owner's „Да, сливай конечно” 2026-12-21). From fresh `origin/main` after both merges; emulator tests green in CI; compiled in rules-size-probe-c1939a (≈224.9 KB of 256 KB); „Deploy complete”. |
 | Firestore rules, previous deploy | 2026-12-21 11:48 UTC | `817084b` (#1897 Kirjandi areng: new `essayResults/{id}` — staff of the card write, admin releases to family; learner/parent read only released results; nothing else changed; owner's „да, выкладывай” 2026-12-21). From the PR branch merged with `origin/main`; emulator test green; compiled in rules-size-probe-c1939a; „Deploy complete”. |
@@ -92,6 +93,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| (none — no runtime change) | 2026-12-22 16:34 UTC | `5fc6a41` (#1945 muutis ainult `functions/raagi-tutor-rules-emulator.integration.js`). |
 | (none — no runtime change) | 2026-12-22 14:08 UTC | `1b51df1` (#1921 lisas `functions/raagi-tutor-core.js` ilma eksportita ja teste; ühtegi funktsiooni ei muudetud ega deploy'tud). |
 | (none — no runtime change) | 2026-12-22 12:22 UTC | `2441a82` (#1919, #1941 muutsid ainult `functions/package.json` test:emulator nimekirja ja emulaatori teste; funktsioonide koodi ei muudetud). |
 | staffOperationsApi, sheetBuilderApi | 2026-12-22 11:37 UTC | `fdf5dc1` (#1939 uus plokk „Mõttemullid” (`thoughts`) `functions/generated/sheet-kit.cjs`-is: learner-sheet / sheet-link / worksheet-link / worksheet-assignment). Fresh origin/main, „Deploy complete”. NB: release gate lasi #1939 väljalaske jälle enne deploy'd läbi. |
