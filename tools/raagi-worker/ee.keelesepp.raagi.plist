@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>ee.keelesepp.raagi</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE__</string>
+    <string>__HOME__/KeeleSeppRaagi/app/index.js</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- the transcriber's key (same Firebase project); never copied -->
+    <key>GOOGLE_APPLICATION_CREDENTIALS</key><string>__HOME__/KeeleSeppTranscriber/service-account.json</string>
+    <!-- whisperServer.js + liveAsr.js of the installed transcriber (read only) -->
+    <key>TRANSCRIBER_APP</key><string>__HOME__/KeeleSeppTranscriber/app</string>
+    <!-- the app's tutor rules, copied next to the worker by install-mac.sh -->
+    <key>RAAGI_ENGINE_DIR</key><string>__HOME__/KeeleSeppRaagi/app/engine-src</string>
+    <key>WHISPER_BIN</key><string>__WHISPER__</string>
+    <key>FFMPEG_BIN</key><string>__FFMPEG__</string>
+    <key>RAAGI_LLM_MODEL</key><string>gemma4:26b-a4b</string>
+    <key>RAAGI_ET_PORT</key><string>18435</string>
+    <key>RAAGI_LID_PORT</key><string>18436</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <!-- below the lesson transcriber: a recorded lesson keeps priority -->
+  <key>Nice</key><integer>5</integer>
+  <key>StandardOutPath</key><string>__HOME__/KeeleSeppRaagi/raagi.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/KeeleSeppRaagi/raagi.log</string>
+</dict>
+</plist>

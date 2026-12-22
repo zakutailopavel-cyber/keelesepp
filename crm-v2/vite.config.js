@@ -11,8 +11,19 @@ function buildId() {
   catch { return new Date().toISOString().slice(0, 10); }
 }
 
+// „Räägi” (raagi.html) in `vite dev` / `vite preview`: /raagi and its screens are the separate page, as on Vercel
+// (vercel.json rewrites); files under /raagi/ (voice, icons, manifest) stay files
+function raagiPage() {
+  const rewrite = (req, _res, next) => {
+    const url = String(req.url || '');
+    if (/^\/raagi(\/(?!.*\.[a-z0-9]+(\?|$))[^?]*)?(\?.*)?$/.test(url)) req.url = `/raagi.html${url.includes('?') ? url.slice(url.indexOf('?')) : ''}`;
+    next();
+  };
+  return { name: 'raagi-page', configureServer: (server) => { server.middlewares.use(rewrite); }, configurePreviewServer: (server) => { server.middlewares.use(rewrite); } };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), raagiPage()],
   define: { __APP_BUILD__: JSON.stringify(buildId()) },
   resolve: {
     // every `firebase/firestore` import gets the SDK + a report of writes the rules refuse (client error tracking)
@@ -28,7 +39,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       // ajad.html: the „Sobivad ajad” link with its own preview (title, description, picture), the same app
-      input: { main: 'index.html', ajad: 'ajad.html' },
+      // raagi.html: „KeeleSepp · Räägi” (docs/RAAGI_APP.md) — a separate page with its own bundle and manifest
+      input: { main: 'index.html', ajad: 'ajad.html', raagi: 'raagi.html' },
       output: {
         manualChunks(id) {
           // Storage (uploads, recordings, PDFs) is its own file: only pages that upload or download files load it

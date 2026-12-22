@@ -1,0 +1,18 @@
+{
+  "name": "KeeleSepp · Räägi",
+  "short_name": "Räägi",
+  "description": "Räägi eesti keelt Liisiga.",
+  "lang": "et",
+  "id": "/raagi",
+  "start_url": "/raagi",
+  "scope": "/raagi",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/raagi/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/raagi/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/raagi/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

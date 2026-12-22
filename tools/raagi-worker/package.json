@@ -1,0 +1,16 @@
+{
+  "name": "keelesepp-raagi-worker",
+  "private": true,
+  "description": "„KeeleSepp · Räägi” — the school Mac as the AI tutor Liis (speech recognition + judging + local model), docs/RAAGI_APP.md",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test core.test.js",
+    "smoke": "node smoke.js",
+    "voice-lines": "node lines.mjs > voice-lines.json"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "firebase-admin": "^13.10.0"
+  }
+}
