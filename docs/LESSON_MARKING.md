@@ -53,17 +53,39 @@ Every mark is `lessons/schedule_<scheduleId>_<date>_<studentId>` with `accountin
    tunnid toimunuks” (a confirm list, then one `completeFromSchedule` after another; stops at the first refusal). The
    admin also has „Märgi Live-tunnid toimunuks (N)” for the rows with Live evidence (same confirm + sequence).
 4. Live Classroom → **server** (`functions/live-auto-mark.js`, trigger `autoMarkLiveLesson` on
-   `liveLessonInvitations/{id}` update): when a 1:1 room goes `accepted → closed` with `endMark: 'held'` (the end
-   panel's „Märgi tund kalendris toimunuks” ticked and the student not „Puudub”), the server finds the calendar
-   occurrence — the invitation's `scheduleId` + `occurrenceDate` (set by the calendar's „Alusta tundi”), else the
-   student's single planned lesson with that teacher within ±3 h of the start — and writes the same record
-   (`live-auto-mark-core.js lessonRecord`: status „Toimunud”, the summary's note, `liveAutoMarked: true`,
-   `liveInvitationId`), one-off schedule status, activityLog. It skips: a group room (`roomKey` ≠ invitation id), a
-   group entry, no or several candidates, a cancelled / excluded occurrence, an existing record (same id, or a record
-   of that student that day for this lesson), a closed day, an archived card, `endMark` missing or `'skip'`. The result
-   is written back to the invitation as `autoMark { status, reason, lessonId?, at }`. The old localStorage handoff
-   (`lessonHandoff.js`) stays as the fallback; when the calendar then finds the server's record it only adds the
-   worksheet topic and the note (`updateDetails`).
+   `liveLessonInvitations/{id}` update; v2 2026-12-22, owner „если ученик зашел на урок через сайт, то урок бы
+   отмечался”). A 1:1 room that goes `accepted → closed` counts as **held** when `endMark: 'held'` (the end panel's
+   „Märgi tund kalendris toimunuks” ticked and the student not „Puudub”) **or**, with no end mark at all, the accepted
+   call lasted 20…180 min (`respondedAt → closedAt`, the trigger time when `closedAt` is missing; > 180 min = a room
+   left open, `stale-room`; < 20 min = `short-call`). `endMark: 'skip'` always wins (`teacher-skipped`). Never a
+   group room (`roomKey` ≠ invitation id) or a group entry; never „Puudus_eta”. Linking, in this order
+   (`live-auto-mark-core.js resolveOccurrence`, result `via`):
+   - (a) `schedule` — the invitation's `scheduleId` + `occurrenceDate` (calendar „Alusta tundi”), only the teacher's
+     own entry (`other-teacher` otherwise), planned on that date;
+   - (b) `window` — else the student's single planned lesson with that teacher within ±3 h of `respondedAt`
+     (several → `ambiguous`, skipped);
+   - (c) `marked-unbilled` — a **one-off** entry of this student + teacher on that date (±3 h, or the linked
+     `scheduleId`) whose calendar status is already „Toimunud” but which has no `lessons` record: the record is written
+     with the calendar's id (`lessonDocumentId`), so it is billed;
+   - (d) `ad-hoc` — no entry of this student with this teacher on that date at all (any time, any status: a
+     cancelled / absent / excluded / later lesson stops it → `no-link`), the card's own teacher (`teacherUid` /
+     `teacherUids`, else `other-teacher`) and a real `respondedAt`: one transaction creates the one-off entry
+     `schedule/live_<invitationId>` in the calendar's create shape (`recurring: false`, Tallinn date/time of
+     `respondedAt`, `day`, `duration` = call rounded to 15 min within 30…120, `online: true`, `roomId: ''`, subject as
+     `calendarView.lessonSubjectOf`, status „Toimunud”, `source: 'live-classroom'`, `scheduleVersion: 2`,
+     `createdAt` = the date, `createdAtIso`, `createdBy: 'server'`, `liveAdHoc: true`, `liveInvitationId`) and its
+     record. The fixed id makes a retry or a second room of the same lesson (reconnect) find it via (c) → already marked.
+   The record is `live-auto-mark-core.js lessonRecord` (status „Toimunud”, the summary's note, `liveAutoMarked: true`,
+   `liveInvitationId`), plus a one-off schedule status, activityLog `lesson.completed`. When the mark came from the call
+   length, (c) or (d), a second activityLog entry `lesson.auto_marked_live` (`teacherUid`, Russian label
+   „✅ Отметил урок с … (по звонку на сайте, N мин). Если урока не было — сними отметку в календаре.”, `meta.via /
+   byCall / minutes / adHoc`) is the teacher's notice — there is no server-side Telegram outbox for teachers, so it is
+   not sent to Telegram. It skips: an existing record (same id, or a record of that student that day for this lesson —
+   `alreadyMarked`), a closed day, an archived card. The result is written back to the invitation as
+   `autoMark { status, reason, lessonId, adHoc, via?, at }`. The old localStorage handoff (`lessonHandoff.js`) stays as
+   the fallback; when the calendar then finds the server's record it only adds the worksheet topic and the note
+   (`updateDetails`). A teacher who marks by hand later gets `alreadyMarked` from `completeFromSchedule` (same id) — never
+   a second record; a wrong auto mark is changed / removed in the calendar like any mark.
 
 ## The topic a mark writes (2026-12-10, `docs/SYSTEM_MAP.md` fix 4)
 

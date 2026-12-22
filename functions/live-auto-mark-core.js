@@ -8,12 +8,23 @@
 // very record the calendar's „Tund toimus” writes (crm-v2 services/firebase/lessons.js completeFromSchedule): the same
 // document id `schedule_<scheduleId>_<date>_<studentId>`, `accountingSource: 'crm_v2'`, status „Toimunud”, the schedule
 // status of a one-off lesson, an activityLog entry — so syncLessonTokens, invoices and payroll see it like a manual mark.
-// Never for a group room, never without a calendar occurrence, never in a closed financial period, never twice, never
-// „Puudus_eta” (an absence stays the teacher's own mark in the calendar).
+// Never for a group room, never in a closed financial period, never twice, never „Puudus_eta” (an absence stays the
+// teacher's own mark in the calendar).
+//
+// v2 (owner 2026-12-22 „если ученик зашел на урок через сайт, то урок бы отмечался”): a room is held when the teacher
+// ticked „märgi” (endMark 'held') OR, without any end mark, the accepted call lasted 20…180 min (respondedAt → closedAt);
+// 'skip' always wins. Linking: (a) the room's scheduleId, (b) the student's one planned lesson with this teacher ±3 h,
+// (c) a one-off lesson with this teacher ±3 h already „Toimunud” in the calendar but never written to `lessons` (so
+// never billed), (d) no lesson of this student with this teacher on that date at all → a one-off calendar entry
+// `schedule/live_<invitationId>` (liveAdHoc) is created with the record. (c)/(d)/call-length marks leave an activityLog
+// `lesson.auto_marked_live` for the teacher (there is no server-side Telegram outbox for teachers).
 // Pure: the trigger (live-auto-mark.js) reads Firestore and hands the data in.
 
 const TIME_ZONE = "Europe/Tallinn";
 const WINDOW_MINUTES = 180;
+// a call without the teacher's end mark counts as a lesson from 20 min; over 3 h the room was left open (closed later)
+const MIN_CALL_MINUTES = 20;
+const MAX_CALL_MINUTES = 180;
 const DAY_IDS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const RESULT_STATUSES = new Set(["Toimunud", "Puudus_eta", "Puudus_p"]);
 const isoDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ""));
@@ -64,37 +75,131 @@ function toDate(value) {
 }
 
 /**
- * Which calendar occurrence the closed room belongs to, or why none.
- * → { ok: true, entry, occurrenceDate } | { ok: false, reason }
- * `entries`: the student's schedule entries (id + data).
+ * Did the closed 1:1 room count as a lesson? → { held: true, byCall, minutes } | { held: false, reason }
+ * `minutes`: the accepted call's length (respondedAt → closedAt, or `now` when closedAt is not there yet), or null.
  */
-function resolveOccurrence({ invitationId, before = {}, after = {}, entries = [] }) {
+function heldDecision({ after = {}, now = new Date() }) {
+  if (after.endMark === "skip") return { held: false, reason: "teacher-skipped" };
+  const responded = toDate(after.respondedAt);
+  const closed = toDate(after.closedAt) || toDate(now);
+  const minutes = responded && closed ? Math.round((closed.getTime() - responded.getTime()) / 60000) : null;
+  if (after.endMark === "held") return { held: true, byCall: false, minutes };
+  if (minutes === null) return { held: false, reason: "no-end-mark" };
+  if (minutes < MIN_CALL_MINUTES) return { held: false, reason: "short-call" };
+  if (minutes > MAX_CALL_MINUTES) return { held: false, reason: "stale-room" };
+  return { held: true, byCall: true, minutes };
+}
+
+// the length written on an ad-hoc calendar entry: the call rounded to 15 min, 30…120
+function adHocDuration(minutes) {
+  const rounded = Math.round((Number(minutes) || 0) / 15) * 15;
+  return Math.min(120, Math.max(30, rounded));
+}
+
+const near = (entry, startMinutes) => {
+  const lessonMinutes = minutesOf(entry.time);
+  return lessonMinutes === null || startMinutes === null || Math.abs(lessonMinutes - startMinutes) <= WINDOW_MINUTES;
+};
+// a one-off lesson already „Toimunud” in the calendar on that date (the status was set, the record never written)
+const markedOneOff = (entry, date) => !entry.recurring && (entry.date || "") === date && entry.status === "Toimunud";
+// any lesson of the entry on that date, whatever its status (cancelled too): then no ad-hoc entry is invented
+function onDateAnyStatus(event, date) {
+  if (!event) return false;
+  if (!event.recurring) return (event.date || "") === date;
+  return occursOn({ ...event, status: "" }, date) || Boolean(event.occurrenceStatuses?.[date]) || (event.excludedDates || []).includes(date);
+}
+
+/**
+ * Which calendar occurrence the closed room belongs to, or why none.
+ * → { ok: true, entry, occurrenceDate, via, byCall, minutes } | { ok: true, adHoc: true, occurrenceDate, time, duration, via: 'ad-hoc', byCall, minutes }
+ *   | { ok: false, reason }
+ * `via`: 'schedule' (a), 'window' (b), 'marked-unbilled' (c), 'ad-hoc' (d). `entries`: the student's schedule entries.
+ */
+function resolveOccurrence({ invitationId, before = {}, after = {}, entries = [], now = new Date() }) {
   if (after.status !== "closed" || before.status === "closed") return { ok: false, reason: "not-closing" };
-  if (after.endMark !== "held") return { ok: false, reason: after.endMark === "skip" ? "teacher-skipped" : "no-end-mark" };
   if (after.roomKey && after.roomKey !== invitationId) return { ok: false, reason: "group" };
+  const held = heldDecision({ after, now });
+  if (!held.held) return { ok: false, reason: held.reason };
+  const extra = { byCall: held.byCall, minutes: held.minutes };
   if (!after.studentId || !after.teacherUid) return { ok: false, reason: "no-link" };
   const own = (entry) => entry && !entry.isGroup && entry.studentId === after.studentId;
-  // the lesson the room was started from (calendar „Alusta tundi”)
+  // (a) the lesson the room was started from (calendar „Alusta tundi”)
   if (after.scheduleId) {
     const entry = entries.find((item) => item.id === after.scheduleId);
     if (!own(entry) || !isoDate(after.occurrenceDate)) return { ok: false, reason: "no-link" };
     // only the teacher's own calendar lesson (security audit 2026-12-01: a co-teacher of the card could link another
     // teacher's scheduleId and get that lesson marked held and billed); a substitute marks it in the calendar by hand
     if (!entry.teacherUid || entry.teacherUid !== after.teacherUid) return { ok: false, reason: "other-teacher" };
-    if (!plannedOn(entry, after.occurrenceDate)) return { ok: false, reason: "not-planned" };
-    return { ok: true, entry, occurrenceDate: after.occurrenceDate };
+    if (plannedOn(entry, after.occurrenceDate)) return { ok: true, entry, occurrenceDate: after.occurrenceDate, via: "schedule", ...extra };
+    if (markedOneOff(entry, after.occurrenceDate)) return { ok: true, entry, occurrenceDate: after.occurrenceDate, via: "marked-unbilled", ...extra };
+    return { ok: false, reason: "not-planned" };
   }
-  // a room started from the Live Classroom page: the student's one planned lesson with this teacher within ±3 h
-  const started = tallinnLocal(toDate(after.respondedAt) || toDate(after.createdAt) || after.createdAtIso);
+  // (b) a room started from the Live Classroom page: the student's one planned lesson with this teacher within ±3 h
+  const responded = toDate(after.respondedAt);
+  const started = tallinnLocal(responded || toDate(after.createdAt) || after.createdAtIso);
   if (!started) return { ok: false, reason: "no-link" };
   const startMinutes = minutesOf(started.time);
-  const matches = entries.filter((entry) => own(entry) && entry.teacherUid === after.teacherUid && plannedOn(entry, started.date))
-    .filter((entry) => {
-      const lessonMinutes = minutesOf(entry.time);
-      return lessonMinutes === null || startMinutes === null || Math.abs(lessonMinutes - startMinutes) <= WINDOW_MINUTES;
-    });
-  if (matches.length !== 1) return { ok: false, reason: matches.length ? "ambiguous" : "no-link" };
-  return { ok: true, entry: matches[0], occurrenceDate: started.date };
+  const mine = entries.filter((entry) => own(entry) && entry.teacherUid === after.teacherUid);
+  const planned = mine.filter((entry) => plannedOn(entry, started.date) && near(entry, startMinutes));
+  if (planned.length > 1) return { ok: false, reason: "ambiguous" };
+  if (planned.length === 1) return { ok: true, entry: planned[0], occurrenceDate: started.date, via: "window", ...extra };
+  // (c) a one-off lesson already „Toimunud” but never written to `lessons` (the transaction checks the record)
+  const marked = mine.filter((entry) => markedOneOff(entry, started.date) && near(entry, startMinutes));
+  if (marked.length > 1) return { ok: false, reason: "ambiguous" };
+  if (marked.length === 1) return { ok: true, entry: marked[0], occurrenceDate: started.date, via: "marked-unbilled", ...extra };
+  // (d) no lesson of this student with this teacher on that date at all (any time, any status — a cancelled, absent,
+  // excluded or far-off one stops it: that is a moved / extra lesson for the calendar, not a guess): an ad-hoc one-off
+  // entry, dated by the moment the student came in (respondedAt only — never a guessed start)
+  if (mine.some((entry) => onDateAnyStatus(entry, started.date))) return { ok: false, reason: "no-link" };
+  if (!responded || held.minutes === null) return { ok: false, reason: "no-link" };
+  return { ok: true, adHoc: true, occurrenceDate: started.date, time: started.time, duration: adHocDuration(held.minutes), via: "ad-hoc", ...extra };
+}
+
+const adHocScheduleId = (invitationId) => `live_${invitationId}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 200);
+
+// does this teacher teach the card (firestore.rules staffCanAccessStudent: teacherUid / teacherUids)
+const teachesStudent = (student = {}, teacherUid = "") => Boolean(teacherUid)
+  && (student.teacherUid === teacherUid || (Array.isArray(student.teacherUids) && student.teacherUids.includes(teacherUid)));
+
+// crm-v2 features/calendar/calendarView.js lessonSubjectOf, for a lesson without its own subject
+function subjectFromStudent(student = {}, teacherUid = "") {
+  const tracks = (student.enrollments || []).filter((track) => track && track.active !== false && track.subject);
+  return tracks.find((track) => track.teacherUid && track.teacherUid === teacherUid)?.subject
+    || (tracks.length === 1 ? tracks[0].subject : "")
+    || String(student.subject || "");
+}
+
+/**
+ * (d) the one-off calendar entry for a lesson held in Live Classroom without one — the field shape of the calendar's
+ * own create (crm-v2 services/firebase/schedule.js payload + create), plus who made it and why.
+ */
+function adHocEntry({ invitationId, invitation = {}, student = {}, found, nowIso }) {
+  const date = found.occurrenceDate;
+  const subject = subjectFromStudent(student, invitation.teacherUid);
+  return {
+    id: adHocScheduleId(invitationId),
+    studentId: invitation.studentId,
+    studentName: clean(student.name || invitation.studentName, 160),
+    teacher: clean(invitation.teacherName || student.teacher, 160),
+    teacherUid: invitation.teacherUid,
+    ...(subject ? { subject } : {}),
+    date,
+    day: DAY_IDS[new Date(`${date}T12:00:00Z`).getUTCDay()],
+    time: found.time,
+    duration: found.duration,
+    recurring: false,
+    online: true,
+    roomId: "",
+    status: "Toimunud",
+    source: "live-classroom",
+    scheduleVersion: 2,
+    createdAt: date,
+    createdAtIso: nowIso,
+    updatedAtIso: nowIso,
+    createdBy: "server",
+    liveAdHoc: true,
+    liveInvitationId: invitationId,
+  };
 }
 
 // another record already says what happened to this lesson (any id: an older journal entry of that student that day
@@ -158,4 +263,30 @@ function activityRecord({ record, lessonId, nowIso }) {
   };
 }
 
-module.exports = { WINDOW_MINUTES, lessonDocumentId, tallinnLocal, occursOn, statusOn, plannedOn, resolveOccurrence, alreadyMarked, lessonRecord, activityRecord };
+const dotted = (date) => (isoDate(date) ? `${date.slice(8, 10)}.${date.slice(5, 7)}.${date.slice(0, 4)}` : String(date || ""));
+
+// the teacher's notice (owner 2026-12-22) when the server marked a lesson the teacher did not tick (call length) or
+// one it had to find or create itself (c)/(d); there is no server-side Telegram outbox for teachers, so it goes to the
+// activity log, addressed by teacherUid
+function noticeText({ record, minutes }) {
+  const length = Number.isFinite(minutes) ? `, ${minutes} мин` : "";
+  return `✅ Отметил урок с ${record.studentName || "учеником"} ${dotted(record.date)} ${record.time || ""} (по звонку на сайте${length}). Если урока не было — сними отметку в календаре.`.replace(/\s+\(/, " (");
+}
+const needsNotice = (found) => Boolean(found && (found.byCall || found.via === "marked-unbilled" || found.via === "ad-hoc"));
+function noticeRecord({ record, lessonId, found, nowIso }) {
+  return {
+    type: "lesson.auto_marked_live",
+    label: noticeText({ record, minutes: found.minutes }),
+    studentId: record.studentId,
+    studentName: record.studentName || "",
+    teacherUid: record.teacherUid || "",
+    byUid: "",
+    byName: "Live Classroom",
+    byRole: "system",
+    createdAt: nowIso,
+    date: record.date,
+    meta: { lessonId, scheduleId: record.scheduleId, invitationId: record.liveInvitationId, via: found.via, byCall: Boolean(found.byCall), minutes: Number.isFinite(found.minutes) ? found.minutes : null, adHoc: found.via === "ad-hoc", auto: true },
+  };
+}
+
+module.exports = { WINDOW_MINUTES, MIN_CALL_MINUTES, MAX_CALL_MINUTES, heldDecision, adHocDuration, adHocScheduleId, adHocEntry, teachesStudent, subjectFromStudent, needsNotice, noticeText, noticeRecord, lessonDocumentId, tallinnLocal, occursOn, statusOn, plannedOn, resolveOccurrence, alreadyMarked, lessonRecord, activityRecord };

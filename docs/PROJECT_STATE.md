@@ -1,3 +1,22 @@
+## 2026-12-23 — Live-tund märgitakse ka ilma kalendrikirjeta (agent/live-auto-mark-v2)
+
+- **Main:** `8c73d85` (23.12.2026). **Haru:** `agent/live-auto-mark-v2`, draft-PR, ühendamata, deploy'mata.
+- **Eesmärk:** omanik 22.12 „если ученик зашел на урок через сайт, то урок бы отмечался”. Detsembris 73 „held” ruumist
+  märgiti 22; 39 jäi `no-link` (20 ilma kalendrikirjeta, ülejäänud ühekordsed „Toimunud” ilma `lessons` kirjeta → arvele ei
+  läinud), lõpumärgita suletud ruume ei märgitud üldse.
+- **Tehtud:** `functions/live-auto-mark-core.js` + `live-auto-mark.js`: toimunud = `endMark 'held'` või (märgita) kõne
+  20…180 min; `skip` võidab. Seos (a) scheduleId, (b) ±3 h planeeritud, (c) uus: ühekordne „Toimunud” ilma kirjeta →
+  kirje kalendri id-ga, (d) uus: sel päeval selle õpetajaga ühtki kirjet → `schedule/live_<kutse>` (`liveAdHoc: true`,
+  kalendri loomise kuju) + kirje samas tehingus, ainult kaardi oma õpetajale. Teade õpetajale: activityLog
+  `lesson.auto_marked_live` (vene keeles); serveripoolset Telegrami väljundkasti õpetajatele ei ole, uut kanalit ei
+  ehitatud. `autoMark { status, reason, lessonId, adHoc, via }`. Leping: `docs/LESSON_MARKING.md` p 4.
+- **Kontroll:** `cd functions && node --test live-auto-mark.test.js` → 13/13; `npm test` (functions) → 825/825 läbi.
+  Klienti ei muudetud. Emulaatorit ei käivitatud (reegleid ei muudetud).
+- **Riskid:** ad-hoc kirje kestus = kõne pikkus ümardatult (30…120 min) → arve; vale automärge võetakse kalendris maha.
+  Kalendri sünk lükkab ad-hoc kirje Google'i kalendrisse nagu käsitsi loodud ühekordse tunni.
+- **Käsitsi värav:** omaniku `firebase deploy --only functions:autoMarkLiveLesson` + DEPLOY_LEDGER.md rida.
+- **Lõpetamata:** teade jõuab ainult activityLogi, mitte Telegrami (Paspartu võiks selle hiljem lugeda).
+- **Järgmine ohutu samm:** omanik vaatab PR-i; OK korral ühendada ja deploy'da ainult `autoMarkLiveLesson`.
 ## 2026-12-22 — „Räägi”: elav Liis (agent/raagi-liis-alive)
 
 - **Main:** `46b18a5` (22.12.2026). **Haru:** `agent/raagi-liis-alive`, PR pealkirjas `[deploy]`, ühendamata.
