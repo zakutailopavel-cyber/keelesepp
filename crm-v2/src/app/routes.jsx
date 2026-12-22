@@ -103,6 +103,8 @@ const NewsListPage = lazyComponent(() => import('../features/announcements/NewsL
 const NewsArticlePage = lazyComponent(() => import('../features/announcements/NewsArticlePage.jsx'));
 const BoardPage = lazyComponent(() => import('../features/board/BoardPage.jsx'));
 const StudentCoursePage = lazyComponent(() => import('../features/self-study/StudentCoursePage.jsx'));
+// „Proovijad” (docs/PROOVIMOODUL.md): the trial learners, admins only
+const TrialLearnersPage = lazyComponent(() => import('../features/trial/TrialLearnersPage.jsx'));
 const TeacherGuidePage = lazyComponent(() => import('../features/guide/TeacherGuidePage.jsx'));
 const staffPage = (element) => <PageErrorBoundary><Suspense fallback={<LoadingState label="Laen…" />}>{element}</Suspense></PageErrorBoundary>;
 // public links for parents and learners (no login, no app shell): a full-screen bilingual loading view instead of a
@@ -192,6 +194,7 @@ export default function AppRoutes() {
             <Route path="teachers/:teacherId" element={staffPage(<TeacherProfilePage />)} />
             {/* „Prügikast” (administrator 2026-11-03): deleted student and teacher cards, 7 days, „Taasta” */}
             <Route path="trash" element={staffPage(<TrashPage />)} />
+            <Route path="proovijad" element={staffPage(<TrialLearnersPage />)} />
             {/* „Vead” (admin 2026-11-04): errors reported from people's browsers (clientErrors), Seaded → Tehniline */}
             <Route path="vead" element={staffPage(<ClientErrorsPage />)} />
             {/* „Teated” (owner 2026-10-24): announcements a student / parent answers before using the CRM */}

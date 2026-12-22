@@ -340,6 +340,30 @@
 - **Käsitsi väravad (järjekord vaba):** (1) omanik ühendab; (2) `firebase deploy --only storage` → „Deploy complete” →
   `DEPLOY_LEDGER.md`; (3) release; (4) Mac: `tools/lesson-transcriber` failid → `~/KeeleSeppTranscriber/app`, `kickstart`.
 - **Järgmine ohutu samm:** omanik ühendab PR-i ja teeb storage-reeglite deploy.
+## 2026-12-22 — Proovimoodul: ühine alus (andmed + reeglid, Harjuta iseõpe, „Proovijad”) (agent/proovimoodul)
+
+- **Main:** `9c5f886` (22.12.2026). **Haru:** `agent/proovimoodul`, draft-PR #1919, ühendamata, deploy'ta.
+- **Eesmärk:** omaniku makett „Proovimoodul” (iseseisev moodul ilma õpetajata). Omanik 22.12: õppija vaade (registreerimine,
+  rada, AI-vestlus, aruanne) tuleb **eraldi rakendusse** samade kontode ja Firestore'iga — CRM-is ainult ühine alus.
+- **Tehtud:** roll `trial` + `trialLearners/{uid}` (+ `sheets`, `talks` 1–3), lipp `trialConfig/flag {open}` (avalik
+  lugemine, kirjutab ainult omanik) ja `trialConfig/testers {emails}` (admin); proovikonto ilma kinnituse ootamiseta,
+  ainult lahtise lipu või testija e-postiga; proovijal pole õpilase kaarti → ei satu arvetesse, kalendrisse, saldodesse ega
+  finantsi. Harjuta iseõppe rada `features/trial/trialPractice.js` (lõpetatud proovitunnid = toimunud tunnid,
+  `studentPractice.js` muutmata). Admini leht `/proovijad` (Inimesed → „Proovijad”, makett 6): kiibid Kõik / Lõpetanud /
+  Seisab > 5 päeva, olek, lipu olek („Ava kõigile” ainult omanikule), testijad. Proovija avalehel teade „avaneb õpirakenduses”.
+- **Failid:** `firestore.rules`, `functions/trial-learners-rules-emulator.integration.js`, `functions/package.json`;
+  `crm-v2/src/features/trial/{trialModel.js, trialPractice.js, TrialLearnersPage.jsx, trial.css, *.test.*}`,
+  `services/firebase/trialLearners.js`, `utils/roles.js`, `app/{routes.jsx, accessPolicy.js, navigation.js, HomePage.jsx}`,
+  `crm-v2/proovijad-lab.html`, `src/test/proovijadLab/main.jsx`; `docs/PROOVIMOODUL.md`, `ARCHITECTURE.md`.
+- **Kontroll:** emulaator (auth + firestore) `trial-learners-rules-emulator` + `essay-results` + `users-teacher-scope` → 4 läbi,
+  1 vahele (funktsioonide emulaator puudus, nagu enne); `firestore-rules-shorthand.test.js` 3/3; `npx vitest run
+  src/features/trial` 13/13, `src/features/{practice,self-study,students} src/app src/components` 844/844; `npm run lint` 0 viga;
+  `npm run build` OK. Reeglid kompileeruvad proovi projektis; suurus ≈ 228,6–230,4 KB / 256 KB (main ≈ 225–227 KB).
+  Ekraanipildid `printimiseks/proovimoodul-built/proovijad-{desktop,phone}.png` (väljaspool repot).
+- **Riskid / väravad:** reeglite deploy vajab omaniku „да”; proovikonto paistab „Uued kontod” / andmekvaliteedi
+  tööriistas kaardita kontona; AI-vestluse kulupiir peab olema serveris (pole veel). LLM-kõnet pole, kulu 0 €.
+- **Lõpetamata:** eraldi õppija rakendus, AI-vestluse serverifunktsioon, www plokk (ekraan 1), proovija → õpilane.
+- **Järgmine ohutu samm:** omanik vaatab PR-i ja ekraanipildid; pärast ühendamist reeglite deploy omaniku loal ja testijate lisamine.
 
 ## 2026-12-22 — Kakskeelne tuvastus (et + ru) + tunni kaitse koolimacis (agent/asr-ru-et)
 
