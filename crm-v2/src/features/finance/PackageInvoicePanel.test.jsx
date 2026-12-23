@@ -34,8 +34,8 @@ describe('PackageInvoicePanel', () => {
     const button = await screen.findByRole('button', { name: /Koosta 2 arvet/ });
     fireEvent.click(button);
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
-    expect(invoiceApi.createTokensCombined).toHaveBeenCalledWith({ due: '2031-12-05', items: [{ studentId: 'a', lessons: 5, subject: 'Eesti keel' }, { studentId: 'b', lessons: 5, subject: 'Eesti keel' }] });
-    expect(invoiceApi.createTokens).toHaveBeenCalledWith({ studentId: 'c', lessons: 2, subject: 'Eesti keel', due: '2031-12-05' });
+    expect(invoiceApi.createTokensCombined).toHaveBeenCalledWith({ due: '2031-12-10', items: [{ studentId: 'a', lessons: 5, subject: 'Eesti keel' }, { studentId: 'b', lessons: 5, subject: 'Eesti keel' }] });
+    expect(invoiceApi.createTokens).toHaveBeenCalledWith({ studentId: 'c', lessons: 2, subject: 'Eesti keel', due: '2031-12-10' });
     expect(await screen.findByRole('status')).toHaveTextContent('Valmis: 2 arvet');
   });
 
@@ -48,14 +48,14 @@ describe('PackageInvoicePanel', () => {
     fireEvent.change(screen.getByLabelText('Tunde arvele: Laps a Eesti keel'), { target: { value: '4' } });
     fireEvent.click(screen.getByRole('button', { name: /Koosta 1 arvet · 100,00/ }));
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
-    expect(invoiceApi.createTokens).toHaveBeenCalledWith({ studentId: 'a', lessons: 4, subject: 'Eesti keel', due: '2031-12-05' });
+    expect(invoiceApi.createTokens).toHaveBeenCalledWith({ studentId: 'a', lessons: 4, subject: 'Eesti keel', due: '2031-12-10' });
     expect(invoiceApi.createTokensCombined).not.toHaveBeenCalled();
   });
 });
 
 describe('packageDue', () => {
   it('the month due day, or a week ahead when it has passed', () => {
-    expect(packageDue('2031-12', '2031-12-01')).toBe('2031-12-05');
+    expect(packageDue('2031-12', '2031-12-01')).toBe('2031-12-10');
     expect(packageDue('2031-12', '2031-12-15')).toBe('2031-12-22');
   });
 });
