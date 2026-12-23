@@ -13,7 +13,7 @@ import { blockPoints, fmtPoints, pointsSummary } from './points.js';
 import { isExamSheet, keepsWithNext, onScreenContinuous } from './examMode.js';
 import { TONES } from './schema.js';
 import { Md, Target } from './ui.jsx';
-import { COLUMNS, MIN_WIDTH_PCT, isNaturalHeight, naturalHeightMm, rowTemplate, rowsOf, snapSpan, spanOf } from './layout.js';
+import { COLUMNS, MIN_WIDTH_PCT, cellsOf, isNaturalHeight, naturalHeightMm, rowTemplate, rowsOf, snapSpan, spanOf } from './layout.js';
 import { addItemLabel } from './addItem.js';
 import { editSource, findEditable } from './inlineEdit.js';
 import { openFloatingEditor } from './floatingEditor.js';
@@ -657,7 +657,13 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
   // scale: a row drawn with its picture smaller to fit the page (pageSplit.js canShrink)
   const rowView = (row, key, measuring = false, part = null, scale = 0, zoom = 0) => (
     <div className={`ws-row${scale ? ' is-pic-fit' : ''}${zoom ? ' is-zoom-fit' : ''}`} key={key} style={{ ...(scale ? { '--ws-pic-scale': scale } : zoom ? { zoom } : {}), ...(rowTemplate(row) && !flow ? { gridTemplateColumns: rowTemplate(row) } : {}) }}>
-      {row.map((b, i) => { const C = dnd && mode === 'edit' && !measuring ? DndCard : Card; return <C key={`${b.id}:${rev}`} freeRow={Boolean(rowTemplate(row))} block={b} num={nums[b.id]} mode={mode} ctx={ctx} theme={doc.meta.theme || ''} selected={!measuring && selectedId === b.id} hovered={!measuring && hoverId === b.id} onHover={mode === 'edit' && !measuring ? setHoverId : undefined} dropHint={dropHint?.id === b.id ? dropHint.side : ''} onSelect={onSelect} focused={focusId === b.id} onPick={onPick} onResize={onResize} onAddItem={onAddItem} onMarks={onMarks} note={blockNotes?.[b.id] || null} pop={measuring ? null : popFor(b.id)} badge={blockBadges?.[b.id] || null} extraClass={blockClasses?.[b.id] || ''} toolbar={!measuring && (selectedId === b.id || hoverId === b.id) && renderToolbar ? renderToolbar(b) : null} barSide={i === 0 ? 'left' : 'right'} onInsertAfter={onInsertAfter} flow={flow} joinedBefore={i > 0 && Boolean(b.joined)} joinedAbove={i === 0 && Boolean(b.joined)} joinedAfter={Boolean(row[i + 1]?.joined)} part={part} entity={!measuring} points={showPoints && pts?.perBlock[b.id] ? pts.perBlock[b.id] : null} live={measuring ? '' : liveNow} />; })}
+      {cellsOf(row).map((cell) => {
+        const card = (b) => { const i = row.indexOf(b); const C = dnd && mode === 'edit' && !measuring ? DndCard : Card; return <C key={`${b.id}:${rev}`} freeRow={Boolean(rowTemplate(row))} block={b} num={nums[b.id]} mode={mode} ctx={ctx} theme={doc.meta.theme || ''} selected={!measuring && selectedId === b.id} hovered={!measuring && hoverId === b.id} onHover={mode === 'edit' && !measuring ? setHoverId : undefined} dropHint={dropHint?.id === b.id ? dropHint.side : ''} onSelect={onSelect} focused={focusId === b.id} onPick={onPick} onResize={onResize} onAddItem={onAddItem} onMarks={onMarks} note={blockNotes?.[b.id] || null} pop={measuring ? null : popFor(b.id)} badge={blockBadges?.[b.id] || null} extraClass={blockClasses?.[b.id] || ''} toolbar={!measuring && (selectedId === b.id || hoverId === b.id) && renderToolbar ? renderToolbar(b) : null} barSide={i === 0 ? 'left' : 'right'} onInsertAfter={onInsertAfter} flow={flow} joinedBefore={i > 0 && Boolean(b.joined)} joinedAbove={i === 0 && Boolean(b.joined)} joinedAfter={Boolean(row[i + 1]?.joined)} part={part} entity={!measuring} points={showPoints && pts?.perBlock[b.id] ? pts.perBlock[b.id] : null} live={measuring ? '' : liveNow} />; };
+        // a column of blocks (layout.js `under`): one under the other in the first block's columns
+        if (cell.length === 1) return card(cell[0]);
+        const head = cell[0];
+        return <div className="ws-cell" key={`cell:${head.id}`} style={flow || rowTemplate(row) ? undefined : { gridColumn: `span ${spanOf(head)}` }}>{cell.map(card)}</div>;
+      })}
     </div>
   );
 

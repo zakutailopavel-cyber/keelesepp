@@ -29,3 +29,23 @@ describe('free block size', () => {
     expect(withHeight({ id: 'x', minHeightMm: 80 }, 0)).toEqual({ id: 'x' });
   });
 });
+
+describe('blocks one under the other in a column (`under`)', () => {
+  const pic = { id: 'pic', span: 6 };
+  const task1 = { id: 't1', span: 6 };
+  const task2 = { id: 't2', span: 6, under: true };
+  it('keeps an `under` block in the row of the block before it, taking no columns', async () => {
+    const { rowsOf, cellsOf } = await import('./layout.js');
+    const rows = rowsOf([pic, task1, task2, { id: 'next', span: 12 }]);
+    expect(rows.map((r) => r.map((b) => b.id))).toEqual([['pic', 't1', 't2'], ['next']]);
+    expect(cellsOf(rows[0]).map((c) => c.map((b) => b.id))).toEqual([['pic'], ['t1', 't2']]);
+  });
+  it('a first block marked `under` keeps its own place', async () => {
+    const { rowsOf } = await import('./layout.js');
+    expect(rowsOf([{ id: 'a', span: 12, under: true }, { id: 'b', span: 12 }]).map((r) => r.map((b) => b.id))).toEqual([['a'], ['b']]);
+  });
+  it('a free-width row gets one track per column, not per block', async () => {
+    const { rowTemplate } = await import('./layout.js');
+    expect(rowTemplate([{ id: 'p', widthPct: 50 }, task1, task2]).split(' minmax').length).toBe(2);
+  });
+});

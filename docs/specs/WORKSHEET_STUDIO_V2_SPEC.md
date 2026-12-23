@@ -11,6 +11,15 @@ its translation and main forms.
 - Stored as `block.span` (1–12) and `block.minHeightMm`; old `width: 'half' | 'full'` read as 6 / 12. Print (A4) and
   pagination use the same rows.
 
+### 1a. Blocks one under the other in one column (`under`, 2026-12-23)
+
+A block with `under: true` takes no columns of its own. It joins the row of the block before it and is drawn in that block's column, under it. Example: a tall picture on the left, and task 1 and task 2 one under the other on the right.
+- `layout.js` `rowsOf` and `cellsOf`: the data model.
+- `Sheet.jsx`: renders the column as `.ws-cell`. The last block of the column grows to the row's end.
+- Editor: block bar „Laius ja paigutus” → „Pane eelmise alla (samasse veergu)”.
+- If the first block of a sheet is marked `under`, the flag is ignored.
+- Splitting a row across pages does not apply to such a row: it has more than one block. A stacked row (canStack) draws each block over the whole width.
+
 ## 2. Common task modifications (inspector, every task type where it makes sense)
 - Items in 1 / 2 / 3 columns inside the block.
 - "Näide": first item shown solved as an example.
