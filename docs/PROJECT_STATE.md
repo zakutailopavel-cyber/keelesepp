@@ -1,3 +1,15 @@
+## 2026-12-23 — Arvete maksetähtaeg jälle 10. kuupäev (agent/due-day-10)
+
+- **Main:** `origin/main` 23.12.2026. **Haru:** `agent/due-day-10`, PR `[deploy]`.
+- **Eesmärk:** omanik 23.12 „у людей ЗП 10 числа” — tähtaeg 10., ka alates jaanuarist 2027 (2.12 otsus „5.” tühistatud).
+- **Tehtud:** `NEW_DUE_DAY = 10` failides `crm-v2/src/features/finance/dueDay.js` ja `functions/due-day-core.js`;
+  kuuarvete paneeli rida „Maksetähtaeg: 10. kuupäev”; testid ja `monthlyBilling.golden.json` 5. → 10.;
+  `docs/ACCOUNTING.md` „Arvete maksetähtaeg”. Prod: tähtajaga ≥ 2027-01-01 on 2 arvet, mõlemad makstud — midagi ei muudetud.
+- **Kontroll:** vitest `src/features/finance src/features/teachers` 480/480; parents/students/dashboard 604/604;
+  functions `npm test` 828/828.
+- **Käsitsi värav:** deploy `invoiceApi, financeApi, sendInvoicePaymentReminders` + DEPLOY_LEDGER.md rida, siis release.
+- **Järgmine ohutu samm:** jaanuari arved koostada tähtajaga 10.01 (ainult omaniku „да” peale).
+
 ## 2026-12-23 — Live-tund märgitakse ka ilma kalendrikirjeta (agent/live-auto-mark-v2)
 
 - **Main:** `8c73d85` (23.12.2026). **Haru:** `agent/live-auto-mark-v2`, draft-PR, ühendamata, deploy'mata.

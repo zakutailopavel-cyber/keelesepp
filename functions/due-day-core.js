@@ -1,10 +1,10 @@
 "use strict";
 
-// Invoice due day (owner 2026-12-02): invoices due from January 2027 are paid by the 5th, earlier months by the 10th —
-// rent goes out on the 7th and salaries on the 10th, so the money must arrive first. The client has the same rule
+// Invoice due day: the 10th of the month. (Owner 2026-12-02 had moved it to the 5th from January 2027; owner 2026-12-23
+// moved it back to the 10th — families get their salary on the 10th.) NEW_DUE_DAY is kept so the rule can move again. The client has the same rule
 // (crm-v2/src/features/finance/dueDay.js). Stored invoices keep their own `due` and `paymentDueRule`.
 
-const NEW_DUE_DAY = 5;
+const NEW_DUE_DAY = 10;
 const LEGACY_DUE_DAY = 10;
 const NEW_DUE_DAY_FROM = "2027-01";
 // the pre-due reminder („due10”, name kept for stored data): from the 1st for a 10th due date (unchanged), from the 3rd

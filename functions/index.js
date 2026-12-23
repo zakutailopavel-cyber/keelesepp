@@ -208,7 +208,7 @@ const PAYMENT_DETAILS = {
   iban: "EE917700771011885682",
   bank: "LHV Pank AS",
   swift: "LHVBEE22",
-  // legacy day (invoices due before 2027-01); new due dates follow due-day-core.js (5th from 2027-01, owner 2026-12-02)
+  // legacy day (invoices due before 2027-01); new due dates follow due-day-core.js (the 10th; owner 2026-12-23)
   paymentDueDay: 10,
   lateFeePerDay: "0,0%",
   issuer: "Pavel Zakutailo",
@@ -6013,7 +6013,7 @@ function monthKey(isoDate) {
   return String(isoDate || "").slice(0, 7);
 }
 
-// fallback for an invoice without `due`: the next due day (10th; from 2027-01 the 5th — due-day-core.js)
+// fallback for an invoice without `due`: the next due day (the 10th — due-day-core.js)
 function invoiceDueDate(baseDate = new Date()) {
   return dueDayCore.nextDueDate(localDate(baseDate, APP_TIME_ZONE));
 }

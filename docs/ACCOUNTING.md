@@ -567,17 +567,18 @@ administraatori õigustega olemasoleva reegli all; reegel võib üksiku rea taga
 Enne vajutamist: PR 1 functions peab olema deploy'tud (muidu ei loe arveldus `validFrom`-i ja uus hind kehtiks
 kohe ka detsembri arvetele). Vajutada **enne jaanuari arvete koostamist**.
 
-## Arvete maksetähtaeg (owner 2026-11-01, changed 2026-12-02)
+## Arvete maksetähtaeg (owner 2026-11-01; 5th from 2026-12-02; back to the 10th 2026-12-23)
 
-- Invoices that fall due in a month before 2027-01 are due on the **10th**; from **January 2027** on the **5th** (rent is
-  paid on the 7th and salaries on the 10th, the money must come first). One rule: `dueDayFor(month)` in
-  `crm-v2/src/features/finance/dueDay.js` and `functions/due-day-core.js`. Stored invoices keep their own `due`.
+- Invoices are due on the **10th** of the month, also from January 2027. (On 2026-12-02 the owner had moved it to the 5th
+  from 2027-01; on 2026-12-23 he moved it back: families get their salary on the 10th.) One rule: `dueDayFor(month)` in
+  `crm-v2/src/features/finance/dueDay.js` and `functions/due-day-core.js` (`NEW_DUE_DAY = 10`, kept so the day can move
+  again). Stored invoices keep their own `due`.
 - New monthly, package and lesson invoices get that day as the default due date (still editable in the form). The
   invoice PDF and the reminder e-mail name the invoice's own due day. A new lesson invoice stores
-  `paymentDueRule: "monthly_5"` (or `"monthly_10"` for an earlier month); old values stay.
+  `paymentDueRule: "monthly_10"`; old values (`monthly_5`) stay.
 - Pre-due reminder (scheduled `sendInvoicePaymentReminders`, type `due10`, stored field `due10ReminderMonth`): an unpaid
-  invoice due this month on the month's due day gets one reminder — from the 1st to the 10th for a 10th due date, from
-  the 3rd to the 5th for a 5th due date.
+  invoice due this month on the month's due day gets one reminder, from the 1st to the 10th. An invoice already made
+  with a 5th due date is not a standard one and gets no pre-due reminder.
 
 ## Payment guards and „Võimalikud topeltlaekumised” (October 2026 audit, 2026-11-03)
 

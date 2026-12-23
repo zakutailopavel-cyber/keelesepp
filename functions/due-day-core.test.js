@@ -7,25 +7,25 @@ const {
 } = require("./due-day-core");
 const { buildInvoicePdf, paymentTermText } = require("./invoice-document");
 
-test("due day: the 10th until December 2026, the 5th from January 2027 (owner 2026-12-02)", () => {
+test("due day: the 10th, also from January 2027 (owner 2026-12-23)", () => {
   assert.equal(dueDayFor("2026-11"), 10);
   assert.equal(dueDayFor("2026-12"), 10);
   assert.equal(dueDayFor("2026-12-31"), 10);
-  assert.equal(dueDayFor("2027-01"), 5);
-  assert.equal(dueDayFor("2031-09"), 5);
+  assert.equal(dueDayFor("2027-01"), 10);
+  assert.equal(dueDayFor("2031-09"), 10);
   assert.equal(defaultDueFor("2026-12"), "2026-12-10");
-  assert.equal(defaultDueFor("2027-01"), "2027-01-05");
+  assert.equal(defaultDueFor("2027-01"), "2027-01-10");
   assert.equal(dueRuleFor("2026-12-10"), "monthly_10");
-  assert.equal(dueRuleFor("2027-01-05"), "monthly_5");
+  assert.equal(dueRuleFor("2027-01-10"), "monthly_10");
 });
 
 test("next due date from a day: this month's due day, or next month's once it has passed", () => {
   assert.equal(nextDueDate("2026-12-02"), "2026-12-10");
   assert.equal(nextDueDate("2026-12-10"), "2026-12-10");
-  assert.equal(nextDueDate("2026-12-11"), "2027-01-05");
-  assert.equal(nextDueDate("2027-01-05"), "2027-01-05");
-  assert.equal(nextDueDate("2027-01-06"), "2027-02-05");
-  assert.equal(nextDueDate("2027-12-20"), "2028-01-05");
+  assert.equal(nextDueDate("2026-12-11"), "2027-01-10");
+  assert.equal(nextDueDate("2027-01-10"), "2027-01-10");
+  assert.equal(nextDueDate("2027-01-11"), "2027-02-10");
+  assert.equal(nextDueDate("2027-12-20"), "2028-01-10");
 });
 
 test("the invoice's own due day is used in texts", () => {
@@ -47,17 +47,14 @@ test("pre-due reminder: from the 1st to the 10th for a 10th due date (unchanged)
   assert.equal(inPreDueWindow(invoice, "2026-11-30"), false);
 });
 
-test("pre-due reminder: from the 3rd to the 5th for a 5th due date", () => {
-  const invoice = { due: "2027-01-05", due10ReminderMonth: "" };
-  assert.equal(reminderFromDay("2027-01"), 3);
-  assert.equal(inPreDueWindow(invoice, "2027-01-01"), false);
-  assert.equal(inPreDueWindow(invoice, "2027-01-02"), false);
+test("pre-due reminder in January 2027: from the 1st to the 10th, like before", () => {
+  const invoice = { due: "2027-01-10", due10ReminderMonth: "" };
+  assert.equal(reminderFromDay("2027-01"), 1);
   assert.equal(inPreDueWindow(invoice, "2027-01-03"), true);
-  assert.equal(inPreDueWindow(invoice, "2027-01-05"), true);
-  assert.equal(inPreDueWindow(invoice, "2027-01-06"), false);
-  assert.equal(inPreDueWindow({ ...invoice, due10ReminderMonth: "2027-01" }, "2027-01-04"), false);
-  // an invoice made with a 10th due date in January is not a standard one: no pre-due reminder
-  assert.equal(inPreDueWindow({ due: "2027-01-10" }, "2027-01-04"), false);
+  assert.equal(inPreDueWindow(invoice, "2027-01-10"), true);
+  assert.equal(inPreDueWindow(invoice, "2027-01-11"), false);
+  // an invoice already made with a 5th due date is not a standard one: no pre-due reminder
+  assert.equal(inPreDueWindow({ due: "2027-01-05" }, "2027-01-04"), false);
 });
 
 test("PDF payment term reads the invoice's own due day", async () => {
