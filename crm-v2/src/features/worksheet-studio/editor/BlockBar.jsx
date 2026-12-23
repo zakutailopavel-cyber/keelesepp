@@ -94,6 +94,7 @@ export default function BlockLookMenus({ block, update, onOpen, copiedStyle, onC
           <label className="ws-bm-mm"><input type="number" min="20" max="330" step="any" aria-label="Kõrgus millimeetrites" value={block.minHeightMm || ''} placeholder="—" onChange={(e) => update(withHeight(block, Number(e.target.value) || 0))} /> mm</label>
         </div>
         <div className="ws-bm-sep" />
+        <label className="ws-bm-check" title="Plokk läheb eelmise ploki alla samasse veergu (nt teine ülesanne pildi kõrvale)"><input type="checkbox" checked={Boolean(block.under)} onChange={(e) => toggle('under', e.target.checked)} /> Pane eelmise alla (samasse veergu)</label>
         <label className="ws-bm-check"><input type="checkbox" checked={Boolean(block.joined)} onChange={(e) => toggle('joined', e.target.checked)} /> Seo eelmise plokiga</label>
         <label className="ws-bm-check"><input type="checkbox" checked={Boolean(block.pageBreakBefore)} onChange={(e) => toggle('pageBreakBefore', e.target.checked)} /> Alusta uuelt lehelt</label>
       </BarMenu>

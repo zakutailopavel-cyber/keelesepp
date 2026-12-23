@@ -41,19 +41,39 @@ export function snapSpan(value) {
 }
 
 // Blocks fill a row until 12 columns are used; a block that does not fit starts a new row.
+// A block marked `under` (owner 2026-12-23: a second task under the first one, beside a tall picture) takes no columns
+// of its own: it joins the row of the block before it and is drawn in that block's column, one under the other
+// (cellsOf). The first block of a sheet has nothing to stand under and keeps its own place.
+export const isUnder = (block, index = 1) => Boolean(block?.under) && index > 0;
 export function rowsOf(blocks = []) {
   const rows = [];
   let row = [];
   let used = 0;
-  for (const block of blocks) {
+  blocks.forEach((block, index) => {
+    if (isUnder(block, index)) {
+      if (row.length) row.push(block);
+      else if (rows.length) rows[rows.length - 1].push(block);
+      else row.push(block);
+      return;
+    }
     const span = unitsOf(block);
     if (row.length && used + span > COLUMNS + 1e-6) { rows.push(row); row = []; used = 0; }
     row.push(block);
     used += span;
     if (used >= COLUMNS - 1e-6) { rows.push(row); row = []; used = 0; }
-  }
+  });
   if (row.length) rows.push(row);
   return rows;
+}
+
+// A row's columns: each block with the `under` blocks that follow it ([[picture], [task 1, task 2]]).
+export function cellsOf(row = []) {
+  const cells = [];
+  row.forEach((block, index) => {
+    if (index > 0 && block?.under && cells.length) cells[cells.length - 1].push(block);
+    else cells.push([block]);
+  });
+  return cells;
 }
 
 // Keep `width` in step for older readers (PDF/legacy code that only knows half/full).
@@ -74,8 +94,9 @@ export function withWidthPct(block, pct) {
 // A row with a free-width block: one proportional track per block (its columns, a fraction for a free width), and
 // the unused rest as an empty track, so a 63.4 % picture is 63.4 % of the row. null = the usual 12 columns.
 export function rowTemplate(row = []) {
-  if (!row.some((block) => widthPctOf(block))) return null;
-  const units = row.map(unitsOf);
+  const heads = cellsOf(row).map((cell) => cell[0]);
+  if (!heads.some((block) => widthPctOf(block))) return null;
+  const units = heads.map(unitsOf);
   const rest = COLUMNS - units.reduce((sum, u) => sum + u, 0);
   const fr = (u) => `minmax(0, ${Math.round(u * 1000) / 1000}fr)`;
   return [...units.map(fr), ...(rest > 0.01 ? [fr(rest)] : [])].join(' ');

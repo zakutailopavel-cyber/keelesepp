@@ -1,3 +1,22 @@
+## 2026-12-23 — Töölehe konstruktor: plokid ühes veerus üksteise all (agent/ws-column-stack)
+
+- **Main:** `origin/main` 941a7ad 23.12.2026. **Haru:** `agent/ws-column-stack`, PR `[deploy]`.
+- **Eesmärk:** omaniku palve 23.12 (kursus „Martini ja Kati lugu”, tund „Mina”, Harjuta lk 3): kõrge pildi kõrvale
+  kaks ülesannet üksteise alla. Seni läks teine plokk pildi alla.
+- **Tehtud:**
+  - ploki väli `under: true`;
+  - `engine/layout.js`: `rowsOf`, `cellsOf`, `rowTemplate` loeb veerge;
+  - `engine/Sheet.jsx`: veerg `.ws-cell`, mille viimane plokk kasvab rea lõpuni;
+  - `engine/sheet.css`;
+  - `editor/BlockBar.jsx`: linnuke „Pane eelmise alla (samasse veergu)”;
+  - spetsifikatsioon: `docs/specs/WORKSHEET_STUDIO_V2_SPEC.md` §1a;
+  - vanad lehed ei muutu.
+- **Kontroll:** vitest `src/features/worksheet-studio` 122 faili, 1016/1016. `layout.test.js` sai 3 uut testi.
+- **Samal päeval tunnis (andmed, mitte kood):** Harjuta lk 3 Martini mõttemullid = 4 tegevust perepildilt. Perepildi
+  mullid tõstetud rääkijate juurde, iga mulli saba näitab rääkijale. Mustand v51, avaldamata.
+- **Järgmine ohutu samm:** pärast release'i lisada tunni „Mina” lk 3-le ülesanne 2 („Aga sina?”) linnukesega
+  „Pane eelmise alla”.
+
 ## 2026-12-23 — Arvete maksetähtaeg jälle 10. kuupäev (agent/due-day-10)
 
 - **Main:** `origin/main` 23.12.2026. **Haru:** `agent/due-day-10`, PR `[deploy]`.

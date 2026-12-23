@@ -35,6 +35,12 @@
 /* a page that keeps a row missing it by a little (pageSplit.js PRINT_FIT): smaller gaps between its rows */
 .ws-root .ws-page.is-tight > .ws-flow { gap: 1.5mm; }
 .ws-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4mm; align-items: stretch; }
+/* blocks one under the other in one column of a row (layout.js `under`, owner 2026-12-23: two tasks beside a tall
+   picture); the last one grows so the column ends with the row */
+.ws-cell { display: flex; flex-direction: column; gap: 4mm; min-width: 0; }
+.ws-cell > .ws-card:last-child { flex: 1 1 auto; }
+.ws-root.density-compact .ws-cell { gap: 3mm; }
+.ws-root .ws-page.is-tight .ws-cell { gap: 1.5mm; }
 /* a picture drawn smaller so its row still fits the page (pageSplit.js canShrink); its height follows the aspect */
 .ws-row.is-pic-fit > .ws-card[data-type="image"] .ws-photo { width: calc(var(--ws-pic-scale, 1) * 100%); margin-inline: auto; }
 
