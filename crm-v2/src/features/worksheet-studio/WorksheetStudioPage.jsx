@@ -668,11 +668,23 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     setSelectedId(id);
   };
   const resizeBlock = (id, patch) => {
-    const block = doc.blocks.find((b) => b.id === id);
-    if (!block) return;
-    // the corner handle changes both: the width and the height (owner 2026-12-21: the corner's height was lost)
-    const wide = 'widthPct' in patch ? withWidthPct(block, patch.widthPct) : 'span' in patch ? withSpan(block, patch.span) : block;
-    updateBlock('minHeightMm' in patch ? withHeight(wide, patch.minHeightMm) : wide);
+    const index = doc.blocks.findIndex((b) => b.id === id);
+    if (index < 0) return;
+    // a block stacked in a column (layout.js `under`): its width is the column's, kept on the column's first block
+    let head = index;
+    while ('span' in patch && head > 0 && doc.blocks[head]?.under) head -= 1;
+    const resized = (block, i) => {
+      let next = block;
+      if (i === head && 'widthPct' in patch) next = withWidthPct(next, patch.widthPct);
+      else if (i === head && 'span' in patch) next = withSpan(next, patch.span);
+      // the corner handle changes both: the width and the height (owner 2026-12-21: the corner's height was lost)
+      if (i === index && 'minHeightMm' in patch) next = withHeight(next, patch.minHeightMm);
+      // the next block in the row gave way (Sheet.jsx ResizeHandles): one undo step for both
+      if (patch.neighbor && block.id === patch.neighbor.id) next = withSpan(next, patch.neighbor.span);
+      return next;
+    };
+    setBlocks(doc.blocks.map(resized));
+    setSelectedId(id);
   };
   // the free layer of a block: arrows, callouts, free text, stickers, rings (engine/marksModel.js)
   const setMarks = (id, marks) => {

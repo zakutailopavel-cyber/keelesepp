@@ -46,6 +46,25 @@ export function moveRun(blocks, id, dir) {
   return rest;
 }
 
+// Taking a group out of the sheet (drag & drop): a block stacked under it (`under`, layout.js) now heads its column.
+function detach(blocks, start, end) {
+  const rest = [...blocks.slice(0, start), ...blocks.slice(end + 1)];
+  const next = rest[start];
+  if (next?.under && !blocks[start]?.under) {
+    const head = { ...next };
+    delete head.under;
+    rest[start] = head;
+  }
+  return rest;
+}
+// the dragged group's first block: no longer tied to a group before it; `under` only where the drop says so
+function headOf(run, under = false) {
+  const first = { ...run[0] };
+  delete first.joined;
+  if (under) first.under = true; else delete first.under;
+  return first;
+}
+
 // drag & drop: the dragged block takes its joined group along, landing before the target's group
 export function dropRun(blocks, fromId, toId) {
   const from = blocks.findIndex((block) => block.id === fromId);
@@ -54,15 +73,17 @@ export function dropRun(blocks, fromId, toId) {
   const [start, end] = runBounds(blocks, from);
   if (to >= start && to <= end) return blocks;
   const run = blocks.slice(start, end + 1);
-  const first = { ...run[0] };
-  delete first.joined;
-  const rest = [...blocks.slice(0, start), ...blocks.slice(end + 1)];
+  const rest = detach(blocks, start, end);
   const target = runBounds(rest, rest.findIndex((block) => block.id === toId))[0];
+  // dropped in front of a block that heads a column stack: the dropped one takes the target's place in the row
+  const before = rest[target];
+  const first = headOf(run, Boolean(before?.under));
   rest.splice(target, 0, first, ...run.slice(1));
   return rest;
 }
 
 // Drag & drop with a side: the dragged group lands before or after the target's group (left = before, right = after).
+// side 'under' (owner 2026-12-23: drag instead of a menu tick): the group goes right under the target, in its column.
 export function dropAt(blocks, fromId, toId, side = 'before') {
   if (side === 'before' || side === 'left') return dropRun(blocks, fromId, toId);
   const from = blocks.findIndex((block) => block.id === fromId);
@@ -71,11 +92,9 @@ export function dropAt(blocks, fromId, toId, side = 'before') {
   const [start, end] = runBounds(blocks, from);
   if (to >= start && to <= end) return blocks;
   const run = blocks.slice(start, end + 1);
-  const first = { ...run[0] };
-  delete first.joined;
-  const rest = [...blocks.slice(0, start), ...blocks.slice(end + 1)];
+  const rest = detach(blocks, start, end);
   const targetEnd = runBounds(rest, rest.findIndex((block) => block.id === toId))[1];
-  rest.splice(targetEnd + 1, 0, first, ...run.slice(1));
+  rest.splice(targetEnd + 1, 0, headOf(run, side === 'under'), ...run.slice(1));
   return rest;
 }
 
@@ -85,17 +104,20 @@ export function insertAt(blocks, fresh, toId, side = 'after') {
   if (to < 0) return [...blocks, ...fresh];
   const [start, end] = runBounds(blocks, to);
   const at = side === 'before' || side === 'left' ? start : end + 1;
-  return [...blocks.slice(0, at), ...fresh, ...blocks.slice(at)];
+  const placed = side === 'under' && fresh.length ? [{ ...fresh[0], under: true }, ...fresh.slice(1)] : fresh;
+  return [...blocks.slice(0, at), ...placed, ...blocks.slice(at)];
 }
 
 // where a dragged block would land on a card: near the left / right edge of a card that is not full width →
-// beside it; otherwise above or below it
+// beside it; the upper half → above it; the lower half → under it: on a card narrower than the page in its own
+// column ('under', owner 2026-12-23), on a full-width card as the next row ('after')
 export function dropSide({ x, y, width, height }, fullWidth = false) {
   const fx = width ? x / width : 0.5;
   const fy = height ? y / height : 0.5;
   if (!fullWidth && fx < 0.22) return 'left';
   if (!fullWidth && fx > 0.78) return 'right';
-  return fy < 0.5 ? 'before' : 'after';
+  if (fy < 0.5) return 'before';
+  return fullWidth ? 'after' : 'under';
 }
 
 // ── ready-made styles and sheet themes (owner, 2026-10-09: textbook look in one click) ──

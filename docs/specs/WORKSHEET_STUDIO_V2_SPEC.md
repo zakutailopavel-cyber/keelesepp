@@ -17,6 +17,11 @@ A block with `under: true` takes no columns of its own. It joins the row of the 
 - `layout.js` `rowsOf` and `cellsOf`: the data model.
 - `Sheet.jsx`: renders the column as `.ws-cell`. The last block of the column grows to the row's end.
 - Editor: block bar „Laius ja paigutus” → „Pane eelmise alla (samasse veergu)”.
+- Drag & drop (main way, 2026-12-23): dropped on the lower half of a block narrower than the page → `under` it
+  (hint „Pane selle alla”); upper half → before it (in its column when it is stacked); left/right edge → beside it.
+  A block moved out of a stack hands the head of the column to the block that was under it.
+- Resize: the width handle of a stacked block resizes its column (span kept on the column's first block); growing a
+  block narrows the next one in the row (min 2/12) instead of breaking the row.
 - If the first block of a sheet is marked `under`, the flag is ignored.
 - Splitting a row across pages does not apply to such a row: it has more than one block. A stacked row (canStack) draws each block over the whole width.
 
