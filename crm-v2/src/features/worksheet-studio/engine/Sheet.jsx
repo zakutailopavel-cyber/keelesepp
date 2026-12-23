@@ -222,14 +222,28 @@ function ResizeHandles({ block, onResize }) {
     event.preventDefault();
     event.stopPropagation();
     const card = event.currentTarget.closest('.ws-card');
-    const row = card?.parentElement;
+    // a block in a column stack (layout.js cellsOf) sits in a .ws-cell: the column is the cell, the row its parent
+    const cell = card?.parentElement?.classList.contains('ws-cell') ? card.parentElement : card;
+    const row = cell?.parentElement;
     const page = card?.closest('.ws-page');
     if (!card || !row || !page) return;
     const rowRect = row.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
     const pxPerMm = page.getBoundingClientRect().width / 270;
     const colWidth = rowRect.width / COLUMNS;
-    const startCol = Math.round((cardRect.left - rowRect.left) / colWidth);
+    const startCol = Math.round((cell.getBoundingClientRect().left - rowRect.left) / colWidth);
+    // the columns the cells right of this one use; the next one gives way (down to ⅙) instead of the row breaking
+    // (owner 2026-12-23: a widened block jumped under the picture)
+    const gap = parseFloat(globalThis.getComputedStyle?.(row)?.columnGap) || 0;
+    const step = (rowRect.width + gap) / COLUMNS;
+    const spanOfEl = (el) => Math.max(1, Math.round((el.getBoundingClientRect().width + gap) / step));
+    const right = row.style.gridTemplateColumns ? [] : [...row.children].slice([...row.children].indexOf(cell) + 1).filter((el) => el.classList.contains('ws-card') || el.classList.contains('ws-cell'));
+    const rightUsed = right.reduce((sum, el) => sum + spanOfEl(el), 0);
+    const next = right[0] || null;
+    const nextSpan = next ? spanOfEl(next) : 0;
+    const nextId = next ? (next.classList.contains('ws-card') ? next : next.querySelector('.ws-card'))?.dataset.block || '' : '';
+    const MIN_NEXT = 2;
+    const savedGrid = { cell: cell.style.gridColumn, next: next?.style.gridColumn || '' };
     const FRACTION = { 3: '¼', 4: '⅓', 6: '½', 8: '⅔', 9: '¾', 12: 'täislaius' };
     // the block's own height without the extra height (owner 2026-12-21: dragging up could not shrink a picture back):
     // dragged up to it or above, the extra height is cleared („Algne kõrgus”)
@@ -249,9 +263,18 @@ function ResizeHandles({ block, onResize }) {
         card.style.zIndex = '6';
       } else if (axis === 'x' || axis === 'xy') {
         const raw = (e.clientX - rowRect.left) / colWidth - startCol;
-        const span = Math.min(COLUMNS - startCol, snapSpan(Math.max(1, raw)));
+        const room = COLUMNS - startCol - rightUsed;
+        const most = room + (next ? Math.max(0, nextSpan - MIN_NEXT) : 0);
+        const snapped = snapSpan(Math.max(1, raw));
+        const span = Math.max(1, Math.min(most, snapped <= most ? snapped : Math.round(raw)));
         card.dataset.previewSpan = String(span);
-        card.style.gridColumn = `span ${span}`;
+        cell.style.gridColumn = `span ${span}`;
+        // the next block narrows so the row keeps its place
+        const give = Math.max(0, span - room);
+        if (next) {
+          next.style.gridColumn = `span ${nextSpan - give}`;
+          if (give) card.dataset.previewNext = String(nextSpan - give); else delete card.dataset.previewNext;
+        }
       }
       if (axis === 'y' || axis === 'xy') {
         const mm = Math.max(20, (e.clientY - cardRect.top) / pxPerMm);
@@ -278,9 +301,13 @@ function ResizeHandles({ block, onResize }) {
         ...(card.dataset.previewPct ? { widthPct: Number(card.dataset.previewPct) } : {}),
         ...(card.dataset.previewSpan ? { span: Number(card.dataset.previewSpan) } : {}),
         ...(card.dataset.previewHeight ? { minHeightMm: Number(card.dataset.previewHeight) } : {}),
+        ...(card.dataset.previewNext && nextId ? { neighbor: { id: nextId, span: Number(card.dataset.previewNext) } } : {}),
       };
       if (Object.keys(patch).length) onResize(block.id, patch);
       Object.assign(card.style, saved);
+      if (cell !== card) cell.style.gridColumn = savedGrid.cell;
+      if (next) next.style.gridColumn = savedGrid.next;
+      delete card.dataset.previewNext;
       delete card.dataset.previewPct;
       delete card.dataset.previewSpan;
       delete card.dataset.previewHeight;

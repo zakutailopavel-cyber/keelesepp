@@ -1,3 +1,21 @@
+## 2026-12-23 — Töölehe konstruktor: lohista ploki alla, laiendamisel naaber annab ruumi (agent/ws-drag-under)
+
+- **Main:** `origin/main` 1a825b9 23.12.2026. **Haru:** `agent/ws-drag-under`, PR `[deploy]`.
+- **Eesmärk:** omanik 23.12: „menüü linnukeste asemel lihtsalt lohista ja venita”.
+- **Tehtud:**
+  - `engine/look.js`: `dropSide` — kitsama kui täislaius ploki alumine pool annab `'under'` (plokk läheb selle alla samasse
+    veergu); täislaiusega plokil jääb `'after'`. `dropAt` / `dropRun` / `insertAt` oskavad `'under'`; veerust välja
+    lohistatud ploki all olnud plokk saab veeru peaks; veerus oleva ploki ette lohistatu jääb samasse veergu.
+  - `engine/sheet.css`: vihje „Pane selle alla”.
+  - `engine/Sheet.jsx` `ResizeHandles`: veerus (`.ws-cell`) oleva ploki laius mõõdetakse veerust; laiendamisel kitseneb
+    järgmine plokk reas (kuni 2/12), rida ei murdu enam (viga: laiendatud plokk hüppas pildi alla).
+  - `WorksheetStudioPage.jsx` `resizeBlock`: üks undo-samm plokile ja naabrile; veeru laius salvestub veeru esimesele plokile.
+  - Linnuke „Pane eelmise alla” jääb varuvariandiks. Spetsifikatsioon: `docs/specs/WORKSHEET_STUDIO_V2_SPEC.md` §1a.
+- **Kontroll:** vitest `src/features/worksheet-studio` 122 faili, 1020/1020 (4 uut testi `lookDrop.test.js`). eslint 0 viga.
+- **Samal päeval tunnis „Mina” (andmed):** Harjuta ül 2 suuliseks (plokk „Räägi”, ilma salvestuseta); lk 1 tekst
+  parandatud; perepildi mullidel nimed (Ema, Isa, Vend, Õde); lk 3 sissejuhatus. Mustand v55, avaldamata.
+- **Järgmine ohutu samm:** pärast release'i kontrollida lohistamist tunnis „Mina” (Koosta-vaade).
+
 ## 2026-12-23 — Töölehe konstruktor: plokid ühes veerus üksteise all (agent/ws-column-stack)
 
 - **Main:** `origin/main` 941a7ad 23.12.2026. **Haru:** `agent/ws-column-stack`, PR `[deploy]`.
