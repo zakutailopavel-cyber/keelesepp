@@ -1,13 +1,16 @@
 /* global ResizeObserver */
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { MARK_COLORS, NOTE_TAILS, STICKERS, marksOf, tailOf, moveMark, removeMark, resizeMark, updateMark } from './marksModel.js';
+import { MARK_COLORS, NOTE_TAILS, STICKERS, marksOf, numberOf, tailOf, moveMark, removeMark, resizeMark, updateMark } from './marksModel.js';
 import { openFloatingEditor } from './floatingEditor.js';
 
 // The free layer over a block card: arrows, callouts, free text, stickers and rings (marksModel.js). In edit mode a
 // mark is dragged to move, its handle resizes it (an arrow has a handle at each end), double-click, Enter or „✎ Tekst”
 // edits its text, the arrows ↙↓↘↖↑↗ turn a callout's tail towards the speaker (owner 2026-12-22),
 // Delete removes it; the small bar above the selected mark changes the colour or the sticker.
+// a round badge with a number: its size (mm) sets the circle and the digits together
+const numberStyle = (m, c) => { const size = m.size || 8; return { left: `${m.x}%`, top: `${m.y}%`, '--mark-c': c, width: `${size}mm`, height: `${size}mm`, fontSize: `${size * 0.55}mm` }; };
+
 export default function MarksLayer({ block, editable = false, onChange, flow = false }) {
   const layer = useRef(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -30,9 +33,17 @@ export default function MarksLayer({ block, editable = false, onChange, flow = f
   if (!hasMarks) return null;
   // the column has no fixed place for an arrow or a ring (they point at spots of the A4 card): what is written on a mark
   // stays readable under the task
+  // numbers on a picture keep their place: the picture fills the card in the column too, so the student still sees which
+  // spot is number 3
   if (flow) {
     const written = marks.filter((m) => m.text || m.emoji);
-    return written.length ? <ul className="ws-marks-flow">{written.map((m) => <li key={m.id} className={`is-${m.kind}`}>{m.text || m.emoji}</li>)}</ul> : null;
+    const numbers = block?.type === 'image' ? marks.filter((m) => m.kind === 'number') : [];
+    return (
+      <>
+        {numbers.length ? <div className="ws-marks">{numbers.map((m) => <div key={m.id} className="ws-mark is-number" style={numberStyle(m, MARK_COLORS[m.color] || MARK_COLORS.navy)}>{numberOf(m)}</div>)}</div> : null}
+        {written.length ? <ul className="ws-marks-flow">{written.map((m) => <li key={m.id} className={`is-${m.kind}`}>{m.text || m.emoji}</li>)}</ul> : null}
+      </>
+    );
   }
   const save = (next) => onChange?.(next);
   const pct = (e) => {
@@ -118,6 +129,9 @@ export default function MarksLayer({ block, editable = false, onChange, flow = f
         </svg>
       ) : null}
       {marks.filter((m) => m.kind !== 'arrow').map((m) => {
+        if (m.kind === 'number') {
+          return <div key={m.id} className={`ws-mark is-number ${selected === m.id ? 'is-selected' : ''}`} style={numberStyle(m, color(m))} {...common(m)} aria-label={`Number ${numberOf(m)}`}>{numberOf(m)}</div>;
+        }
         const style = { left: `${m.x}%`, top: `${m.y}%`, '--mark-c': color(m), ...(m.w ? { width: `${m.w}%` } : {}), ...(m.kind === 'circle' ? { height: `${m.h}%` } : {}), ...(m.kind === 'sticker' ? { fontSize: `${m.size || 12}mm` } : {}) };
         return (
           <div key={m.id} className={`ws-mark is-${m.kind} ${m.kind === 'note' ? `tail-${tailOf(m)}` : ''} ${selected === m.id ? 'is-selected' : ''}`} style={style} {...common(m)} aria-label={m.kind === 'sticker' ? `Kleebis ${m.emoji}` : undefined}>
@@ -130,12 +144,19 @@ export default function MarksLayer({ block, editable = false, onChange, flow = f
         <>
           {current.kind === 'arrow'
             ? [handle(current, 'start', current.x1, current.y1), handle(current, 'end', current.x2, current.y2)]
-            : current.kind === 'sticker'
-              ? handle(current, 'size', current.x + ((current.size || 12) / 2.5), current.y + 4)
+            : current.kind === 'sticker' || current.kind === 'number'
+              ? handle(current, 'size', current.x + ((current.size || (current.kind === 'number' ? 8 : 12)) / 2.5), current.y + 4)
               : handle(current, 'size', current.x + (current.w || 10), current.kind === 'circle' ? current.y + current.h : current.y + 6)}
           <div className="ws-mark-bar" role="toolbar" aria-label="Märke tööriistad" style={{ left: `${current.kind === 'arrow' ? Math.min(current.x1, current.x2) : current.x}%`, top: `${current.kind === 'arrow' ? Math.min(current.y1, current.y2) : current.y}%` }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
             {current.kind === 'sticker'
               ? STICKERS.map((emoji) => <button key={emoji} type="button" className={current.emoji === emoji ? 'on' : ''} onClick={() => save(updateMark(block, current.id, { emoji }))} aria-label={`Kleebis ${emoji}`}>{emoji}</button>)
+              : null}
+            {current.kind === 'number'
+              ? <>
+                  <button type="button" onClick={() => save(updateMark(block, current.id, { n: Math.max(1, numberOf(current) - 1) }))} aria-label="Väiksem number" title="Väiksem number">−</button>
+                  <span className="ws-mark-bar-n">{numberOf(current)}</span>
+                  <button type="button" onClick={() => save(updateMark(block, current.id, { n: Math.min(99, numberOf(current) + 1) }))} aria-label="Suurem number" title="Suurem number">+</button>
+                </>
               : null}
             {current.kind === 'note' || current.kind === 'label'
               ? <button type="button" className="is-text" onClick={(e) => editText(e, current, layer.current.querySelector(`[data-mark="${current.id}"]`) || e.currentTarget)} aria-label="Muuda teksti" title="Muuda teksti">✎ Tekst</button>
