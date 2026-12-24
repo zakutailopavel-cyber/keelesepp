@@ -826,6 +826,9 @@
 .ws-pic-letter { position: absolute; left: 1.5mm; top: 1.5mm; width: 6.5mm; height: 6.5mm; border-radius: 50%; display: grid; place-items: center; background: var(--ws-badge, var(--ks-navy)); color: #fff; font: 900 10pt var(--font-head); }
 .ws-scenelabel { display: grid; grid-template-columns: 1.4fr 1fr; gap: 5mm; align-items: start; }
 .ws-pin { position: absolute; transform: translate(-50%, -50%); width: 7mm; height: 7mm; border-radius: 50%; display: grid; place-items: center; background: #fff; border: .5mm solid var(--ws-badge, var(--ks-navy)); color: var(--ks-navy); font: 900 10.5pt var(--font-head); box-shadow: 0 .3mm 1mm rgba(0,0,0,.2); }
+.ws-pin.is-draggable { cursor: grab; touch-action: none; pointer-events: auto; z-index: 2; }
+.ws-pin.is-draggable:hover, .ws-pin.is-dragging { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green, #2f7d4c); }
+.ws-pin.is-dragging { cursor: grabbing; }
 .ws-scenelabel-answers { margin: 0; padding-left: 6mm; column-gap: 6mm; }
 .ws-scenelabel-answers li { break-inside: avoid; margin-bottom: 2mm; }
 .ws-profiles { display: grid; gap: 3mm; }
