@@ -100,15 +100,16 @@ const writingParts = (text, data, c, keywords) => {
 
 // „Nummerda read” (owner 2026-12-24: answers 1–6 to the numbers on a picture): the numbers stand left of the ruled lines,
 // one per line, at the line height the theme gives the field; the learner still writes in one field
-function NumberedLines({ count, field }) {
+function NumberedLines({ count }) {
   const list = useRef(null);
-  // the step is read from the field after each draw (theme, text size, phone column) and written to the list's style
+  // the step is read from the field beside the list after each draw (theme, text size, phone column)
   useLayoutEffect(() => {
-    const lh = parseFloat(field.current ? globalThis.getComputedStyle?.(field.current).lineHeight || '' : '');
-    if (!list.current || !Number.isFinite(lh) || lh <= 0) return;
+    const area = list.current?.parentElement?.querySelector('textarea');
+    const lh = parseFloat(area ? globalThis.getComputedStyle?.(area).lineHeight || '' : '');
+    if (!area || !Number.isFinite(lh) || lh <= 0) return;
     list.current.style.setProperty('--ws-line-step', `${lh}px`);
     // one ruled line per number, whatever line height the theme or text size gives the field
-    field.current.style.minHeight = `${lh * count}px`;
+    area.style.minHeight = `${lh * count}px`;
   });
   return (
     <ol ref={list} className="ws-ruled-nums" aria-hidden="true">
@@ -126,13 +127,12 @@ export const writing = {
     const c = countWriting(text, data);
     const lines = Number(data.lines) || 7;
     const written = useWrittenStyle();
-    const field = useRef(null);
     const keywords = splitList(data.keywords).length > 0;
     const numbered = data.numbered === 'yes';
     return (
       <div className={`ws-write${numbered ? ' is-numbered' : ''}`}>
-        {numbered ? <NumberedLines count={lines} field={field} /> : null}
-        <textarea ref={field} className="ws-ruled" style={{ minHeight: `calc(7.4mm * ${lines})` }} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} value={text}
+        {numbered ? <NumberedLines count={lines} /> : null}
+        <textarea className="ws-ruled" style={{ minHeight: `calc(7.4mm * ${lines})` }} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} value={text}
           onChange={(e) => ctx.set('text', e.target.value)} aria-label="Kirjutamise väli" spellCheck={false} />
         {data.img?.src && <img className="ws-note-img" src={data.img.src} alt="" />}
         {written && (ctx.interactive || ctx.review) ? (
