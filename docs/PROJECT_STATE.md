@@ -1,3 +1,15 @@
+## 2026-12-24 — Töölehe konstruktor: numbrid pildi peal (agent/ws-number-marks)
+
+- Kontrollitud `main`: fec8753 (2026-12-24). Haru `agent/ws-number-marks`, PR vt allpool.
+- Eesmärk (omanik 2026-12-24): õpetaja paneb pildi peale numbrid, õpilane ütleb, mis tegevus on numbri juures.
+- Tehtud: uus märge `number` (`engine/marksModel.js`, `engine/Marks.jsx`, `engine/sheet.css`): ümmargune number,
+  loeb ise 1, 2, 3 …; lohistamine, suurus nurgast, − / + number, värv, kustutamine. Telefonis jääb number pildil oma kohale.
+- Leping: `block.marks[]` uus liik `{ kind:'number', x, y, size, n, color }`, vanad märked ei muutu.
+- Kontrollid: `npx vitest run src/features/worksheet-studio` — 123 faili, 1023/1023 läbi; eslint 0 viga.
+- Piirang: telefonis ainult `image` plokil, number on % kaardist (pilt täidab kaardi).
+- Järgmine samm: omanik paneb numbrid „Marti pere hoov” pildile ja annab tagasisidet.
+- Eridokument: `docs/specs/WORKSHEET_STUDIO_V2_SPEC.md` §1b.
+
 ## 2026-12-23 — Töölehe konstruktor: lohista ploki alla, laiendamisel naaber annab ruumi (agent/ws-drag-under)
 
 - **Main:** `origin/main` 1a825b9 23.12.2026. **Haru:** `agent/ws-drag-under`, PR `[deploy]`.
