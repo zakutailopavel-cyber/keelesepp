@@ -190,3 +190,15 @@ describe('page split: a row that misses the page by a little (PRINT_FIT)', () =>
     expect(out.pages).toEqual([[0], [1, 2]]);
   });
 });
+
+describe('keepWithNext only moves a row when it then fits with the next one', () => {
+  it('a picture under its heading stays when it and the tall task after it cannot share any page', () => {
+    // heading 26, picture 179 (kept with next), task 226: picture + task = 408 > a page of 330
+    const out = packPages([{ h: 26, breakBefore: true }, { h: 179, keepWithNext: true }, { h: 226 }], { firstCap: 330, nextCap: 330, gap: 3 });
+    expect(out.pages).toEqual([[0, 1], [2]]);
+  });
+  it('still moves with the next task when both fit on the next page', () => {
+    const out = packPages([{ h: 200 }, { h: 80, keepWithNext: true }, { h: 100 }], { firstCap: 330, nextCap: 330, gap: 3 });
+    expect(out.pages).toEqual([[0], [1, 2]]);
+  });
+});

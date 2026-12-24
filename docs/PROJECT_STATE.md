@@ -1,3 +1,14 @@
+## 2026-12-24 — Töölehe lehekülgede jaotus: pilt ei hüppa asjata järgmisele lehele (agent/ws-keep-with-next-fit)
+
+- Omanik 2026-12-24: „не могу поставить сюда картинку с садом под этот блок” — pilt läks pealkirja alt järgmisele lehele.
+- Põhjus: `examMode.js keepsWithNext` hoiab pildi koos järgmise ülesandega; pilt (179 mm) + „Kirjuta” (226 mm) ei mahu
+  ühelegi lehele, aga `pageSplit.js packPages` viis pildi ikka uuele lehele → tühi leht pealkirjaga.
+- Tehtud: `packPages` viib keepWithNext-rea uuele lehele ainult siis, kui see ja järgmise rea algus mahuvad uuel lehel
+  koos (`row.h + gap + nextStart <= nextCap`).
+- Kontrollid: `npx vitest run src/features/worksheet-studio` — 124 faili, 1027/1027; sheet-lab omaniku lehe koopiaga:
+  „Marti pere hoov” + pilt on samal lehel.
+- Järgmine samm: omanik vaatab oma lehte.
+
 ## 2026-12-24 — Töölehe konstruktor: märge „Number” tagasi (agent/ws-number-back)
 
 - Omanik näitas tavalist pilti ja „Joonista” menüüd ilma numbrita: suulise ülesande jaoks on vaja numbreid tavalisel

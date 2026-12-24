@@ -279,7 +279,12 @@ export function packPages(rows, { firstCap, nextCap, gap = 0, fit = null }) {
       const part = splits(next.split) && firstPart(next) <= room && worthFilling(room);
       // a row that will be stacked (below) starts here when its first block (or that block's first part) fits
       const stacked = next.stack?.length > 1 && worthFilling(room) && firstPart(next.stack[0]) <= room;
-      if (!whole && !part && !stacked) newPage();
+      // moving on only helps when the two then stand together on the next page; when even a fresh page cannot hold
+      // them both, this row stays here (owner 2026-12-24: a picture under its heading jumped to the next page, and the
+      // tall task after it still went one page further — an empty page for nothing)
+      const nextStart = Math.min(next.h, firstPart(next), next.stack?.length > 1 ? firstPart(next.stack[0]) : Infinity);
+      const together = row.h + gap + nextStart <= nextCap;
+      if (!whole && !part && !stacked && together) newPage();
     }
     const room = cap() - used;
     // misses by a little: kept whole on this page (before splitting, stacking or shrinking a picture). Not a word strip,
