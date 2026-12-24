@@ -40,6 +40,11 @@ counts up 1, 2, 3 …, drag, corner = size, − / + = number; on the phone it st
 packPages` moves such a row to a new page only when it and the next row's first part fit there together; otherwise the
 row stays where it is (a picture under its heading is not sent to an empty page for nothing).
 
+### 1d. „Kirjuta (tekst)” with numbered lines (2026-12-24)
+
+Setting „Nummerda read” (`data.numbered: 'yes'`): numbers 1 … `lines` stand left of the ruled lines, at the field's real
+line height; the field is at least `lines` lines tall. Used for answers to numbers on a picture.
+
 ## 2. Common task modifications (inspector, every task type where it makes sense)
 - Items in 1 / 2 / 3 columns inside the block.
 - "Näide": first item shown solved as an example.

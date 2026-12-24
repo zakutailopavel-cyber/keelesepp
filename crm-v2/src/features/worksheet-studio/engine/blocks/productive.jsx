@@ -1,9 +1,9 @@
 /* eslint-disable react-refresh/only-export-components -- block definitions are plain objects that carry View/Editor components */
 /* global clearInterval, setInterval, MediaRecorder, Blob */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Photo, Speech, Check, Md } from '../ui.jsx';
 import { norm, splitList } from '../schema.js';
-import { Text, Area, Num, ImagePick } from '../../editor/fields.jsx';
+import { Text, Area, Num, Select, ImagePick } from '../../editor/fields.jsx';
 import { WrittenMeta, useWrittenStyle, wordCount, wordGoal, wordsPart } from '../writtenStyle.jsx';
 
 // Speaking, writing and self-assessment: open tasks. The system measures what it can (duration,
@@ -98,6 +98,26 @@ const writingParts = (text, data, c, keywords) => {
   ];
 };
 
+// „Nummerda read” (owner 2026-12-24: answers 1–6 to the numbers on a picture): the numbers stand left of the ruled lines,
+// one per line, at the line height the theme gives the field; the learner still writes in one field
+function NumberedLines({ count }) {
+  const list = useRef(null);
+  // the step is read from the field beside the list after each draw (theme, text size, phone column)
+  useLayoutEffect(() => {
+    const area = list.current?.parentElement?.querySelector('textarea');
+    const lh = parseFloat(area ? globalThis.getComputedStyle?.(area).lineHeight || '' : '');
+    if (!area || !Number.isFinite(lh) || lh <= 0) return;
+    list.current.style.setProperty('--ws-line-step', `${lh}px`);
+    // one ruled line per number, whatever line height the theme or text size gives the field
+    area.style.minHeight = `${lh * count}px`;
+  });
+  return (
+    <ol ref={list} className="ws-ruled-nums" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => <li key={i}>{i + 1}.</li>)}
+    </ol>
+  );
+}
+
 export const writing = {
   type: 'writing', label: 'Kirjuta (tekst)', group: 'Kõne ja kirjutamine', icon: 'PenLine', task: true, width: 'half', tone: 'cream',
   answerKeys: () => ['text'],
@@ -108,8 +128,10 @@ export const writing = {
     const lines = Number(data.lines) || 7;
     const written = useWrittenStyle();
     const keywords = splitList(data.keywords).length > 0;
+    const numbered = data.numbered === 'yes';
     return (
-      <div className="ws-write">
+      <div className={`ws-write${numbered ? ' is-numbered' : ''}`}>
+        {numbered ? <NumberedLines count={lines} /> : null}
         <textarea className="ws-ruled" style={{ minHeight: `calc(7.4mm * ${lines})` }} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} value={text}
           onChange={(e) => ctx.set('text', e.target.value)} aria-label="Kirjutamise väli" spellCheck={false} />
         {data.img?.src && <img className="ws-note-img" src={data.img.src} alt="" />}
@@ -133,7 +155,10 @@ export const writing = {
   },
   Editor: ({ data, set }) => (
     <>
-      <Num label="Ridu lehel" value={data.lines} max={20} onChange={(v) => set({ lines: v })} />
+      <div className="ed-row">
+        <Num label="Ridu lehel" value={data.lines} max={20} onChange={(v) => set({ lines: v })} />
+        <Select label="Nummerda read" value={data.numbered || 'no'} onChange={(v) => set({ numbered: v })} options={[['no', 'Ei'], ['yes', 'Jah (1, 2, 3 …)']]} />
+      </div>
       <Num label="Soovituslik aeg, min (0 = pole)" value={data.minutes} min={0} max={240} onChange={(v) => set({ minutes: v })} />
       <div className="ed-row"><Num label="Min lauseid" value={data.minSent} max={40} onChange={(v) => set({ minSent: v })} /><Num label="Max lauseid" value={data.maxSent} max={60} onChange={(v) => set({ maxSent: v })} /></div>
       <Area label="Märksõnad, mida kasutada" value={data.keywords} onChange={(v) => set({ keywords: v })} hint="Komaga. Õpilane näeb, mitu ta kasutas." />

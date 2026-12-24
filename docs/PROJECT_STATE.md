@@ -1,3 +1,12 @@
+## 2026-12-24 — „Kirjuta (tekst)”: nummerdatud read (agent/ws-writing-numbered)
+
+- Omanik 2026-12-24: „Пронумеруй строчки в Kirjuta от 1 до 6” (vastused pildi numbritele).
+- Tehtud: `engine/blocks/productive.jsx` — seade „Nummerda read” (`data.numbered: 'yes'`), `NumberedLines` paneb
+  numbrid 1…N joonte ette välja tegeliku reavahega (teema, teksti suurus); väli on vähemalt N rida kõrge. CSS `sheet.css`.
+- Kontrollid: `npx vitest run src/features/worksheet-studio` 125 faili, 1029/1029; eslint 0 viga; sheet-lab omaniku
+  lehe koopiaga: numbrid 1–6 joontel, „Kirjuta” jääb pildi alla.
+- Järgmine samm: „Mina” Harjuta lehel `numbered: 'yes'` (tehtud kohe pärast release'i).
+
 ## 2026-12-24 — Töölehe lehekülgede jaotus: pilt ei hüppa asjata järgmisele lehele (agent/ws-keep-with-next-fit)
 
 - Omanik 2026-12-24: „не могу поставить сюда картинку с садом под этот блок” — pilt läks pealkirja alt järgmisele lehele.
