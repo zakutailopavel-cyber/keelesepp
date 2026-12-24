@@ -1,3 +1,14 @@
+## 2026-12-24 — Töölehe konstruktor: „Märgi pildile” numbrid hiirega + leht ei hüppa enam üles (agent/ws-scene-pins-drag)
+
+- Kontrollitud `main`: pärast #1953 (2026-12-24). Haru `agent/ws-scene-pins-drag`.
+- Omanik 2026-12-24: „почему я не могу двигать мышкой … плюс от любого действия экран уезжает наверх”.
+- Tehtud: `engine/blocks/picture.jsx` `ScenePins` — „Märgi pildile (numbrid)” numbrit lohistatakse lehel, väärtus
+  salvestub `pins[i].x/y` (%); `editor/LevelMarks.jsx` — kerib valitud sõna juurde ainult üks kord valiku kohta (enne
+  kerist iga muudatuse järel tagasi lehe algusesse, kui „Märgi tekstis sõnad üle taseme” oli sees ja sõna valitud).
+- Kontrollid: `npx vitest run src/features/worksheet-studio` — 124 faili, 1025/1025 läbi; eslint 0 viga; käsitsi
+  sheet-lab (`?set=file:…&view=studio`) — lohistamine liigutab numbri, väli uueneb, plokk ei liigu, leht ei keri.
+- Järgmine samm: omanik proovib numbrite lohistamist oma lehel.
+
 ## 2026-12-24 — Töölehe konstruktor: numbrid pildi peal (agent/ws-number-marks)
 
 - Kontrollitud `main`: fec8753 (2026-12-24). Haru `agent/ws-number-marks`, PR vt allpool.

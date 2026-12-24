@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { Photo, Line, Md } from '../ui.jsx';
 import { gapWidth } from '../gapWidth.js';
 import { norm, splitList } from '../schema.js';
@@ -84,6 +84,42 @@ export const picmatch = {
 };
 
 // ---------- numbered labels on one picture ----------
+// In the constructor a number is dragged with the mouse to its place on the picture (owner 2026-12-24: „почему я не могу
+// двигать мышкой а должен писать высоту и ширину”); the % fields in the block's settings stay for fine tuning.
+const clampPct = (v) => Math.min(97, Math.max(3, Math.round(v)));
+function ScenePins({ pins, patch }) {
+  const [draft, setDraft] = useState(null); // { i, x, y } while a number is dragged
+  const drag = (event, i) => {
+    if (!patch || event.button > 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const box = event.currentTarget.parentElement.getBoundingClientRect();
+    const at = (e) => ({ x: clampPct(((e.clientX - box.left) / Math.max(1, box.width)) * 100), y: clampPct(((e.clientY - box.top) / Math.max(1, box.height)) * 100) });
+    let last = null;
+    const move = (e) => { last = { i, ...at(e) }; setDraft(last); };
+    const up = () => {
+      globalThis.removeEventListener('pointermove', move);
+      globalThis.removeEventListener('pointerup', up);
+      setDraft(null);
+      if (!last) return;
+      patch({ pins: pins.map((p, k) => (k === i ? { ...p, x: last.x, y: last.y } : p)) });
+      // the click that ends the drag must not select or open anything under the pointer
+      const swallow = (e) => e.stopPropagation();
+      globalThis.addEventListener('click', swallow, { capture: true, once: true });
+      globalThis.setTimeout(() => globalThis.removeEventListener('click', swallow, { capture: true }), 0);
+    };
+    globalThis.addEventListener('pointermove', move);
+    globalThis.addEventListener('pointerup', up);
+  };
+  return pins.map((p, i) => {
+    const here = draft?.i === i ? draft : p;
+    return (
+      <span key={i} className={`ws-pin${patch ? ' is-draggable' : ''}${draft?.i === i ? ' is-dragging' : ''}`} style={{ left: `${Number(here.x) || 0}%`, top: `${Number(here.y) || 0}%` }}
+        onPointerDown={patch ? (e) => drag(e, i) : undefined} title={patch ? 'Lohista number oma kohale' : undefined} data-noedit={patch ? '' : undefined}>{i + 1}</span>
+    );
+  });
+}
+
 export const scenelabel = {
   type: 'scenelabel', label: 'Märgi pildile (numbrid)', group: 'Pildid', icon: 'MapPin', task: true, width: 'full', tone: 'sky',
   create: () => ({
@@ -96,7 +132,7 @@ export const scenelabel = {
     return (
       <div className="ws-scenelabel">
         <Photo img={data.img} aspect={data.aspect} alt="">
-          {pins.map((p, i) => <span key={i} className="ws-pin" style={{ left: `${Number(p.x) || 0}%`, top: `${Number(p.y) || 0}%` }}>{i + 1}</span>)}
+          <ScenePins pins={pins} patch={ctx.patch || null} />
         </Photo>
         <div className="ws-scenelabel-side">
           {data.showBank !== 'no' && bank.length > 0 && <div className="ws-bank">{bank.map((w, i) => <span key={i} className="ws-bank-w">{w}</span>)}</div>}
@@ -120,7 +156,7 @@ export const scenelabel = {
         <Select label="Sõnakast" value={data.showBank} onChange={(v) => set({ showBank: v })} options={[['yes', 'Näita'], ['no', 'Peida']]} />
         <Select label="Vastuste veerud" value={data.columns} onChange={(v) => set({ columns: v })} options={[['1', '1'], ['2', '2'], ['3', '3']]} />
       </div>
-      <Rows label="Numbrid pildil (asukoht % vasakult ja ülevalt)" rows={data.pins || []} onChange={(pins) => set({ pins })} make={() => ({ x: 50, y: 50, answer: '' })} addLabel="Lisa number" max={16}
+      <Rows label="Numbrid pildil (lohista numbrit lehel hiirega; täpselt: % vasakult ja ülevalt)" rows={data.pins || []} onChange={(pins) => set({ pins })} make={() => ({ x: 50, y: 50, answer: '' })} addLabel="Lisa number" max={16}
         render={(row, patch) => (
           <>
             <div className="ed-row">

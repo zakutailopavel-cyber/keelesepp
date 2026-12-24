@@ -19,13 +19,15 @@ function caretAt(x, y) {
 export default function LevelMarks({ canvasRef, active, byBlock, focus = null, onPick }) {
   const found = useRef([]);
   const pick = useRef(onPick);
+  // the word picked in the warning is brought into view once per pick — not again after every change of the sheet
+  // (owner 2026-12-24: „от любого действия экран уезжает наверх”: each edit re-ran this effect and scrolled back to it)
+  const scrolledFor = useRef(null);
   useEffect(() => { pick.current = onPick; }, [onPick]);
 
   useEffect(() => {
     const root = canvasRef.current;
     if (!active || !root || !byBlock || !canHighlight()) { clear(); found.current = []; return undefined; }
     let timer = 0;
-    let scrolled = false;
     const draw = () => {
       const list = levelRanges(root, byBlock);
       found.current = list;
@@ -39,8 +41,9 @@ export default function LevelMarks({ canvasRef, active, byBlock, focus = null, o
         else globalThis.CSS.highlights.delete(NAMES[cls]);
       });
       // the word picked in the warning: bring its first place into view once
-      if (focus && !scrolled && groups.focus.length) {
-        scrolled = true;
+      // a new pick is a new object (setLevelFocus), so picking the same word again still scrolls to it
+      if (focus && scrolledFor.current !== focus && groups.focus.length) {
+        scrolledFor.current = focus;
         const el = groups.focus[0].startContainer.parentElement;
         el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
       }
