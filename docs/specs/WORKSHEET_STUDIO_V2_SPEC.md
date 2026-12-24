@@ -29,7 +29,9 @@ A block with `under: true` takes no columns of its own. It joins the row of the 
 
 Numbers on a picture come from the task „Märgi pildile (numbrid)” (`scenelabel`, blocks/picture.jsx): its numbers are
 dragged with the mouse on the sheet (`ScenePins`, `pins[i].x/y` in %); the % fields in the settings are for fine tuning.
-The free mark „Number” in „Joonista” (PR #1953) was removed the same day on the owner's word („Number убери, не нужен”).
+The free mark „Number” in „Joonista” (PR #1953) was removed the same day (#1955) and brought back the same day for
+oral picture tasks on a plain „Foto / illustratsioon” block (no answer lines): round badge `{ kind:'number', x, y, size, n, color }`,
+counts up 1, 2, 3 …, drag, corner = size, − / + = number; on the phone it stays on an `image` block.
 „Märgi tekstis sõnad üle taseme” (editor/LevelMarks.jsx) scrolls to the picked word once per pick, not after every edit.
 
 ## 2. Common task modifications (inspector, every task type where it makes sense)

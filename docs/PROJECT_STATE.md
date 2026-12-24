@@ -1,3 +1,10 @@
+## 2026-12-24 — Töölehe konstruktor: märge „Number” tagasi (agent/ws-number-back)
+
+- Omanik näitas tavalist pilti ja „Joonista” menüüd ilma numbrita: suulise ülesande jaoks on vaja numbreid tavalisel
+  pildil (ilma vastuseridadeta). PR #1955 tagasi pööratud → „Joonista” → „Number” on jälle olemas.
+- Kontrollid: `npx vitest run src/features/worksheet-studio` (vt PR).
+- Järgmine samm: omanik paneb numbrid „Marti pere hoov” pildile.
+
 ## 2026-12-24 — Töölehe konstruktor: märge „Number” eemaldatud (agent/ws-number-remove)
 
 - Omanik 2026-12-24: „Number убери, не нужен”. PR #1953 kood tagasi pööratud (`marksModel.js`, `Marks.jsx`,
