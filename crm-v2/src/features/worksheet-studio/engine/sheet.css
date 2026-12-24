@@ -615,6 +615,8 @@
 .ws-mark-bar button.is-text { padding: 0 7px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .ws-mark.is-label { color: var(--mark-c); font-weight: 800; font-size: 12pt; line-height: 1.2; }
 .ws-mark.is-sticker { line-height: 1; transform: translate(-0%, -0%); filter: drop-shadow(0 .5mm .8mm rgba(0, 0, 0, .18)); }
+.ws-mark.is-number { display: grid; place-items: center; border-radius: 50%; background: var(--mark-c); color: #fff; border: .5mm solid #fff; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 .6mm 1.6mm rgba(0, 0, 0, .3); }
+.ws-mark-bar-n { display: grid; place-items: center; min-width: 22px; color: #fff; font-weight: 800; font-size: 14px; }
 .ws-mark.is-circle { border: .7mm solid var(--mark-c); border-radius: 50%; }
 .ws-mark.is-selected, .ws-mark:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green); }
 .ws-mark.is-label.is-selected, .ws-mark.is-sticker.is-selected { border-radius: 2mm; }
