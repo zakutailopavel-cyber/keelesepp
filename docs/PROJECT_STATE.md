@@ -1,3 +1,10 @@
+## 2026-12-24 — „Kirjuta” nummerdatud read: loendurid joonte alla (agent/ws-writing-numbered-counters)
+
+- Leitud prodis (õpilase vaade, „Mina” v83): „Lauseid / Märksõnu” loendurid jäid kolmandaks veeruks joonte kõrvale.
+- Tehtud: `engine/sheet.css` — `.ws-write.is-numbered` murrab rea, loendurid on täislaiuses joonte all; väli `flex: 1 1 0`.
+- „Mina” Harjuta lehel on `numbered: 'yes'` (v83, mustand, avaldamata).
+- Kontrollid: sheet-lab õpilase mängija omaniku lehe koopiaga — numbrid 1–6, loendur joonte all.
+
 ## 2026-12-24 — „Kirjuta (tekst)”: nummerdatud read (agent/ws-writing-numbered)
 
 - Omanik 2026-12-24: „Пронумеруй строчки в Kirjuta от 1 до 6” (vastused pildi numbritele).
