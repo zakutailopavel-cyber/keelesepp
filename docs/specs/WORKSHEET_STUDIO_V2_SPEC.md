@@ -33,6 +33,9 @@ up by themselves (1, 2, 3 … after the biggest one on the block) and line up ac
 - Edit: drag to move, the corner handle changes the size, the bar has − / + for the number, the colours and delete.
 - Phone (flow): on an `image` block the numbers stay at their place on the picture; other marks become a list under the task.
 - Use: „Vaata pilti ja ütle, mis tegevus on numbri 3 juures.”
+- The task „Märgi pildile (numbrid)” (`scenelabel`, blocks/picture.jsx): its numbers are dragged with the mouse on the
+  sheet too (2026-12-24, `ScenePins`, saved as `pins[i].x/y` in %); the % fields in the settings stay for fine tuning.
+- „Märgi tekstis sõnad üle taseme” (editor/LevelMarks.jsx) scrolls to the picked word once per pick, not after every edit.
 
 ## 2. Common task modifications (inspector, every task type where it makes sense)
 - Items in 1 / 2 / 3 columns inside the block.
