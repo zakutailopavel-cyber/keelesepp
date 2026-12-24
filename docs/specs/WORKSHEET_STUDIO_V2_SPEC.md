@@ -25,17 +25,12 @@ A block with `under: true` takes no columns of its own. It joins the row of the 
 - If the first block of a sheet is marked `under`, the flag is ignored.
 - Splitting a row across pages does not apply to such a row: it has more than one block. A stacked row (canStack) draws each block over the whole width.
 
-### 1b. Numbers on a picture (mark `number`, 2026-12-24)
+### 1b. Numbers on a picture (2026-12-24)
 
-Block bar „Joonista” → „Number” puts a round numbered badge on the block (any block, meant for pictures). The badges count
-up by themselves (1, 2, 3 … after the biggest one on the block) and line up across the top of the block, 8 per row.
-- Data: `block.marks[]` item `{ kind: 'number', x, y (% of the card), size (mm, 5–40, default 8), n (1–99), color }`.
-- Edit: drag to move, the corner handle changes the size, the bar has − / + for the number, the colours and delete.
-- Phone (flow): on an `image` block the numbers stay at their place on the picture; other marks become a list under the task.
-- Use: „Vaata pilti ja ütle, mis tegevus on numbri 3 juures.”
-- The task „Märgi pildile (numbrid)” (`scenelabel`, blocks/picture.jsx): its numbers are dragged with the mouse on the
-  sheet too (2026-12-24, `ScenePins`, saved as `pins[i].x/y` in %); the % fields in the settings stay for fine tuning.
-- „Märgi tekstis sõnad üle taseme” (editor/LevelMarks.jsx) scrolls to the picked word once per pick, not after every edit.
+Numbers on a picture come from the task „Märgi pildile (numbrid)” (`scenelabel`, blocks/picture.jsx): its numbers are
+dragged with the mouse on the sheet (`ScenePins`, `pins[i].x/y` in %); the % fields in the settings are for fine tuning.
+The free mark „Number” in „Joonista” (PR #1953) was removed the same day on the owner's word („Number убери, не нужен”).
+„Märgi tekstis sõnad üle taseme” (editor/LevelMarks.jsx) scrolls to the picked word once per pick, not after every edit.
 
 ## 2. Common task modifications (inspector, every task type where it makes sense)
 - Items in 1 / 2 / 3 columns inside the block.

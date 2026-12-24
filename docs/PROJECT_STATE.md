@@ -1,3 +1,9 @@
+## 2026-12-24 — Töölehe konstruktor: märge „Number” eemaldatud (agent/ws-number-remove)
+
+- Omanik 2026-12-24: „Number убери, не нужен”. PR #1953 kood tagasi pööratud (`marksModel.js`, `Marks.jsx`,
+  `sheet.css`, menüü pealkiri, test `marksNumber.test.jsx`); numbrid pildil = ülesanne „Märgi pildile (numbrid)”.
+- Kontrollid: vt PR; `npx vitest run src/features/worksheet-studio`.
+- Järgmine samm: pole.
 ## 2026-12-24 — Töölehe konstruktor: „Märgi pildile” numbrid hiirega + leht ei hüppa enam üles (agent/ws-scene-pins-drag)
 
 - Kontrollitud `main`: pärast #1953 (2026-12-24). Haru `agent/ws-scene-pins-drag`.
