@@ -1044,7 +1044,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
             <button type="button" onClick={() => showVariant(0)} disabled={!variants.index}>Algne</button>
           </>
         ) : null}
-        <BarMenu ariaLabel="Joonista" title="Nool, mull, tekst, kleebis, ring või number lehe peale" icon={<Icons.PenTool aria-hidden="true" />} onOpen={() => setSelectedId(block.id)}>
+        <BarMenu ariaLabel="Joonista" title="Nool, mull, tekst, kleebis või ring lehe peale" icon={<Icons.PenTool aria-hidden="true" />} onOpen={() => setSelectedId(block.id)}>
           {(close) => MARK_KINDS.map(([kind, label, icon]) => { const Ico = Icons[icon] || Icons.Plus; return <button key={kind} type="button" role="menuitem" className="ws-bm-item" onClick={() => { addMarkTo(block.id, kind); close(); }}><Ico aria-hidden="true" /> {label}</button>; })}
         </BarMenu>
         {templates ? <button type="button" onClick={() => saveTemplate(block)} title="Salvesta see plokk mallina" aria-label="Mall"><Icons.BookmarkPlus aria-hidden="true" /></button> : null}

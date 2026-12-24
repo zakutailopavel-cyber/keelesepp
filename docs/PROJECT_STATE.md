@@ -1,3 +1,10 @@
+## 2026-12-24 — Töölehe konstruktor: märge „Number” eemaldatud (agent/ws-number-remove)
+
+- Omanik 2026-12-24: „Number убери, не нужен”. PR #1953 kood tagasi pööratud (`marksModel.js`, `Marks.jsx`,
+  `sheet.css`, menüü pealkiri, test `marksNumber.test.jsx`); numbrid pildil = ülesanne „Märgi pildile (numbrid)”.
+- Kontrollid: vt PR; `npx vitest run src/features/worksheet-studio`.
+- Järgmine samm: pole.
+
 ## 2026-12-24 — Töölehe konstruktor: numbrid pildi peal (agent/ws-number-marks)
 
 - Kontrollitud `main`: fec8753 (2026-12-24). Haru `agent/ws-number-marks`, PR vt allpool.
