@@ -34,6 +34,12 @@ oral picture tasks on a plain „Foto / illustratsioon” block (no answer lines
 counts up 1, 2, 3 …, drag, corner = size, − / + = number; on the phone it stays on an `image` block.
 „Märgi tekstis sõnad üle taseme” (editor/LevelMarks.jsx) scrolls to the picked word once per pick, not after every edit.
 
+### 1c. Keeping a picture with its task on one page (2026-12-24)
+
+`examMode.js keepsWithNext` keeps a picture row (and a word strip) on the page of the task under it. `pageSplit.js
+packPages` moves such a row to a new page only when it and the next row's first part fit there together; otherwise the
+row stays where it is (a picture under its heading is not sent to an empty page for nothing).
+
 ## 2. Common task modifications (inspector, every task type where it makes sense)
 - Items in 1 / 2 / 3 columns inside the block.
 - "Näide": first item shown solved as an example.
