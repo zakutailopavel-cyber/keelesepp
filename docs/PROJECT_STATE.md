@@ -2,7 +2,7 @@
 
 - Põhjus (2026-12-25, päris juhtum, anonüümne): kolme lapsega pere lahkus; omanik lõpetas käsitsi 6 sarja, arvutas
   pakettide / kuuarvete järgi makstud ja peetud tunnid lapse ja aine kaupa, tagastuse sai kirja panna ainult ettemaksu kaudu.
-- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/student-leave`, draft PR (vt PR); makett
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/student-leave`, draft PR #1968; makett
   `docs/review/lopeta-ope-mockup-2026-12.html` + `.png` (omaniku OK veel puudub — reegel „mockup first”).
 - Tehtud: kaardi nupp „Lõpeta õpe” (admin, aktiivne kaart) → `features/students/leave/StudentLeaveWizard.jsx`
   (5 sammu: viimane päev + sama maksja kaardid; kalender — sari saab `endDate`, ühekordne tulevane → „Tühistatud”, rühmad
