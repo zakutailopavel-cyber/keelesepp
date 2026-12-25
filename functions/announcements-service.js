@@ -105,7 +105,9 @@ async function respond(db, actor, body = {}, { FieldValue, now = new Date() } = 
     } else {
       tx.create(ref, { ...value, answeredAt: FieldValue.serverTimestamp(), history: [] });
     }
-    return { ok: true, announcementId, targetKey, changed: current.exists };
+    // a consent announcement's „Nõustun”: the route logs the terms acceptance (terms-service.js) after this answer
+    const consentAgreed = announcement.consent === true && answer?.consent === "agree";
+    return { ok: true, announcementId, targetKey, changed: current.exists, ...(consentAgreed ? { consentAgreed: true, announcementTitle: announcement.title || "" } : {}) };
   });
 }
 

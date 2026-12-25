@@ -1,0 +1,17 @@
+/* „Kasutustingimused” cards (mock-up docs/mockups/terms-versions/mockup.png) in style B: white card, 1 px grey lines,
+   grey chips, black chip = an account on an older version, monospace version ids. */
+.terms-card__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.terms-card__head h2, .terms-card__head h3 { margin: 0; }
+.terms-card__sub { color: var(--muted, #6b7280); font-size: 13px; margin: 2px 0 10px; }
+.terms-card__list { list-style: none; margin: 0; padding: 0; }
+.terms-card__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--line, #e5e7eb); }
+.terms-card__row:first-child { border-top: 0; }
+.terms-card__who strong { display: block; }
+.terms-card__who small { color: var(--muted, #6b7280); overflow-wrap: anywhere; }
+.terms-card__old { display: inline-block; background: #0b0b0c; color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 12px; white-space: nowrap; }
+.terms-card__hist { grid-column: 1 / -1; list-style: none; margin: 2px 0 0; padding: 0; font-size: 12.5px; }
+.terms-card__hist li { display: flex; gap: 10px; padding: 2px 0; }
+.terms-card__when { color: var(--muted, #6b7280); flex: none; width: 118px; }
+.terms-card code { font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 12px; }
+.terms-card__warn { grid-column: 1 / -1; margin: 4px 0 0; padding: 8px 10px; border: 1px dashed #9ca3af; border-radius: 8px; font-size: 12.5px; }
+@media (max-width: 560px) { .terms-card__hist li { flex-direction: column; gap: 0; } .terms-card__when { width: auto; } }

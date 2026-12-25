@@ -9468,6 +9468,22 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       }
       return;
     }
+    // Kasutustingimuste versioonid (functions/terms-service.js, docs/TERMS_VERSIONS.md): the confirmation e-mail switch
+    // (the browser cannot write emailSettings/terms), a test copy to the administrator, and which version a card's
+    // accounts accepted — administrator only
+    if (req.path === "/terms/settings" || req.path === "/terms/test" || req.path === "/terms/status") {
+      const actor = await requireAdminUser(req);
+      res.set("Cache-Control", "no-store");
+      const terms = require("./terms-service");
+      try {
+        if (req.path === "/terms/settings") res.json(await terms.saveSettings(db, { confirmationEnabled: req.body?.confirmationEnabled }, { uid: actor.decoded.uid, name: actor.profile.displayName || actor.decoded.email || "" }, { FieldValue }));
+        else if (req.path === "/terms/test") res.json(await terms.sendTest(actor.decoded.email || actor.profile.email || "", { deliverEmail }));
+        else res.json(await terms.status(db, req.body || {}));
+      } catch (error) {
+        throw error.status ? httpError(error.status, error.message) : error;
+      }
+      return;
+    }
     // „Teated” (functions/announcements-service.js): a learner / parent gets only their own announcements and answers
     // once; the administrator sees who answered. Announcements are never readable by learners in Firestore.
     if (req.path === "/announcements/mine" || req.path === "/announcements/respond") {
@@ -9479,7 +9495,19 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       const announcements = require("./announcements-service");
       res.set("Cache-Control", "no-store");
       if (req.path === "/announcements/mine") res.json(await announcements.mine(db, actor));
-      else res.json(await announcements.respond(db, actor, req.body || {}, { FieldValue }));
+      else {
+        const { consentAgreed, announcementTitle, ...answer } = await announcements.respond(db, actor, req.body || {}, { FieldValue });
+        // „Nõustun” on a consent announcement = acceptance of the current terms version (docs/TERMS_VERSIONS.md);
+        // a failed log or e-mail never fails the answer
+        if (consentAgreed) {
+          try {
+            await require("./terms-service").recordAcceptance(db, { uid: decoded.uid, profile, version: require("./terms-core").CURRENT, source: "announcement", announcementId: answer.announcementId, announcementTitle, updateProfile: true }, { FieldValue, deliverEmail });
+          } catch (error) {
+            console.error("terms acceptance log failed", decoded.uid, error.message);
+          }
+        }
+        res.json(answer);
+      }
       return;
     }
     if (req.path === "/announcements/report") {
@@ -13409,6 +13437,27 @@ exports.notifyPendingAccount = functions
       await deliverEmail(composePendingAccountEmail(profile), { kind: "account-pending", uid: context.params.uid });
     } catch (error) {
       console.error("pending account e-mail failed", context.params.uid, error);
+    }
+    return null;
+  });
+
+// A new account accepted the terms at registration (users doc with termsVersion, incl. trial accounts): log the
+// acceptance and, when switched on in Seaded, e-mail the accepted text (functions/terms-service.js, docs/TERMS_VERSIONS.md).
+exports.recordTermsOnRegistration = functions
+  .runWith({ secrets: ["SMTP_PASS"] })
+  .firestore
+  .document("users/{uid}")
+  .onCreate(async (snap, context) => {
+    const profile = snap.data() || {};
+    if (!profile.termsVersion && !profile.termsAcceptedAt) return null;
+    try {
+      const { acceptedVersion } = require("./terms-core");
+      await require("./terms-service").recordAcceptance(db, {
+        uid: context.params.uid, profile, version: acceptedVersion(profile).id, acceptedAt: profile.termsAcceptedAt,
+        source: profile.role === "trial" ? "trial" : "registration",
+      }, { FieldValue, deliverEmail });
+    } catch (error) {
+      console.error("terms acceptance on registration failed", context.params.uid, error.message);
     }
     return null;
   });

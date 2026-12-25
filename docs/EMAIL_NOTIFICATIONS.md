@@ -145,3 +145,10 @@ Not a learner e-mail: it goes **only to teachers** and never reads a student / p
 - **Dry run:** env `TEACHER_DIGEST_DRY_RUN=1`, or the functions emulator (`FUNCTIONS_EMULATOR=true`), or `run({ dryRun: true })` → returns the plan with the composed e-mails, writes and sends nothing.
 - **Log:** `activityLog` `system.teacher_unmarked_digest` (counts only) and `emailLog` `kind: teacherUnmarkedWeekly`; the e-mail itself goes through `deliverEmail` (logged in `emailQueue`).
 - **Deploy:** `firebase deploy --only functions:weeklyUnmarkedLessonsDigest,functions:staffOperationsApi,firestore:rules` (the first deploy creates the Cloud Scheduler job `firebase-schedule-weeklyUnmarkedLessonsDigest-us-central1`).
+
+## Tingimuste kinnituskiri (2026-12-25)
+
+Pärast registreerimist ja „Nõustun” nõusolekuteates: kinnitatud tingimuste versioon, kuupäev ja kogu tekst konto enda
+aadressile (`functions/terms-service.js`, `kind: terms-confirmation`). Vaikimisi väljas (`emailSettings/terms`),
+lüliti Seaded → Kool. Ei kuulu seitsme õppija-tüübi ega `/e-kirjad/<token>` loobumise alla (lepingu kinnitus, mitte
+teavitus). Täpsemalt `docs/TERMS_VERSIONS.md`.
