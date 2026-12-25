@@ -85,6 +85,30 @@ describe('LibraryPage', () => {
     expect(worksheetRepository.list).toHaveBeenCalledWith('lesson-1');
   });
 
+  it('„Kontrolltöö / eksam — avaneb kohe”: ticked for a mock exam, sent as alwaysOpen; unticked for a plain sheet (owner 2026-12-25)', async () => {
+    const exam = { ...sampleDocument(), blocks: [{ id: 'h', type: 'exampart', data: { minutes: 50, lock: true } }, ...sampleDocument().blocks] };
+    const examData = { ...data, curriculumLessons: [...data.curriculumLessons, { id: 'exam-1', title: '9. klassi proovieksam 1', subject: 'Eesti keel', level: 'Sorteerimata', topic: '' }] };
+    const worksheetRepository = { list: vi.fn().mockResolvedValue([{ worksheetId: 'practice', worksheetDocStatus: 'published', publishedWorksheetDoc: exam }]) };
+    const { repository } = renderPage(examData, '/library?assign=exam-1&leht=practice', worksheetRepository);
+    const dialog = await screen.findByRole('dialog');
+    const box = within(dialog).getByRole('checkbox', { name: /Kontrolltöö \/ eksam/ });
+    expect(box).toBeChecked();
+    fireEvent.click(await within(dialog).findByText('Mari'));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Määra 1 õpilasele/ }));
+    await waitFor(() => expect(repository.assign).toHaveBeenCalledWith(expect.objectContaining({ alwaysOpen: true })));
+  });
+
+  it('a plain lesson sheet: the test box starts unticked and nothing extra is sent', async () => {
+    const worksheetRepository = { list: vi.fn().mockResolvedValue([{ worksheetId: 'practice', worksheetDocStatus: 'published', publishedWorksheetDoc: sampleDocument() }]) };
+    const { repository } = renderPage(data, '/library?assign=lesson-1&leht=practice', worksheetRepository);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('checkbox', { name: /Kontrolltöö \/ eksam/ })).not.toBeChecked();
+    fireEvent.click(await within(dialog).findByText('Mari'));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Määra 1 õpilasele/ }));
+    await waitFor(() => expect(repository.assign).toHaveBeenCalled());
+    expect(repository.assign.mock.calls[0][0]).not.toHaveProperty('alwaysOpen');
+  });
+
   it('a sheet the student still has open: asks first, „Jätka olemasolevat” is the default, „Loo uus katse” is explicit (audit 05)', async () => {
     const { RepeatAssignmentError } = await import('../homework/assignmentRepeats.js');
     const sheet = sampleDocument();

@@ -9,6 +9,20 @@
 - Töövoog omanikule: Õppevara → uus tund (nt Sorteerimata) → lehel 1 / 2 / 3 „Võta leht teisest tunnist…” → Salvesta → Avalda.
 - Kontrollid: `npx vitest run src/features/worksheet-studio` 125 faili, 1030/1030; eslint 0 viga.
 - Piirang: tunni lehtede nimed jäävad „Avasta / Harjuta / Kasuta” (oma nimed, nt „I Kirjutamine”, ainult skriptiga).
+## 2026-12-25 — „Määra”: kontrolltöö / eksam avaneb kohe; õpilase kaardil „Ava kohe” (agent/assign-open-now)
+
+- Omanik 2026-12-25: 9. klassi proovieksam jäi õpilasel järjekorda „Järgmisena” (palju lahtisi lehti, `NOW_LIMIT` 3);
+  „нужно … чтобы мы сами могли все это удобно делать” → „да, делай оба пункта”.
+- Tehtud: „Määra” aknas linnuke „Kontrolltöö / eksam — avaneb õpilasel kohe” (`features/library/assignAsTest.js
+  looksLikeTest`: vaikimisi sees proovieksami / kontrolltöö / `roadmapKind: 'assessment'` / `exampart`-plokiga lehe korral).
+  `library.assign({ alwaysOpen })` kirjutab uuele määramisele `alwaysOpen: true`; juba lahtisel koopial (jätka) paneb sama
+  välja peale. Õpilase kaart „Tööd”: järjekorras lehe aknas nupp „Ava kohe” (`homework.openWorksheetNow` → ainult
+  `alwaysOpen: true`). `sheetQueue.js` reegel (`isAlwaysOpen`) oli juba olemas; reegleid (`firestore.rules`) ei muudetud.
+- Andmed: prodis loodi enne seda käsitsi tund `srt-eksam-9kl-proovieksam-1` (Sorteerimata; lehed = `a2b1-ee1-w/-l/-r`
+  avaldatud koopiad) ja ühe õpilase kolmele määramisele pandi `alwaysOpen: true` (varukoopia `~/.keelesepp-helpers/backups`).
+- Kontrollid: vitest `src/features/library`, `src/features/students`, `src/features/homework`, `library.test.js` — kõik
+  rohelised (homework+students 77 faili 614/614; library 34/34); eslint 0 viga (2 vana hoiatust LibraryPage.jsx-is).
+- Järgmine samm: PR 2 — konstruktoris „Võta leht teisest tunnist” (tunni leht teise tunni avaldatud lehe koopiaks).
 
 ## 2026-12-24 — „Kirjuta” nummerdatud read: loendurid joonte alla (agent/ws-writing-numbered-counters)
 

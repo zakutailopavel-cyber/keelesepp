@@ -200,7 +200,7 @@ export const libraryService = {
   //   'continue' (default): nothing new for him, his open copy is returned (`existing: true`);
   //   'new': a new assignment with `attempt: n`;
   //   'ask': throws RepeatAssignmentError listing the open copies, before anything is written.
-  async assign({ item, students, dueDate = '', note = '', user, sheets, repeats = REPEAT_CHOICE.CONTINUE, known = null }) {
+  async assign({ item, students, dueDate = '', note = '', user, sheets, repeats = REPEAT_CHOICE.CONTINUE, known = null, alwaysOpen = false }) {
     if (!students.length) throw new Error('Vali vähemalt üks õpilane.');
     const choices = lessonSheetChoices(item);
     if (choices.length) {
@@ -220,7 +220,7 @@ export const libraryService = {
         const snapshot = await getDoc(doc(db, 'curriculumLessons', item.sourceId, 'worksheets', choice.id));
         const sheet = publishedPhaseDoc(snapshot.exists() ? snapshot.data() : null);
         if (!sheet) throw new Error(`Lehel „${choice.label}” pole avaldatud versiooni.`);
-        const result = await this.assign({ item: { ...item, type: 'worksheet', phase: choice.id, title: `${item.title} · ${choice.label}`, level: sheet.meta?.level || item.level, source: { ...item.source, worksheetData: null, worksheetDoc: sheet, publishedWorksheetDoc: sheet, worksheetDocStatus: 'published' } }, students, dueDate, note, user, repeats: repeats === REPEAT_CHOICE.ASK ? REPEAT_CHOICE.CONTINUE : repeats, known: existing });
+        const result = await this.assign({ item: { ...item, type: 'worksheet', phase: choice.id, title: `${item.title} · ${choice.label}`, level: sheet.meta?.level || item.level, source: { ...item.source, worksheetData: null, worksheetDoc: sheet, publishedWorksheetDoc: sheet, worksheetDocStatus: 'published' } }, students, dueDate, note, user, repeats: repeats === REPEAT_CHOICE.ASK ? REPEAT_CHOICE.CONTINUE : repeats, known: existing, alwaysOpen });
         merged.count = result.count;
         merged.created += result.created || 0;
         merged.continued += result.continued || 0;
@@ -265,11 +265,14 @@ export const libraryService = {
     const sheetOf = (student) => languageSheets.get(languageOf(student)) || assignableDoc;
     const created = [];
     let continued = 0;
+    let openedNow = 0;
     for (const student of students) {
       if (assignmentMode === 'worksheet') {
         const repeat = checkRepeats ? repeatOf(existing, student, sheetRef) : null;
         if (repeat && repeats !== REPEAT_CHOICE.NEW) {
           continued += 1;
+          // given again as a test („Kontrolltöö”): his open copy opens at once too
+          if (alwaysOpen && repeat.alwaysOpen !== true) { batch.update(doc(db, 'worksheetAssignments', repeat.id), { alwaysOpen: true, updatedAt: now }); openedNow += 1; }
           created.push({ id: repeat.id, studentId: student.id, studentName: student.name || '', existing: true });
           continue;
         }
@@ -290,6 +293,8 @@ export const libraryService = {
           // one task of the sheet given alone: not the same work as the whole sheet (assignmentRepeats.js)
           ...(item.block ? { block: item.block } : {}),
           ...(numbered ? { attempt: numbered } : {}),
+          // a teacher's test or exam (owner 2026-12-14 / 2026-12-25): open at once, never waits in the learner's queue
+          ...(alwaysOpen ? { alwaysOpen: true } : {}),
           subject: item.subject,
           level: item.level,
           topic: item.topic,
@@ -366,7 +371,7 @@ export const libraryService = {
       date,
     });
     const written = students.length - continued;
-    if (!written) return { count: students.length, created: 0, continued, mode: assignmentMode, assignments: created };
+    if (!written && !openedNow) return { count: students.length, created: 0, continued, mode: assignmentMode, assignments: created };
     await batch.commit();
     return { count: students.length, created: written, continued, mode: assignmentMode, assignments: created };
   },
