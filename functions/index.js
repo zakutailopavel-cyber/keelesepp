@@ -50,6 +50,7 @@ const accountingCore = require("./accounting-core");
 const purchasesCore = require("./purchases-core");
 const accountingPartnersCore = require("./accounting-partners-core");
 const invoiceCorrectionCore = require("./invoice-correction-core");
+const studentLeaveCore = require("./student-leave-core");
 const inf3Core = require("./inf3-core");
 const {
   classifyAccountIntegrity,
@@ -2749,6 +2750,198 @@ async function refundPayerCredit({
       idempotent: false,
     };
   });
+}
+
+// „Lõpeta õpe” (docs/ACCOUNTING.md „Õppe lõpetamine”, functions/student-leave-core.js): one item of a family's
+// settlement in one transaction — a credit note for the unused lessons' amount (may leave the invoice overpaid: that
+// money becomes the payer's advance right after, transferInvoiceOverpayment) and/or the lessons left taken off the
+// package (packageLedger leave_settlement). Idempotent by the item's request id (its financialAudit document).
+async function applyLeaveItem({ actor, item, lastDay, reason, requestId }) {
+  const auditRef = db.collection("financialAudit").doc(requestId);
+  const creditNoteRef = db.collection("creditNotes").doc(requestId);
+  const ledgerRef = db.collection("packageLedger").doc(requestId);
+  const counterRef = db.collection("meta").doc("creditNoteCounter");
+  const invoiceRef = item.amountCents ? db.collection("invoices").doc(item.invoiceId) : null;
+  const packageRef = item.credits ? db.collection("studentPackages").doc(item.studentPackageId) : null;
+  const nowIso = new Date().toISOString();
+  const todayIso = appToday(nowIso);
+  const actorData = actorSnapshot(actor);
+  const signature = crypto.createHash("sha256").update(JSON.stringify({ ...item, lastDay, reason })).digest("hex");
+
+  return db.runTransaction(async transaction => {
+    const existing = await transaction.get(auditRef);
+    if (existing.exists) {
+      if (existing.data().signature !== signature) throw httpError(409, "requestId already used for a different settlement");
+      return { ...existing.data().result, idempotent: true };
+    }
+    const [invoiceSnap, counterSnap, payments, packageSnap] = await Promise.all([
+      invoiceRef ? transaction.get(invoiceRef) : null,
+      invoiceRef ? transaction.get(counterRef) : null,
+      invoiceRef ? activeInvoicePayments(transaction, item.invoiceId) : [],
+      packageRef ? transaction.get(packageRef) : null,
+    ]);
+    const result = { index: item.index, invoiceId: item.invoiceId || "", creditNoteId: "", creditNoteNum: "", studentPackageId: item.studentPackageId || "", credits: 0 };
+    let invoiceWrite = null;
+    let creditNote = null;
+    let nextSequence = 0;
+    if (invoiceRef) {
+      const invoice = invoiceSnap.exists ? invoiceSnap.data() : null;
+      if (invoice) assertCompanyInvoice(actor, invoice, `FIE arvet ${invoice.num || ""} siin ei krediteerita: tagasta FIE kaudu.`);
+      const blocked = studentLeaveCore.leaveCreditError(invoice, item.amountCents);
+      if (blocked) throw httpError(409, blocked);
+      if (invoice.studentId !== item.studentId && !(invoice.studentIds || []).includes(item.studentId)) {
+        throw httpError(409, `Arve ${invoice.num || ""} ei ole selle õpilase arve.`);
+      }
+      await assertFinancialDateOpen(transaction, todayIso);
+      const creditPatch = studentLeaveCore.invoiceAfterLeaveCredit(invoice, item.amountCents);
+      const financialPatch = invoiceFinancialPatch({ ...invoice, ...creditPatch }, payments, nowIso);
+      nextSequence = (Number(counterSnap.data()?.seq) || 0) + 1;
+      const creditNoteNum = `KN-${todayIso.slice(0, 4)}-${String(nextSequence).padStart(3, "0")}`;
+      creditNote = studentLeaveCore.leaveCreditNoteRecord({
+        invoice, invoiceId: item.invoiceId, item, creditNoteNum, todayIso, nowIso, lastDay, reason,
+        actor: actorData, requestId, signature, issuer: correctionIssuer(),
+      });
+      const isFullyCredited = creditPatch.effectiveAmountCents === 0;
+      invoiceWrite = {
+        amountCents: invoiceOriginalAmountCents(invoice),
+        ...creditPatch,
+        ...financialPatch,
+        status: isFullyCredited ? "Krediteeritud" : financialPatch.status,
+        paymentStatus: isFullyCredited ? "credited" : financialPatch.paymentStatus,
+        correctionStatus: isFullyCredited ? "fully_credited" : "partially_credited",
+        creditNoteIds: FieldValue.arrayUnion(requestId),
+        corrections: FieldValue.arrayUnion({ creditNoteId: requestId, creditNoteNum, type: "leave_credit", amountCents: item.amountCents, amount: centsToAmount(item.amountCents), reason, createdAt: nowIso }),
+        ...(financialPatch.paidAt ? {} : { paidAt: FieldValue.delete() }),
+      };
+      result.creditNoteId = requestId;
+      result.creditNoteNum = creditNoteNum;
+      result.invoiceNum = invoice.num || "";
+      result.overpaid = financialPatch.overpaidAmountCents > 0;
+    }
+    let ledgerEntry = null;
+    let packageWrite = null;
+    if (packageRef) {
+      if (!packageSnap.exists) throw httpError(404, "Paketti ei leitud.");
+      const studentPackage = packageSnap.data();
+      if (studentPackage.studentId !== item.studentId) throw httpError(409, "Pakett ei ole selle õpilase pakett.");
+      const take = Math.min(item.credits, Math.max(0, Number(studentPackage.balanceCredits) || 0));
+      if (take > 0) {
+        let movement;
+        try { movement = packageBalanceAfterEntry(studentPackage, -take, nowIso); } catch (error) { throw httpError(error.status || 409, error.message); }
+        ledgerEntry = {
+          studentPackageId: item.studentPackageId,
+          studentId: studentPackage.studentId || "",
+          studentName: studentPackage.studentName || "—",
+          packageProductId: studentPackage.packageProductId || "",
+          packageProductName: studentPackage.packageProductName || "—",
+          entryType: "manual_debit",
+          sourceType: "leave_settlement",
+          creditsDelta: -take,
+          balanceBefore: movement.balanceBefore,
+          balanceAfter: movement.balanceAfter,
+          creditNoteId: result.creditNoteId,
+          reason,
+          actor: actorData,
+          createdAt: nowIso,
+          requestId,
+          creationSignature: signature,
+        };
+        packageWrite = { ...movement.accountPatch, latestLedgerEntryId: requestId, latestMovementAt: nowIso, latestMovementBy: actorData, leftStudiesAt: nowIso };
+        result.credits = take;
+      }
+    }
+    if (creditNote) {
+      transaction.create(creditNoteRef, creditNote);
+      transaction.set(counterRef, { seq: nextSequence, updatedAt: nowIso }, { merge: true });
+      transaction.set(invoiceRef, invoiceWrite, { merge: true });
+    }
+    if (ledgerEntry) {
+      transaction.create(ledgerRef, ledgerEntry);
+      transaction.set(packageRef, packageWrite, { merge: true });
+    }
+    transaction.create(auditRef, {
+      entityType: "studentLeave",
+      entityId: requestId,
+      action: "student.leave_item_settled",
+      studentId: item.studentId,
+      subject: item.subject || "",
+      invoiceId: item.invoiceId || "",
+      creditNoteId: result.creditNoteId,
+      creditNoteNum: result.creditNoteNum,
+      amountCents: item.amountCents,
+      amount: centsToAmount(item.amountCents),
+      studentPackageId: item.studentPackageId || "",
+      creditsTaken: result.credits,
+      lastDay,
+      actor: actorData,
+      reason,
+      signature,
+      result,
+      createdAt: nowIso,
+      requestId,
+    });
+    return { ...result, idempotent: false };
+  });
+}
+
+// financeApi /students/leave/settle: every item (applyLeaveItem), then each credited invoice's overpayment becomes the
+// payer's advance (transferInvoiceOverpayment, idempotent by its own derived id), then one activityLog record and the
+// cards get `studiesEnded`. The refund itself is recorded afterwards with /payer-credits/refund (or later from the bank).
+async function settleStudentLeave({ actor, values, requestId }) {
+  const mutationId = cleanRequestId(requestId);
+  let input;
+  try { input = studentLeaveCore.leaveSettlementInput(values); } catch (error) { throw httpError(error.status || 400, error.message); }
+  const signature = studentLeaveCore.leaveSignature(input);
+  const logRef = db.collection("activityLog").doc(`leave-settlement-${mutationId}`);
+  const logged = await logRef.get();
+  if (logged.exists && logged.data().signature !== signature) throw httpError(409, "requestId already used for a different settlement");
+  const items = [];
+  for (const item of input.items) {
+    items.push(await applyLeaveItem({ actor, item, lastDay: input.lastDay, reason: input.reason, requestId: studentLeaveCore.leaveItemRequestId(mutationId, item.index) }));
+  }
+  const invoiceIds = [...new Set(items.filter(item => item.creditNoteId).map(item => item.invoiceId))];
+  const credits = [];
+  for (const invoiceId of invoiceIds) {
+    try {
+      const result = await transferInvoiceOverpayment({ actor, invoiceId, reason: `Õppe lõpetamine: ${input.reason}`.slice(0, 500), requestId: studentLeaveCore.leaveOverpaymentRequestId(mutationId, invoiceId) });
+      (result.resolution?.credits || []).forEach(credit => credits.push({ ...credit, invoiceId, invoiceNum: result.resolution?.invoiceNum || "" }));
+    } catch (error) {
+      // an unpaid (or partly paid) invoice: the credit note only lowered what is due, nothing to refund
+      if (error.status !== 409 || !/no overpayment/.test(String(error.message))) throw error;
+    }
+  }
+  const nowIso = new Date().toISOString();
+  const actorData = actorSnapshot(actor);
+  const totalCents = items.reduce((sum, item) => sum + (item.creditNoteId ? input.items[item.index].amountCents : 0), 0);
+  const advanceCents = credits.reduce((sum, credit) => sum + (Number(credit.amountCents) || 0), 0);
+  if (!logged.exists) {
+    await logRef.create({
+      type: "finance.student_leave_settled",
+      label: `Õppe lõpetamine ${input.lastDay.split("-").reverse().join(".")}: ${input.studentIds.length} ${input.studentIds.length === 1 ? "kaart" : "kaarti"}, krediit ${centsToAmount(totalCents).toFixed(2)} €`,
+      byUid: actorData.uid || "",
+      byName: actorData.name || "",
+      byRole: "admin",
+      createdAt: nowIso,
+      date: nowIso.slice(0, 10),
+      studentIds: input.studentIds,
+      lastDay: input.lastDay,
+      reason: input.reason,
+      items: items.map(({ idempotent: _idempotent, ...item }) => item),
+      creditIds: credits.map(credit => credit.creditId),
+      totalCents,
+      advanceCents,
+      signature,
+      requestId: mutationId,
+      meta: { studentIds: input.studentIds },
+    });
+    const batch = db.batch();
+    input.studentIds.forEach(studentId => batch.set(db.collection("students").doc(studentId), {
+      studiesEnded: { lastDay: input.lastDay, settlementId: mutationId, at: nowIso, by: actorData.name || actorData.uid || "" },
+      updatedAt: nowIso.slice(0, 10),
+    }, { merge: true }));
+    await batch.commit();
+  }
+  return { settlementId: mutationId, items, credits, totalCents, advanceCents, idempotent: logged.exists };
 }
 
 async function createInvoiceLessonCreditNote({
@@ -12143,6 +12336,11 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
         reason: req.body?.reason,
         requestId: req.body?.requestId,
       });
+      res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/students/leave/settle") {
+      const result = await settleStudentLeave({ actor, values: req.body, requestId: req.body?.requestId });
       res.status(result.idempotent ? 200 : 201).json(result);
       return;
     }

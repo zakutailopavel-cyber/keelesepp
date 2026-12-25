@@ -161,6 +161,8 @@ linked automatically (no invoice reference is stored).
 - `studentPackages` / `packageLedger`: read by admin and finance only (not the card's student / parent since 2026-11-11);
   written only by the server.
 - A credited token invoice cannot be cancelled (correct the package: financeApi `/student-packages/adjust`).
+- „Lõpeta õpe” (docs/ACCOUNTING.md „Õppe lõpetamine”): the lessons left are taken off with a `packageLedger` entry
+  `sourceType: leave_settlement`, and the source invoice (also a credited one) gets a `leave_credit` credit note for their amount.
 
 ## Individual / group packages (team 2026-11-18)
 

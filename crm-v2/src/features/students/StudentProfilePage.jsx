@@ -1,5 +1,5 @@
 import { isPlaceholderEmail } from '../../utils/placeholderEmail.js';
-import { Archive, ArrowLeft, BookOpenCheck, CalendarDays, Combine, Eye, Layers, Pencil, ReceiptText, PenLine, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Archive, ArrowLeft, BookOpenCheck, CalendarDays, Combine, Eye, Layers, LogOut, Pencil, ReceiptText, PenLine, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import '../board/board.css';
 import { Suspense, useCallback, useContext, useEffect, useState } from 'react';
 import { lazyComponent } from '../../app/lazyComponent.js';
@@ -92,6 +92,7 @@ const PROFILE_TABS = [
 const StudentWorksPanel = lazyComponent(() => import('./StudentWorksPanel.jsx'));
 // „Kokkuvõte” loads its data and the course file only when the tab is opened
 const KokkuvoteTab = lazyComponent(() => import('./KokkuvoteTab.jsx'));
+const StudentLeaveWizard = lazyComponent(() => import('./leave/StudentLeaveWizard.jsx'));
 const CertificatesTab = lazyComponent(() => import('../certificates/CertificatesTab.jsx'));
 const AiTutorTab = lazyComponent(() => import('../raagi/staff/AiTutorTab.jsx'));
 // old links to „Keeleprofiil” (?tab=keeleprofiil) open „Profiil”
@@ -124,6 +125,8 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
   const [editing, setEditing] = useState(() => searchParams.get('edit') === '1'); // the student menu „Muuda andmeid”
   // admin: archive (or restore) the student right from the card; the same action as in the list „Õpilased”
   const [archiveAsk, setArchiveAsk] = useState(false);
+  // „Lõpeta õpe” (admin, 2026-12-25): the family leaves — calendar, settlement, refund, archive in one wizard
+  const [leaveOpen, setLeaveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [archiveError, setArchiveError] = useState('');
   const [notice, setNotice] = useState('');
@@ -224,13 +227,14 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
         <div className="student-profile-hero__actions"><Link className="button button--primary" to={`/students/${encodeURIComponent(student.id)}/worksheets/new`}><Plus size={17} /> Koosta tööleht</Link><Link className="button button--secondary" to={`/board/${student.id}`}><PenLine size={17} /> Ava tahvel</Link>{auth?.startPreview && !auth?.preview ? <Button variant="secondary" onClick={() => {
           // the student's own cabinet, read only: what he sees is what the teacher sees (owner 2026-10-27)
           previewNavigation.open({ user: { uid: student.studentUid || student.linkedUserId || `preview-student:${student.id}`, email: student.email || '', displayName: student.name || 'Õpilane', profile: student, roles: [ROLES.STUDENT] }, studentId: student.id, label: student.name || 'Õpilane' }, '/student');
-        }}><Eye size={17} /> Vaata õpilase silmadega</Button> : null}<Button variant="secondary" onClick={() => setEditing(true)}><Pencil size={17} /> Muuda andmeid</Button>{canAssignTeacher ? <Button variant="secondary" onClick={() => setTracksOpen(true)}><Layers size={17} /> Õppesuunad</Button> : null}{canAssignTeacher ? <Button variant="secondary" onClick={() => setMerging(true)}><Combine size={17} /> Liida kaardid</Button> : null}{canAssignTeacher && !trashed ? <Button variant={student.active ? 'secondary' : 'primary'} onClick={() => { setArchiveError(''); setArchiveAsk(true); }}>{student.active ? <><Archive size={17} /> Arhiveeri</> : <><RotateCcw size={17} /> Taasta</>}</Button> : null}{canAssignTeacher && !trashed ? <Button variant="secondary" onClick={() => setTrashOpen(true)}><Trash2 size={17} /> Kustuta</Button> : null}</div>
+        }}><Eye size={17} /> Vaata õpilase silmadega</Button> : null}<Button variant="secondary" onClick={() => setEditing(true)}><Pencil size={17} /> Muuda andmeid</Button>{canAssignTeacher ? <Button variant="secondary" onClick={() => setTracksOpen(true)}><Layers size={17} /> Õppesuunad</Button> : null}{canAssignTeacher ? <Button variant="secondary" onClick={() => setMerging(true)}><Combine size={17} /> Liida kaardid</Button> : null}{canAssignTeacher && !trashed && student.active ? <Button variant="secondary" onClick={() => setLeaveOpen(true)}><LogOut size={17} /> Lõpeta õpe</Button> : null}{canAssignTeacher && !trashed ? <Button variant={student.active ? 'secondary' : 'primary'} onClick={() => { setArchiveError(''); setArchiveAsk(true); }}>{student.active ? <><Archive size={17} /> Arhiveeri</> : <><RotateCcw size={17} /> Taasta</>}</Button> : null}{canAssignTeacher && !trashed ? <Button variant="secondary" onClick={() => setTrashOpen(true)}><Trash2 size={17} /> Kustuta</Button> : null}</div>
         {canAssignTeacher && !trashed ? <CardTrashDialog open={trashOpen} kind="student" id={student.id} name={student.name} {...trashProps} onClose={closeTrash} onDone={async () => { closeTrash(); await refreshStudent(); setNotice('Õpilase kaart on viidud prügikasti. 7 päeva jooksul saab selle taastada.'); }} /> : null}
         {canAssignTeacher && tracksOpen ? <EnrollmentManager student={student} directions={directions} teachers={teacherChoices(staffTeachers, [student.teacher])} service={studentApi}
           onClose={() => { setTracksOpen(false); if (searchParams.get('enrollments')) setSearchParams((current) => { current.delete('enrollments'); return current; }, { replace: true }); }}
           onChanged={refreshStudent}
           onAdded={(track) => setNotice(`Õppesuund lisatud: ${track.subject}${track.teacher ? ` · ${canonicalTeacherName(track.teacher)}` : ''}.${canViewFinance ? ' Tunnihinna saab määrata Finantsid → Arveldus (tühi = sama hind).' : ''}`)} /> : null}
         {merging ? <MergeCardsModal open student={student} initialSourceId={searchParams.get('liida') || ''} onClose={() => { setMerging(false); if (searchParams.get('liida')) setSearchParams((current) => { current.delete('liida'); return current; }, { replace: true }); }} onMerged={(result) => { setMerging(false); if (result?.keepId && result.keepId !== student.id) window.location.assign(`/students/${encodeURIComponent(result.keepId)}`); else window.location.reload(); }} /> : null}
+        {leaveOpen ? <Suspense fallback={null}><StudentLeaveWizard open student={student} user={currentUser} onClose={() => setLeaveOpen(false)} onDone={load} /></Suspense> : null}
         <Modal open={archiveAsk} title={student.active ? 'Arhiveeri õpilane' : 'Taasta õpilane'} onClose={() => !archiving && setArchiveAsk(false)} footer={<><Button variant="secondary" disabled={archiving} onClick={() => setArchiveAsk(false)}>Loobu</Button><Button variant={student.active ? 'danger' : 'primary'} loading={archiving} onClick={async () => {
           setArchiving(true); setArchiveError('');
           try {

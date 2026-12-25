@@ -1,3 +1,30 @@
+## 2026-12-25 — Õpilase kaart: „Lõpeta õpe” (pere lahkub) (agent/student-leave, draft PR)
+
+- Põhjus (2026-12-25, päris juhtum, anonüümne): kolme lapsega pere lahkus; omanik lõpetas käsitsi 6 sarja, arvutas
+  pakettide / kuuarvete järgi makstud ja peetud tunnid lapse ja aine kaupa, tagastuse sai kirja panna ainult ettemaksu kaudu.
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/student-leave`, draft PR (vt PR); makett
+  `docs/review/lopeta-ope-mockup-2026-12.html` + `.png` (omaniku OK veel puudub — reegel „mockup first”).
+- Tehtud: kaardi nupp „Lõpeta õpe” (admin, aktiivne kaart) → `features/students/leave/StudentLeaveWizard.jsx`
+  (5 sammu: viimane päev + sama maksja kaardid; kalender — sari saab `endDate`, ühekordne tulevane → „Tühistatud”, rühmad
+  ainult nimekirjas; tasaarveldus lapse + aine kaupa, märkimata tunnid peatavad, summa muutmine nõuab põhjust;
+  krediitarved → ettemaks → tagastus (kohe või hiljem pangas); arhiveeri kaardid + lülita kontod välja) ja kokkuvõte
+  perele eesti + vene keeles (kopeeri / prindi, midagi ei saadeta). Reeglid: `leaveSettlement.js`; kalender + activityLog:
+  `services/firebase/studentLeave.js`; `financeApi.settleStudentLeave`, `accountApprovalsService.setAccountDisabled`.
+- Server: `financeApi POST /students/leave/settle` (admin) — `functions/student-leave-core.js` + `index.js`
+  `applyLeaveItem` / `settleStudentLeave`: rea kaupa üks tehing (krediitarve `leave_credit` summa järgi, võib jätta
+  arve ülemakstuks; paketist allesolevad tunnid maha `packageLedger sourceType leave_settlement`; `financialAudit
+  student.leave_item_settled`), siis ülemakse → `payerCredits` (olemasolev `transferInvoiceOverpayment`), activityLog
+  `finance.student_leave_settled`, kaartidele `studiesEnded`. Idempotentne (`<requestId>_i<n>`, `_o<hash>`). FIE arved keelatud.
+  Kanded uusi ei ole: 3000/1200 → 1200/2500 → 2500/1010. Reegleid (`firestore.rules`) ei muudetud.
+- Dokumendid: `docs/ACCOUNTING.md` „Õppe lõpetamine”, `docs/LESSON_TOKENS.md`.
+- Kontrollid: `npx vitest run src/features/students src/services/firebase` 111 faili, 799/799; `src/features/students/leave`
+  2 faili 13/13; eslint (students, services) 0 viga, 7 vana hoiatust; `functions npm test` 834/834 (uus
+  `student-leave-core.test.js` 6/6). Emulaatori ega päris rakenduse läbikäiku ei tehtud.
+- Riskid / piirangud: tagastatakse pere netosumma (tagastused − võlad), võla arve tehakse käsitsi; arveta (kataloogi)
+  paketi raha tagastatakse käsitsi; mitme kaardi ühisarve summa kontrollib server (kogu arve avatud summa); rühmast
+  eemaldamine käsitsi; deploy vajab functions + hosting („Deploy complete” enne release'i).
+- Järgmine samm: omanik vaatab maketi ja PR-i; pärast OK emulaatoris läbikäik (pakett + kuuarve + ühisarve) ja siis merge.
+
 ## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
 
 - Omanik 2026-12-25: proovieksam pandi kokku teiste tundide lehtedest agendi skriptiga; soov teha seda ise.

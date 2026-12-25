@@ -46,6 +46,10 @@ async function staffPost(path, body) {
 }
 
 export const accountApprovalsService = {
+  // switch a login off / on (staffOperationsApi /accounts/status, admin; audited as account.disabled / account.enabled)
+  setAccountDisabled({ uid, disabled = true, reason, requestId }) {
+    return staffPost('/accounts/status', { uid, disabled: disabled === true, reason, requestId });
+  },
   // Registrations the automatic linking did not decide (possible duplicates): the administrator chooses.
   async listReviews() {
     const data = await staffPost('/accounts/reviews');

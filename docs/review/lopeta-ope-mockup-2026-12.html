@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lõpeta õpe — makett</title>
+<style>
+:root{--blue:#1f5eff;--blue2:#e8efff;--ink:#0d1324;--mut:#5b6478;--line:#e3e7ef;--chip:#f1f3f7;--ok:#1f9d55;--warn:#b45309;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Geist,-apple-system,Segoe UI,Inter,Arial,sans-serif;color:var(--ink);background:#f6f7fa}
+.wrap{max-width:1100px;margin:0 auto;padding:24px}
+.note{background:#fff8e1;border:1px dashed #e0b84a;border-radius:10px;padding:8px 12px;font-size:13px;color:#6b5200;margin:6px 0 14px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px}
+.steps{display:flex;gap:6px;margin:14px 0}.steps span{flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:12px;font-weight:600;color:var(--mut);text-align:center}
+.steps span.on{border-color:var(--ink);color:var(--ink)}.steps span.done{background:var(--chip)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
+.card h2{margin:0 0 2px;font-size:15px}.k{color:var(--mut);font-size:12px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:99px;background:var(--chip);font-size:12px;font-weight:600}
+.chip.b{background:var(--blue2);color:var(--blue)}.chip.w{background:#fff4e0;color:var(--warn)}.chip.r{background:#fde8e8;color:var(--bad)}.chip.g{background:#e7f6ee;color:var(--ok)}
+input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:#fff}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:10px;padding:7px 13px;font-weight:600;font-size:13px;font-family:inherit}
+.btn.p{background:var(--ink);color:#fff}.btn.s{border-color:var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mut);font-weight:600;text-align:left;font-size:12px;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700;border-bottom:0}
+.small{font-size:12px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sum{white-space:pre-wrap;font-size:12.5px;background:#fbfbfd;border:1px solid var(--line);border-radius:10px;padding:12px}
+.check{display:flex;gap:8px;align-items:flex-start;padding:6px 0}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+</style></head><body><div class="wrap">
+
+<div class="note">МАКЕТ. Семья выдуманная. Кнопка «Lõpeta õpe» в карточке ученика (только админ). Мастер из 5 шагов; здесь все шаги показаны подряд. Ничего не удаляется и никому ничего не отправляется.</div>
+
+<h1>Lõpeta õpe</h1>
+<div class="sub">Kaart: Mari Näide · maksja Kati Näide · sama maksjaga kaardid on valitud</div>
+<div class="steps"><span class="done">1 · Viimane päev</span><span class="done">2 · Kalender</span><span class="on">3 · Tasaarveldus</span><span>4 · Tagastus</span><span>5 · Kaardid ja kontod</span></div>
+
+<div class="card">
+  <h2>1 · Kes ja millal</h2><div class="k">Viimane päev on viimane päev, mil tund võis toimuda. Pärast seda tunde ei ole.</div>
+  <div class="row"><label>Viimane päev <input type="date" value="2026-12-24"></label>
+    <span class="chip b">☑ Mari Näide · Eesti keel</span><span class="chip b">☑ Jaan Näide · Eesti keel, Matemaatika</span><span class="chip b">☑ Liis Näide · Inglise keel</span></div>
+  <p class="small">Sama maksjaga kaardid (Kati Näide) pakutakse ise; linnukese saab eemaldada.</p>
+</div>
+
+<div class="card">
+  <h2>2 · Kalender: need tunnid lõpevad</h2><div class="k">Iganädalane sari saab lõppkuupäeva 24.12.2026 (sari jääb alles, ajalugu säilib). Ühekordne tulevane tund → „Tühistatud”.</div>
+  <table><tr><th>Õpilane</th><th>Tund</th><th>Õpetaja</th><th class="n">Tulevasi tunde</th><th>Mis juhtub</th></tr>
+  <tr><td>Mari</td><td>E 15:00 · Eesti keel · iganädalane</td><td>Õpetaja A</td><td class="n">14</td><td>lõpp 24.12.2026</td></tr>
+  <tr><td>Mari</td><td>N 15:00 · Eesti keel · iganädalane</td><td>Õpetaja A</td><td class="n">14</td><td>lõpp 24.12.2026</td></tr>
+  <tr><td>Jaan</td><td>T 16:00 · Eesti keel · iganädalane</td><td>Õpetaja A</td><td class="n">14</td><td>lõpp 24.12.2026</td></tr>
+  <tr><td>Jaan</td><td>R 16:00 · Matemaatika · iganädalane</td><td>Õpetaja B</td><td class="n">14</td><td>lõpp 24.12.2026</td></tr>
+  <tr><td>Liis</td><td>K 17:00 · Inglise keel · iganädalane</td><td>Õpetaja C</td><td class="n">14</td><td>lõpp 24.12.2026</td></tr>
+  <tr><td>Liis</td><td>L 11:00 · Inglise keel · 03.01.2027</td><td>Õpetaja C</td><td class="n">1</td><td>Tühistatud</td></tr>
+  </table>
+  <p class="small">Rühmatunnid: <span class="chip">Liis · Inglise rühm L 10:00</span> — eemalda õpilane rühmast rühma lehel (siin ei muudeta).</p>
+</div>
+
+<div class="card">
+  <h2>3 · Tasaarveldus lapse ja aine kaupa</h2><div class="k">Makstud = kehtivad paketid / kuuarved. Peetud = Toimunud + Puudus (ette teatamata). Teatatud puudumine ei võta tundi.</div>
+  <table><tr><th>Laps · aine</th><th>Arveldus</th><th class="n">Makstud</th><th class="n">Toimunud</th><th class="n">Puudus e.t.</th><th class="n">Puudus teatatud</th><th class="n">Märkimata</th><th class="n">Alles</th><th class="n">Tunnihind</th><th class="n">Summa</th><th>Muuda</th></tr>
+  <tr><td>Mari · Eesti keel</td><td>Pakett KS-2026-310</td><td class="n">8</td><td class="n">5</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">2</td><td class="n">25,00</td><td class="n"><b>tagastus 50,00</b></td><td><input value="50,00" size="6"></td></tr>
+  <tr><td>Jaan · Eesti keel</td><td>Pakett KS-2026-310</td><td class="n">8</td><td class="n">7</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">25,00</td><td class="n"><b>tagastus 25,00</b></td><td><input value="25,00" size="6"></td></tr>
+  <tr><td>Jaan · Matemaatika</td><td>Kuuarve detsember</td><td class="n">8</td><td class="n">6</td><td class="n">0</td><td class="n">0</td><td class="n"><span class="chip w">1</span></td><td class="n">1</td><td class="n">30,00</td><td class="n"><span class="chip w">märgi enne</span></td><td><input value="" size="6" disabled></td></tr>
+  <tr><td>Liis · Inglise keel</td><td>Pakett KS-2026-298</td><td class="n">4</td><td class="n">4</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">−1</td><td class="n">25,00</td><td class="n"><b class="dn" style="color:var(--bad)">võlg 25,00</b></td><td><input value="0,00" size="6"></td></tr>
+  <tr class="tot"><td colspan="9">Kokku tagastada (pärast märkimist ja muudatusi)</td><td class="n">75,00 €</td><td></td></tr>
+  </table>
+  <div class="row" style="margin-top:10px"><span class="chip w">1 märkimata tund: Jaan · Matemaatika 19.12 → märgi kalendris</span><span class="chip">Muudetud summa vajab põhjust:</span><input style="flex:1;min-width:260px" value="Liisi võlg kustutatud kokkuleppel (viimane tund oli proovitund)"></div>
+</div>
+
+<div class="grid2">
+<div class="card">
+  <h2>4 · Tagastus</h2><div class="k">Iga allika arvele krediitarve kasutamata tundide eest → ülemakse → maksja ettemaks (2500). Siis tagastus.</div>
+  <table><tr><th>Arve</th><th class="n">Krediitarve</th><th>Ettemaks</th></tr>
+  <tr><td>KS-2026-310 (Mari + Jaan)</td><td class="n">75,00</td><td><span class="chip g">avatud 75,00</span></td></tr></table>
+  <div class="check"><input type="radio" checked><div><b>Tagastasin praegu</b><div class="row" style="margin-top:4px"><input type="date" value="2026-12-27"><select><option>Pank</option><option>Sularaha</option></select><input placeholder="Viide / selgitus" value="Tagastus õppe lõpetamisel"></div></div></div>
+  <div class="check"><input type="radio"><div><b>Tagastan pangas hiljem</b><div class="small">Ettemaks jääb avatuks märkega „tagastamisel”; pangarida seotakse sellega hiljem (Raamatupidamine → pangaväljavõte).</div></div></div>
+</div>
+<div class="card">
+  <h2>5 · Kaardid ja kontod</h2><div class="k">Valikuline. ID, tunnid, arved ja ajalugu jäävad alles.</div>
+  <div class="check"><input type="checkbox" checked><div><b>Arhiveeri kaardid</b> (3)<div class="small">Kaovad aktiivsete nimekirjast ja kalendri valikutest; saab taastada.</div></div></div>
+  <div class="check"><input type="checkbox" checked><div><b>Lülita kontod välja</b> — 1 lapsevanema konto, 1 õpilase konto<div class="small">Sisselogimine keelatakse (saab hiljem lubada).</div></div></div>
+</div>
+</div>
+
+<div class="card">
+  <h2>Kokkuvõte perele (prindi / PDF) — midagi ei saadeta</h2><div class="k">Kopeeri või prindi. Kaks keelt.</div>
+<div class="grid2"><div class="sum">Õppe lõpetamine — tasaarveldus
+Maksja: Kati Näide · viimane õppepäev 24.12.2026
+
+Mari · Eesti keel: makstud 8, toimunud 5, puudumine ette teatamata 1, alles 2 → tagastame 50,00 €
+Jaan · Eesti keel: makstud 8, toimunud 7, alles 1 → tagastame 25,00 €
+Jaan · Matemaatika: makstud 8, toimunud 7, alles 1 → 0,00 €
+Liis · Inglise keel: makstud 4, toimunud 4, puudumine ette teatamata 1 → 0,00 € (kokkuleppel)
+
+Kokku tagastame: 75,00 €
+Tagastus: 27.12.2026 pangaülekandega.
+Aitäh, et õppisite KeeleSepas!</div>
+<div class="sum">Окончание обучения — расчёт
+Плательщик: Kati Näide · последний день занятий 24.12.2026
+
+Mari · Эстонский язык: оплачено 8, проведено 5, пропуск без предупреждения 1, осталось 2 → возвращаем 50,00 €
+Jaan · Эстонский язык: оплачено 8, проведено 7, осталось 1 → возвращаем 25,00 €
+Jaan · Математика: оплачено 8, проведено 7, осталось 1 → 0,00 €
+Liis · Английский язык: оплачено 4, проведено 4, пропуск без предупреждения 1 → 0,00 € (по договорённости)
+
+Итого возвращаем: 75,00 €
+Возврат: 27.12.2026 банковским переводом.
+Спасибо, что учились в KeeleSepp!</div></div>
+  <div class="foot"><button class="btn s">Kopeeri</button><button class="btn s">Prindi / PDF</button><button class="btn p">Lõpeta õpe</button></div>
+</div>
+
+</div></body></html>

@@ -1,0 +1,30 @@
+/* „Lõpeta õpe” — design style B: white bordered cards, grey chips, brand ink / blue */
+.leave-wizard { width: min(1100px, 96vw); }
+.leave-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 10px 0 4px; }
+.leave-steps li { flex: 1; padding: 6px 10px; border: 1px solid var(--color-border, #e3e7ef); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--color-text-muted, #5b6478); text-align: center; background: #fff; }
+.leave-steps li.is-on { border-color: var(--color-text, #0d1324); color: var(--color-text, #0d1324); }
+.leave-steps li.is-done { background: #f1f3f7; }
+.leave-card { background: #fff; border: 1px solid var(--color-border, #e3e7ef); border-radius: 14px; padding: 14px 16px; margin-top: 12px; }
+.leave-card h3 { margin: 0 0 4px; font-size: 15px; }
+.leave-field { display: inline-flex; gap: 8px; align-items: center; margin: 6px 0; }
+.leave-field--wide { display: flex; flex-wrap: wrap; margin-top: 10px; }
+.leave-field--wide input { flex: 1; min-width: 260px; }
+.leave-card input, .leave-card select { font: inherit; border: 1px solid var(--color-border, #e3e7ef); border-radius: 8px; padding: 5px 8px; background: #fff; }
+.leave-chips, .leave-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.leave-row--between { justify-content: space-between; }
+.leave-chip { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 999px; background: #f1f3f7; font-size: 12px; font-weight: 600; }
+.leave-chip.is-warn { background: #fff4e0; color: #b45309; }
+.leave-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+.leave-table th { text-align: left; color: var(--color-text-muted, #5b6478); font-weight: 600; font-size: 12px; padding: 5px 6px; border-bottom: 1px solid var(--color-border, #e3e7ef); }
+.leave-table td { padding: 6px; border-bottom: 1px solid var(--color-border, #e3e7ef); vertical-align: top; }
+.leave-table .n { text-align: right; white-space: nowrap; }
+.leave-total td { font-weight: 700; border-bottom: 0; }
+.leave-amount { width: 84px; text-align: right; }
+.leave-debt { color: #dc2626; }
+.leave-problems { margin: 10px 0 0; padding-left: 18px; color: #b45309; font-size: 13px; }
+.leave-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.leave-ok { color: #1f9d55; font-weight: 600; margin: 8px 0 0; }
+.leave-refund { border: 1px solid var(--color-border, #e3e7ef); border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+.leave-radio, .leave-check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+.leave-check small { display: block; color: var(--color-text-muted, #5b6478); }
+.leave-summary { white-space: pre-wrap; font: 12.5px/1.5 inherit; font-family: inherit; background: #fbfbfd; border: 1px solid var(--color-border, #e3e7ef); border-radius: 10px; padding: 12px; margin: 8px 0 0; }
