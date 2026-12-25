@@ -8,6 +8,7 @@ import { answerProgress } from '../worksheet-studio/engine/registry.js';
 import '../homework/reviewLayout.css';
 import SubmissionReviewModal from '../homework/SubmissionReviewModal.jsx';
 import PaperWorkModal from '../homework/PaperWorkModal.jsx';
+import ExamResultCard from './ExamResultCard.jsx';
 import { sortWorks } from '../homework/workOrder.js';
 import { formatDate } from '../homework/submissionFormat.js';
 import { studentWorksheetsService } from '../../services/firebase/studentWorksheets.js';
@@ -156,6 +157,7 @@ export default function StudentWorksPanel({ student, user, homeworkApi, privateW
           <div className="submission-list">{state.drafts.map((draft) => <Link className="submission-row" key={draft.id} to={`/students/${encodeURIComponent(student.id)}/worksheets/${encodeURIComponent(draft.id)}`}><i><FileText size={20} /></i><span className="submission-row__main"><strong>{draft.title}</strong><small>Nähtav ainult õpetajatele, kuni määrad selle õpilasele</small></span><Badge tone="neutral">Mustand</Badge></Link>)}</div>
         </section>
       ) : null}
+      {!state.loading && !state.error ? <ExamResultCard items={items} open={open} onOpen={(how) => (how.kind === 'review' ? setOpened(how.target) : setWatching(how.target))} /> : null}
       {!state.loading && !state.error && waiting.length ? (
         <section className="student-works__open" aria-label="Määratud, veel esitamata">
           <h3>Määratud, veel esitamata ({waiting.length})</h3>
@@ -219,6 +221,7 @@ export default function StudentWorksPanel({ student, user, homeworkApi, privateW
           user={user}
           skillMap={student.skillMap || {}}
           onClose={() => setOpened(null)}
+          onRubricSaved={load}
           onSaved={(result) => {
             setOpened(null);
             if (result?.skillMap) onSkillMap?.(result.skillMap);

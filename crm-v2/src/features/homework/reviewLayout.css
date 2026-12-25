@@ -85,3 +85,42 @@
 @media(max-width:650px){.paper-form__row{grid-template-columns:minmax(0,1fr) 64px 64px auto}}
 .learner-text__send { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .learner-text__check { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--gray-600); } .learner-text__check input { width: auto; margin: 0; }
+/* „Hindamine eksami skaalal” — the teacher's exam-rubric points (SubmissionReviewModal, docs/EXAM_RESULT.md) */
+.review-rubric { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.review-rubric h3 { margin: 0; }
+.review-rubric .form-hint { margin: 0; }
+.review-rubric__task { display: grid; gap: 4px; }
+.review-rubric__task > strong { font-size: .9rem; }
+.review-rubric__criterion { display: grid; gap: 6px; padding: 4px 0; }
+.review-rubric__criterion > span:first-child { display: grid; font-size: .88rem; }
+.review-rubric__criterion small { color: var(--muted); font-size: .75rem; }
+.review-rubric__points { display: flex; flex-wrap: wrap; gap: 4px; }
+.review-rubric__points button { min-width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); font: inherit; font-size: .82rem; font-weight: 500; cursor: pointer; font-variant-numeric: tabular-nums; }
+.review-rubric__points button.is-on { background: var(--green); border-color: var(--green); color: #fff; }
+.review-rubric__points button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.review-rubric__sum { display: flex; justify-content: space-between; margin: 0; padding-top: 6px; border-top: 1px solid var(--border); font-size: .88rem; }
+.review-rubric__sum--all { border-top-width: 2px; }
+.review-rubric__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.review-rubric__actions small { color: var(--muted); font-size: .78rem; }
+/* „Eksami tulemus” — the parts of one mock exam on the student card „Tööd” (students/ExamResultCard.jsx) */
+.exam-results { display: grid; gap: 12px; margin: 4px 0 14px; }
+.exam-result { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; background: var(--surface); }
+.exam-result__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+.exam-result__head h3 { margin: 2px 0 0; font-size: 1rem; }
+.exam-result__staff, .exam-result__total small, .exam-result__rule, .exam-result__label small, .exam-result__pct { color: var(--muted); font-size: .8rem; }
+.exam-result__total { display: grid; justify-items: end; gap: 4px; text-align: right; }
+.exam-result__total b { font-size: 1.6rem; line-height: 1.1; font-weight: 600; }
+.exam-result__part { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(60px, 2fr) 96px 48px 140px; gap: 12px; align-items: center; width: 100%; padding: 9px 0; border: 0; border-top: 1px solid var(--border); background: none; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+.exam-result__part:hover .exam-result__label strong { color: var(--green); }
+.exam-result__part:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.exam-result__label { display: grid; min-width: 0; }
+.exam-result__label strong { font-weight: 500; }
+.exam-result__bar { height: 8px; border-radius: 99px; background: var(--gray-100, #f4f4f6); overflow: hidden; }
+.exam-result__bar i { display: block; height: 100%; background: var(--green); }
+.exam-result__bar.is-pending { background: repeating-linear-gradient(45deg, #f4f4f6 0 6px, #e9e9ee 6px 12px); }
+.exam-result__points, .exam-result__pct { text-align: right; font-variant-numeric: tabular-nums; }
+.exam-result__rule { margin: 8px 0 0; }
+@media (max-width: 760px) {
+  .exam-result__part { grid-template-columns: minmax(0, 1fr) auto; }
+  .exam-result__bar, .exam-result__pct { display: none; }
+}

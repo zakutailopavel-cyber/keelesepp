@@ -115,6 +115,21 @@ describe('homeworkService submissions', () => {
     expect(firestore.batch.commit).toHaveBeenCalledOnce();
   });
 
+  it('saves the exam rubric points (staff only, clamped) with their total and one audit event', async () => {
+    const sheet = { blocks: [{ id: 'r1', type: 'examrubric', data: { criteria: [{ name: 'Sisu', max: 5 }, { name: 'Keel', max: 5 }] } }] };
+    const submission = { id: 'worksheet-1', submissionKind: 'worksheet', studentId: 'student-1', title: 'Kirjutamine', source: { worksheetDoc: sheet } };
+    await expect(homeworkService.saveRubricScores({ submission, rubricScores: { r1: [4, 9] }, user: { uid: 'teacher-1', displayName: 'Õpetaja' } }))
+      .resolves.toMatchObject({ rubricScores: { r1: [4, null] }, rubricPoints: { points: 4, max: 10, complete: false } });
+    expect(firestore.batch.set.mock.calls[0]).toEqual([
+      'firebase-db:worksheetAssignments:worksheet-1',
+      expect.objectContaining({ rubricScores: { r1: [4, null] }, rubricPoints: { points: 4, max: 10, complete: false }, rubricScoredBy: 'teacher-1' }),
+      { merge: true },
+    ]);
+    expect(firestore.batch.set.mock.calls[0][1]).not.toHaveProperty('reviewStatus');
+    expect(firestore.batch.set.mock.calls[1][1]).toMatchObject({ type: 'homework.rubric_scored', byUid: 'teacher-1', meta: { submissionId: 'worksheet-1', studentId: 'student-1', points: 4, max: 10 } });
+    await expect(homeworkService.saveRubricScores({ submission: { ...submission, source: { worksheetDoc: { blocks: [] } } }, rubricScores: {}, user: { uid: 't' } })).rejects.toThrow('hindamisjuhendit');
+  });
+
   it('atomically saves text annotations and an audit event', async () => {
     const annotations = [{ id: 'note-1', blockId: 'writing', start: 5, end: 9, selectedText: 'pere', parandus: 'perekond', selgitus: 'Täpsusta sõna.', createdAt: '2026-08-04T10:00:00.000Z', dismissed: false }];
     await expect(homeworkService.saveSubmissionAnnotations({

@@ -1,3 +1,23 @@
+## 2026-12-25 — Proovieksam: hindamisjuhendi punktid + „Eksami tulemus” kaart (agent/exam-total, DRAFT)
+
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/exam-total`, draft-PR (vt GitHub).
+- Probleem: proovieksami osad (kirjutamine käsitsi, kuulamine/lugemine automaatselt) liitis õpetaja käsitsi.
+- Tehtud: kontrolliaknas „Hindamine eksami skaalal” (punktid kriteeriumi kaupa iga kirjutamisülesande kohta) →
+  `worksheetAssignments.rubricScores` + `rubricPoints` + `activityLog homework.rubric_scored`
+  (`homeworkService.saveRubricScores`); õpilase kaardil „Tööd” kaart „Eksami tulemus” (sama tund + try + 6 h): osa
+  punktid / max ja %, kokku %, „Ootab hindamist”; osa max = `exampart.data.points`. `rubricMarks` loeb ka `rubricScores`.
+  Ainult töötajad (õpilane/vanem ei näe). Reegleid ega skeemi muutvaid migratsioone pole; `firestore.rules` muutmata.
+- Failid: `homework/examResult.js`, `homework/rubricScores.js`, `homework/SubmissionReviewModal.jsx`,
+  `homework/reviewLayout.css`, `students/ExamResultCard.jsx`, `students/StudentWorksPanel.jsx`,
+  `level-measurement/levelMeasurement.js`, `services/firebase/homework.js`, lab `crm-v2/exam-lab.html` +
+  `src/test/examLab/main.jsx`, testid; leping `docs/EXAM_RESULT.md`; makett + pildid `docs/review/eksami-tulemus-*`.
+- Kontrollid: `npx vitest run src/features/homework src/features/students src/features/level-measurement
+  src/services/firebase/homework.test.js src/services/firebase/homework.phaseTitle.test.js` — 82 faili, 674/674;
+  eslint samadel kaustadel 0 viga (10 vana hoiatust puutumata failides).
+- Piirang: õpilane saab Firestore'ist oma dokumendi toorvälju lugeda (UI ei näita). Kursuse „üks osa = üks tund”
+  eksamid ei grupeeru (lahtine küsimus, `docs/EXAM_RESULT.md` §4).
+- Järgmine samm: omanik vaatab maketti/pilte ja PR-i; OK korral ready for review → release.
+
 ## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
 
 - Omanik 2026-12-25: proovieksam pandi kokku teiste tundide lehtedest agendi skriptiga; soov teha seda ise.

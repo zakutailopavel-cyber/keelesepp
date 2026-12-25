@@ -54,6 +54,12 @@ describe('the computations', () => {
     expect(points.map((p) => [p.label, p.percent])).toEqual([['algus', 45], ['KT 2', 75], ['keskel', 65]]);
   });
 
+  it('the points saved in the check window (rubricScores) win over the sheet answers', () => {
+    const doc = { blocks: [{ id: 'r1', type: 'examrubric', data: { criteria: [{ max: 5 }, { max: 5 }] } }] };
+    const marks = rubricMarks([{ id: 'a', title: 'Eksam', reviewedAt: '2026-12-20T10:00:00.000Z', answers: { 'r1:0': 1 }, rubricScores: { r1: [4, 3] }, worksheetDoc: doc }, { id: 'b', title: 'Eksam', reviewedAt: '2026-12-21T10:00:00.000Z', answers: { 'r1:0': 5, 'r1:1': 5 }, rubricScores: { r1: [4, null] }, worksheetDoc: doc }]);
+    expect(marks.map((mark) => [mark.id, mark.percent])).toEqual([['a', 70]]);
+  });
+
   it('„Kas kursus õpetab?”: learners, averages and growth per course', () => {
     const rows = courseGrowth([
       m('algus', [2, 2, 2, 2]), m('keskel', [3, 3, 3, 3]),
