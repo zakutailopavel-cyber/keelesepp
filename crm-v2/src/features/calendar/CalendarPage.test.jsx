@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, vi } from 'vitest';
 import CalendarPage from './CalendarPage.jsx';
+import ConfirmHost from '../../components/ui/ConfirmHost.jsx';
 import { announceLessonChanged } from './lessonActions.js';
 import { shiftDate, toIsoDate } from './calendarView.js';
 
@@ -425,6 +426,20 @@ describe('calendar v2', () => {
     await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { status: 'Planeeritud' }));
   });
 
+  it('„Tühista tund” asks „Kes tühistas?” and stores the answer with the lesson', async () => {
+    const props = repositories({ events: [lesson()] });
+    props.scheduleRepository.cancel.mockResolvedValue({});
+    render(<MemoryRouter initialEntries={['/calendar']}><ConfirmHost /><Routes><Route path="/calendar" element={<CalendarPage {...props} />} /></Routes></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: /10:00 Mari Maas/ }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Tund: Mari Maas' })).getByRole('button', { name: /Tühista tund/ }));
+    const ask = await screen.findByRole('dialog', { name: 'Tühista tund' });
+    const confirm = within(ask).getByRole('button', { name: 'Tühista tund' });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(within(ask).getByLabelText('Kes tühistas?'), { target: { value: 'teacher' } });
+    fireEvent.click(confirm);
+    await waitFor(() => expect(props.scheduleRepository.cancel).toHaveBeenCalledWith('schedule-1', expect.objectContaining({ id: 'schedule-1' }), expect.objectContaining({ cancelledBy: 'teacher', cancelledByUid: 'admin-1', noticeHours: expect.any(Number) })));
+  });
+
   it('admin cancels one date of a group lesson', async () => {
     const group = { id: 'g1', name: 'A2 õhtune', teacher: 'Jelena', teacherUid: 't2', students: [], lessons: [{ id: 'gl1', day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${today}T12:00:00`).getDay()], time: '18:00', duration: 90, recurring: true, startDate: today }] };
     const props = renderCalendar({ groups: [group] });
@@ -651,6 +666,23 @@ describe('calendar v2', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Märgi puudumine' }));
     await waitFor(() => expect(props.changeRequests.decide).toHaveBeenCalledWith('req-2', expect.objectContaining({ accepted: true, chosen: null })));
     expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'schedule-1' }), expect.anything(), expect.objectContaining({ status: 'Puudus_p', notes: 'haige' }));
+  });
+
+  it('a late notice of absence (under 24 h) marks „Puudus, ei teatanud” (charged); the admin may waive it with a reason', async () => {
+    const props = repositories({ events: [lesson()] });
+    const request = { id: 'req-3', scheduleId: 'schedule-1', occurrenceDate: today, occurrenceTime: '10:00', studentName: 'Mari Maas', teacherUid: 't1', proposals: [], other: '', reason: 'haige', late: false, createdAt: new Date().toISOString(), status: 'pending' };
+    props.changeRequests = { subscribePending: (_, next) => { next([request]); return () => {}; }, decide: vi.fn().mockResolvedValue({}) };
+    render(<MemoryRouter initialEntries={['/calendar']}><Routes><Route path="/calendar" element={<CalendarPage {...props} />} /></Routes></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Märgi puudumine · tund arvestatakse' }));
+    await waitFor(() => expect(props.changeRequests.decide).toHaveBeenCalledWith('req-3', expect.objectContaining({ accepted: true, note: expect.stringMatching(/tund arvestatakse/) })));
+    expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'schedule-1' }), expect.anything(), expect.objectContaining({ status: 'Puudus_eta', cancelledBy: 'student', notes: 'haige' }));
+    expect(props.lessonRepository.completeFromSchedule.mock.calls[0][2]).not.toHaveProperty('billingWaived');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Erand: ei arvesta tasu' }));
+    fireEvent.change(screen.getByLabelText('Erandi põhjus'), { target: { value: 'haiglas' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Märgi puudumine · ei arvesta' }));
+    await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledTimes(2));
+    expect(props.lessonRepository.completeFromSchedule.mock.calls[1][2]).toMatchObject({ status: 'Puudus_eta', billingWaived: true, billingWaivedReason: 'haiglas' });
   });
 
   it('the admin can choose a new teacher who has no lessons yet', async () => {

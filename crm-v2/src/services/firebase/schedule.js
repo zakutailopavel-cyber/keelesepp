@@ -149,7 +149,8 @@ export const scheduleService = {
     const { db } = requireFirebaseClient();
     await deleteDoc(doc(db, 'schedule', id));
   },
-  async cancel(id, current = {}) {
-    return this.update(id, { status: 'Tühistatud' }, current);
+  // `cancellation` = { cancelledBy, noticeHours, cancelledAt, cancelledByUid } („Kes tühistas?”, calendar/lessonCancellation.js)
+  async cancel(id, current = {}, cancellation = {}) {
+    return this.update(id, { ...cancellation, status: 'Tühistatud' }, current);
   },
 };

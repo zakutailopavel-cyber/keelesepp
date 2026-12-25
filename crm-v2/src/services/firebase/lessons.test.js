@@ -53,6 +53,20 @@ describe('lessonsService accounting', () => {
     expect(firestore.batch.commit).toHaveBeenCalledOnce();
   });
 
+  it('an absence carries who cancelled, the notice hours and an admin waiver with its reason; a held lesson none of them', async () => {
+    const event = { id: 'schedule-1', occurrenceDate: '2026-08-04', studentId: 'student-1' };
+    await lessonsService.completeFromSchedule(event, { uid: 'admin-1' }, { status: 'Puudus_eta', cancelledBy: 'student', noticeHours: 3.5, billingWaived: true, billingWaivedReason: 'haiglas', billingWaivedBy: 'Admin', billingWaivedAt: '2026-08-04T08:00:00.000Z' });
+    expect(firestore.batch.set.mock.calls[0][1]).toMatchObject({ status: 'Puudus_eta', cancelledBy: 'student', noticeHours: 3.5, billingWaived: true, billingWaivedReason: 'haiglas', billingWaivedBy: 'Admin' });
+    firestore.batch.set.mockClear();
+    await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { status: 'Puudus_p', cancelledBy: 'student', noticeHours: 30, billingWaived: true });
+    expect(firestore.batch.set.mock.calls[0][1]).toMatchObject({ status: 'Puudus_p', cancelledBy: 'student', noticeHours: 30 });
+    expect(firestore.batch.set.mock.calls[0][1]).not.toHaveProperty('billingWaived');
+    firestore.batch.set.mockClear();
+    await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { status: 'Toimunud', cancelledBy: 'student', noticeHours: 2 });
+    expect(firestore.batch.set.mock.calls[0][1]).not.toHaveProperty('cancelledBy');
+    expect(firestore.batch.set.mock.calls[0][1]).not.toHaveProperty('noticeHours');
+  });
+
   it('does not duplicate an existing occurrence record and flags it as marked before (T6: no undo of it)', async () => {
     firestore.getDoc.mockResolvedValue({ exists: () => true, id: 'existing', data: () => ({ studentId: 'student-1', status: 'Toimunud' }) });
     const result = await lessonsService.completeFromSchedule({ id: 'schedule-1', occurrenceDate: '2026-08-04', studentId: 'student-1' }, { uid: 'teacher-1' });
