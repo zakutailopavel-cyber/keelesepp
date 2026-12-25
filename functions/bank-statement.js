@@ -298,6 +298,9 @@ function createBankStatementService({ db, httpError, actorSnapshot, cleanRequest
       }
     }
     if (!match || match.kind === "none") throw httpError(400, "Sellele reale ei ole soovitust. Vali arve või kirjenda kategooriaga.");
+    // several combinations (one transfer for several invoices): the person picks one; the choice comes as paymentIds or
+    // allocations and is checked like any manual choice
+    if (match.kind === "choose") throw httpError(400, "Real on mitu võimalikku vastet — vali üks pakutud variantidest.");
     const patch = await execute(line, { ...match, confirmedBy: actorSnapshot(actor), confirmedAt: new Date().toISOString() }, actor);
     return { line: { ...line, ...patch } };
   }
