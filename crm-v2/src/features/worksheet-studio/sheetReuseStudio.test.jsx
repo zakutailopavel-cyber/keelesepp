@@ -99,4 +99,38 @@ describe('constructor reuse', () => {
       confirmSpy.mockRestore();
     }
   });
+
+  it('„Võta leht teisest tunnist…”: a copy of another lesson\'s published sheet replaces this sheet in the editor (owner 2026-12-25)', async () => {
+    const examSheet = { ...sampleDocument(), meta: { ...sampleDocument().meta, title: 'Proovieksam · II Kuulamine' }, blocks: [createBlock('gaps'), createBlock('choice')] };
+    const reuse = {
+      listLessons: vi.fn().mockResolvedValue([
+        { id: 'les-1', title: 'Minu päev', type: 'lesson', worksheetPhases: { discover: { status: 'draft' } } },
+        { id: 'exam-1', title: 'B1 proovieksam 1 · II Kuulamine', type: 'lesson', level: 'B1', worksheetPhases: { discover: { status: 'published' } } },
+        { id: 'empty', title: 'Lehtedeta tund', type: 'lesson' },
+      ]),
+      forget: vi.fn(),
+    };
+    const lessonSheets = { list: vi.fn().mockResolvedValue([{ worksheetId: 'discover', displayLabel: 'II osa · Kuulamine (50 min)', worksheetDocStatus: 'published', worksheetDoc: { ...examSheet, blocks: [] }, publishedWorksheetDoc: examSheet }]), saveDraft: vi.fn() };
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    try {
+      const repository = repo();
+      renderLesson({ repository, reuse, sheetTemplates: quiet, lessonSheets });
+      await screen.findByText('Töölehe konstruktor');
+      fireEvent.click(screen.getByRole('button', { name: 'Võta leht teisest tunnist…' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Võta leht teisest tunnist' });
+      expect(await within(dialog).findByText('B1 proovieksam 1 · II Kuulamine')).toBeInTheDocument();
+      expect(within(dialog).queryByText('Lehtedeta tund')).not.toBeInTheDocument();
+      fireEvent.change(within(dialog).getByRole('searchbox', { name: 'Otsi tundi' }), { target: { value: 'proovieksam' } });
+      fireEvent.click(within(dialog).getByRole('radio', { name: /B1 proovieksam 1/ }));
+      await waitFor(() => expect(lessonSheets.list).toHaveBeenCalledWith('exam-1'));
+      expect(await within(dialog).findByText('II osa · Kuulamine (50 min)')).toBeInTheDocument();
+      expect(dialog).toHaveTextContent('2 plokki · avaldatud');
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Võta see leht' }));
+      expect(await screen.findByText(/on siin koopiana/)).toBeInTheDocument();
+      expect(screen.getByText('Proovieksam · II Kuulamine', { selector: '.st-title b' })).toBeInTheDocument();
+      expect(repository.save).not.toHaveBeenCalled();
+    } finally {
+      confirmSpy.mockRestore();
+    }
+  });
 });

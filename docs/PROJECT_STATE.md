@@ -1,3 +1,15 @@
+## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
+
+- Omanik 2026-12-25: proovieksam pandi kokku teiste tundide lehtedest agendi skriptiga; soov teha seda ise.
+- Tehtud: `editor/ReuseDialogs.jsx` — `SheetFromLessonDialog` (otsi tund → vali selle leht; avaldatud versioon, muidu
+  mustand; `takeableSheets`) ja `WorksheetStudioPage.jsx` — „Fail” → „Võta leht teisest tunnist…” ning sama nupp tühja
+  lehe ribal. Koopia asendab lehe sisu redaktoris (`applySheetTemplate`, uued ploki id-d, „Võta tagasi” töötab);
+  midagi ei salvestata ega avaldata automaatselt. Tunnid: `reuse.listLessons()` (ainult lehtedega tunnid), lehed:
+  `lessonSheets.list(lessonId)`. Andmeskeemi ega reegleid ei muudetud.
+- Töövoog omanikule: Õppevara → uus tund (nt Sorteerimata) → lehel 1 / 2 / 3 „Võta leht teisest tunnist…” → Salvesta → Avalda.
+- Kontrollid: `npx vitest run src/features/worksheet-studio` 125 faili, 1030/1030; eslint 0 viga.
+- Piirang: tunni lehtede nimed jäävad „Avasta / Harjuta / Kasuta” (oma nimed, nt „I Kirjutamine”, ainult skriptiga).
+
 ## 2026-12-24 — „Kirjuta” nummerdatud read: loendurid joonte alla (agent/ws-writing-numbered-counters)
 
 - Leitud prodis (õpilase vaade, „Mina” v83): „Lauseid / Märksõnu” loendurid jäid kolmandaks veeruks joonte kõrvale.

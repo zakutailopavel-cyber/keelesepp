@@ -73,7 +73,7 @@ import InsightsPanel from './InsightsPanel.jsx';
 const WorksheetLinkDialog = lazyComponent(() => import('../worksheet-link/WorksheetLinkDialog.jsx'));
 import { addAlternative } from './engine/insights.js';
 import { formalLetterDocument } from './engine/templates.js';
-import { CopyMoveDialog, TemplateDialog } from './editor/ReuseDialogs.jsx';
+import { CopyMoveDialog, SheetFromLessonDialog, TemplateDialog } from './editor/ReuseDialogs.jsx';
 import { applyLessonTemplate, applySheetTemplate, lessonTemplatePlan, PHASE_SHEETS, phaseLabel } from './sheetReuse.js';
 import { LoadingState } from '../../components/ui/index.js';
 import { TABLET_QUERY, initialColumnView, rememberColumnView, screenMatches, useKeyboardSafeArea } from './editor/touchEditing.js';
@@ -259,6 +259,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   // „Kopeeri / Teisalda…” (the block) and „Uus mallist” dialogs
   const [copying, setCopying] = useState(null);
   const [pickTemplate, setPickTemplate] = useState(false);
+  const [pickLessonSheet, setPickLessonSheet] = useState(false);
   // focus mode: the constructor takes the whole window (CRM menu and top bar hidden); remembered in this browser
   const [focus, setFocus] = useState(() => { try { return window.localStorage.getItem('ks-studio-focus') !== 'off'; } catch { return true; } });
   const toggleFocus = () => setFocus((value) => { try { window.localStorage.setItem('ks-studio-focus', value ? 'off' : 'on'); } catch { /* storage may be disabled */ } return !value; });
@@ -747,6 +748,14 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     lastPush.current = 0;
     change(applySheetTemplate(templateDoc, doc)); setSelectedId(null);
     setNotice(`Mall „${title}” on lehel. Vaata see üle ja salvesta.`);
+  };
+  // „Võta leht teisest tunnist…”: a copy of another lesson's sheet replaces this one in the editor (undoable)
+  const takeLessonSheet = async (sheetDoc, title) => {
+    if (doc.blocks.length && !(await askConfirm(`Leht „${title}” asendab selle lehe sisu. Jätkata? (Saad tagasi ka „Võta tagasi” nupuga.)`, { confirmLabel: 'Asenda' }))) return;
+    setPickLessonSheet(false);
+    lastPush.current = 0;
+    change(applySheetTemplate(sheetDoc, doc)); setSelectedId(null);
+    setNotice(`Leht „${title}” on siin koopiana. Vaata see üle, salvesta ja avalda.`);
   };
   const takeLessonTemplate = async (template) => {
     setSaveError('');
@@ -1247,6 +1256,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
                 <button type="button" onClick={loadSample}>Laadi näidisleht „Minu päev”</button>
                 <button type="button" onClick={loadFormalLetter}>Mall „Kiri linnavalitsusele”</button>
                 {sheetTemplates ? <button type="button" onClick={() => { closeMenu(); setPickTemplate(true); }}>Uus mallist…</button> : null}
+                {reuse && lessonSheets && !privateFor ? <button type="button" onClick={() => { closeMenu(); setPickLessonSheet(true); }}>Võta leht teisest tunnist…</button> : null}
                 {sheetTemplates && !privateFor ? <button type="button" onClick={saveSheetTemplate}>Salvesta leht mallina…</button> : null}
                 {sheetTemplates && isLessonPage ? <button type="button" onClick={saveLessonTemplate}>Salvesta terve tund mallina…</button> : null}
                 {allowCopy ? <button type="button" onClick={saveCopy}>Tee töölehest koopia</button> : null}
@@ -1288,7 +1298,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
         {source === 'converted' && <div className="st-banner">See tööleht teisendati vanast vormingust uude kujundusse. Kontrolli ülesandeid ja salvesta. Vana versioon jääb alles.</div>}
         {doc?.meta?.variant && VARIANTS[doc.meta.variant] ? <div className={`st-banner st-variant is-${doc.meta.variant}`} role="note"><b>{VARIANTS[doc.meta.variant].label}</b>{doc.meta.variantOf ? <> lehest <Link to={`${editorBase}/${doc.meta.variantOf}`}>algne leht</Link></> : null}{doc.meta.variantChanges?.length ? <span>: {doc.meta.variantChanges.join(' · ')}.</span> : null} Vaata üle ja salvesta.</div> : null}
         {saveError && <div className="st-banner error" role="alert">{saveError}</div>}
-        {mode === 'edit' && !doc.blocks.length && sheetTemplates ? <div className="st-banner st-empty-start" role="note"><span>Leht on tühi. Alusta plokkidest vasakult või mallist{isLessonPage ? ' — tunni mall täidab ka tunni tühjad lehed' : ''}.</span><button type="button" className="st-btn" onClick={() => setPickTemplate(true)}>Uus mallist…</button></div> : null}
+        {mode === 'edit' && !doc.blocks.length && sheetTemplates ? <div className="st-banner st-empty-start" role="note"><span>Leht on tühi. Alusta plokkidest vasakult või mallist{isLessonPage ? ' — tunni mall täidab ka tunni tühjad lehed' : ''}.</span><button type="button" className="st-btn" onClick={() => setPickTemplate(true)}>Uus mallist…</button>{reuse && lessonSheets && !privateFor ? <button type="button" className="st-btn" onClick={() => setPickLessonSheet(true)}>Võta leht teisest tunnist…</button> : null}</div> : null}
         {draftRestored && <div className="st-banner st-draft-note" role="status"><span>Taastasin selles brauseris automaatselt salvestatud mustandi.</span><button type="button" className="st-btn" onClick={() => { try { window.localStorage.removeItem(draftKey(draftName)); } catch { /* ignore */ } window.location.reload(); }}>Loobu mustandist</button></div>}
         {versions.length > 0 && <div className="st-banner"><strong>Versioonid:</strong> {versions.slice(0, 12).map((entry) => <button type="button" className={`st-btn ${comparing?.id === entry.id ? 'primary' : ''}`} key={entry.id} onClick={() => setComparing(comparing?.id === entry.id ? null : entry)}>v{entry.version} · {entry.status === 'published' ? 'avaldatud' : 'mustand'}</button>)} <button type="button" className="st-btn" onClick={() => { setVersions([]); setComparing(null); }}>Sulge</button></div>}
         {comparing && (() => {
@@ -1426,6 +1436,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
           onPick={(item, blockId) => { setLevelFocus({ base: item.base, blockId }); setLevelPanel({ text: levelTextOf(blockId), blockId, scope: 'block', focus: item.base }); }} />
         <WordLevelTools canvasRef={canvasRef} active={mode === 'edit'} doc={doc} onChange={change} speech={speech} notify={setNotice} panel={mode === 'edit' ? levelPanel : null} setPanel={setLevelPanel} />
         {copying ? <CopyMoveDialog block={copying} doc={doc} lessonId={isNew ? '' : lessonId} worksheetId={worksheetId || ''} reuse={reuse} user={user} onClose={() => setCopying(null)} onDone={copyDone} /> : null}
+        {pickLessonSheet ? <SheetFromLessonDialog reuse={reuse} lessonSheets={lessonSheets} lessonId={isNew ? '' : lessonId} onClose={() => setPickLessonSheet(false)} onUse={takeLessonSheet} /> : null}
         {pickTemplate ? <TemplateDialog service={sheetTemplates} user={user} builtIns={BUILT_IN_TEMPLATES} lessonPage={isLessonPage} onClose={() => setPickTemplate(false)} onUseSheet={takeSheetTemplate} onUseLesson={takeLessonTemplate} /> : null}
         {notice && <div className="st-banner ok st-toast" role="status"><Icons.CircleCheck size={16} aria-hidden="true" />{notice}<button type="button" onClick={() => setNotice('')} aria-label="Sulge teade"><Icons.X size={14} aria-hidden="true" /></button></div>}
       </div>
