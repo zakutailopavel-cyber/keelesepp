@@ -1,4 +1,4 @@
-import { registrationProfile, validatePassword } from './auth.js';
+import { registrationProfile, validatePassword, TERMS_VERSION } from './auth.js';
 
 describe('self-registration profile', () => {
   const now = new Date(2026, 8, 29, 10, 0, 0);
@@ -7,7 +7,7 @@ describe('self-registration profile', () => {
     const profile = registrationProfile({ role: 'parent', displayName: ' Mari Maasikas ', email: 'mari@example.ee', childName: 'Kati, Mati', preferredTeacher: 'Jelena', acceptedTerms: true }, now);
     expect(profile).toEqual({
       role: 'parent', displayName: 'Mari Maasikas', email: 'mari@example.ee', childName: 'Kati, Mati',
-      createdAt: '2026-09-29', termsAcceptedAt: now.toISOString(), termsVersion: '2025-08-10', approvalStatus: 'pending',
+      createdAt: '2026-09-29', termsAcceptedAt: now.toISOString(), termsVersion: TERMS_VERSION, approvalStatus: 'pending',
     });
   });
 

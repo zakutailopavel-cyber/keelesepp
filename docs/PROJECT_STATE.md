@@ -1,3 +1,24 @@
+## 2026-12-25 — Kasutustingimuste versioonid, nõustumiste logi, kinnituskiri (agent/terms-versions)
+
+- **Main:** `0ef33ef` (25.12.2026). **Haru:** `agent/terms-versions` (põhineb `agent/terms-text`-il), **draft PR**,
+  ühendamata, deploy'mata. Makett: `docs/mockups/terms-versions/mockup.png` (omaniku OK veel puudub).
+- Eesmärk: teada, millise tingimuste teksti iga konto kinnitas ja millal; kinnitus e-postiga (VÕS § 55).
+- Tehtud: versioonid ühes kohas (`functions/terms-versions.json` koos teksti ja sha256-ga, `tools/terms/snapshot.cjs`,
+  CRM `features/terms/termsVersions.js` → `auth.js TERMS_VERSION`); testid kukuvad, kui `tingimused.html` muutub ilma uue
+  versioonita. Server: `terms-core.js`, `terms-service.js`, trigger `recordTermsOnRegistration` (users onCreate),
+  `/announcements/respond` „Nõustun” nõusolekuteates → logi + users `termsVersion`; marsruudid `/terms/settings`,
+  `/terms/test`, `/terms/status` (admin). Uus kogu `termsAcceptances` (ainult server, reegleid ei muudetud).
+  CRM: `TermsAcceptanceCard` õpilase kaardil ja lapsevanema kaardil, `TermsEmailCard` Seaded → Kool (kinnituskiri
+  vaikimisi **väljas**), registreerimisvormil „(versioon 2026-12-25)”. Vana konstant `2025-08-10` loetakse
+  nõustumise päeval kehtinud versiooniks. Leping: `docs/TERMS_VERSIONS.md`; `docs/EMAIL_NOTIFICATIONS.md` täiendatud.
+- Kontrollid: `node --test terms-core.test.js announcements-core.test.js` 23/23; `node --check index.js` OK;
+  `npx vitest run` (terms, students, settings, parents, auth, services/firebase, trial, announcements) 145 faili,
+  970/970; eslint puudutatud failidel 0 viga (1 vana hoiatus StudentProfilePage.jsx). Emulaatoritesti ei käivitatud.
+- Riskid / väravad: www tuleb avaldada enne CRM-i (muidu salvestatakse versioon, mida lehel pole); kinnituskirja tekst
+  peab omanik nägema (proovikiri) enne sisselülitamist; deploy `functions:recordTermsOnRegistration,functions:staffOperationsApi`.
+- Lahtine: kas 2027 teate „Nõustun” = nõustumine `tingimused.html` kehtiva versiooniga; arhiivilehed vanadele versioonidele.
+- Järgmine samm: omanik vaatab maketi üle → PR A merge → selle PR-i review.
+
 ## 2026-12-25 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
 
 - **Main:** `0ef33ef` (25.12.2026). **Haru:** `agent/terms-text`, PR (ready for review), ühendamata, **avaldamata**.

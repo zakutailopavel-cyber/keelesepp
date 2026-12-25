@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="et"><head><meta charset="utf-8"><title>Makett — tingimuste versioonid</title>
+<style>
+@font-face{font-family:Geist;src:url('../../../crm-v2/public/fonts/geist/geist-latin-wght-normal.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:Geist;src:url('../../../crm-v2/public/fonts/geist/geist-latin-ext-wght-normal.woff2') format('woff2');font-weight:100 900;unicode-range:U+0100-02BA}
+@font-face{font-family:Geist;src:url('../../../crm-v2/public/fonts/geist/geist-cyrillic-wght-normal.woff2') format('woff2');font-weight:100 900;unicode-range:U+0400-045F}
+:root{--ink:#0b0b0c;--body:#374151;--mute:#6b7280;--line:#e5e7eb;--chip:#f3f4f6;--blue:#3859ff;--soft:#eef1ff}
+*{box-sizing:border-box}body{margin:0;background:#f7f7f8;font-family:Geist,system-ui,sans-serif;color:var(--ink);font-size:14px;line-height:1.45}
+.page{width:1180px;padding:28px;display:grid;grid-template-columns:600px 1fr;gap:22px}
+.lbl{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+h2{font-size:16px;font-weight:600;margin:0}h3{font-size:14px;margin:0}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sub{color:var(--mute);font-size:13px;margin:2px 0 14px}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--body);white-space:nowrap}
+.chip.blue{background:var(--soft);color:var(--blue)}.chip.dark{background:var(--ink);color:#fff}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;border-top:1px solid var(--line);padding:12px 0}
+.row:first-of-type{border-top:0}
+.who strong{display:block}.who small{color:var(--mute)}
+.ver{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12.5px}
+.right{text-align:right}
+.hist{grid-column:1/-1;margin:4px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--body)}
+.hist li{display:flex;gap:10px;padding:3px 0}.hist .d{color:var(--mute);width:120px}
+.note{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.warn{background:#fafafa;border:1px dashed #9ca3af;border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--body);grid-column:1/-1}
+a{color:var(--blue);text-decoration:none}
+.tog{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.sw{width:34px;height:20px;border-radius:999px;background:#d1d5db;position:relative;flex:none;margin-top:2px}.sw:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;background:#fff;margin-top:12px}
+.mail{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mail .mh{padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--body)}
+.mail .mb{padding:18px 22px;font-size:14px;color:var(--body)}
+.mail .mb p{margin:0 0 10px}.mail .terms{border-left:3px solid var(--blue);background:#fafbff;padding:10px 12px;font-size:12px;color:var(--mute);margin:10px 0}
+.ru{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.stack{display:grid;gap:22px;align-content:start}
+</style></head><body><div class="page">
+<div class="stack">
+ <div>
+  <p class="lbl">1 · Õpilase kaart (admin) — uus kaart „Tingimused”</p>
+  <div class="card">
+   <div class="head"><h2>Kasutustingimused</h2><span class="chip">kehtiv versioon 2026-12-25</span></div>
+   <p class="sub">Milline tingimuste versioon on kaardiga seotud kontodel kinnitatud ja millal.</p>
+   <div class="row">
+    <div class="who"><strong>Lapsevanem · Näidisvanem</strong><small>vanem@naide.test</small></div>
+    <div class="right"><span class="chip dark">vana versioon</span></div>
+    <ul class="hist">
+     <li><span class="d">04.11.2026 18:42</span><span>registreerimine · <span class="ver">2025-08-10</span> (24 tunni reeglita)</span></li>
+    </ul>
+    <div class="warn">Konto kinnitas versiooni <span class="ver">2025-08-10</span>. 24 tunni reegel lisati 22.12.2026 — seda see konto veel kinnitanud ei ole.</div>
+   </div>
+   <div class="row">
+    <div class="who"><strong>Õpilane · Näidisõpilane</strong><small>opilane@naide.test</small></div>
+    <div class="right"><span class="chip blue">kehtiv versioon</span></div>
+    <ul class="hist">
+     <li><span class="d">12.10.2026 10:05</span><span>registreerimine · <span class="ver">2025-08-10</span></span></li>
+     <li><span class="d">27.12.2026 19:30</span><span>„Nõustun” teates „Tingimused 2027” · <span class="ver">2026-12-25</span> · kinnitus saadetud e-postile</span></li>
+    </ul>
+   </div>
+   <p class="note">Kuupäevad ja versioonid tulevad kontolt (<span class="ver">users.termsVersion</span>) ja nõustumiste logist. Versioonide tekstid: <a href="#">tingimused · versioonid</a>.</p>
+  </div>
+ </div>
+ <div>
+  <p class="lbl">2 · Seaded → kool — kinnituskirja lüliti (vaikimisi väljas)</p>
+  <div class="card">
+   <h2>Tingimuste kinnituskiri</h2>
+   <p class="sub">Pärast registreerimist ja „Nõustun” vajutamist saab konto e-kirja: kinnitatud versioon, kuupäev ja tingimuste tekst.</p>
+   <div class="tog"><span class="sw"></span><span><strong>Saada kinnituskiri</strong> <span class="chip">väljas</span><br><small style="color:var(--mute)">Kiri läheb ainult konto enda aadressile.</small></span></div>
+   <span class="btn">Saada mulle proovikiri</span>
+  </div>
+ </div>
+</div>
+<div>
+ <p class="lbl">3 · Kinnituskiri (eesti + vene)</p>
+ <div class="mail">
+  <div class="mh"><strong>KeeleSepp: kinnitus — kasutustingimused (versioon 2026-12-25)</strong><br>info@epkoolitus.ee → vanem@naide.test</div>
+  <div class="mb">
+   <p>Tere, Näidisvanem!</p>
+   <p>Kinnitame: <strong>27.12.2026 kell 19:30</strong> nõustusite KeeleSepa kasutustingimustega, <strong>versioon 2026-12-25</strong> (kehtib alates 25.12.2026). Need tingimused on osa õppelepingust.</p>
+   <p>Kinnitatud tingimuste tekst on selle kirja lõpus. Kehtiv versioon on alati aadressil <a href="#">epkoolitus.ee/tingimused</a>.</p>
+   <div class="terms">1. Teenuse kirjeldus — KeeleSepp pakub eesti ja inglise keele õpet …<br>5. Tundides osalemine … vähemalt 24 tundi enne tunni algust …<br>6. Õppimise lõpetamine ja raha tagastamine …<br>[kogu tekst]</div>
+   <p>Küsimused: info@epkoolitus.ee · +372 5434 4155</p>
+   <div class="ru">
+    <p>Здравствуйте!</p>
+    <p>Подтверждаем: <strong>27.12.2026 в 19:30</strong> вы согласились с условиями KeeleSepp, <strong>версия 2026-12-25</strong> (действует с 25.12.2026). Эти условия — часть договора об обучении. Текст условий (на эстонском) — в конце письма.</p>
+   </div>
+  </div>
+ </div>
+</div>
+</div></body></html>
