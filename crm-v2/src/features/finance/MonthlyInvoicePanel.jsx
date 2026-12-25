@@ -9,6 +9,10 @@ import { scheduleService } from '../../services/firebase/schedule.js';
 import { parentsService } from '../../services/firebase/parents.js';
 import { LESSON_MINUTES, revenuePlansService } from '../../services/firebase/revenuePlans.js';
 import { studentsService } from '../../services/firebase/students.js';
+import { unmarkedLessonsService } from '../../services/firebase/unmarkedLessons.js';
+import { billingCheckRange } from '../calendar/unmarkedLessons.js';
+import UnmarkedGate from './UnmarkedGate.jsx';
+import { financialPeriodLabel } from './financialPeriod.js';
 import { DUE_DAY_NOTE } from './dueDay.js';
 import { usePriceList } from './usePriceList.js';
 import { combinedMonthlyPayload, defaultBillingMonth, invoiceGroups, invoiceItems, monthlyBillingRows, monthlyInvoicePayload, shiftMonth } from './monthlyBilling.js';
@@ -88,7 +92,7 @@ export default function MonthlyInvoicePanel({
   students = [], plans = [], lessons = [], invoices = [], user,
   scheduleRepository = scheduleService, groupRepository = groupsService,
   invoiceApi = manualInvoiceApi, deliveryApi = invoiceDeliveryApi, lessonRepository = lessonsService, parentRepository = parentsService,
-  planRepository = revenuePlansService, studentRepository = studentsService,
+  planRepository = revenuePlansService, studentRepository = studentsService, unmarkedRepository = unmarkedLessonsService,
   onChanged, month: controlledMonth, onMonthChange,
 }) {
   const [localMonth, setLocalMonth] = useState(() => defaultBillingMonth());
@@ -103,6 +107,10 @@ export default function MonthlyInvoicePanel({
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
   const [waived, setWaived] = useState({});
+  // „Märkimata tunnid: N” (2026-12-25): last month's and this month's unmarked lessons block the invoices until they are
+  // marked or the admin ticks „Koostan ikkagi” with a reason (activityLog finance.unmarked_override)
+  const [unmarked, setUnmarked] = useState({ ok: false, check: null });
+  const checkRange = billingCheckRange(month);
   // owner 2026-10-14: all subjects of a student and all children of a parent on one invoice (default)
   const [combine, setCombine] = useState(true);
   // prices and e-mails entered in the table count at once, without reloading the finance page
@@ -138,9 +146,11 @@ export default function MonthlyInvoicePanel({
   const toggle = (id) => setSelected((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
 
   const create = async (send) => {
+    if (unmarkedRepository && !unmarked.ok) { setError('Märkimata tunnid: märgi need või vali „Koostan ikkagi” ja kirjuta põhjus.'); return; }
     setBusy(send ? 'send' : 'create'); setError('');
     let done = 0; let sent = 0;
     try {
+      if (unmarkedRepository && unmarked.check?.override) await unmarkedRepository.logOverride({ user, action: 'monthly_invoices', month, check: unmarked.check });
       for (const group of groups) {
         const [first] = group.rows;
         // a line per card and per subject: two subjects of one card are one invoice with two lines
@@ -227,13 +237,16 @@ export default function MonthlyInvoicePanel({
           })}
         </div>
       )}
+      {unmarkedRepository && checkRange && !calendar.loading && ready.length ? (
+        <UnmarkedGate from={checkRange.from} to={checkRange.to} periodLabel={`${financialPeriodLabel(shiftMonth(month, -1))} ja ${financialPeriodLabel(month)}`} overrideLabel="Koostan ikkagi" repository={unmarkedRepository} user={user} onChange={setUnmarked} />
+      ) : null}
       <div className="monthly-invoices__footer">
         <span aria-live="polite">{busy ? progress : ready.length ? `Valitud ${chosen.length} / ${ready.length} rida → ${groups.length} arvet · ${money(totalCents)}` : ''}</span>
         <label className="checkbox-field monthly-invoices__combine"><input type="checkbox" checked={combine} onChange={(event) => setCombine(event.target.checked)} /> <span>Üks arve maksja kohta (õpilase kõik ained ja lapsevanema kõik lapsed ühel arvel)</span></label>
         {rows.some((row) => row.status === 'no-price') ? <span className="monthly-invoices__warn"><TriangleAlert size={16} /> Osal õpilastel puudub hind: sisesta see õpilase real (või profiilis → Arveldus).</span> : null}
         <div>
-          <Button variant="secondary" disabled={!chosen.length || Boolean(busy)} loading={busy === 'create'} onClick={() => create(false)}><FileText size={17} /> Koosta kõik</Button>
-          <Button disabled={!chosen.length || Boolean(busy)} loading={busy === 'send'} onClick={() => create(true)}><Send size={17} /> Koosta ja saada</Button>
+          <Button variant="secondary" disabled={!chosen.length || Boolean(busy) || (unmarkedRepository && !unmarked.ok)} loading={busy === 'create'} onClick={() => create(false)}><FileText size={17} /> Koosta kõik</Button>
+          <Button disabled={!chosen.length || Boolean(busy) || (unmarkedRepository && !unmarked.ok)} loading={busy === 'send'} onClick={() => create(true)}><Send size={17} /> Koosta ja saada</Button>
         </div>
       </div>
       {progress.startsWith('Valmis') ? <p className="monthly-invoices__done" role="status"><Check size={16} /> {progress}</p> : null}

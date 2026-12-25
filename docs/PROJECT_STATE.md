@@ -1,3 +1,28 @@
+## 2026-12-25 — Märkimata tunnid: grupitunnid + kontroll enne kuu sulgemist ja kuuarveid (agent/unmarked-close)
+
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/unmarked-close`, draft-PR (vt PR-i).
+- Probleem: tunnid jäid nädalateks „Planeeritud”; grupitunde „Märkimata tunnid” ei näinud; kuu sai sulgeda ja arveid
+  koostada märkimata tundidega (arvutus läks plaani järgi).
+- Tehtud: (1) `calendar/unmarkedLessons.js` `unmarkedGroupLessons` — möödunud grupitund, kus ühelgi liikmel pole
+  kohalolu, on märkimata (`kind: 'group'`); teenus loeb grupid, kalendri märk ja „Õpetajate koormus” annavad grupid kaasa;
+  lehel „Märgi kohalolu” → kalendri kohalolu leht, kiip „Grupitunnid”, `?opetaja=`. (2) `finance/UnmarkedGate.jsx` —
+  „Märkimata tunnid: N” õpetajate kaupa „Sulge kuu” aknas ja kuuarvete kohal; edasi ainult N = 0 või „Sulgen / Koostan
+  ikkagi” + põhjus (≥ 5 märki). Sulgemisel läheb kontroll serverisse (`functions/period-close-unmarked.js`,
+  `unmarkedCheck` closure'is, perioodil ja `financialAudit`-is; N > 0 ilma põhjuseta → 400); kuuarvete puhul
+  `activityLog finance.unmarked_override`. (3) Igapäevane meeldetuletus = olemasolev kell + kodu bänner (ilma e-kirjata,
+  omanik 2026-11-09), nüüd koos grupitundidega; uut teenust ei lisatud.
+- Leping: `docs/LESSON_MARKING.md` („Group lessons”, „Finance gate”). Makett: `docs/screenshots/unmarked-close/gate-mockup.png`.
+- Kontrollid: vitest `src/features/calendar src/features/finance src/features/teachers src/services/firebase
+  src/features/dashboard src/features/notifications` — 175 faili, 1203/1203; eslint muudetud failides 0 viga (4 vana
+  hoiatust); functions `node --test period-close-unmarked.test.js` 3/3; `npm test` 653/678 — 25 kukkumist on kõik
+  „Cannot find module” (rewire / pdfkit / firebase-admin / firebase-functions puuduvad lingitud node_modules'is), mitte
+  selle muudatuse tõttu.
+- Piirangud: server ei loe märkimata tunde ise üle (usaldab kliendi kontrolli + nõuab põhjust); nädalakiri loeb ainult
+  1:1; dashboardi kaart/plaat ilma gruppideta; osaliselt märgitud grupitund ei ole nimekirjas.
+- Deploy (omaniku loal): `firebase deploy --only functions:financeApi` (teenindab `/financial-periods/close`) enne
+  saidi release'i; reegleid ei muudetud.
+- Järgmine ohutu samm: omanik vaatab maketti ja PR-i; pärast OK-d functions deploy, siis release.
+
 ## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
 
 - Omanik 2026-12-25: proovieksam pandi kokku teiste tundide lehtedest agendi skriptiga; soov teha seda ise.

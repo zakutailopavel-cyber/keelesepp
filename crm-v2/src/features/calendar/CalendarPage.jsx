@@ -289,7 +289,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   const unmarkedCount = useMemo(() => {
     if (!state.data) return 0;
     const archivedStudentIds = [...(markingState.data?.archivedStudentIds || []), ...(state.data[4] || []).filter((student) => student.active === false).map((student) => student.id)];
-    return markingSplit({ schedule: state.data[0] || [], lessons: state.data[3] || [], today: toIsoDate(), teacherUid: teacherOnly ? user.uid : '', context: { ...(markingState.data || {}), archivedStudentIds } }).items.length;
+    return markingSplit({ schedule: state.data[0] || [], groups: state.data[2] || [], lessons: state.data[3] || [], today: toIsoDate(), teacherUid: teacherOnly ? user.uid : '', context: { ...(markingState.data || {}), archivedStudentIds } }).items.length;
   }, [state.data, markingState.data, teacherOnly, user.uid]);
   // the admin's menu badge follows the calendar's own number (a lesson marked here lowers it at once)
   useEffect(() => {
