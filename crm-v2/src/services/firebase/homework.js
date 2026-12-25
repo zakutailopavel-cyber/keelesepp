@@ -439,6 +439,17 @@ export const homeworkService = {
     const now = new Date().toISOString();
     await updateDoc(reference, { dueDate, previousDueDate: current.dueDate || '', reassignedAt: now, updatedAt: now });
   },
+  // „Ava kohe” (owner 2026-12-25): a sheet waiting locked in the student's queue („Järgmisena”) becomes a teacher's
+  // test — open at once, over the „Praegu” limit (`alwaysOpen`, features/homework/sheetQueue.js). Only that flag changes.
+  async openWorksheetNow(id) {
+    if (!id) throw new Error('Töölehte ei leitud.');
+    const { db } = requireFirebaseClient();
+    const reference = doc(db, 'worksheetAssignments', id);
+    const snapshot = await getDoc(reference);
+    if (!snapshot.exists()) throw new Error('Töölehte ei leitud.');
+    if (snapshot.data().status === 'done') throw new Error('Leht on juba esitatud.');
+    await updateDoc(reference, { alwaysOpen: true, updatedAt: new Date().toISOString() });
+  },
   async reviewSubmission({ submission, teacherGrade, teacherFeedback, user, skillGrades = null }) {
     const collectionName = submission?.submissionKind === 'worksheet' ? 'worksheetAssignments' : 'exerciseResults';
     const grade = teacherGrade === '' || teacherGrade == null ? null : Number(teacherGrade);

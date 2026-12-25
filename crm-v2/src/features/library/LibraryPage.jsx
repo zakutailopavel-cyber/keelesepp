@@ -44,6 +44,7 @@ import { grammarTopics } from './grammarIndex.js';
 import MaterialEditor from './MaterialEditor.jsx';
 import ExerciseEditor from './ExerciseEditor.jsx';
 import './libraryWorkspace.css';
+import { looksLikeTest } from './assignAsTest.js';
 
 const typeIcons = {
   lesson: Presentation,
@@ -114,6 +115,8 @@ function AssignmentModal({ item, user, repository, studentRepository, groupRepos
   // a lesson sheet some chosen students still have open (assignmentRepeats.js): the teacher answers before anything is written
   const [repeat, setRepeat] = useState(null);
   const [repeatBusy, setRepeatBusy] = useState('');
+  // a test or exam opens at once for the learner, outside his queue (assignAsTest.js)
+  const [asTest, setAsTest] = useState(() => looksLikeTest(item));
   const unpublished = isUnpublishedWorksheet(item.source);
   // a course lesson: the student gets its published Avasta / Harjuta / Kasuta sheets, the teacher picks which
   const sheetChoices = lessonSheetChoices(item);
@@ -154,7 +157,7 @@ function AssignmentModal({ item, user, repository, studentRepository, groupRepos
     if (repeats !== REPEAT_CHOICE.ASK) setRepeatBusy(repeats);
     try {
       const selectedStudents = students.filter((student) => selectedIds.includes(student.id));
-      const result = await repository.assign({ item, students: selectedStudents, dueDate, note: note.trim(), user, repeats, ...(sheetChoices.length ? { sheets } : {}) });
+      const result = await repository.assign({ item, students: selectedStudents, dueDate, note: note.trim(), user, repeats, ...(sheetChoices.length ? { sheets } : {}), ...(asTest ? { alwaysOpen: true } : {}) });
       setRepeat(null);
       onAssigned(result);
     } catch (assignmentError) {
@@ -176,6 +179,7 @@ function AssignmentModal({ item, user, repository, studentRepository, groupRepos
       <div className="assignment-form">
         <p className="form-hint">{item.type === 'worksheet' || sheetChoices.length ? 'Tööleht ilmub õpilase kabinetti ja tulemus salvestatakse õpetajale.' : 'Materjal lisatakse õpilase kodutööde hulka.'}</p>
         {sheetChoices.length ? <fieldset className="assignment-sheets"><legend>Töölehed</legend>{sheetChoices.map((choice) => <label key={choice.id}><input type="checkbox" checked={sheets.includes(choice.id)} onChange={() => toggleSheet(choice.id)} /> {choice.label}</label>)}<small>Iga valitud leht on õpilasel eraldi töö.</small></fieldset> : null}
+        {item.type === 'worksheet' || sheetChoices.length || item.source?.worksheetDoc?.blocks?.length ? <label className="assignment-test"><input type="checkbox" checked={asTest} onChange={(event) => setAsTest(event.target.checked)} /> <span><strong>Kontrolltöö / eksam — avaneb õpilasel kohe</strong><small>Ei oota järjekorras „Järgmisena”, isegi kui õpilasel on teisi lahtisi lehti.</small></span></label> : null}
         {lessonWithoutSheets ? <p role="status">Sellel tunnil pole veel avaldatud töölehti (Avasta, Harjuta, Kasuta). Avalda leht enne õpilasele määramist.</p> : null}
         {error ? <div className="action-error" role="alert">{error}</div> : null}
         {repeat ? <RepeatAssignmentChoice message={repeat.message} repeats={repeat.repeats} busy={repeatBusy}
