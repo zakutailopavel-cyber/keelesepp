@@ -1,3 +1,36 @@
+## 2026-12-25 — 24 tunni reegel CRM-is + „Kes tühistas?” (agent/late-cancel)
+
+- Kontrollitud `main`: `0ef33ef` (2026-12-25). Haru `agent/late-cancel`, PR vt GitHub (pealkiri „24 tunni reegel…”).
+- Eesmärk: avaldatud reegel (tingimused §5, alates 22.12.2026) — teade ≥ 24 h enne tundi → tundi ei arvestata
+  (`Puudus_p`); hilisem teade või teatamata → tund arvestatakse (`Puudus_eta`). Viga oli: kalendri „Ei saa tulla?”
+  puudumise kinnitus kirjutas alati `Puudus_p`, ka siis, kui palvel oli `late: true`.
+- Tehtud:
+  - `features/calendar/lessonCancellation.js` (uus): `requestNotice` arvutab teate tunnid otsustamise hetkel uuesti
+    palve `createdAt` ja tunni alguse põhjal (õpilase seadme `late` on ainult varuvariant vanale palvele ilma
+    `createdAt`-ita); `absenceDecision` → `Puudus_p` / `Puudus_eta`; erand ainult adminile ja ainult põhjusega.
+  - `ChangeRequestsPanel.jsx`: kaardil „vähem kui 24 h” + „teatas N h enne”; hiline teade → „Märgi puudumine · tund
+    arvestatakse”; admin: „Erand: ei arvesta tasu” → kohustuslik põhjus → „Märgi puudumine · ei arvesta”. Õpetaja näeb
+    vihjet „Erandi saab teha administraator.” Õpilase vastus (`teacherNote`) ütleb, kas tund arvestatakse.
+  - `services/firebase/lessons.js completeFromSchedule`: puudumise kirjele `cancelledBy`, `noticeHours`; admini erand
+    `billingWaived: true` + `billingWaivedReason`, `billingWaivedBy`, `billingWaivedAt` (samad väljad, mida
+    `setBillingWaived` ja arveldus `monthlyBilling.js` / `functions/lesson-tokens-core.js` juba kasutavad).
+  - „Tühista tund” (külgpaneel ja „Muuda tundi”): kohustuslik valik „Kes tühistas?” (õpilane / õpetaja / kool) —
+    `components/ui/ConfirmHost.jsx askChoice`. Ühekordne tund: `schedule` dokumendile `cancelledBy`, `noticeHours`,
+    `cancelledAt`, `cancelledByUid`; iganädalase sarja üks kuupäev: `cancellations.<kuupäev>` samade väljadega.
+    „Tühista” (undo) kustutab need (null). Alla 24 h küsimus meenutab reeglit.
+- Andmed/lepingud: uued valikulised väljad `lessons.cancelledBy|noticeHours|billingWaivedReason`,
+  `schedule.cancelledBy|noticeHours|cancelledAt|cancelledByUid|cancellations`. Vanu andmeid ei muudetud.
+  `firestore.rules` EI muudetud (uued võtmed on lubatud; `billingWaived` loomisel on juba ainult admini oma).
+- Kontrollid: `cd crm-v2 && npx vitest run src/features/calendar src/features/finance` — 106 faili, 781/781;
+  koos `src/components/ui`, `services/firebase/lessons.test.js`, `schedule.test.js` — 111 faili, 825/825;
+  eslint muudetud failidel 0 viga (5 hoiatust, neist 4 vanad, 1 sama mustriga uus eksport ConfirmHost.jsx-is).
+  Brauseris (prod-andmetega) ei kontrollitud.
+- Piirangud: teate aeg on palve `createdAt`, mille kirjutab õpilase seade — reeglid ei kontrolli seda serveri ajaga.
+  Täielik kaitse vajab reeglimuudatust (`createdAtServer == request.time`) ja reeglite deploy'd enne release'i.
+  Tunni liigutamisel („Kinnita uus aeg”) `cancelledBy` ei salvestata; grupitunni tühistamisel ei küsita.
+  Käsitsi „Puudus, ei teatanud” / „teatas ette” märkimisel ei küsita, kes tühistas (puudumine = õpilane).
+- Järgmine samm: omanik vaatab PR-i; pärast ühendamist ja release'i proovida üks hiline „Ma ei tule” palve testõpilasega.
+
 ## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
 
 - Omanik 2026-12-25: proovieksam pandi kokku teiste tundide lehtedest agendi skriptiga; soov teha seda ise.
