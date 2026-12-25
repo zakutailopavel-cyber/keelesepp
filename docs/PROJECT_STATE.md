@@ -1,3 +1,29 @@
+## 2026-12-25 — Pank: üks ülekanne mitme arve eest (agent/bank-multi)
+
+- Probleem (audit, anonüümne): vanem maksab ühe ülekande lapse kohta kahe arve eest (nt 60 € eesti + 48 € inglise keel,
+  selgitus „A <Perenimi> inglise ja eesti keel, dets”, arvenumbriteta). `matchLine` otsis maksja ajaloost ainult ÜHT
+  avatud arvet sama summaga → rida jäi `none`, arved suleti käsitsi, pank ja arved jäid sidumata.
+- Tehtud: `functions/bank-statement-core.js` samm 7 `payerCombinationMatch` (pärast samme 1–6): maksja õpilased
+  (`payerStudentIds`: sama konto / nimi `payerMemory`-s, arve maksja / vanem, lapse perenimi + eesnimi / initsiaal
+  selgituses), nende avatud arvete VÕI käsitsi sisestatud (sidumata, mitte sularaha, −7…+45 päeva) maksete 1–4 liikmeline
+  kombinatsioon täpselt summaga (`sumCombinations`). Üks kombinatsioon või üks selgelt parim (nimi / aine selgituses,
+  `mentionOf`) → soovitus (`likely`, mitte kunagi automaatselt): uued maksed arvetele (`kind: allocate`, `multi: true`)
+  või „seo olemasolevate maksetega” (`kind: payments`, `linkExisting: true`, uusi makseid ei tehta). Mitu →
+  `kind: choose` + `options` (kuni 6). `bank-statement.js` `confirmLine`: `choose` ilma valikuta → 400; valik tuleb
+  olemasoleva `choice.paymentIds` / `choice.allocations` kaudu (serveri kontrollid samad). UI `BankBooksPanel.jsx`:
+  „Kinnita vasted” näitab variante nupuga „Vali”, `linkExisting` real nupp „Seo olemasolevate maksetega”.
+- Andmeskeem: `bankStatementLines.match` uued väljad `multi`, `linkExisting`, `options[]`, uus `kind: "choose"`.
+  `firestore.rules`, indeksid ja muud lepingud muutmata.
+- Kontrollid: `node --test bank-statement-core.test.js accounting-bank-books.test.js` 39/39 (8 uut testi);
+  `npx vitest run src/features/accounting` 13 faili, 137/137; eslint (crm-v2) 0 viga. Kogu `functions` `node --test`
+  658/683 — 25 kukuvad ainult puuduva `functions/node_modules` tõttu (`pdfkit` jm), mitte selle muudatuse pärast.
+  `functions`-il ei ole eslint-konfiguratsiooni (eslint ei käivitu). Viimati kontrollitud `main`: 0ef33ef, 2026-12-25.
+- Piirangud: segajuht (üks arve käsitsi makstud + teine avatud samas ülekandes) jääb käsitsi „Seo arve/maksega”;
+  rohkem kui 4 arvet või >14 kandidaati maksja kohta ei otsita. Prodis ei käivitatud midagi; olemasolevad avatud read
+  saavad uue soovituse alles pärast deploy'd + „Otsi vasteid uuesti”.
+- Järgmine ohutu samm: pärast merge'i ja deploy'd raamatupidaja vajutab „Pank” → „Otsi vasteid uuesti” ja vaatab
+  „Kinnita vasted” read üle.
+
 ## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
 
 - Omanik 2026-12-25: proovieksam pandi kokku teiste tundide lehtedest agendi skriptiga; soov teha seda ise.

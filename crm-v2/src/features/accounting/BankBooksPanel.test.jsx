@@ -45,6 +45,30 @@ describe('BankBooksPanel', () => {
     await waitFor(() => expect(repository.dismissBankLine).toHaveBeenCalledWith('lhv_1'));
   });
 
+  it('one transfer for several invoices: picks one of the offered combinations; links existing payments in one click', async () => {
+    const choose = { id: 'lhv_8', state: 'review', date: `${month}-12`, direction: 'C', amountCents: 10800, counterpartyName: 'VANEM NÄIDIS', explanation: 'Näidis dets', match: { kind: 'choose', confidence: 'likely', reason: 'sama maksja õpilastel on 2 sobivat kombinatsiooni — vali õige', options: [
+      { type: 'payments', label: 'Seo olemasolevate maksetega: KS-2099-101 60,00 € + KS-2099-102 48,00 €', paymentIds: ['h1', 'h2'] },
+      { type: 'invoices', label: 'Uus makse arvetele: KS-2099-103 60,00 € + KS-2099-104 48,00 €', allocations: [{ invoiceId: 'e2', invoiceNum: 'KS-2099-103', studentId: 'kidM', amountCents: 6000 }, { invoiceId: 'g2', invoiceNum: 'KS-2099-104', studentId: 'kidM', amountCents: 4800 }] },
+    ] } };
+    const existing = { id: 'lhv_9', state: 'review', date: `${month}-13`, direction: 'C', amountCents: 10800, counterpartyName: 'VANEM TEINE', explanation: 'B Teine', match: { kind: 'payments', confidence: 'likely', linkExisting: true, reason: 'seo olemasolevate maksetega: KS-2099-201 60,00 € + KS-2099-202 48,00 €', paymentIds: ['q1', 'q2'] } };
+    const repository = repo({ loadBank: vi.fn().mockResolvedValue({ lines: [choose, existing], rules: [], balances: {}, bankBooksSince: '2026-11-01', imports: [] }) });
+    render(<BankBooksPanel repository={repository} entries={[]} accounts={accounts} />);
+    const review = await screen.findByRole('region', { name: 'Kinnita vasted' });
+    const options = within(review).getByRole('list', { name: 'Variandid lhv_8' });
+    expect(within(review).getByText('2 varianti')).toBeInTheDocument();
+    expect(within(options).getAllByRole('listitem')).toHaveLength(2);
+    // a line with several combinations has no one-click „Kinnita”
+    const chooseRow = options.closest('tr');
+    expect(within(chooseRow).queryByRole('button', { name: /Kinnita/ })).toBeNull();
+    fireEvent.click(within(options).getAllByRole('button', { name: 'Vali' })[1]);
+    await waitFor(() => expect(repository.confirmBankLine).toHaveBeenCalledWith('lhv_8', { allocations: choose.match.options[1].allocations }));
+    fireEvent.click(within(options).getAllByRole('button', { name: 'Vali' })[0]);
+    await waitFor(() => expect(repository.confirmBankLine).toHaveBeenCalledWith('lhv_8', { paymentIds: ['h1', 'h2'] }));
+    expect(await screen.findByText(/uusi makseid ei tehtud/)).toBeInTheDocument();
+    fireEvent.click(within(review).getByRole('button', { name: 'Seo olemasolevate maksetega' }));
+    await waitFor(() => expect(repository.confirmBankLine).toHaveBeenCalledWith('lhv_9'));
+  });
+
   it('categorises a line without a document and saves a rule by the counterparty account', async () => {
     const repository = repo();
     render(<BankBooksPanel repository={repository} entries={entries} accounts={accounts} />);

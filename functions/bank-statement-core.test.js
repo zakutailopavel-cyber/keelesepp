@@ -289,3 +289,131 @@ test("matchLine: a payment of an FIE invoice is never offered for a company bank
   const match = core.matchLine(line(), { invoices: [fie], payments: [typedPayment({ invoiceId: "f1" })] });
   assert.equal(match.kind, "none");
 });
+
+// audit 2026-12-25 (invented fixtures): a parent pays one transfer per child for two invoices (Estonian + English), the
+// explanation has the child's initial + surname and the subjects, no invoice numbers
+const PARENT = { counterpartyName: "VANEM NÄIDIS", counterpartyAccount: "EE000000000000000777", date: "2099-12-10", amountCents: 10800, explanation: "A Näidis inglise ja eesti keel, dets", archiveId: "M1", transactionRef: "m1" };
+const kid = (over = {}) => invoice({ id: "e1", num: "KS-2099-101", studentId: "kidA", studentName: "Anna Näidis", subject: "Eesti keel", payerName: "", parentName: "", amountCents: 6000, balanceDueCents: 6000, date: "2099-12-01", ...over });
+const kidInvoices = () => [
+  kid(),
+  kid({ id: "g1", num: "KS-2099-102", subject: "Inglise keel", amountCents: 4800, balanceDueCents: 4800 }),
+];
+const siblingInvoices = () => [
+  kid({ id: "e2", num: "KS-2099-103", studentId: "kidM", studentName: "Mark Näidis" }),
+  kid({ id: "g2", num: "KS-2099-104", studentId: "kidM", studentName: "Mark Näidis", subject: "Inglise keel", amountCents: 4800, balanceDueCents: 4800 }),
+];
+const parentMemory = (studentIds) => core.payerMemory({ bankTransactions: [{ id: "old", payerAccount: PARENT.counterpartyAccount, payerName: "Muu Nimi", paidStudentIds: studentIds }] });
+
+test("mentionOf: first name + surname 3, initial + surname 2, one name word 1; the subject in Estonian, English or Russian", () => {
+  assert.deepEqual(core.mentionOf("Anna Näidis eesti keel", { studentName: "Anna Näidis", subject: "Eesti keel" }), { name: 3, subject: 1 });
+  assert.deepEqual(core.mentionOf("A Näidis inglise", { studentName: "Anna Näidis", subject: "Eesti keel" }), { name: 2, subject: 0 });
+  assert.deepEqual(core.mentionOf("NÄIDIS english dec", { studentName: "Anna Näidis", subject: "Inglise keel" }), { name: 1, subject: 1 });
+  assert.deepEqual(core.mentionOf("за английский", { studentName: "Anna Näidis", subject: "Inglise keel" }), { name: 0, subject: 1 });
+  assert.deepEqual(core.mentionOf("õppematerjalid", { studentName: "Anna Näidis", subject: "Matemaatika" }), { name: 0, subject: 0 });
+  assert.deepEqual(core.mentionOf("M Näidis", { studentName: "Anna Näidis" }), { name: 1, subject: 0 }, "another initial is only the surname");
+});
+
+test("sumCombinations: every 1–4 item combination of the exact sum, bounded", () => {
+  const items = [6000, 4800, 3000, 3000, 1800].map((cents, i) => ({ id: `i${i}`, cents }));
+  const { combos, overflow } = core.sumCombinations(items, (x) => x.cents, 10800);
+  assert.equal(overflow, false);
+  assert.deepEqual(combos.map((c) => c.map((x) => x.id).sort().join("+")).sort(), ["i0+i1", "i0+i2+i4", "i0+i3+i4", "i1+i2+i3"].sort());
+  assert.deepEqual(core.sumCombinations(items, (x) => x.cents, 10800, { min: 1, max: 2 }).combos.map((c) => c.length), [2]);
+  const many = Array.from({ length: 14 }, (_, i) => ({ id: `m${i}`, cents: 1000 }));
+  assert.equal(core.sumCombinations(many, (x) => x.cents, 3000, { limit: 10 }).overflow, true);
+});
+
+test("payerStudentIds: the payer's account or name in the memory, the invoice's payer / parent, initial + surname in the explanation", () => {
+  assert.deepEqual([...core.payerStudentIds(line(PARENT), { memory: parentMemory(["kidA"]), invoices: [] })], ["kidA"]);
+  assert.deepEqual([...core.payerStudentIds(line(PARENT), { invoices: [kid({ parentName: "Vanem Näidis" })] })], ["kidA"]);
+  assert.deepEqual([...core.payerStudentIds(line(PARENT), { invoices: kidInvoices() })], ["kidA"], "„A Näidis” names Anna");
+  assert.deepEqual([...core.payerStudentIds(line({ ...PARENT, explanation: "dets" }), { invoices: kidInvoices() })], []);
+});
+
+test("matchLine: one transfer for a child's two open invoices (60 + 48) without numbers → one suggestion with both", () => {
+  const match = core.matchLine(line(PARENT), { invoices: kidInvoices(), memory: parentMemory(["kidA"]) });
+  assert.equal(match.kind, "allocate");
+  assert.equal(match.confidence, "likely", "never executed without a person");
+  assert.equal(match.multi, true);
+  assert.equal(match.creditStudentId, "");
+  assert.deepEqual(match.allocations.map((a) => [a.invoiceId, a.amountCents]), [["e1", 6000], ["g1", 4800]]);
+  assert.match(match.reason, /2 avatud arvet kokku täpselt: KS-2099-101 .* \+ KS-2099-102/);
+  // the parent's name on the invoices is enough without a memory; the explanation without names too
+  const byParent = core.matchLine(line({ ...PARENT, explanation: "dets" }), { invoices: kidInvoices().map((inv) => ({ ...inv, parentName: "Vanem Näidis" })) });
+  assert.deepEqual(byParent.allocations.map((a) => a.invoiceId), ["e1", "g1"]);
+  // an unknown payer whose explanation names nobody → nothing (the accountant decides)
+  assert.equal(core.matchLine(line({ ...PARENT, explanation: "dets" }), { invoices: kidInvoices() }).kind, "none");
+  // an FIE invoice is never part of the sum
+  const fie = kidInvoices().map((inv, i) => (i === 1 ? { ...inv, issuer: "fie" } : inv));
+  assert.equal(core.matchLine(line(PARENT), { invoices: fie, memory: parentMemory(["kidA"]) }).kind, "none");
+});
+
+test("matchLine: two children with the same invoices → the person chooses; the initial and subjects make one clear", () => {
+  const invoices = [...kidInvoices(), ...siblingInvoices()];
+  const memory = parentMemory(["kidA", "kidM"]);
+  const vague = core.matchLine(line({ ...PARENT, explanation: "Näidis dets" }), { invoices, memory });
+  assert.equal(vague.kind, "choose");
+  assert.equal(vague.confidence, "likely");
+  assert.match(vague.reason, /4 sobivat kombinatsiooni/);
+  assert.equal(vague.options.length, 4);
+  vague.options.forEach((o) => {
+    assert.equal(o.type, "invoices");
+    assert.equal(o.allocations.reduce((n, a) => n + a.amountCents, 0), 10800);
+    assert.match(o.label, /^Uus makse arvetele: /);
+  });
+  // „A Näidis inglise ja eesti keel” → Anna's two invoices (initial + surname + subject beat the surname alone)
+  const clear = core.matchLine(line(PARENT), { invoices, memory });
+  assert.equal(clear.kind, "allocate");
+  assert.deepEqual(clear.allocations.map((a) => a.invoiceId), ["e1", "g1"]);
+  assert.match(clear.reason, /nimi \/ aine selgituses/);
+  // the first name written out → Mark
+  const mark = core.matchLine(line({ ...PARENT, explanation: "Mark Näidis eesti+inglise" }), { invoices, memory });
+  assert.deepEqual(mark.allocations.map((a) => a.invoiceId), ["e2", "g2"]);
+});
+
+test("matchLine: the invoices were closed by hand → „seo olemasolevate maksetega”, no new payment, no double counting", () => {
+  const paidInvoices = kidInvoices().map((inv) => ({ ...inv, balanceDueCents: 0 }));
+  // typed 20 days after the money by the admin, payer name not in the CRM: steps 2–6 do not see them
+  const handPayments = [
+    typedPayment({ id: "h1", invoiceId: "e1", invoiceNum: "KS-2099-101", studentId: "kidA", payerName: "", amountCents: 6000, paidAt: "2099-12-30" }),
+    typedPayment({ id: "h2", invoiceId: "g1", invoiceNum: "KS-2099-102", studentId: "kidA", payerName: "", amountCents: 4800, paidAt: "2099-12-30" }),
+  ];
+  const ctx = { invoices: paidInvoices, payments: handPayments, memory: parentMemory(["kidA"]) };
+  const match = core.matchLine(line(PARENT), ctx);
+  assert.equal(match.kind, "payments");
+  assert.equal(match.confidence, "likely");
+  assert.equal(match.linkExisting, true);
+  assert.deepEqual([...match.paymentIds].sort(), ["h1", "h2"]);
+  assert.match(match.reason, /^seo olemasolevate maksetega: KS-2099-10[12]/);
+  // one of them already linked to another line → no partial sum, nothing new either (both invoices are paid)
+  assert.equal(core.matchLine(line(PARENT), { ...ctx, takenPaymentIds: new Set(["h2"]) }).kind, "none");
+  // a payment linked to the bank, voided, in cash or typed long after the money → not offered
+  for (const over of [{ bankTransactionId: "tx" }, { status: "voided" }, { method: "cash" }, { paidAt: "2100-02-15" }]) {
+    const changed = [{ ...handPayments[0], ...over }, handPayments[1]];
+    assert.equal(core.matchLine(line(PARENT), { ...ctx, payments: changed }).kind, "none", JSON.stringify(over));
+  }
+});
+
+test("matchLine: hand-closed payments and open invoices both fit → choose, the existing payments offered first", () => {
+  const handPayments = [
+    typedPayment({ id: "h1", invoiceId: "e1", invoiceNum: "KS-2099-101", studentId: "kidA", payerName: "", amountCents: 6000, paidAt: "2099-12-20" }),
+    typedPayment({ id: "h2", invoiceId: "g1", invoiceNum: "KS-2099-102", studentId: "kidA", payerName: "", amountCents: 4800, paidAt: "2099-12-20" }),
+  ];
+  const invoices = [...kidInvoices().map((inv) => ({ ...inv, balanceDueCents: 0 })), ...kidInvoices().map((inv) => ({ ...inv, id: `${inv.id}-jan`, num: `${inv.num}9`, date: "2100-01-01" }))];
+  const match = core.matchLine(line({ ...PARENT, explanation: "Näidis" }), { invoices, payments: handPayments, memory: parentMemory(["kidA"]) });
+  assert.equal(match.kind, "choose");
+  assert.equal(match.options[0].type, "payments");
+  assert.match(match.options[0].label, /^Seo olemasolevate maksetega: /);
+  assert.deepEqual([...match.options[0].paymentIds].sort(), ["h1", "h2"]);
+  assert.equal(match.options[1].type, "invoices");
+});
+
+test("matchLine: a number in the explanation still decides first; a single exact open invoice keeps its own step", () => {
+  const numbered = core.matchLine(line({ ...PARENT, explanation: "KS-2099-101 KS-2099-102" }), { invoices: kidInvoices() });
+  assert.equal(numbered.confidence, "sure");
+  assert.equal(numbered.multi, undefined);
+  const single = core.matchLine(line({ ...PARENT, amountCents: 4800 }), { invoices: kidInvoices(), memory: parentMemory(["kidA"]) });
+  assert.equal(single.kind, "allocate");
+  assert.deepEqual(single.allocations.map((a) => a.invoiceId), ["g1"]);
+  assert.match(single.reason, /sama maksja on maksnud selle õpilase eest/);
+});
