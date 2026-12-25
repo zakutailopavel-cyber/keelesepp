@@ -7,7 +7,7 @@ const firestore = vi.hoisted(() => ({
   getDoc: vi.fn(),
   query: vi.fn((name, ...filters) => ({ name, filters })),
   where: vi.fn((field, op, value) => ({ field, op, value })),
-  batch: { set: vi.fn(), commit: vi.fn().mockResolvedValue(undefined) },
+  batch: { set: vi.fn(), update: vi.fn(), commit: vi.fn().mockResolvedValue(undefined) },
   writeBatch: vi.fn(),
 }));
 const storageApi = vi.hoisted(() => ({
@@ -153,6 +153,21 @@ describe('libraryService', () => {
       const result = await libraryService.assign({ item, students: [students[0]], user });
       expect(result).toMatchObject({ created: 0, continued: 1, assignments: [{ id: 'open-1', existing: true }] });
       expect(firestore.batch.commit).not.toHaveBeenCalled();
+    });
+    it('a test („Kontrolltöö / eksam”): the new sheet is open at once, and an open copy given again opens at once too (owner 2026-12-25)', async () => {
+      const result = await libraryService.assign({ item, students, user, alwaysOpen: true });
+      expect(result).toMatchObject({ created: 1, continued: 1 });
+      expect(sheetWrites()).toEqual([expect.objectContaining({ studentId: 'student-2', alwaysOpen: true })]);
+      expect(firestore.batch.update).toHaveBeenCalledWith('firebase-db/worksheetAssignments/open-1', expect.objectContaining({ alwaysOpen: true }));
+      vi.clearAllMocks();
+      firestore.writeBatch.mockReturnValue(firestore.batch);
+      await libraryService.assign({ item, students: [students[0]], user, alwaysOpen: true });
+      expect(firestore.batch.commit).toHaveBeenCalled();
+    });
+    it('an ordinary sheet carries no alwaysOpen', async () => {
+      await libraryService.assign({ item, students, user });
+      expect(sheetWrites()[0]).not.toHaveProperty('alwaysOpen');
+      expect(firestore.batch.update).not.toHaveBeenCalled();
     });
     it('a failed read assigns as before', async () => {
       firestore.getDocs.mockRejectedValue(new Error('permission-denied'));

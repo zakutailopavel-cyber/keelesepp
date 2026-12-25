@@ -278,6 +278,11 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;background:rad
 .auto-skills__list{display:grid;gap:12px}.auto-skills__row{display:grid;grid-template-columns:120px minmax(0,1fr) 52px;gap:4px 12px;align-items:center}.auto-skills__name{font-weight:700}.auto-skills__bar{position:relative;height:10px;border-radius:var(--radius-pill);background:#eef1f4;background:light-dark(#eef1f4,#171c22)}.auto-skills__bar i{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-pill);background:linear-gradient(90deg,#12b76a,var(--green))}.auto-skills__bar em{position:absolute;top:-4px;width:3px;height:18px;margin-left:-1px;border-radius:2px;background:#344054}.auto-skills__row strong{text-align:right}.auto-skills__row small{grid-column:2/4;color:var(--gray-500);font-size:.78rem}@media(max-width:560px){.auto-skills__row{grid-template-columns:90px minmax(0,1fr) 44px}}
 .auto-skills__bar.is-teacher i{background:#98a2b3}
 .assignment-students .assignment-noaccount { display: block; color: var(--danger-text); font-weight: 700; }
+/* „Kontrolltöö / eksam — avaneb kohe” in the „Määra” window (features/library/assignAsTest.js) */
+.assignment-test { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.assignment-test input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--green); }
+.assignment-test span { display: grid; gap: 2px; }
+.assignment-test small { color: var(--muted); }
 .assignment-students .assignment-noaccount.is-parent { color: var(--warning-text); }
 
 /* student home (owner 2026-10-12): study first — next lesson, homework, word cards; the pet below as the reward */

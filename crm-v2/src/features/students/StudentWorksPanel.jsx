@@ -1,5 +1,5 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { CalendarClock, ClipboardCheck, Eye, FileText, Lock } from 'lucide-react';
+import { CalendarClock, ClipboardCheck, Eye, FileText, Lock, Unlock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui/index.js';
@@ -68,7 +68,7 @@ function MissedSheets({ sheets, homeworkApi, onChanged }) {
           </div>
         ))}
       </div>
-      <p className="form-hint">Õpilane näeb korraga kuni {NOW_LIMIT} lehte („Praegu”), lähim tähtaeg ees; teised ootavad lukus („Järgmisena”) ja avanevad, kui ta ühe esitab. Leht, mille tähtajast on möödas üle {MISSED_DAYS} päeva, kaob õpilase nimekirjast ja jääb siia. „Määra uuesti” annab samale lehele uue tähtaja — vastused jäävad alles. Tehtud lehed lähevad nädala pärast õpilase „Arhiivi”. Midagi ei kustutata.</p>
+      <p className="form-hint">Õpilane näeb korraga kuni {NOW_LIMIT} lehte („Praegu”), lähim tähtaeg ees; teised ootavad lukus („Järgmisena”) ja avanevad, kui ta ühe esitab (järjekorras lehe aknas „Ava kohe” avab selle kohe). Leht, mille tähtajast on möödas üle {MISSED_DAYS} päeva, kaob õpilase nimekirjast ja jääb siia. „Määra uuesti” annab samale lehele uue tähtaja — vastused jäävad alles. Tehtud lehed lähevad nädala pärast õpilase „Arhiivi”. Midagi ei kustutata.</p>
     </section>
   );
 }
@@ -82,6 +82,7 @@ export default function StudentWorksPanel({ student, user, homeworkApi, privateW
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState('');
   const [addingPaper, setAddingPaper] = useState(false);
+  const [openingNow, setOpeningNow] = useState(false);
 
   const [version, setVersion] = useState(0);
   useEffect(() => {
@@ -114,6 +115,23 @@ export default function StudentWorksPanel({ student, user, homeworkApi, privateW
       setRemoveError(error.message || 'Töölehte ei saanud eemaldada.');
     } finally {
       setRemoving(false);
+    }
+  };
+
+  // „Ava kohe” (owner 2026-12-25): a sheet locked in the student's queue opens at once (a teacher's test, `alwaysOpen`)
+  const openNow = async () => {
+    if (!watching || !homeworkApi.openWorksheetNow) return;
+    setOpeningNow(true);
+    setRemoveError('');
+    try {
+      await homeworkApi.openWorksheetNow(watching.id);
+      setNotice(`„${watching.title}” on õpilasel nüüd kohe avatud (ei oota järjekorras).`);
+      setWatching(null);
+      load();
+    } catch (error) {
+      setRemoveError(error.message || 'Lehte ei saanud avada.');
+    } finally {
+      setOpeningNow(false);
     }
   };
 
@@ -177,10 +195,11 @@ export default function StudentWorksPanel({ student, user, homeworkApi, privateW
       ) : <EmptyState title="Esitatud töid veel ei ole" description="Kui õpilane esitab töölehe või harjutuse, ilmub see siia." />}
       {watching ? (
         <Modal open title={`${watching.title} · praegune seis`} onClose={() => { setWatching(null); setRemoveError(''); load(); }} className="modal--review"
-          footer={homeworkApi.removeWorksheetAssignment ? <Button variant="secondary" loading={removing} onClick={removeWatching}>Eemalda õpilaselt</Button> : null}>
+          footer={<>{homeworkApi.openWorksheetNow && locked.has(watching.id) ? <Button loading={openingNow} disabled={removing} onClick={openNow}><Unlock size={16} aria-hidden="true" /> Ava kohe</Button> : null}{homeworkApi.removeWorksheetAssignment ? <Button variant="secondary" loading={removing} disabled={openingNow} onClick={removeWatching}>Eemalda õpilaselt</Button> : null}</>}>
           <div className="review-layout review-layout--single">
             <div className="review-layout__work">
               {removeError ? <p className="action-error" role="alert">{removeError}</p> : null}
+              {locked.has(watching.id) ? <p className="form-hint" role="note"><Lock size={13} aria-hidden="true" /> Leht ootab õpilasel järjekorras („Järgmisena”) ega ole veel avatud. „Ava kohe” teeb sellest kontrolltöö: see avaneb kohe, olenemata teistest lehtedest.</p> : null}
               <p className="form-hint">Õpilane ei ole tööd veel esitanud. Näed tema vastuseid nii, nagu need praegu on — uued vastused ilmuvad kohe.</p>
               <LiveWorksheetView assignmentId={watching.id} repository={homeworkApi} embedded />
             </div>
