@@ -105,6 +105,18 @@ export const lessonsService = {
         // where the topic came from (features/calendar/lessonTopic.js TOPIC_SOURCE); only when a topic was written
         ...(details.topicSource && (details.topic || details.topicLessonId) ? { topicSource: String(details.topicSource).slice(0, 20) } : {}),
         notes: String(details.notes || '').slice(0, 1000),
+        // an absence: who cancelled and how many hours before the lesson the notice came (24-hour rule,
+        // calendar/lessonCancellation.js); only when known
+        ...(status !== 'Toimunud' && ['student', 'teacher', 'school'].includes(details.cancelledBy) ? { cancelledBy: details.cancelledBy } : {}),
+        ...(status !== 'Toimunud' && Number.isFinite(details.noticeHours) ? { noticeHours: details.noticeHours } : {}),
+        // a late notice the admin waived („Erand: ei arvesta tasu”): the same fields as setBillingWaived + the reason;
+        // the rules let only an admin create a lesson with billingWaived
+        ...(status === 'Puudus_eta' && details.billingWaived === true ? {
+          billingWaived: true,
+          billingWaivedReason: String(details.billingWaivedReason || '').slice(0, 300),
+          billingWaivedBy: String(details.billingWaivedBy || user?.displayName || user?.email || ''),
+          billingWaivedAt: details.billingWaivedAt || new Date().toISOString(),
+        } : {}),
         date: occurrenceDate,
         time: event.time || '',
         duration: Math.max(5, Number(event.duration) || 60),
