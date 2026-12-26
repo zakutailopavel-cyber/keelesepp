@@ -1,6 +1,6 @@
 ## 2026-12-27 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
 
-- **Main:** ühendatud `origin/main` 27.12.2026 (vt PR #1962 viimast merge-commit'i). **Haru:** `agent/terms-text`, PR #1962
+- **Main:** `161f82d` (ühendatud 27.12.2026). **Haru:** `agent/terms-text`, PR #1962
   (ready for review), ühendamata, **avaldamata**. Omanik ütles 27.12 mõlemale tingimuste PR-ile „jah”.
 - Põhjus: perekond nõustus tingimustega registreerimisel 04.11.2026, 24 tunni reegel lisati alles 22.12.2026; leht viitas
   olematule „õppelepingule”, raha tagastamise tingimus puudus (TäKS § 7 lg 2), lehel polnud versiooni.
