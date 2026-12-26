@@ -5,7 +5,7 @@
 export const TERMS_VERSIONS = [
   { id: '2025-08-10', effectiveFrom: '2025-08-10', summary: 'Esimene versioon (24 tunni reeglita).' },
   { id: '2026-12-22', effectiveFrom: '2026-12-22', summary: 'Lisati 24 tunni reegel tunnist teatamiseks (punkt 5).' },
-  { id: '2026-12-25', effectiveFrom: '2026-12-25', summary: 'Õppeleping = kontol kinnitatud tingimused; õppimise lõpetamine ja raha tagastamine (punkt 6); versioonirida.' },
+  { id: '2026-12-27', effectiveFrom: '2026-12-27', summary: 'Õppeleping = kontol kinnitatud tingimused; õppimise lõpetamine ja raha tagastamine (punkt 6); versioonirida.' },
 ];
 
 export const CURRENT_TERMS_VERSION = TERMS_VERSIONS[TERMS_VERSIONS.length - 1].id;

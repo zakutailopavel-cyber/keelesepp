@@ -31,6 +31,8 @@ test("version in force on a day", () => {
   assert.equal(core.versionOn("2026-11-04"), "2025-08-10");
   assert.equal(core.versionOn("2026-12-22"), "2026-12-22");
   assert.equal(core.versionOn("2026-12-24"), "2026-12-22");
+  assert.equal(core.versionOn("2026-12-26"), "2026-12-22");
+  assert.equal(core.versionOn("2026-12-27"), "2026-12-27");
   assert.equal(core.versionOn("2027-03-01"), core.CURRENT);
   assert.equal(core.versionOn("2020-01-01"), "2025-08-10");
 });
@@ -42,7 +44,7 @@ test("accepted version: the old constant is read by the acceptance day (Tallinn 
   assert.deepEqual(core.acceptedVersion({ termsVersion: "2025-08-10", termsAcceptedAt: "2026-12-23T08:00:00.000Z" }), { id: "2026-12-22", derived: true });
   // 21.12 23:30 UTC is already 22.12 in Tallinn
   assert.equal(core.acceptedVersion({ termsVersion: "2025-08-10", termsAcceptedAt: "2026-12-21T23:30:00.000Z" }).id, "2026-12-22");
-  assert.deepEqual(core.acceptedVersion({ termsVersion: "2026-12-25", termsAcceptedAt: "2026-12-26T08:00:00.000Z" }), { id: "2026-12-25", derived: false });
+  assert.deepEqual(core.acceptedVersion({ termsVersion: "2026-12-27", termsAcceptedAt: "2026-12-28T08:00:00.000Z" }), { id: "2026-12-27", derived: false });
   assert.deepEqual(core.acceptedVersion({}), { id: "", derived: false });
 });
 
@@ -59,8 +61,8 @@ test("confirmation e-mail: version, Tallinn date and time, both languages, the w
 });
 
 test("acceptance ids: one per account, version and source", () => {
-  assert.equal(core.acceptanceId("u1", "2026-12-25", "registration"), "u1__2026-12-25__registration");
-  assert.equal(core.acceptanceId("u1", "2026-12-25", "announcement", "ann.1"), "u1__2026-12-25__a-ann-1");
+  assert.equal(core.acceptanceId("u1", "2026-12-27", "registration"), "u1__2026-12-27__registration");
+  assert.equal(core.acceptanceId("u1", "2026-12-27", "announcement", "ann.1"), "u1__2026-12-27__a-ann-1");
 });
 
 test("staff row: registration from the profile when the log is empty, latest acceptance wins", () => {

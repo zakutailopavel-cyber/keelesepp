@@ -20,7 +20,7 @@ Testid hoiavad need koos: `functions/terms-core.test.js` — avaliku lehe tekst 
 **Kui `tingimused.html` tekst muutub ja uut versiooni pole lisatud, CI kukub.**
 
 Varasemad versioonid on taastatud gitist: `2025-08-10` = leht enne commit'i `d2de03d` (sisaldab hilisemat telefoninumbrit
-ja SEO muudatusi, sisu sama), `2026-12-22` = `d2de03d` (24 tunni reegel), `2026-12-25` = PR „Kasutustingimused:
+ja SEO muudatusi, sisu sama), `2026-12-22` = `d2de03d` (24 tunni reegel), `2026-12-27` = PR „Kasutustingimused:
 õppeleping, raha tagastamine, versioonirida”.
 
 ### Kui tekst muutub
@@ -34,7 +34,7 @@ ja SEO muudatusi, sisu sama), `2026-12-22` = `d2de03d` (24 tunni reegel), `2026-
 ## Mis on „kinnitatud versioon”
 
 `terms-core.js acceptedVersion(profile)`: `users.termsVersion`; vana konstant `'2025-08-10'` loetakse
-nõustumise päeval (Tallinna aeg) kehtinud versiooniks — 22.12–25.12.2026 registreerunud said tegelikult teksti
+nõustumise päeval (Tallinna aeg) kehtinud versiooniks — 22.12.2026 kuni selle PR-i release'ini registreerunud said tegelikult teksti
 `2026-12-22` (märge „tuletatud kuupäevast”). 04.11.2026 registreerunud konto = `2025-08-10` (24 tunni reeglita).
 
 ## Nõustumiste logi
@@ -69,7 +69,7 @@ hiljem lisati. Makett: `docs/mockups/terms-versions/mockup.png`.
 
 ## Deploy (omaniku loal)
 
-1. www (vercel CLI) — `tingimused.html` versioon 2026-12-25.
+1. www (vercel CLI) — `tingimused.html` versioon 2026-12-27.
 2. `firebase deploy --only functions:recordTermsOnRegistration,functions:staffOperationsApi` (reegleid ei muudetud).
 3. CRM release.
 4. Seaded → „Saada mulle proovikiri”, omanik loeb, siis lülitab kinnituskirja sisse.

@@ -7,7 +7,7 @@ const { versions } = require("./terms-versions.json");
 
 const VERSIONS = versions.map(({ id, effectiveFrom, summary, sha256 }) => ({ id, effectiveFrom, summary, sha256 }));
 const CURRENT = VERSIONS[VERSIONS.length - 1].id;
-// registration wrote this constant until 2026-12-25 even after the text changed on 2026-12-22
+// registration wrote this constant until the 2026-12-27 release even after the text changed on 2026-12-22
 const LEGACY_CONSTANT = "2025-08-10";
 const TZ = "Europe/Tallinn";
 const ID = /^\d{4}-\d{2}-\d{2}$/;
