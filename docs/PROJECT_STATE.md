@@ -1,19 +1,20 @@
-## 2026-12-25 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
+## 2026-12-27 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
 
-- **Main:** `0ef33ef` (25.12.2026). **Haru:** `agent/terms-text`, PR (ready for review), ühendamata, **avaldamata**.
+- **Main:** ühendatud `origin/main` 27.12.2026 (vt PR #1962 viimast merge-commit'i). **Haru:** `agent/terms-text`, PR #1962
+  (ready for review), ühendamata, **avaldamata**. Omanik ütles 27.12 mõlemale tingimuste PR-ile „jah”.
 - Põhjus: perekond nõustus tingimustega registreerimisel 04.11.2026, 24 tunni reegel lisati alles 22.12.2026; leht viitas
   olematule „õppelepingule”, raha tagastamise tingimus puudus (TäKS § 7 lg 2), lehel polnud versiooni.
 - Tehtud (`tingimused.html`): p 2 — eraldi paberlepingut pole, õppeleping = kontol aktsepteeritud tingimused + kirjalik
   aja/hinna/mahu kinnitus (VÕS § 9, 11, 37); p 5 „kirjas ka õppelepingus” → „osa õppelepingust”; uus p 6 „Õppimise
   lõpetamine ja raha tagastamine” (kirjalik teade, kasutamata saldo 14 päeva jooksul samale kontole); p 6–8 → 7–9;
-  üleval rida „Kehtib alates 25.12.2026 · versioon 2026-12-25” (`#versioon`), all varasemate versioonide loend.
-  `sitemap.xml` lastmod 2026-12-25. Vene tingimuste lehte pole (ru/ lingib `/tingimused`).
-- Kontrollid: ainult staatiline HTML; käsitsi üle loetud. Koodi ega reegleid ei muudetud.
-- Käsitsi värav: www avaldatakse eraldi vercel CLI-ga (vt `www deploy` dokumendid); kui avaldamise kuupäev ei ole
-  25.12.2026, muuda versioonirida ja allmärkust samale kuupäevale. Versiooni id peab ühtima PR B `TERMS_VERSION`-iga.
-- Lahtised küsimused omanikule: „Info 2027” lubab äkilise haiguse korral tasuta tühistamist — tingimuste p 5-s seda pole;
-  14-päevane taganemisõigus (VÕS § 49) on lehel kirjeldamata; vene keeles tingimusi pole.
-- Järgmine samm: omanik vaatab teksti üle → merge → www avaldus vercel CLI-ga.
+  üleval rida „Kehtib alates 27.12.2026 · versioon 2026-12-27” (`#versioon`), all varasemate versioonide loend.
+  `sitemap.xml` lastmod 2026-12-27. Vene tingimuste lehte pole (ru/ lingib `/tingimused`).
+- Kontrollid: ainult staatiline HTML, käsitsi üle loetud; teksti hash'i kontrollib PR #1966 test. Koodi ega reegleid ei muudetud.
+- Käsitsi värav: www avaldatakse eraldi vercel CLI-ga; kui avaldamise päev ei ole 27.12.2026, muuda versioonirida,
+  allmärkust ja PR #1966 hetktõmmist (`tools/terms/snapshot.cjs`). Versiooni id = PR #1966 `TERMS_VERSION`.
+- Lahtised küsimused omanikule: äkiline haigus (Info 2027 lubab tasuta, tingimustes pole — omaniku otsus, tingimustesse
+  ei lisatud); 14-päevane taganemisõigus (VÕS § 49) kirjeldamata; vene keeles tingimusi pole.
+- Järgmine samm: koordinaator ühendab PR #1962 → www avaldus vercel CLI-ga.
 
 ## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
 
