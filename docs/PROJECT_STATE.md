@@ -20,21 +20,55 @@
 - Järgmine samm: omanik vaatab maketi üle → PR A merge → selle PR-i review.
 
 ## 2026-12-25 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
+## 2026-12-27 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
 
-- **Main:** `0ef33ef` (25.12.2026). **Haru:** `agent/terms-text`, PR (ready for review), ühendamata, **avaldamata**.
+- **Main:** `161f82d` (ühendatud 27.12.2026). **Haru:** `agent/terms-text`, PR #1962
+  (ready for review), ühendamata, **avaldamata**. Omanik ütles 27.12 mõlemale tingimuste PR-ile „jah”.
 - Põhjus: perekond nõustus tingimustega registreerimisel 04.11.2026, 24 tunni reegel lisati alles 22.12.2026; leht viitas
   olematule „õppelepingule”, raha tagastamise tingimus puudus (TäKS § 7 lg 2), lehel polnud versiooni.
 - Tehtud (`tingimused.html`): p 2 — eraldi paberlepingut pole, õppeleping = kontol aktsepteeritud tingimused + kirjalik
   aja/hinna/mahu kinnitus (VÕS § 9, 11, 37); p 5 „kirjas ka õppelepingus” → „osa õppelepingust”; uus p 6 „Õppimise
   lõpetamine ja raha tagastamine” (kirjalik teade, kasutamata saldo 14 päeva jooksul samale kontole); p 6–8 → 7–9;
-  üleval rida „Kehtib alates 25.12.2026 · versioon 2026-12-25” (`#versioon`), all varasemate versioonide loend.
-  `sitemap.xml` lastmod 2026-12-25. Vene tingimuste lehte pole (ru/ lingib `/tingimused`).
-- Kontrollid: ainult staatiline HTML; käsitsi üle loetud. Koodi ega reegleid ei muudetud.
-- Käsitsi värav: www avaldatakse eraldi vercel CLI-ga (vt `www deploy` dokumendid); kui avaldamise kuupäev ei ole
-  25.12.2026, muuda versioonirida ja allmärkust samale kuupäevale. Versiooni id peab ühtima PR B `TERMS_VERSION`-iga.
-- Lahtised küsimused omanikule: „Info 2027” lubab äkilise haiguse korral tasuta tühistamist — tingimuste p 5-s seda pole;
-  14-päevane taganemisõigus (VÕS § 49) on lehel kirjeldamata; vene keeles tingimusi pole.
-- Järgmine samm: omanik vaatab teksti üle → merge → www avaldus vercel CLI-ga.
+  üleval rida „Kehtib alates 27.12.2026 · versioon 2026-12-27” (`#versioon`), all varasemate versioonide loend.
+  `sitemap.xml` lastmod 2026-12-27. Vene tingimuste lehte pole (ru/ lingib `/tingimused`).
+- Kontrollid: ainult staatiline HTML, käsitsi üle loetud; teksti hash'i kontrollib PR #1966 test. Koodi ega reegleid ei muudetud.
+- Käsitsi värav: www avaldatakse eraldi vercel CLI-ga; kui avaldamise päev ei ole 27.12.2026, muuda versioonirida,
+  allmärkust ja PR #1966 hetktõmmist (`tools/terms/snapshot.cjs`). Versiooni id = PR #1966 `TERMS_VERSION`.
+- Lahtised küsimused omanikule: äkiline haigus (Info 2027 lubab tasuta, tingimustes pole — omaniku otsus, tingimustesse
+  ei lisatud); 14-päevane taganemisõigus (VÕS § 49) kirjeldamata; vene keeles tingimusi pole.
+- Järgmine samm: koordinaator ühendab PR #1962 → www avaldus vercel CLI-ga.
+## 2026-12-25 — 24 tunni reegel CRM-is + „Kes tühistas?” (agent/late-cancel)
+
+- Kontrollitud `main`: `0ef33ef` (2026-12-25). Haru `agent/late-cancel`, PR vt GitHub (pealkiri „24 tunni reegel…”).
+- Eesmärk: avaldatud reegel (tingimused §5, alates 22.12.2026) — teade ≥ 24 h enne tundi → tundi ei arvestata
+  (`Puudus_p`); hilisem teade või teatamata → tund arvestatakse (`Puudus_eta`). Viga oli: kalendri „Ei saa tulla?”
+  puudumise kinnitus kirjutas alati `Puudus_p`, ka siis, kui palvel oli `late: true`.
+- Tehtud:
+  - `features/calendar/lessonCancellation.js` (uus): `requestNotice` arvutab teate tunnid otsustamise hetkel uuesti
+    palve `createdAt` ja tunni alguse põhjal (õpilase seadme `late` on ainult varuvariant vanale palvele ilma
+    `createdAt`-ita); `absenceDecision` → `Puudus_p` / `Puudus_eta`; erand ainult adminile ja ainult põhjusega.
+  - `ChangeRequestsPanel.jsx`: kaardil „vähem kui 24 h” + „teatas N h enne”; hiline teade → „Märgi puudumine · tund
+    arvestatakse”; admin: „Erand: ei arvesta tasu” → kohustuslik põhjus → „Märgi puudumine · ei arvesta”. Õpetaja näeb
+    vihjet „Erandi saab teha administraator.” Õpilase vastus (`teacherNote`) ütleb, kas tund arvestatakse.
+  - `services/firebase/lessons.js completeFromSchedule`: puudumise kirjele `cancelledBy`, `noticeHours`; admini erand
+    `billingWaived: true` + `billingWaivedReason`, `billingWaivedBy`, `billingWaivedAt` (samad väljad, mida
+    `setBillingWaived` ja arveldus `monthlyBilling.js` / `functions/lesson-tokens-core.js` juba kasutavad).
+  - „Tühista tund” (külgpaneel ja „Muuda tundi”): kohustuslik valik „Kes tühistas?” (õpilane / õpetaja / kool) —
+    `components/ui/ConfirmHost.jsx askChoice`. Ühekordne tund: `schedule` dokumendile `cancelledBy`, `noticeHours`,
+    `cancelledAt`, `cancelledByUid`; iganädalase sarja üks kuupäev: `cancellations.<kuupäev>` samade väljadega.
+    „Tühista” (undo) kustutab need (null). Alla 24 h küsimus meenutab reeglit.
+- Andmed/lepingud: uued valikulised väljad `lessons.cancelledBy|noticeHours|billingWaivedReason`,
+  `schedule.cancelledBy|noticeHours|cancelledAt|cancelledByUid|cancellations`. Vanu andmeid ei muudetud.
+  `firestore.rules` EI muudetud (uued võtmed on lubatud; `billingWaived` loomisel on juba ainult admini oma).
+- Kontrollid: `cd crm-v2 && npx vitest run src/features/calendar src/features/finance` — 106 faili, 781/781;
+  koos `src/components/ui`, `services/firebase/lessons.test.js`, `schedule.test.js` — 111 faili, 825/825;
+  eslint muudetud failidel 0 viga (5 hoiatust, neist 4 vanad, 1 sama mustriga uus eksport ConfirmHost.jsx-is).
+  Brauseris (prod-andmetega) ei kontrollitud.
+- Piirangud: teate aeg on palve `createdAt`, mille kirjutab õpilase seade — reeglid ei kontrolli seda serveri ajaga.
+  Täielik kaitse vajab reeglimuudatust (`createdAtServer == request.time`) ja reeglite deploy'd enne release'i.
+  Tunni liigutamisel („Kinnita uus aeg”) `cancelledBy` ei salvestata; grupitunni tühistamisel ei küsita.
+  Käsitsi „Puudus, ei teatanud” / „teatas ette” märkimisel ei küsita, kes tühistas (puudumine = õpilane).
+- Järgmine samm: omanik vaatab PR-i; pärast ühendamist ja release'i proovida üks hiline „Ma ei tule” palve testõpilasega.
 
 ## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
 
