@@ -1,5 +1,5 @@
 import { askChoice, askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { CANCELLED_BY, absenceAnswer, absenceDecision, cancelQuestion, cancellationFields } from './lessonCancellation.js';
+import { CANCELLED_BY, absenceAnswer, absenceDecision, cancelQuestion, cancellationFields, hoursBefore, moveFields, moveNeedsWho, requestNotice } from './lessonCancellation.js';
 import { CalendarCheck, CalendarClock, CalendarRange, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, DoorOpen, Plus, Search, StickyNote, Undo2, UserRoundX, UsersRound, X, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -199,6 +199,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   const toggleMoreTools = () => setMoreTools((value) => { writeFlag('cal2.moreTools', !value); return !value; });
   const toggleLegend = () => setLegendOpen((value) => { writeFlag('cal2.legend', !value); return !value; });
   const [moveAsk, setMoveAsk] = useState(null);
+  const [moveWho, setMoveWho] = useState('');
   const [deleteAsk, setDeleteAsk] = useState(null);
   const [undo, setUndo] = useState(null);
   const [quickCompleting, setQuickCompleting] = useState('');
@@ -651,7 +652,9 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         if (!item) throw new Error('Seda tundi ei leitud kalendris: see võib olla juba liigutatud. Liiguta tund ise ja vajuta „Liigutasin ise”.');
         const warnings = warningsFor({ lesson: { date: slot.date, time: slot.time, duration: item.duration, online: Boolean(item.online), id: item.id }, student: studentMap.get(item.studentId) || null, teacherUid: item.teacherUid, teacherName: item.teacher });
         if (warnings.length && !(await askConfirm(`${warnings.join('\n')}\n\nTõstan tunni ikkagi?`))) return;
-        await runOps(planMove(item, { toDate: slot.date, toTime: slot.time, duration: item.duration, scope: 'single' }).apply, item);
+        // the student (or parent) asked: stored with the moved lesson, hours counted from the request
+        const record = moveFields({ movedBy: 'student', hours: requestNotice(request).hours, user });
+        await runOps(planMove(item, { toDate: slot.date, toTime: slot.time, duration: item.duration, scope: 'single', record }).apply, item);
       }
       await changeRequests.decide(request.id, { accepted: true, chosen: slot, user });
       await state.reload();
@@ -683,10 +686,12 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     try { await changeRequests.decide(request.id, { accepted: false, note, user }); } catch (error) { setActionError(error.message || 'Vastust ei saanud saata.'); } finally { setRequestBusy(''); }
   };
 
-  const executeMove = async ({ item, toDate, time, duration }, scope) => {
-    setMoveAsk(null); setActionError('');
+  // „Kes palus tõsta?” (asked only within 24 h before the lesson, onMove): stored with a single moved lesson
+  const executeMove = async ({ item, toDate, time, duration, askWho }, scope) => {
+    const record = askWho && scope === 'single' ? moveFields({ movedBy: moveWho, hours: moveHours(item), user }) : {};
+    setMoveAsk(null); setMoveWho(''); setActionError('');
     try {
-      const plan = planMove(item, { toDate, toTime: time, duration, scope });
+      const plan = planMove(item, { toDate, toTime: time, duration, scope, record });
       const created = await runOps(plan.apply, item);
       const when = new Date(`${toDate}T12:00:00`).toLocaleDateString('et-EE', { weekday: 'short', day: 'numeric', month: 'short' });
       setUndo({ label: `${item.studentName || 'Tund'} → ${when} ${time}${Number(duration) !== Number(item.duration || 60) ? ` · ${duration} min` : ''}${scope === 'series' && item.recurring ? ' (ja järgmised)' : ''}`, plan, created, item });
@@ -707,8 +712,10 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     }
     // warn (never block): outside the student's times, the teacher's or the student's other lesson, the teacher's windows
     const warnings = warningsFor({ lesson: { date: toDate, time, duration, online: Boolean(item.online), id: item.id }, student: item.isGroup ? null : studentMap.get(item.studentId) || null, teacherUid: item.teacherUid, teacherName: item.teacher });
-    const move = { item, toDate, time, duration, warnings };
-    if (item.recurring || warnings.length) setMoveAsk(move);
+    const askWho = !item.isGroup && moveNeedsWho(item);
+    const move = { item, toDate, time, duration, warnings, askWho };
+    setMoveWho('');
+    if (item.recurring || warnings.length || askWho) setMoveAsk(move);
     else executeMove(move, 'single');
   };
 
@@ -811,6 +818,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   };
   // „Kes tühistas?” (24-hour rule, owner 2026-12-25): asked with the cancel; stored with the lesson as cancelledBy +
   // noticeHours (a weekly series: in `cancellations.<date>`, next to its excludedDates)
+  const moveHours = (item) => hoursBefore(item.occurrenceDate || item.date, item.time, new Date());
   const askCancelledBy = (item) => askChoice(cancelQuestion({ recurring: item.recurring, date: item.occurrenceDate || item.date, time: item.time }), { title: 'Tühista tund', label: 'Kes tühistas?', options: CANCELLED_BY, confirmLabel: 'Tühista tund', danger: true });
   const cancelOccurrence = async () => {
     const item = panelItem;
@@ -882,13 +890,19 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     } finally { setStartingLive(false); }
   };
   // A group lesson that does not take place on one date (holiday, teacher ill): the date is excluded from the series.
+  // „Kes tühistas?” is asked here too; the answer goes into the group lesson's `cancellations.<date>`
   const cancelGroupOccurrence = async () => {
     const item = panelItem;
-    if (!item?.isGroup || !panelGroup || !(await askConfirm(`Tühistada grupitund ${item.occurrenceDate}? Järgmised jäävad alles.`))) return;
+    if (!item?.isGroup || !panelGroup) return;
+    const cancelledBy = await askChoice(cancelQuestion({ first: `Tühistada grupitund ${item.occurrenceDate}? Järgmised jäävad alles.`, date: item.occurrenceDate, time: item.time }), { title: 'Tühista grupitund', label: 'Kes tühistas?', options: CANCELLED_BY, confirmLabel: 'Tühista tund', danger: true });
+    if (cancelledBy === null) return;
     setPanelSaving(true); setPanelError('');
     try {
       const excluded = item.excludedDates || [];
-      const plan = { apply: [{ op: 'patch', fields: { excludedDates: [...new Set([...excluded, item.occurrenceDate])] } }], undo: [{ op: 'patch', fields: { excludedDates: excluded } }] };
+      const before = (panelGroup.lessons || []).find((lesson) => lesson.id === item.groupLessonId)?.cancellations || {};
+      const cancel = cancellationFields({ cancelledBy, date: item.occurrenceDate, time: item.time, user });
+      const record = cancel.cancelledBy ? { cancellations: { ...before, [item.occurrenceDate]: cancel } } : {};
+      const plan = { apply: [{ op: 'patch', fields: { excludedDates: [...new Set([...excluded, item.occurrenceDate])], ...record } }], undo: [{ op: 'patch', fields: { excludedDates: excluded, ...(cancel.cancelledBy ? { cancellations: before } : {}) } }] };
       await runOps(plan.apply, item);
       setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan, created: {}, item });
       setPanelKey('');
@@ -1231,9 +1245,10 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     {undo ? <div className="cal2-toast" role="status"><span>{undo.label}</span><button type="button" onClick={undoMove}><Undo2 size={15} /> Tühista</button><button type="button" aria-label="Sulge" onClick={() => setUndo(null)}><X size={15} /></button></div> : null}
 
     <Modal open={Boolean(moveAsk)} title={moveAsk?.item.recurring ? 'Korduv tund' : 'Tõsta tund?'} onClose={() => setMoveAsk(null)} footer={moveAsk?.item.recurring
-      ? <><Button variant="secondary" onClick={() => setMoveAsk(null)}>Loobu</Button><Button variant="secondary" onClick={() => executeMove(moveAsk, 'series')}>See ja kõik järgmised</Button><Button onClick={() => executeMove(moveAsk, 'single')}>Ainult see tund</Button></>
-      : <><Button variant="secondary" onClick={() => setMoveAsk(null)}>Loobu</Button><Button onClick={() => executeMove(moveAsk, 'single')}>Tõsta ikkagi</Button></>}>
+      ? <><Button variant="secondary" onClick={() => setMoveAsk(null)}>Loobu</Button><Button variant="secondary" onClick={() => executeMove(moveAsk, 'series')}>See ja kõik järgmised</Button><Button disabled={Boolean(moveAsk?.askWho && !moveWho)} onClick={() => executeMove(moveAsk, 'single')}>Ainult see tund</Button></>
+      : <><Button variant="secondary" onClick={() => setMoveAsk(null)}>Loobu</Button><Button disabled={Boolean(moveAsk?.askWho && !moveWho)} onClick={() => executeMove(moveAsk, 'single')}>{moveAsk?.warnings?.length ? 'Tõsta ikkagi' : 'Tõsta'}</Button></>}>
       {moveAsk ? <p>Tõsta <b>{moveAsk.item.studentName}</b> tund ({moveAsk.item.occurrenceDate} {moveAsk.item.time}) uuele ajale <b>{moveAsk.toDate} {moveAsk.time}</b>?</p> : null}
+      {moveAsk?.askWho ? <label className="field"><span className="field__label">Kes palus tõsta? (tunnini on vähem kui 24 h)</span><select className="field__input" aria-label="Kes palus tõsta?" required value={moveWho} onChange={(event) => setMoveWho(event.target.value)}><option value="">— vali —</option>{CANCELLED_BY.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label> : null}
       {moveAsk?.warnings?.length ? <ul className="cal2-warnings" aria-label="Hoiatused">{moveAsk.warnings.map((text) => <li key={text}>{text}</li>)}</ul> : null}
     </Modal>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absenceAnswer, absenceDecision, cancelQuestion, cancellationFields, hoursBefore, noticeLabel, requestNotice } from './lessonCancellation.js';
+import { absenceAnswer, absenceDecision, cancelQuestion, cancellationFields, hoursBefore, moveFields, moveNeedsWho, noticeLabel, requestNotice } from './lessonCancellation.js';
 
 // local times, like the calendar (the lesson at 16:00 on 2027-01-12)
 const at = (date, time) => new Date(`${date}T${time}:00`).toISOString();
@@ -65,5 +65,28 @@ describe('„Kes tühistas?”', () => {
   it('within 24 h the question reminds of the rule', () => {
     expect(cancelQuestion({ recurring: true, date: '2027-01-12', time: '16:00', now: new Date(at('2027-01-10', '10:00')) })).toBe('Tühistada ainult see tund? Järgmised jäävad alles.');
     expect(cancelQuestion({ date: '2027-01-12', time: '16:00', now: new Date(at('2027-01-12', '10:00')) })).toMatch(/^Kas tühistada see tund\? Tunnini on vähem kui 24 h/);
+  });
+});
+
+describe('server time and moves', () => {
+  it('createdAtServer (a Firestore Timestamp) wins over the device createdAt', () => {
+    const server = { toDate: () => new Date(at('2027-01-12', '13:00')) };
+    expect(requestNotice(request(at('2027-01-10', '09:00'), { createdAtServer: server }))).toEqual({ hours: 3, late: true });
+    // the server time is not there yet (a pending local write): the device time counts
+    expect(requestNotice(request(at('2027-01-10', '16:00'), { createdAtServer: null }))).toEqual({ hours: 48, late: false });
+  });
+
+  it('moveFields stores who asked; unknown asks nothing', () => {
+    const now = new Date('2027-01-12T08:00:00Z');
+    expect(moveFields({ movedBy: 'student', hours: 3, user: admin, now })).toEqual({ movedBy: 'student', movedNoticeHours: 3, movedAt: now.toISOString(), movedByUid: 'admin-1' });
+    expect(moveFields({ movedBy: 'teacher', hours: null, now })).toEqual({ movedBy: 'teacher', movedAt: now.toISOString(), movedByUid: '' });
+    expect(moveFields({ movedBy: '' })).toEqual({});
+  });
+
+  it('only a move within the last 24 h before the lesson asks who', () => {
+    const lesson = { occurrenceDate: '2027-01-12', time: '16:00' };
+    expect(moveNeedsWho(lesson, new Date(at('2027-01-12', '10:00')))).toBe(true);
+    expect(moveNeedsWho(lesson, new Date(at('2027-01-10', '10:00')))).toBe(false);
+    expect(moveNeedsWho(lesson, new Date(at('2027-01-12', '17:00')))).toBe(false);
   });
 });

@@ -74,6 +74,18 @@ test('lesson change requests obey the real rules', async () => {
   assert.equal(await read(parent, 'lc-7'), 200);
   assert.equal(await patch(teacher, 'lc-7', { status: 'accepted', chosen: null, teacherNote: 'Puudumine märgitud.', decidedAt: '2030-01-02T10:00:00Z', decidedByUid: teacher.uid }), 200, 'the teacher answers the notice');
 
+  // 24-hour rule (2026-12-27): createdAtServer only as the server's own time of the write (optional for old clients)
+  const commit = (who, id, data, transform) => fetch(`${base()}:commit`, {
+    method: 'POST', headers: headers(who),
+    body: JSON.stringify({ writes: [{ update: { name: `projects/${PROJECT}/databases/(default)/documents/lessonChangeRequests/${id}`, fields: JSON.parse(body(data)).fields }, currentDocument: { exists: false }, ...(transform ? { updateTransforms: [{ fieldPath: 'createdAtServer', setToServerValue: 'REQUEST_TIME' }] } : {}) }] }),
+  }).then((r) => r.status);
+  assert.equal(await commit(learner, 'lc-8', request(), true), 200, 'server time accepted');
+  assert.ok((await db.doc('lessonChangeRequests/lc-8').get()).get('createdAtServer').toDate() instanceof Date);
+  const forged = JSON.parse(body(request()));
+  forged.fields.createdAtServer = { timestampValue: '2030-01-01T00:00:00Z' };
+  assert.equal(await fetch(`${base()}/lessonChangeRequests?documentId=lc-9`, { method: 'POST', headers: headers(learner), body: JSON.stringify(forged) }).then((r) => r.status), 403, 'a device time in createdAtServer is refused');
+  assert.equal(await create(learner, 'lc-10', request({ createdAtServer: '2030-01-01T00:00:00Z' })), 403, 'not a string either');
+
   assert.equal(await create(learner, 'lc-6', request()), 200);
   assert.equal(await patch(learner, 'lc-6', { status: 'cancelled', cancelledAt: '2030-01-02T10:00:00Z' }), 200, 'the asker withdraws');
 });

@@ -148,3 +148,16 @@ describe('personal and distinct teacher colours (owner 2026-10-29)', () => {
     expect(Object.keys(cleanPersonalColors(Object.fromEntries(Array.from({ length: 90 }, (_, i) => [`t${i}`, 1]))))).toHaveLength(80);
   });
 });
+
+describe('planMove with who asked', () => {
+  it('a one-off lesson carries the record; undo puts back what was there', () => {
+    const record = { movedBy: 'student', movedNoticeHours: 5, movedAt: 'x', movedByUid: 'u' };
+    const plan = planMove({ id: 'o1', recurring: false, date: '2026-09-29', day: 'Tue', time: '10:00', duration: 60, movedBy: 'teacher' }, { toDate: '2026-09-30', toTime: '11:15', record });
+    expect(plan.apply[0].fields).toMatchObject({ time: '11:15', movedBy: 'student', movedNoticeHours: 5 });
+    expect(plan.undo[0].fields).toMatchObject({ time: '10:00', movedBy: 'teacher', movedNoticeHours: null, movedAt: null, movedByUid: null });
+  });
+  it('a single lesson of a series: the new one-off lesson carries it', () => {
+    const plan = planMove({ id: 's1', recurring: true, date: '2026-09-01', startDate: '2026-09-01', day: 'Mon', time: '10:00', duration: 60, occurrenceDate: '2026-09-28' }, { toDate: '2026-09-29', toTime: '17:00', scope: 'single', record: { movedBy: 'school' } });
+    expect(plan.apply[1].data).toMatchObject({ movedBy: 'school', movedFromSeriesId: 's1' });
+  });
+});

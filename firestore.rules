@@ -3484,7 +3484,9 @@ service cloud.firestore {
         && ownsStudent(nd().studentId)
         && nd().keys().hasOnly(['scheduleId', 'occurrenceDate', 'occurrenceTime', 'duration', 'studentId',
           'studentName', 'teacherUid', 'teacherName', 'requestedByUid', 'requestedByName', 'requestedByRole', 'proposals',
-          'other', 'reason', 'late', 'status', 'createdAt'])
+          'other', 'reason', 'late', 'status', 'createdAt', 'createdAtServer'])
+        // the server's own time of the request (24-hour rule): optional while old clients still run
+        && (!('createdAtServer' in nd()) || nd().createdAtServer == request.time)
         && nd().status == 'pending'
         && nd().requestedByUid == uid()
         && nd().scheduleId is string

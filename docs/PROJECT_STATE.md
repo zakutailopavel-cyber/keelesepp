@@ -22,6 +22,77 @@
   arhiivilehed vanadele versioonidele.
 - Järgmine samm: koordinaator ühendab #1962, avaldab www, siis ühendab #1966 ja deploy'b functions.
 
+## 2026-12-27 — 24 tunni reegel, osa 2: serveri aeg + „Kes tühistas?” kõikjal (agent/late-cancel-2)
+
+- Kontrollitud `main`: `161f82d` (2026-12-25; #1963 ühendatud ja välja lastud). Haru `agent/late-cancel-2`, PR vt GitHub.
+- Tehtud:
+  - „Ei saa tulla?” palvele kirjutab klient `createdAtServer: serverTimestamp()`; `firestore.rules` lubab välja ainult
+    `== request.time` (valikuline, vanad kliendid töötavad edasi). `requestNotice` eelistab `createdAtServer`-it.
+  - Tunni tõstmine: õpilase pakutud aja kinnitamine salvestab `movedBy: 'student'`, `movedNoticeHours`, `movedAt`,
+    `movedByUid`; kalendris lohistamine viimase 24 h jooksul enne tundi küsib „Kes palus tõsta?” (kohustuslik).
+  - Grupitunni tühistamine küsib „Kes tühistas?” → grupitunni `cancellations.<kuupäev>`.
+  - Käsitsi „Puudus” (`completeFromSchedule`, `changeMark`) → `cancelledBy: 'student'` automaatselt, ilma küsimuseta
+    (puudumine on alati õpilase oma; märkimine jääb üheks puuteks). Tagasi „Toimunud” → `cancelledBy: null`.
+  - Kirjeldus: `docs/LESSON_MARKING.md` „24-hour rule, „Kes tühistas?” and who asked for a move”.
+- Kontrollid: `cd crm-v2 && npx vitest run src/features/calendar src/features/finance src/services/firebase
+  src/components/ui` — 165 faili, 1138/1138; ainult `src/features/calendar src/features/finance` — 106 faili, 788/788; eslint 0 viga. Emulaator (JDK 21):
+  `lesson-change-emulator.integration.js` 1/1 roheline; ilma uue reeglireata kukub (kontrollitud). Reeglid kompileeruvad
+  rules-size-probe-c1939a-s; suurus lävendiga: main 122 täitematchi, uus 121 (≈ +0…170 B, ≈ 235 KB / 256 KB).
+- Deploy järjekord: **enne reeglid** (`firebase deploy --only firestore:rules`), siis sait — uus klient saadab alati
+  `createdAtServer`, vanad reeglid lükkaksid palve tagasi.
+- Piirangud: grupitunni lohistamisel ja „See ja kõik järgmised” ei küsita; vanad andmed puutumata.
+- Järgmine samm: omaniku „jah” → reeglite deploy (DEPLOY_LEDGER rida) → ühendamine → release.
+
+## 2026-12-27 — „Lõpeta õpe”: emulaatori läbikäik, 3 viga parandatud, PR valmis ülevaatuseks (agent/student-leave, PR #1968)
+
+- Omanik kinnitas 27.12: tagastatakse vahe (üks laps saab tagasi, teine võlgneb), võla arve jääb käsitsi; lapse
+  eemaldamist rühmast ei automatiseerita (jääb ainult nimekirja).
+- Kontrollitud `main`: f3c7fef (2026-12-27), liidetud harusse. PR #1968 ei ole enam draft; agent ei merge'i ega tee deploy'd.
+- Emulaator (auth + firestore + functions, projekt `demo-keelesepp-finance`, ainult võltsandmed) — uus
+  `functions/student-leave-emulator.integration.js` (lisatud `test:emulator` nimekirja):
+  (a) pakett arvega: 4 tundi, 1 peetud → krediitarve `leave_credit` 75 € (KN-…), arve efektiivne 25 €, ülemakse 0,
+  ettemaks 75 € → tagastus 75 € (ettemaks 0); pakett 0, ledger 4 − 1 − 3 = 0 = saldo; kanded: 3000 −25 €, 2500 0,
+  1200 0, 1010 +25 €; (b) kuuarve: 8 makstud, 6 peetud → krediit 60 €, ettemaks 60 €, „Tunde alles” 2 → 0;
+  (c) ühisarve kahele lapsele, lahkub üks: krediit 100 €, ettemaks 100 €, jääva lapse pakett 4 (puutumata), lahkuva 0,
+  jääva kaardil `studiesEnded` puudub; (d) sama päring uuesti → 200 `idempotent: true`, krediitarveid / ettemakse /
+  ledgeri ridu juurde ei tule; uus päring sama kaardi kohta → 409 „juba lõpetatud”; (e) FIE arve → 409, kõrval olev
+  õige rida ka kirjutamata.
+- Leitud ja parandatud vead: 1) FIE (või tühistatud) arve teises reas jättis esimese rea krediitarve kirja → server
+  kontrollib kõik arved ja kaardid enne esimest kirjutist; 2) uus requestId (wizard avati uuesti) oleks samad tunnid
+  teist korda krediteerinud → 409, teadlikult `again: true` (nupp „Tasaarvelda uuesti”); 3) kuuarve kaart näitas
+  tagastatud tunde ikka „alles” → arvel `leaveCredits[{ studentId, subject, lessons, amountCents, creditNoteId }]`,
+  `monthlyBilling.lessonBalance` lahutab need. Testid: emulaator + `leaveSettlement.test.js` + wizard'i test.
+- Kontrollid: vitest `src/features/students src/services/firebase src/features/finance` 178 faili, 1253/1253;
+  eslint 0 viga (14 vana hoiatust, uutes failides 0); `functions npm test` 842/842 (pärast f3c7fef liitmist); emulaator
+  `finance-emulator` + `invoice-issuer-fie-emulator` + `student-leave-emulator` 56/56.
+- Järgmine samm: omaniku merge; siis functions + hosting deploy („Deploy complete” enne release'i) ja üks päris läbikäik.
+
+## 2026-12-25 — Õpilase kaart: „Lõpeta õpe” (pere lahkub) (agent/student-leave, PR #1968)
+
+- Põhjus (2026-12-25, päris juhtum, anonüümne): kolme lapsega pere lahkus; omanik lõpetas käsitsi 6 sarja, arvutas
+  pakettide / kuuarvete järgi makstud ja peetud tunnid lapse ja aine kaupa, tagastuse sai kirja panna ainult ettemaksu kaudu.
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/student-leave`, draft PR #1968; makett
+  `docs/review/lopeta-ope-mockup-2026-12.html` + `.png` (omaniku OK veel puudub — reegel „mockup first”).
+- Tehtud: kaardi nupp „Lõpeta õpe” (admin, aktiivne kaart) → `features/students/leave/StudentLeaveWizard.jsx`
+  (5 sammu: viimane päev + sama maksja kaardid; kalender — sari saab `endDate`, ühekordne tulevane → „Tühistatud”, rühmad
+  ainult nimekirjas; tasaarveldus lapse + aine kaupa, märkimata tunnid peatavad, summa muutmine nõuab põhjust;
+  krediitarved → ettemaks → tagastus (kohe või hiljem pangas); arhiveeri kaardid + lülita kontod välja) ja kokkuvõte
+  perele eesti + vene keeles (kopeeri / prindi, midagi ei saadeta). Reeglid: `leaveSettlement.js`; kalender + activityLog:
+  `services/firebase/studentLeave.js`; `financeApi.settleStudentLeave`, `accountApprovalsService.setAccountDisabled`.
+- Server: `financeApi POST /students/leave/settle` (admin) — `functions/student-leave-core.js` + `index.js`
+  `applyLeaveItem` / `settleStudentLeave`: rea kaupa üks tehing (krediitarve `leave_credit` summa järgi, võib jätta
+  arve ülemakstuks; paketist allesolevad tunnid maha `packageLedger sourceType leave_settlement`; `financialAudit
+  student.leave_item_settled`), siis ülemakse → `payerCredits` (olemasolev `transferInvoiceOverpayment`), activityLog
+  `finance.student_leave_settled`, kaartidele `studiesEnded`. Idempotentne (`<requestId>_i<n>`, `_o<hash>`). FIE arved keelatud.
+  Kanded uusi ei ole: 3000/1200 → 1200/2500 → 2500/1010. Reegleid (`firestore.rules`) ei muudetud.
+- Dokumendid: `docs/ACCOUNTING.md` „Õppe lõpetamine”, `docs/LESSON_TOKENS.md`.
+- Kontrollid: `npx vitest run src/features/students src/services/firebase` 111 faili, 799/799; `src/features/students/leave`
+  2 faili 13/13; eslint (students, services) 0 viga, 7 vana hoiatust; `functions npm test` 834/834 (uus
+  `student-leave-core.test.js` 6/6). Emulaatori ega päris rakenduse läbikäiku ei tehtud.
+- Riskid / piirangud: tagastatakse pere netosumma (tagastused − võlad), võla arve tehakse käsitsi; arveta (kataloogi)
+  paketi raha tagastatakse käsitsi; mitme kaardi ühisarve summa kontrollib server (kogu arve avatud summa); rühmast
+  eemaldamine käsitsi; deploy vajab functions + hosting („Deploy complete” enne release'i).
+- Järgmine samm: omanik vaatab maketi ja PR-i; pärast OK emulaatoris läbikäik (pakett + kuuarve + ühisarve) ja siis merge.
 ## 2026-12-27 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
 
 - **Main:** `161f82d` (ühendatud 27.12.2026). **Haru:** `agent/terms-text`, PR #1962

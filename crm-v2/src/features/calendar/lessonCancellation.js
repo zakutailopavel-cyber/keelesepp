@@ -31,11 +31,12 @@ export function hoursBefore(date, time, at) {
 }
 
 /**
- * A change request's notice: hours between the request's own createdAt and the lesson start, computed again when the
- * teacher decides (the `late` flag the asker's device wrote is only a fallback for a request without createdAt).
+ * A change request's notice: hours between the request's creation and the lesson start, computed again when the
+ * teacher decides. `createdAtServer` (the Firestore server time, the rules accept only request.time) wins over
+ * `createdAt` (written by the asker's device); the stored `late` flag is only a fallback for a request with neither.
  */
 export function requestNotice(request = {}) {
-  const hours = hoursBefore(request.occurrenceDate, request.occurrenceTime, request.createdAt);
+  const hours = hoursBefore(request.occurrenceDate, request.occurrenceTime, request.createdAtServer || request.createdAt);
   if (hours === null) return { hours: null, late: Boolean(request.late) };
   return { hours, late: hours < LATE_HOURS };
 }
@@ -83,9 +84,27 @@ export function cancellationFields({ cancelledBy, date, time, user = null, now =
 }
 
 // the question in the cancel dialog; within 24 h it reminds that a student's late cancellation is a charged absence
-export function cancelQuestion({ recurring = false, date, time, now = new Date() }) {
-  const first = recurring ? 'Tühistada ainult see tund? Järgmised jäävad alles.' : 'Kas tühistada see tund?';
+export function cancelQuestion({ recurring = false, date, time, now = new Date(), first: own = '' }) {
+  const first = own || (recurring ? 'Tühistada ainult see tund? Järgmised jäävad alles.' : 'Kas tühistada see tund?');
   const hours = hoursBefore(date, time, now);
   if (hours === null || hours >= LATE_HOURS) return first;
   return `${first} Tunnini on vähem kui 24 h: kui tühistab õpilane, kehtib 24 tunni reegel — märgi tund pigem „Puudus, ei teatanud” (tund arvestatakse).`;
+}
+
+// a lesson moved to another time: who asked and how many hours before the lesson's old time (null `hours`: unknown)
+export function moveFields({ movedBy, hours = null, user = null, now = new Date() }) {
+  if (!VALID_BY.has(movedBy)) return {};
+  return {
+    movedBy,
+    ...(Number.isFinite(hours) ? { movedNoticeHours: hours } : {}),
+    movedAt: now.toISOString(),
+    movedByUid: user?.uid || '',
+  };
+}
+
+// a drag within the last 24 h before the lesson asks „Kes palus tõsta?” (planning further ahead and fixing a past
+// lesson do not ask)
+export function moveNeedsWho(item, now = new Date()) {
+  const hours = hoursBefore(item?.occurrenceDate || item?.date, item?.time, now);
+  return hours !== null && hours >= 0 && hours < LATE_HOURS;
 }

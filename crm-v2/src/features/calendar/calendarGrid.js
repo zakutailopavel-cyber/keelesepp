@@ -169,14 +169,17 @@ export function excludeDateOps(item, date) {
  *   { op: 'patch', id, fields } | { op: 'create', key, data } | { op: 'remove', key }
  * scope: 'single' = only this lesson, 'series' = this and all following (recurring only).
  */
-export function planMove(item, { toDate, toTime, duration, scope = 'single' }) {
+// `record` (lessonCancellation.js moveFields: who asked for the move) goes with a moved single lesson; an undo of a
+// one-off lesson clears it (null)
+export function planMove(item, { toDate, toTime, duration, scope = 'single', record = {} }) {
   const from = item.occurrenceDate || item.date;
   const length = Math.max(SNAP, Number(duration ?? item.duration) || 60);
   const moved = { date: toDate, day: dayId(toDate), time: toTime, duration: length };
   if (!item.recurring) {
+    const cleared = Object.fromEntries(Object.keys(record).map((key) => [key, item[key] ?? null]));
     return {
-      apply: [{ op: 'patch', id: item.id, fields: moved }],
-      undo: [{ op: 'patch', id: item.id, fields: { date: item.date, day: item.day || dayId(item.date), time: item.time, duration: Number(item.duration) || 60 } }],
+      apply: [{ op: 'patch', id: item.id, fields: { ...moved, ...record } }],
+      undo: [{ op: 'patch', id: item.id, fields: { date: item.date, day: item.day || dayId(item.date), time: item.time, duration: Number(item.duration) || 60, ...cleared } }],
     };
   }
   const base = Object.fromEntries(COPY_FIELDS.filter((key) => item[key] !== undefined && item[key] !== '').map((key) => [key, item[key]]));
@@ -185,7 +188,7 @@ export function planMove(item, { toDate, toTime, duration, scope = 'single' }) {
     return {
       apply: [
         excludeDateOps(item, from).apply,
-        { op: 'create', key: 'single', data: { ...base, ...moved, recurring: false, status: 'Planeeritud', movedFromSeriesId: item.id, movedFromDate: from } },
+        { op: 'create', key: 'single', data: { ...base, ...moved, ...record, recurring: false, status: 'Planeeritud', movedFromSeriesId: item.id, movedFromDate: from } },
       ],
       undo: [
         { op: 'remove', key: 'single' },
