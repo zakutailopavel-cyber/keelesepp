@@ -22,6 +22,63 @@
 - Deploy (omaniku loal): `firebase deploy --only functions:financeApi` (teenindab `/financial-periods/close`) enne
   saidi release'i; reegleid ei muudetud.
 - Järgmine ohutu samm: omanik vaatab maketti ja PR-i; pärast OK-d functions deploy, siis release.
+## 2026-12-25 — Pank: üks ülekanne mitme arve eest (agent/bank-multi)
+
+- Probleem (audit, anonüümne): vanem maksab ühe ülekande lapse kohta kahe arve eest (nt 60 € eesti + 48 € inglise keel,
+  selgitus „A <Perenimi> inglise ja eesti keel, dets”, arvenumbriteta). `matchLine` otsis maksja ajaloost ainult ÜHT
+  avatud arvet sama summaga → rida jäi `none`, arved suleti käsitsi, pank ja arved jäid sidumata.
+- Tehtud: `functions/bank-statement-core.js` samm 7 `payerCombinationMatch` (pärast samme 1–6): maksja õpilased
+  (`payerStudentIds`: sama konto / nimi `payerMemory`-s, arve maksja / vanem, lapse perenimi + eesnimi / initsiaal
+  selgituses), nende avatud arvete VÕI käsitsi sisestatud (sidumata, mitte sularaha, −7…+45 päeva) maksete 1–4 liikmeline
+  kombinatsioon täpselt summaga (`sumCombinations`). Üks kombinatsioon või üks selgelt parim (nimi / aine selgituses,
+  `mentionOf`) → soovitus (`likely`, mitte kunagi automaatselt): uued maksed arvetele (`kind: allocate`, `multi: true`)
+  või „seo olemasolevate maksetega” (`kind: payments`, `linkExisting: true`, uusi makseid ei tehta). Mitu →
+  `kind: choose` + `options` (kuni 6). `bank-statement.js` `confirmLine`: `choose` ilma valikuta → 400; valik tuleb
+  olemasoleva `choice.paymentIds` / `choice.allocations` kaudu (serveri kontrollid samad). UI `BankBooksPanel.jsx`:
+  „Kinnita vasted” näitab variante nupuga „Vali”, `linkExisting` real nupp „Seo olemasolevate maksetega”.
+- Andmeskeem: `bankStatementLines.match` uued väljad `multi`, `linkExisting`, `options[]`, uus `kind: "choose"`.
+  `firestore.rules`, indeksid ja muud lepingud muutmata.
+- Kontrollid: `node --test bank-statement-core.test.js accounting-bank-books.test.js` 39/39 (8 uut testi);
+  `npx vitest run src/features/accounting` 13 faili, 137/137; eslint (crm-v2) 0 viga. Kogu `functions` `node --test`
+  658/683 — 25 kukuvad ainult puuduva `functions/node_modules` tõttu (`pdfkit` jm), mitte selle muudatuse pärast.
+  `functions`-il ei ole eslint-konfiguratsiooni (eslint ei käivitu). Viimati kontrollitud `main`: 0ef33ef, 2026-12-25.
+- Piirangud: segajuht (üks arve käsitsi makstud + teine avatud samas ülekandes) jääb käsitsi „Seo arve/maksega”;
+  rohkem kui 4 arvet või >14 kandidaati maksja kohta ei otsita. Prodis ei käivitatud midagi; olemasolevad avatud read
+  saavad uue soovituse alles pärast deploy'd + „Otsi vasteid uuesti”.
+- Järgmine ohutu samm: pärast merge'i ja deploy'd raamatupidaja vajutab „Pank” → „Otsi vasteid uuesti” ja vaatab
+  „Kinnita vasted” read üle.
+## 2026-12-25 — 24 tunni reegel CRM-is + „Kes tühistas?” (agent/late-cancel)
+
+- Kontrollitud `main`: `0ef33ef` (2026-12-25). Haru `agent/late-cancel`, PR vt GitHub (pealkiri „24 tunni reegel…”).
+- Eesmärk: avaldatud reegel (tingimused §5, alates 22.12.2026) — teade ≥ 24 h enne tundi → tundi ei arvestata
+  (`Puudus_p`); hilisem teade või teatamata → tund arvestatakse (`Puudus_eta`). Viga oli: kalendri „Ei saa tulla?”
+  puudumise kinnitus kirjutas alati `Puudus_p`, ka siis, kui palvel oli `late: true`.
+- Tehtud:
+  - `features/calendar/lessonCancellation.js` (uus): `requestNotice` arvutab teate tunnid otsustamise hetkel uuesti
+    palve `createdAt` ja tunni alguse põhjal (õpilase seadme `late` on ainult varuvariant vanale palvele ilma
+    `createdAt`-ita); `absenceDecision` → `Puudus_p` / `Puudus_eta`; erand ainult adminile ja ainult põhjusega.
+  - `ChangeRequestsPanel.jsx`: kaardil „vähem kui 24 h” + „teatas N h enne”; hiline teade → „Märgi puudumine · tund
+    arvestatakse”; admin: „Erand: ei arvesta tasu” → kohustuslik põhjus → „Märgi puudumine · ei arvesta”. Õpetaja näeb
+    vihjet „Erandi saab teha administraator.” Õpilase vastus (`teacherNote`) ütleb, kas tund arvestatakse.
+  - `services/firebase/lessons.js completeFromSchedule`: puudumise kirjele `cancelledBy`, `noticeHours`; admini erand
+    `billingWaived: true` + `billingWaivedReason`, `billingWaivedBy`, `billingWaivedAt` (samad väljad, mida
+    `setBillingWaived` ja arveldus `monthlyBilling.js` / `functions/lesson-tokens-core.js` juba kasutavad).
+  - „Tühista tund” (külgpaneel ja „Muuda tundi”): kohustuslik valik „Kes tühistas?” (õpilane / õpetaja / kool) —
+    `components/ui/ConfirmHost.jsx askChoice`. Ühekordne tund: `schedule` dokumendile `cancelledBy`, `noticeHours`,
+    `cancelledAt`, `cancelledByUid`; iganädalase sarja üks kuupäev: `cancellations.<kuupäev>` samade väljadega.
+    „Tühista” (undo) kustutab need (null). Alla 24 h küsimus meenutab reeglit.
+- Andmed/lepingud: uued valikulised väljad `lessons.cancelledBy|noticeHours|billingWaivedReason`,
+  `schedule.cancelledBy|noticeHours|cancelledAt|cancelledByUid|cancellations`. Vanu andmeid ei muudetud.
+  `firestore.rules` EI muudetud (uued võtmed on lubatud; `billingWaived` loomisel on juba ainult admini oma).
+- Kontrollid: `cd crm-v2 && npx vitest run src/features/calendar src/features/finance` — 106 faili, 781/781;
+  koos `src/components/ui`, `services/firebase/lessons.test.js`, `schedule.test.js` — 111 faili, 825/825;
+  eslint muudetud failidel 0 viga (5 hoiatust, neist 4 vanad, 1 sama mustriga uus eksport ConfirmHost.jsx-is).
+  Brauseris (prod-andmetega) ei kontrollitud.
+- Piirangud: teate aeg on palve `createdAt`, mille kirjutab õpilase seade — reeglid ei kontrolli seda serveri ajaga.
+  Täielik kaitse vajab reeglimuudatust (`createdAtServer == request.time`) ja reeglite deploy'd enne release'i.
+  Tunni liigutamisel („Kinnita uus aeg”) `cancelledBy` ei salvestata; grupitunni tühistamisel ei küsita.
+  Käsitsi „Puudus, ei teatanud” / „teatas ette” märkimisel ei küsita, kes tühistas (puudumine = õpilane).
+- Järgmine samm: omanik vaatab PR-i; pärast ühendamist ja release'i proovida üks hiline „Ma ei tule” palve testõpilasega.
 
 ## 2026-12-25 — Konstruktor: „Võta leht teisest tunnist…” (agent/sheet-from-lesson)
 
