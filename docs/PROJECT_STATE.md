@@ -22,6 +22,16 @@
   arhiivilehed vanadele versioonidele.
 - Järgmine samm: koordinaator ühendab #1962, avaldab www, siis ühendab #1966 ja deploy'b functions.
 
+
+## 2026-12-27 — Süsteemi parandused välja (agent/ledger-1227)
+- **Main:** `707d1a5` (27.12.2026). Omanik 27.12: „Делай все что улучшить систему”.
+- Avaldatud: 24 h reegel (#1963, 25.12) ja osa 2 — serveri aeg + „Kes tühistas?” (#1970); pangarida ↔ mitu arvet (#1964);
+  märkimata tunnid blokeerivad kuu sulgemise (#1965); eksami tulemus (#1967); tingimuste tekst versioon 2026-12-27 (#1962, www);
+  tingimuste versioonid + nõusoleku logi (#1966 läks ekslikult harusse agent/terms-text → toodud main'i #1971-ga); „Lõpeta õpe” (#1968).
+- Deploy järjekord ja käsud: `docs/DEPLOY_LEDGER.md` (rules ja functions enne hostingut). Kinnituskiri on vaikimisi väljas.
+- Lahtine: „Info 2027” lubab äkilise haiguse korral tasuta tühistamist, tingimuste p 5 seda ei ütle — omaniku otsus.
+- Järgmine samm: üks „Lõpeta õpe” läbimine päris perega ja proovikiri tingimuste kinnitusest omanikule.
+
 ## 2026-12-27 — 24 tunni reegel, osa 2: serveri aeg + „Kes tühistas?” kõikjal (agent/late-cancel-2)
 
 - Kontrollitud `main`: `161f82d` (2026-12-25; #1963 ühendatud ja välja lastud). Haru `agent/late-cancel-2`, PR vt GitHub.

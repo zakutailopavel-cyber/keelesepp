@@ -158,6 +158,13 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-27 ~01:0x · hosting (release.yml) · `707d1a5` · Claude (owner 27.12: „Делай все что улучшить систему”) · #1964 #1965 #1967 #1962 #1968 #1970 #1971; released after the rules/functions deploys below
+- 2026-12-27 ~00:5x · functions:recordTermsOnRegistration (new),staffOperationsApi,financeApi · `707d1a5` · Claude (owner 27.12) · terms versions + consent log (#1966 → #1971); „Deploy complete”
+- 2026-12-27 ~00:4x · functions:financeApi · `1cfff54` · Claude (owner 27.12) · „Lõpeta õpe” /students/leave/settle (#1968); „Deploy complete”
+- 2026-12-27 ~00:4x · firestore:rules · `1cfff54` · Claude (owner 27.12) · lessonChangeRequests.createdAtServer == request.time, optional (#1970); „Deploy complete”
+- 2026-12-27 ~00:3x · www (vercel CLI, project keelesepp) · `a8bc372` · Claude (owner 27.12) · tingimused.html versioon 2026-12-27 (#1962); live page checked
+- 2026-12-27 ~00:2x · functions:financeApi · `8e64b28` · Claude (owner 27.12) · bank line ↔ several invoices (#1964), unmarked-lessons gate at month close (#1965); „Deploy complete”
+- 2026-12-25 · hosting (release.yml) · `161f82d` · Claude (owner 25.12: „делай все”) · 24 h rule in CRM (#1963); no rules / functions change
 - 2026-12-14 ~18:5x · functions (all) · `eb9bfae` · Claude (owner 2026-12-14: „Да”) · #1728 Hinnakiri 2027 + multi-course discount
 - 2026-12-10 15:20 · functions:invoiceApi,sendInvoicePaymentReminders · `cc54ca3` · owner · bilingual ET+RU payment reminders (#1701)
 - 2026-12-02 22:51 · functions:financeApi,functions:syncLessonTokens · `534166d` · Claude (Oleksiy bug 2026-12-02, urgent) · #1492 token cost by paid lesson length
