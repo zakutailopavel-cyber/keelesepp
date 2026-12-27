@@ -15,6 +15,74 @@
 - Lahtised küsimused omanikule: äkiline haigus (Info 2027 lubab tasuta, tingimustes pole — omaniku otsus, tingimustesse
   ei lisatud); 14-päevane taganemisõigus (VÕS § 49) kirjeldamata; vene keeles tingimusi pole.
 - Järgmine samm: koordinaator ühendab PR #1962 → www avaldus vercel CLI-ga.
+## 2026-12-25 — Proovieksam: hindamisjuhendi punktid + „Eksami tulemus” kaart (agent/exam-total, DRAFT)
+
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/exam-total`, draft-PR (vt GitHub).
+- Probleem: proovieksami osad (kirjutamine käsitsi, kuulamine/lugemine automaatselt) liitis õpetaja käsitsi.
+- Tehtud: kontrolliaknas „Hindamine eksami skaalal” (punktid kriteeriumi kaupa iga kirjutamisülesande kohta) →
+  `worksheetAssignments.rubricScores` + `rubricPoints` + `activityLog homework.rubric_scored`
+  (`homeworkService.saveRubricScores`); õpilase kaardil „Tööd” kaart „Eksami tulemus” (sama tund + try + 6 h): osa
+  punktid / max ja %, kokku %, „Ootab hindamist”; osa max = `exampart.data.points`. `rubricMarks` loeb ka `rubricScores`.
+  Ainult töötajad (õpilane/vanem ei näe). Reegleid ega skeemi muutvaid migratsioone pole; `firestore.rules` muutmata.
+- Failid: `homework/examResult.js`, `homework/rubricScores.js`, `homework/SubmissionReviewModal.jsx`,
+  `homework/reviewLayout.css`, `students/ExamResultCard.jsx`, `students/StudentWorksPanel.jsx`,
+  `level-measurement/levelMeasurement.js`, `services/firebase/homework.js`, lab `crm-v2/exam-lab.html` +
+  `src/test/examLab/main.jsx`, testid; leping `docs/EXAM_RESULT.md`; makett + pildid `docs/review/eksami-tulemus-*`.
+- Kontrollid: `npx vitest run src/features/homework src/features/students src/features/level-measurement
+  src/services/firebase/homework.test.js src/services/firebase/homework.phaseTitle.test.js` — 82 faili, 674/674;
+  eslint samadel kaustadel 0 viga (10 vana hoiatust puutumata failides).
+- Piirang: õpilane saab Firestore'ist oma dokumendi toorvälju lugeda (UI ei näita). Kursuse „üks osa = üks tund”
+  eksamid ei grupeeru (lahtine küsimus, `docs/EXAM_RESULT.md` §4).
+- Järgmine samm: omanik vaatab maketti/pilte ja PR-i; OK korral ready for review → release.
+## 2026-12-25 — Märkimata tunnid: grupitunnid + kontroll enne kuu sulgemist ja kuuarveid (agent/unmarked-close)
+
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/unmarked-close`, draft-PR (vt PR-i).
+- Probleem: tunnid jäid nädalateks „Planeeritud”; grupitunde „Märkimata tunnid” ei näinud; kuu sai sulgeda ja arveid
+  koostada märkimata tundidega (arvutus läks plaani järgi).
+- Tehtud: (1) `calendar/unmarkedLessons.js` `unmarkedGroupLessons` — möödunud grupitund, kus ühelgi liikmel pole
+  kohalolu, on märkimata (`kind: 'group'`); teenus loeb grupid, kalendri märk ja „Õpetajate koormus” annavad grupid kaasa;
+  lehel „Märgi kohalolu” → kalendri kohalolu leht, kiip „Grupitunnid”, `?opetaja=`. (2) `finance/UnmarkedGate.jsx` —
+  „Märkimata tunnid: N” õpetajate kaupa „Sulge kuu” aknas ja kuuarvete kohal; edasi ainult N = 0 või „Sulgen / Koostan
+  ikkagi” + põhjus (≥ 5 märki). Sulgemisel läheb kontroll serverisse (`functions/period-close-unmarked.js`,
+  `unmarkedCheck` closure'is, perioodil ja `financialAudit`-is; N > 0 ilma põhjuseta → 400); kuuarvete puhul
+  `activityLog finance.unmarked_override`. (3) Igapäevane meeldetuletus = olemasolev kell + kodu bänner (ilma e-kirjata,
+  omanik 2026-11-09), nüüd koos grupitundidega; uut teenust ei lisatud.
+- Leping: `docs/LESSON_MARKING.md` („Group lessons”, „Finance gate”). Makett: `docs/screenshots/unmarked-close/gate-mockup.png`.
+- Kontrollid: vitest `src/features/calendar src/features/finance src/features/teachers src/services/firebase
+  src/features/dashboard src/features/notifications` — 175 faili, 1203/1203; eslint muudetud failides 0 viga (4 vana
+  hoiatust); functions `node --test period-close-unmarked.test.js` 3/3; `npm test` 653/678 — 25 kukkumist on kõik
+  „Cannot find module” (rewire / pdfkit / firebase-admin / firebase-functions puuduvad lingitud node_modules'is), mitte
+  selle muudatuse tõttu.
+- Piirangud: server ei loe märkimata tunde ise üle (usaldab kliendi kontrolli + nõuab põhjust); nädalakiri loeb ainult
+  1:1; dashboardi kaart/plaat ilma gruppideta; osaliselt märgitud grupitund ei ole nimekirjas.
+- Deploy (omaniku loal): `firebase deploy --only functions:financeApi` (teenindab `/financial-periods/close`) enne
+  saidi release'i; reegleid ei muudetud.
+- Järgmine ohutu samm: omanik vaatab maketti ja PR-i; pärast OK-d functions deploy, siis release.
+## 2026-12-25 — Pank: üks ülekanne mitme arve eest (agent/bank-multi)
+
+- Probleem (audit, anonüümne): vanem maksab ühe ülekande lapse kohta kahe arve eest (nt 60 € eesti + 48 € inglise keel,
+  selgitus „A <Perenimi> inglise ja eesti keel, dets”, arvenumbriteta). `matchLine` otsis maksja ajaloost ainult ÜHT
+  avatud arvet sama summaga → rida jäi `none`, arved suleti käsitsi, pank ja arved jäid sidumata.
+- Tehtud: `functions/bank-statement-core.js` samm 7 `payerCombinationMatch` (pärast samme 1–6): maksja õpilased
+  (`payerStudentIds`: sama konto / nimi `payerMemory`-s, arve maksja / vanem, lapse perenimi + eesnimi / initsiaal
+  selgituses), nende avatud arvete VÕI käsitsi sisestatud (sidumata, mitte sularaha, −7…+45 päeva) maksete 1–4 liikmeline
+  kombinatsioon täpselt summaga (`sumCombinations`). Üks kombinatsioon või üks selgelt parim (nimi / aine selgituses,
+  `mentionOf`) → soovitus (`likely`, mitte kunagi automaatselt): uued maksed arvetele (`kind: allocate`, `multi: true`)
+  või „seo olemasolevate maksetega” (`kind: payments`, `linkExisting: true`, uusi makseid ei tehta). Mitu →
+  `kind: choose` + `options` (kuni 6). `bank-statement.js` `confirmLine`: `choose` ilma valikuta → 400; valik tuleb
+  olemasoleva `choice.paymentIds` / `choice.allocations` kaudu (serveri kontrollid samad). UI `BankBooksPanel.jsx`:
+  „Kinnita vasted” näitab variante nupuga „Vali”, `linkExisting` real nupp „Seo olemasolevate maksetega”.
+- Andmeskeem: `bankStatementLines.match` uued väljad `multi`, `linkExisting`, `options[]`, uus `kind: "choose"`.
+  `firestore.rules`, indeksid ja muud lepingud muutmata.
+- Kontrollid: `node --test bank-statement-core.test.js accounting-bank-books.test.js` 39/39 (8 uut testi);
+  `npx vitest run src/features/accounting` 13 faili, 137/137; eslint (crm-v2) 0 viga. Kogu `functions` `node --test`
+  658/683 — 25 kukuvad ainult puuduva `functions/node_modules` tõttu (`pdfkit` jm), mitte selle muudatuse pärast.
+  `functions`-il ei ole eslint-konfiguratsiooni (eslint ei käivitu). Viimati kontrollitud `main`: 0ef33ef, 2026-12-25.
+- Piirangud: segajuht (üks arve käsitsi makstud + teine avatud samas ülekandes) jääb käsitsi „Seo arve/maksega”;
+  rohkem kui 4 arvet või >14 kandidaati maksja kohta ei otsita. Prodis ei käivitatud midagi; olemasolevad avatud read
+  saavad uue soovituse alles pärast deploy'd + „Otsi vasteid uuesti”.
+- Järgmine ohutu samm: pärast merge'i ja deploy'd raamatupidaja vajutab „Pank” → „Otsi vasteid uuesti” ja vaatab
+  „Kinnita vasted” read üle.
 ## 2026-12-25 — 24 tunni reegel CRM-is + „Kes tühistas?” (agent/late-cancel)
 
 - Kontrollitud `main`: `0ef33ef` (2026-12-25). Haru `agent/late-cancel`, PR vt GitHub (pealkiri „24 tunni reegel…”).

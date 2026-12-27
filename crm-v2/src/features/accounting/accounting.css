@@ -970,6 +970,9 @@
 .partner-badge--customer { color: #0b5a3a;color:light-dark(#0b5a3a,#7fd8ae); }
 .partner-badge--other { color: #3c4a8c;color:light-dark(#3c4a8c,#a9b5f2); }
 /* „Seo arve/maksega” (2026-12-20): brand blue / black / white */
+.bank-books__options { display: grid; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+.bank-books__options li { align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; display: flex; font-size: .84rem; gap: 10px; justify-content: space-between; padding: 6px 8px 6px 10px; }
+.bank-books__options li span { color: var(--gray-700); }
 .bank-books__warn { color: var(--danger-text); flex-basis: 100%; font-size: .82rem; margin: 2px 0 0; }
 .bank-books__alert { border: 1px solid var(--green); border-radius: 14px; padding: 14px 16px; }
 .modal.bank-link { width: min(860px, 100%); }

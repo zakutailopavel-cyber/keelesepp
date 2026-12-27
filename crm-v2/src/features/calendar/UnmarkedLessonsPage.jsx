@@ -27,6 +27,7 @@ const KINDS = [
   { id: 'evidence', label: 'Live-tund leitud' },
   { id: 'duplicate', label: 'Tõenäoliselt topelt' },
   { id: 'teacher', label: 'Õpetaja otsustab' },
+  { id: 'group', label: 'Grupitunnid' },
 ];
 
 function evidenceLine(session) {
@@ -93,7 +94,8 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [kind, setKind] = useState('');
-  const [teacher, setTeacher] = useState('');
+  // `?opetaja=<name>`: the finance gate's „Märgi tunnid →” opens one teacher's list (2026-12-25)
+  const [teacher, setTeacher] = useState(() => (isAdmin ? searchParams.get('opetaja') || '' : ''));
   const [undo, setUndo] = useMarkUndo();
   const [bulk, setBulk] = useState(null); // { title, items } waiting for the confirm list
   const [bulkRun, setBulkRun] = useState(null); // { done, total }
@@ -258,7 +260,8 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
       {finished.length ? <p className="form-hint" role="status">Tehtud: {finished.slice(-3).join(' · ')}{finished.length > 3 ? ` (+${finished.length - 3})` : ''}</p> : null}
       {!shown.length ? <EmptyState title={open.length ? 'Selles valikus pole tunde' : 'Kõik tunnid on märgitud'} description={open.length ? 'Vali teine filter.' : `Tunnid alates ${startLabel()} on päevikus.`} /> : null}
       {days.map((day) => {
-        const markable = day.items.filter((item) => item.kind !== 'duplicate');
+        // a group lesson is marked on the calendar's attendance sheet (per member), never with the 1:1 buttons
+        const markable = day.items.filter((item) => item.kind !== 'duplicate' && item.kind !== 'group');
         return <section key={day.date} className="unmarked-day" aria-label={longDay(day.date)}>
           <div className="unmarked-day__head">
             <h2>{longDay(day.date)} <span>{day.items.length}</span></h2>
@@ -267,19 +270,22 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
           <ul className="unmarked-page__list">
             {day.items.map((item) => <li key={item.occurrenceId} className={`unmarked-row unmarked-row--${item.kind}`} data-entity="lesson" data-schedule-id={item.id} data-date={item.occurrenceDate} data-student-id={item.studentId || undefined} data-entity-title={`${item.time ? `${item.time} · ` : ''}${item.studentName || 'Tund'}`}>
               <div className="unmarked-row__who">
-                <strong>{item.time ? `${item.time} · ` : ''}{item.studentName || 'Õpilane'}</strong>
-                <small>{[item.duration ? `${item.duration} min` : '', isAdmin ? item.teacher || 'Õpetaja määramata' : '', item.recurring ? 'sari' : ''].filter(Boolean).join(' · ')}</small>
+                <strong>{item.time ? `${item.time} · ` : ''}{item.isGroup ? 'Grupp · ' : ''}{item.studentName || 'Õpilane'}</strong>
+                <small>{[item.duration ? `${item.duration} min` : '', item.isGroup ? `${(item.studentIds || []).length} õpilast` : '', isAdmin ? item.teacher || 'Õpetaja määramata' : '', item.recurring ? 'sari' : ''].filter(Boolean).join(' · ')}</small>
               </div>
               {isAdmin || item.kind !== 'teacher' ? <div className="unmarked-row__why">
                 {item.kind === 'evidence' ? <><Badge tone="success">Live-tund leitud</Badge><small>{evidenceLine(item.evidence)}</small></> : null}
                 {item.kind === 'duplicate' ? <><Badge tone="danger">Tõenäoliselt topelt</Badge><small>{duplicateLine(item.duplicateOf)}</small></> : null}
                 {item.kind === 'teacher' && state.evidence ? <><Badge tone="neutral">Õpetaja otsustab</Badge><small>Live-tundi ega salvestust ei leitud.</small></> : null}
+                {item.kind === 'group' ? <><Badge tone="info">Grupitund</Badge><small>Kohalolu pole kellelgi märgitud.</small></> : null}
               </div> : null}
               <div className="unmarked-row__actions">
                 {item.kind === 'duplicate' ? <Button variant="danger" className="unmarked-row__cancel" loading={isBusy(item, 'cancel')} disabled={anyBusy} onClick={() => cancel(item)}>Tühista</Button> : null}
-                <QuickMarkButtons item={item} busy={rowBusy(item)} disabled={anyBusy} onMark={mark}
-                  cashCents={cashApi && item.kind !== 'duplicate' && canMarkLessonCash(item, { uid: user?.uid, isAdmin }) ? cash.priceFor(item) : 0} />
-                <Link to={lessonPath(item)}>Ava</Link>
+                {item.kind === 'group' ? <Link className="button button--primary unmarked-row__group" to={lessonPath(item)}>Märgi kohalolu</Link> : <>
+                  <QuickMarkButtons item={item} busy={rowBusy(item)} disabled={anyBusy} onMark={mark}
+                    cashCents={cashApi && item.kind !== 'duplicate' && canMarkLessonCash(item, { uid: user?.uid, isAdmin }) ? cash.priceFor(item) : 0} />
+                  <Link to={lessonPath(item)}>Ava</Link>
+                </>}
               </div>
             </li>)}
           </ul>
@@ -294,8 +300,9 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
         {adminRows.map((group) => {
           const { item, reason } = group;
           const key = `admin:${item.id}`;
-          const canEnd = item.recurring && reason !== 'period-closed';
-          const canAssign = reason === 'no-teacher' || reason === 'teacher-gone';
+          // a group's teacher and lessons are changed on the group (Grupid), not on a calendar entry
+          const canEnd = !item.isGroup && item.recurring && reason !== 'period-closed';
+          const canAssign = !item.isGroup && (reason === 'no-teacher' || reason === 'teacher-gone');
           return <li key={`${item.id}|${reason}`} className="unmarked-row unmarked-row--admin">
             <div className="unmarked-row__who">
               <strong>{item.studentName || 'Õpilane'}</strong>

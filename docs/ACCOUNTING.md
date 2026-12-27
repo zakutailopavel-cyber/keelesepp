@@ -646,6 +646,19 @@ account LHV EE917700771011885682** is the source of the books' money.
      pays under their own name). `bank-statement-core.js` `payerNameMatches`, `paymentsForAmount`;
    - the payer (account or name) paid for a child before and one open invoice has exactly this balance, or the payer's
      name is on exactly one open invoice with exactly this balance → new payment (**likely**).
+   - **one transfer for several invoices** (audit 2026-12-25: a parent pays 60 € Estonian + 48 € English of one child in
+     one transfer, „A Näidis inglise ja eesti keel, dets”, no numbers; `payerCombinationMatch`): the payer's students
+     (`payerStudentIds`: the account or name paid for them before, the payer is the invoice's payer / parent, or the
+     child's surname + first name / initial is in the explanation) → a combination of **1–4** of their open invoices, or
+     of their payments typed by hand (unlinked, not cash, 7 days before … **45 days after** the money — the invoices were
+     closed by hand), adding up to exactly the line. One combination, or one clearly best by the names / subjects written
+     in the explanation (`mentionOf`: first name + surname > initial + surname > one word; subject „eesti”, „inglise”,
+     „english”, „англ” …) → suggestion (**likely**, never executed at import): new payments on the invoices
+     (`kind: allocate`, `multi: true`) or **„Seo olemasolevate maksetega”** (`kind: payments`, `linkExisting: true`: the
+     hand-typed payments get the bank line, nothing new is created — no double counting). Several → `kind: choose` with
+     up to 6 `options` (label + `paymentIds` or `allocations`), existing payments first; „Kinnita vasted” shows them with
+     „Vali”, which sends the usual `choice` (checked like any manual choice); `confirm` without a choice → 400. Not
+     handled: one invoice paid by hand + one open in the same transfer (use „Seo arve/maksega”), more than 4 invoices.
    Only **sure** matches are executed at import. **Likely** ones go to „Kinnita vasted”: „Kinnita” (one click) or „Pole
    see” (the line goes to „Ilma dokumendita read”). „Otsi vasteid uuesti” runs the matcher on every open line (after
    new invoices or payments).
