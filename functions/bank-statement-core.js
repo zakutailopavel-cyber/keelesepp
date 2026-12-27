@@ -313,7 +313,7 @@ const paymentsReason = (payments) => (payments.length === 1
   ? `käsitsi sisestatud makse: sama maksja ja summa${payments[0].invoiceNum ? ` (${payments[0].invoiceNum})` : ""}`
   : `${payments.length} käsitsi sisestatud makset samalt maksjalt kokku täpselt (${payments.map((p) => `${p.invoiceNum || "makse"} ${centsLabel(centsOf(p))}`).join(" + ")})`);
 
-// → { kind: "bankTransaction" | "payments" | "allocate" | "purchasePayment" | "refund" | "none", confidence: "sure" |
+// → { kind: "bankTransaction" | "payments" | "allocate" | "choose" | "purchasePayment" | "refund" | "none", confidence: "sure" |
 //   "likely" | "none", reason, … }. Only "sure" is executed without a person (docs: the invoice number is in the
 // explanation, the bank's archive code is already in the CRM, or a typed payment of exactly this amount on that
 // invoice). The rest is a suggestion in „Kinnita vasted”.
@@ -409,8 +409,151 @@ function matchLine(line, { invoices: allInvoices = [], payments = [], bankTransa
   // 6. the payer's name on exactly one open invoice with exactly this balance
   const byName = unpaid.filter((inv) => invoiceBalanceCents(inv) === line.amountCents && [inv.payerName, inv.parentName, inv.studentName].some((name) => payerNameMatches(line.counterpartyName, name)));
   if (byName.length === 1) return { kind: "allocate", confidence: "likely", reason: noteMiss("maksja nimi ja summa = avatud arve"), allocations: allocationsFor(byName, line.amountCents), creditStudentId: "" };
+  // 7. one transfer for several invoices of the payer's children, no invoice number (audit 2026-12-25: 60 + 48 for one
+  //    child's Estonian and English): payments typed by hand on them („seo olemasolevate maksetega”) or open invoices
+  const multi = payerCombinationMatch(line, { invoices, unpaid, payments, invoiceById, free, memory });
+  if (multi) return { ...multi, reason: noteMiss(multi.reason) };
   if (own?.ambiguous) return { ...NONE, reason: noteMiss("samal maksjal on mitu sobivat maksete kombinatsiooni — vali „Seo arve/maksega”") };
   return missReason ? { ...NONE, reason: missReason } : NONE;
+}
+
+// ---- one transfer, several invoices (audit 2026-12-25) ----
+// A parent pays one transfer per child for two or more invoices (60 € Estonian + 48 € English, explanation „A Näidis
+// inglise ja eesti keel, dets”, no numbers). The payer's students: the payer's account or name paid for them before
+// (payerMemory), the payer is the invoice's payer or parent, or the child's surname + first name / initial is in the
+// explanation. Among their open invoices — or their payments typed by hand when the invoices were closed by hand — a
+// combination of 1–4 adding up to the line. One combination (or one clearly best by the names / subjects in the
+// explanation) → a suggestion; several → the person chooses („kind: choose”). Never executed without a person.
+const COMBO_MAX_ITEMS = 4;
+const COMBO_POOL = 14;
+const COMBO_LIMIT = 40;
+const COMBO_OPTIONS = 6;
+// a payment typed by hand on the payer's child: at most 7 days before the money, at most 45 days after it (the invoices
+// were closed by hand later, sometimes at the month's end)
+const LINKED_DAYS_AFTER = 45;
+
+const SUBJECT_ALIASES = Object.freeze({
+  eesti: ["eesti", "est", "estonian", "эст"],
+  inglise: ["inglise", "ingl", "english", "engl", "англ"],
+  vene: ["vene", "russian", "рус"],
+  saksa: ["saksa", "german", "нем"],
+  soome: ["soome", "finnish", "фин"],
+  matemaatika: ["matemaatika", "matem", "math", "матем"],
+});
+// every token of a text, single letters too (an initial „A”)
+const tokensOf = (value) => String(value || "").toLocaleLowerCase("et").normalize("NFC").split(/[^a-z0-9äöõüšžа-яё]+/i).filter(Boolean);
+
+// how clearly the explanation names this student and subject: name 3 = first name + surname, 2 = initial + surname,
+// 1 = surname or first name alone; subject 1 = the subject is written („inglise”, „eesti keel”)
+function mentionOf(explanation, { studentName = "", subject = "" } = {}) {
+  const tokens = tokensOf(explanation);
+  const set = new Set(tokens);
+  const words = nameWords(studentName);
+  let name = 0;
+  if (words.length) {
+    const [first, ...rest] = words;
+    const surname = rest.some((w) => w.length >= 3 && set.has(w));
+    const firstHit = first.length >= 3 && set.has(first);
+    const initial = tokens.some((t) => t.length === 1 && t === first[0]);
+    name = surname && firstHit ? 3 : surname && initial ? 2 : surname || firstHit ? 1 : 0;
+  }
+  const subjectWords = nameWords(subject).filter((w) => w !== "keel" && w.length >= 4);
+  const subjectHit = subjectWords.some((w) => {
+    const aliases = SUBJECT_ALIASES[w] || [w];
+    return tokens.some((t) => aliases.some((a) => t.startsWith(a)) || (t.length >= 4 && w.startsWith(t)));
+  });
+  return { name, subject: subjectHit ? 1 : 0 };
+}
+
+// the students this payer pays for (see above). → Set of student ids
+function payerStudentIds(line, { memory = new Map(), invoices = [] } = {}) {
+  const ids = new Set();
+  const account = ibanKey(line.counterpartyAccount);
+  const payer = nameKey(line.counterpartyName);
+  [account ? memory.get(`acct:${account}`) : null, payer ? memory.get(`name:${payer}`) : null].forEach((set) => set && set.forEach((id) => ids.add(id)));
+  invoices.forEach((inv) => {
+    if (!inv.studentId) return;
+    if ([inv.payerName, inv.parentName].some((name) => payerNameMatches(line.counterpartyName, name))) ids.add(inv.studentId);
+    else if (mentionOf(line.explanation, inv).name >= 2) ids.add(inv.studentId);
+  });
+  return ids;
+}
+
+// every combination of min…max items adding up to target (cents), at most limit + 1 (then `overflow`)
+function sumCombinations(items, valueOf, target, { min = 1, max = COMBO_MAX_ITEMS, limit = COMBO_LIMIT } = {}) {
+  const found = [];
+  const pool = items.filter((item) => valueOf(item) > 0 && valueOf(item) <= target);
+  const walk = (start, chosen, sum) => {
+    if (found.length > limit) return;
+    if (sum === target && chosen.length >= min) { found.push([...chosen]); return; }
+    if (chosen.length === max || sum >= target) return;
+    for (let i = start; i < pool.length; i += 1) {
+      chosen.push(pool[i]);
+      walk(i + 1, chosen, sum + valueOf(pool[i]));
+      chosen.pop();
+    }
+  };
+  walk(0, [], 0);
+  return { combos: found.slice(0, limit), overflow: found.length > limit };
+}
+
+// a combination's rank: every item named in the explanation, then the weakest item's mention, then all mentions
+const comboRank = (scores) => [scores.every((s) => s > 0) ? 1 : 0, Math.min(...scores), scores.reduce((n, s) => n + s, 0)];
+const compareRank = (a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
+
+function payerCombinationMatch(line, { invoices = [], unpaid = [], payments = [], invoiceById = new Map(), free = () => false, memory = new Map() }) {
+  if (!(line.amountCents > 0)) return null;
+  const students = payerStudentIds(line, { memory, invoices });
+  if (!students.size) return null;
+  const score = (studentName, subject) => {
+    const m = mentionOf(line.explanation, { studentName, subject });
+    return m.name + m.subject;
+  };
+  const byRelevance = (a, b) => b.score - a.score || String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id));
+
+  // payments typed by hand on the payer's students (the invoices were closed by hand): link them, create nothing
+  const typed = payments.filter((p) => {
+    if (!free(p)) return false;
+    const inv = invoiceById.get(p.invoiceId) || {};
+    if (!students.has(p.studentId || inv.studentId)) return false;
+    const days = daysBetween(paymentDate(p), line.date);
+    return Number.isFinite(days) && days >= -TYPED_DAYS_BEFORE && days <= LINKED_DAYS_AFTER;
+  }).map((p) => {
+    const inv = invoiceById.get(p.invoiceId) || {};
+    return { id: p.id, date: paymentDate(p), cents: centsOf(p), payment: p, invoice: inv, score: score(p.studentName || inv.studentName, p.subject || inv.subject) };
+  }).sort(byRelevance).slice(0, COMBO_POOL);
+  // open invoices of the payer's students
+  const open = unpaid.filter((inv) => students.has(inv.studentId))
+    .map((inv) => ({ id: inv.id, date: String(inv.date || ""), cents: invoiceBalanceCents(inv), invoice: inv, score: score(inv.studentName, inv.subject) }))
+    .sort(byRelevance).slice(0, COMBO_POOL);
+
+  const label = (items) => items.map((x) => `${x.invoice.num || "arve"}${x.invoice.studentName ? ` ${x.invoice.studentName}` : ""}${x.invoice.subject ? ` (${x.invoice.subject})` : ""} ${centsLabel(x.cents)}`).join(" + ");
+  const paid = sumCombinations(typed, (x) => x.cents, line.amountCents);
+  const owed = sumCombinations(open, (x) => x.cents, line.amountCents);
+  const options = [
+    ...paid.combos.map((items) => ({ type: "payments", items })),
+    ...owed.combos.map((items) => ({ type: "invoices", items })),
+  ].map((o) => ({ ...o, rank: comboRank(o.items.map((x) => x.score)) })).sort((a, b) => compareRank(a.rank, b.rank) || (a.type === "payments" ? -1 : 1) - (b.type === "payments" ? -1 : 1));
+  if (!options.length) return null;
+  const overflow = paid.overflow || owed.overflow;
+  const best = options[0];
+  const clear = !overflow && (options.length === 1 || compareRank(best.rank, options[1].rank) < 0);
+  const asMatch = (o, why) => (o.type === "payments"
+    ? { kind: "payments", confidence: "likely", linkExisting: true, reason: `seo olemasolevate maksetega: ${label(o.items)} — ${why}`, paymentIds: o.items.map((x) => x.id) }
+    : { kind: "allocate", confidence: "likely", multi: o.items.length > 1, reason: `${o.items.length > 1 ? `${o.items.length} avatud arvet kokku täpselt` : "avatud arve"}: ${label(o.items)} — ${why}`, allocations: allocationsFor(o.items.map((x) => x.invoice), line.amountCents), creditStudentId: "" });
+  if (clear) return asMatch(best, options.length === 1 ? "sama maksja õpilased, ainus sobiv kombinatsioon" : "sama maksja õpilased, nimi / aine selgituses");
+  // several: the person chooses (the best ones first); a choice is sent as paymentIds or allocations
+  return {
+    kind: "choose",
+    confidence: "likely",
+    reason: `sama maksja õpilastel on ${overflow ? "palju" : options.length} sobivat kombinatsiooni — vali õige`,
+    options: options.slice(0, COMBO_OPTIONS).map((o) => {
+      const m = asMatch(o, "");
+      return o.type === "payments"
+        ? { type: "payments", label: `Seo olemasolevate maksetega: ${label(o.items)}`, paymentIds: m.paymentIds }
+        : { type: "invoices", label: `Uus makse arvetele: ${label(o.items)}`, allocations: m.allocations };
+    }),
+  };
 }
 
 // outgoing: a supplier payment typed on Ostuarved (VM entry) or a refund of an advance — so the line is not booked twice
@@ -522,7 +665,10 @@ module.exports = {
   isUnlinkedTypedPayment,
   lineIdOf,
   matchLine,
+  mentionOf,
   nameKey,
+  payerStudentIds,
+  sumCombinations,
   normalizedInvoiceNum,
   payerNameMatches,
   TYPED_DAYS_AFTER,
