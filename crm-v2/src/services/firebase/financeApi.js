@@ -449,10 +449,12 @@ export const financeApi = {
       requestId: financeRequestId(`period_export_${month}`),
     });
   },
-  closeFinancialPeriod(month, reason) {
+  // unmarkedCheck (2026-12-25): the close dialog's „Märkimata tunnid” check (counts + teachers, the override reason)
+  closeFinancialPeriod(month, reason, unmarkedCheck = null) {
     return post("/financial-periods/close", {
       month,
       reason,
+      ...(unmarkedCheck ? { unmarkedCheck } : {}),
       requestId: financeRequestId(`period_close_${month}`),
     });
   },

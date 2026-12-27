@@ -7,6 +7,7 @@ import { SAVE_OFFLINE_MESSAGE, SUBMIT_OFFLINE_MESSAGE, withWriteTimeout } from '
 import { studentsService } from './students.js';
 import { applySkillGrades } from '../../features/homework/skillGrades.js';
 import { paperMeasured, paperWorkPayload } from '../../features/homework/paperWork.js';
+import { cleanRubricScores, rubricTotals } from '../../features/homework/rubricScores.js';
 import { fileToJpegBlob } from '../../features/worksheet-studio/engine/image.js';
 import { effectiveScore, loadScoreChecker, needsScoreCheck, scoreCheckerLoaded, scorePct } from '../../features/worksheet-studio/engine/storedScore.js';
 import { localDate } from '../../utils/localDate.js';
@@ -517,6 +518,34 @@ export const homeworkService = {
     });
     await batch.commit();
     return { ...submission, ...payload };
+  },
+  // „Eksami tulemus” (owner 2026-12-25, docs/EXAM_RESULT.md): the teacher's exam-rubric points of a handed-in sheet's
+  // writing tasks, per criterion — `rubricScores` { [blockId]: [points | null] } and their sum `rubricPoints`
+  // { points, max, complete }. Staff only (the learner may write only her answers under the rules, and no learner or
+  // parent screen reads these fields); the review status and the learner's answers stay as they are. Logged.
+  async saveRubricScores({ submission, rubricScores, user }) {
+    if (submission?.submissionKind !== 'worksheet' || !submission?.id) throw new Error('Kontrollitavat töölehte ei leitud.');
+    if (!user?.uid) throw new Error('Õpetaja kasutajat ei leitud.');
+    const sheet = submission.source?.worksheetDoc || null;
+    if (!sheet?.blocks?.some((block) => block.type === 'examrubric')) throw new Error('Lehel ei ole hindamisjuhendit.');
+    const scores = cleanRubricScores(sheet, rubricScores);
+    const totals = rubricTotals(sheet, scores);
+    const { db } = requireFirebaseClient();
+    const now = new Date().toISOString();
+    const byName = user.displayName || user.email || 'Õpetaja';
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'worksheetAssignments', submission.id), { rubricScores: scores, rubricPoints: totals, rubricScoredAt: now, rubricScoredBy: user.uid, rubricScoredByName: byName, seenByTeacher: true, updatedAt: now }, { merge: true });
+    batch.set(doc(collection(db, 'activityLog')), {
+      type: 'homework.rubric_scored',
+      label: `${submission.title || 'Õpilase töö'}: hindamisjuhendi punktid ${totals.points}/${totals.max}`,
+      byUid: user.uid,
+      byName,
+      createdAt: now,
+      date: now.slice(0, 10),
+      meta: { submissionId: submission.id, submissionKind: 'worksheet', studentId: submission.studentId || '', rubricScores: scores, ...totals },
+    });
+    await batch.commit();
+    return { rubricScores: scores, rubricPoints: totals, rubricScoredAt: now, rubricScoredByName: byName };
   },
   async saveSubmissionAnnotations({ submission, annotations, user }) {
     if (!submission?.id || !['worksheet', 'exercise'].includes(submission.submissionKind)) throw new Error('Parandatavat tööd ei leitud.');
