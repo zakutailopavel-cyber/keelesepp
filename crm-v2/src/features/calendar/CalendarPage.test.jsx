@@ -22,6 +22,10 @@ const NOTE = 'Tegime: partitiiv ja lugemine.';
 beforeEach(() => { globalThis.prompt = () => NOTE; });
 const fillNote = (scope) => { const field = within(scope).getAllByRole('textbox').find((node) => node.closest('.lnote')); if (field && !field.value) fireEvent.change(field, { target: { value: NOTE } }); };
 const lesson = (extra = {}) => ({ id: 'schedule-1', studentId: 's1', studentName: 'Mari Maas', teacher: 'Pavel', teacherUid: 't1', date: today, startDate: today, time: '10:00', duration: 60, recurring: false, status: 'Planeeritud', ...extra });
+// drag tests run as if the clock were past today's 10:00 lesson: a move within the 24 h before it asks „Kes palus
+// tõsta?” (tested on its own), which would otherwise depend on when the suite runs
+const afterTheLesson = () => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${today}T20:00:00`)); };
+afterEach(() => { vi.useRealTimers(); });
 const curriculum = [
   { id: 'b1-1', title: 'Minu päev', level: 'B1', roadmapModuleTitle: 'Igapäevaelu', roadmapModuleNumber: 1, roadmapLessonNumber: 1 },
   { id: 'b1-2', title: 'Sagedus', level: 'B1', roadmapModuleTitle: 'Igapäevaelu', roadmapModuleNumber: 1, roadmapLessonNumber: 2 },
@@ -319,6 +323,7 @@ describe('calendar v2', () => {
   });
 
   it('dragging a one-off lesson moves it and can be undone', async () => {
+    afterTheLesson();
     const props = renderCalendar({ events: [lesson()] });
     const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
     fireEvent.pointerDown(block, { button: 0, clientX: 5000, clientY: 100, pointerId: 1 });
@@ -329,7 +334,25 @@ describe('calendar v2', () => {
     await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenLastCalledWith('schedule-1', expect.objectContaining({ time: '10:00' })));
   });
 
+  it('a move within 24 h before the lesson asks „Kes palus tõsta?” and stores the answer', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${today}T07:00:00`));
+    const props = renderCalendar({ events: [lesson()] });
+    const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
+    fireEvent.pointerDown(block, { button: 0, clientX: 5000, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(block, { clientX: 5000, clientY: 166, pointerId: 1 });
+    fireEvent.pointerUp(block, { clientX: 5000, clientY: 166, pointerId: 1 });
+    const dialog = await screen.findByRole('dialog', { name: 'Tõsta tund?' });
+    const move = within(dialog).getByRole('button', { name: 'Tõsta' });
+    expect(move).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText('Kes palus tõsta?'), { target: { value: 'student' } });
+    fireEvent.click(move);
+    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', expect.objectContaining({ time: '11:00', movedBy: 'student', movedNoticeHours: 3, movedByUid: 'admin-1' })));
+    fireEvent.click(await screen.findByRole('button', { name: /Tühista/ }));
+    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenLastCalledWith('schedule-1', expect.objectContaining({ time: '10:00', movedBy: null, movedNoticeHours: null })));
+  });
+
   it('dragging a weekly lesson asks: only this lesson or all following', async () => {
+    afterTheLesson();
     const props = renderCalendar({ events: [lesson({ recurring: true, day: undefined })] });
     const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
     fireEvent.pointerDown(block, { button: 0, clientX: 5000, clientY: 100, pointerId: 1 });
@@ -341,6 +364,7 @@ describe('calendar v2', () => {
   });
 
   it('allows moving a lesson onto another lesson of the same teacher (parallel lessons) after a warning', async () => {
+    afterTheLesson();
     const props = renderCalendar({ events: [lesson(), lesson({ id: 'schedule-2', studentId: 's2', studentName: 'Jaan Tamm', time: '11:00' })] });
     const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
     fireEvent.pointerDown(block, { button: 0, clientX: 5000, clientY: 100, pointerId: 1 });
@@ -447,6 +471,18 @@ describe('calendar v2', () => {
     fireEvent.click(await screen.findByRole('button', { name: /18:00 A2 õhtune/ }));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Tund: A2 õhtune' })).getByRole('button', { name: /Tühista see grupitund/ }));
     await waitFor(() => expect(props.groupRepository.patchLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'g1' }), 'gl1', { excludedDates: [today] }, expect.anything()));
+  });
+
+  it('cancelling a group lesson asks „Kes tühistas?” and keeps it in the group lesson', async () => {
+    const group = { id: 'g1', name: 'A2 õhtune', teacher: 'Jelena', teacherUid: 't2', students: [], lessons: [{ id: 'gl1', day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${today}T12:00:00`).getDay()], time: '18:00', duration: 90, recurring: true, startDate: today }] };
+    const props = repositories({ groups: [group] });
+    render(<MemoryRouter initialEntries={['/calendar']}><ConfirmHost /><Routes><Route path="/calendar" element={<CalendarPage {...props} />} /></Routes></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: /18:00 A2 õhtune/ }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Tund: A2 õhtune' })).getByRole('button', { name: /Tühista see grupitund/ }));
+    const ask = await screen.findByRole('dialog', { name: 'Tühista grupitund' });
+    fireEvent.change(within(ask).getByLabelText('Kes tühistas?'), { target: { value: 'school' } });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Tühista tund' }));
+    await waitFor(() => expect(props.groupRepository.patchLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'g1' }), 'gl1', { excludedDates: [today], cancellations: { [today]: expect.objectContaining({ cancelledBy: 'school', cancelledByUid: 'admin-1' }) } }, expect.anything()));
   });
 
   it('group attendance: every member has the buttons, an archived one with the label; „Teatas” shows as chosen', async () => {
@@ -631,6 +667,7 @@ describe('calendar v2', () => {
   });
 
   it('dragging a lesson into a red window asks „Tõsta ikkagi” and then moves it', async () => {
+    afterTheLesson();
     const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${today}T12:00:00`).getDay()];
     const props = renderCalendar({ events: [lesson()], windows: [{ teacherUid: 't1', teacherName: 'Pavel', slots: [{ id: 'x', kind: 'busy', day, start: '11:00', end: '12:00' }] }] });
     const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
@@ -654,7 +691,7 @@ describe('calendar v2', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Kinnita/ }));
     await waitFor(() => expect(props.changeRequests.decide).toHaveBeenCalledWith('req-1', expect.objectContaining({ accepted: true })));
     expect(globalThis.confirm).toHaveBeenCalledWith(expect.stringMatching(/Pavel on sel ajal hõivatud \(punane aeg\)[\s\S]*Tõstan tunni ikkagi/));
-    expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', expect.objectContaining({ time: '14:00' }));
+    expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', expect.objectContaining({ time: '14:00', movedBy: 'student' }));
   });
 
   it('a notice of absence („Ma ei tule”) marks the lesson „Puudus (teatas ette)” and answers it', async () => {

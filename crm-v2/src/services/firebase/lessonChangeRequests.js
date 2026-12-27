@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDocs, onSnapshot, query, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDocs, onSnapshot, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 
 // lessonChangeRequests/{id}: „Ei saa tulla?” — a student or parent asks to move one lesson; the teacher (or an admin)
@@ -9,7 +9,9 @@ const rows = (snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, ...entr
 export const lessonChangeRequestsService = {
   async create(request) {
     const { db } = requireFirebaseClient();
-    const reference = await addDoc(collection(db, 'lessonChangeRequests'), request);
+    // createdAtServer: the server's own time of the request (firestore.rules: == request.time), so the 24-hour rule
+    // does not depend on the asker's clock (calendar/lessonCancellation.js requestNotice)
+    const reference = await addDoc(collection(db, 'lessonChangeRequests'), { ...request, createdAtServer: serverTimestamp() });
     return { id: reference.id, ...request };
   },
   async listForStudents(studentIds = []) {

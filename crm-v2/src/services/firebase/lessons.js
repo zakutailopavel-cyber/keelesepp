@@ -107,7 +107,8 @@ export const lessonsService = {
         notes: String(details.notes || '').slice(0, 1000),
         // an absence: who cancelled and how many hours before the lesson the notice came (24-hour rule,
         // calendar/lessonCancellation.js); only when known
-        ...(status !== 'Toimunud' && ['student', 'teacher', 'school'].includes(details.cancelledBy) ? { cancelledBy: details.cancelledBy } : {}),
+        // a hand-marked absence („Puudus”) is the student's: 'student' unless the caller knows better
+        ...(status !== 'Toimunud' ? { cancelledBy: ['student', 'teacher', 'school'].includes(details.cancelledBy) ? details.cancelledBy : 'student' } : {}),
         ...(status !== 'Toimunud' && Number.isFinite(details.noticeHours) ? { noticeHours: details.noticeHours } : {}),
         // a late notice the admin waived („Erand: ei arvesta tasu”): the same fields as setBillingWaived + the reason;
         // the rules let only an admin create a lesson with billingWaived
@@ -173,7 +174,9 @@ export const lessonsService = {
     const batch = writeBatch(db);
     // a checked lesson whose mark changes has to be checked again
     const unverify = record.verified ? { verified: false, verifiedAt: now, verifiedByUid: user?.uid || '', verifiedByName: user?.displayName || user?.email || '' } : {};
-    batch.update(doc(db, 'lessons', record.id), { status, ...unverify, updatedAt: now, updatedByUid: user?.uid || '', updatedByName: user?.displayName || user?.email || '' });
+    // an absence is the student's (24-hour rule, calendar/lessonCancellation.js); held again → no canceller
+    const canceller = status === 'Toimunud' ? (record.cancelledBy ? { cancelledBy: null } : {}) : (record.cancelledBy ? {} : { cancelledBy: 'student' });
+    batch.update(doc(db, 'lessons', record.id), { status, ...canceller, ...unverify, updatedAt: now, updatedByUid: user?.uid || '', updatedByName: user?.displayName || user?.email || '' });
     if (record.scheduleId && !scheduleRecurring) batch.set(doc(db, 'schedule', record.scheduleId), { status, updatedAtIso: now }, { merge: true });
     batch.set(doc(collection(db, 'activityLog')), {
       type: 'lesson.mark_changed', label: `${record.studentName || 'Õpilane'} tunni märge muudetud`, studentId: record.studentId || '', studentName: record.studentName || '',
