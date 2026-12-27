@@ -475,6 +475,12 @@ export const financeApi = {
       requestId: financeRequestId("credit_apply"),
     });
   },
+  // „Lõpeta õpe” (docs/ACCOUNTING.md „Õppe lõpetamine”): credit notes for the unused lessons, package lessons taken off,
+  // the overpayment → the payer's advance. requestId comes from the wizard, so a retry repeats nothing.
+  // again: a deliberate second settlement of a card already settled (the server refuses it otherwise)
+  settleStudentLeave({ studentIds, lastDay, reason, items, requestId, again = false }) {
+    return post("/students/leave/settle", { studentIds, lastDay, reason, items, requestId, ...(again ? { again: true } : {}) });
+  },
   refundPayerCredit(creditId, refund) {
     return post("/payer-credits/refund", {
       creditId,
