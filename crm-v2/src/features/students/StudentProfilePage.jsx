@@ -34,6 +34,7 @@ import BillingSettingsCard from './BillingSettingsWithPricing.jsx';
 import { revenuePlansService } from '../../services/firebase/revenuePlans.js';
 import StudentForm from './StudentForm.jsx';
 import StudentAccountCard from './StudentAccountCard.jsx';
+import TermsAcceptanceCard from '../terms/TermsAcceptanceCard.jsx';
 import LessonBalanceCard from './LessonBalanceCard.jsx';
 import LessonTokensCard from './LessonTokensCard.jsx';
 import StudentInvoiceIssuerCard from '../finance/fie/StudentInvoiceIssuerCard.jsx';
@@ -97,7 +98,7 @@ const AiTutorTab = lazyComponent(() => import('../raagi/staff/AiTutorTab.jsx'));
 // old links to „Keeleprofiil” (?tab=keeleprofiil) open „Profiil”
 const TAB_ALIAS = { keeleprofiil: 'summary' };
 
-export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, certificatesApi, tutorApi, studentId: shownId = '', embedded = false }) {
+export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, certificatesApi, tutorApi, termsApi, studentId: shownId = '', embedded = false }) {
   // `embedded` (owner 2026-11-09): the card opens in the side drawer over any page (EntityDrawer.jsx) — it gets the id
   // as a prop and keeps its tabs in its own state, so the page under the drawer keeps its address and filters
   const params = useParams();
@@ -286,6 +287,8 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
             {canAssignTeacher ? <StudentAccountCard student={student} {...(accountApi ? { service: accountApi } : {})}
               onInvited={(data) => setState((current) => ({ ...current, student: { ...current.student, studentUid: data.uid, linkedUserId: data.uid, linkedUserIds: [data.uid], email: current.student.email || data.email } }))}
               onParentInvited={(data) => setState((current) => ({ ...current, student: { ...current.student, linkedParentIds: [...new Set([...(current.student.linkedParentIds || []), data.uid])], linkedParentId: current.student.linkedParentId || data.uid, parentEmail: current.student.parentEmail || data.email } }))} /> : null}
+            {/* which terms version the card's accounts accepted (docs/TERMS_VERSIONS.md), admin only */}
+            {canAssignTeacher ? <TermsAcceptanceCard studentId={student.id} {...(termsApi ? { service: termsApi } : {})} /> : null}
             {/* „Sobivad ajad” the student / parent marked (owner 2026-10-21): the admin edits and marks a change reviewed */}
             <AvailabilityCard studentId={student.id} user={currentUser} mode={canAssignTeacher ? 'admin' : 'view'} subjects={subjects} onlySubjects={Boolean(ownTracks?.length)} />
             <PetOverview studentIds={[student.id]} lessons={state.lessons} {...(petApi ? { repository: petApi } : {})} />

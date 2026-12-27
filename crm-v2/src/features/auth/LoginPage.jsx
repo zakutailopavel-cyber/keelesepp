@@ -3,10 +3,11 @@ import { BookOpenCheck, GraduationCap, ShieldCheck } from 'lucide-react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Card, ErrorState, Input } from '../../components/ui/index.js';
 import { useAuth } from '../../app/AuthContext.jsx';
-import { validatePassword } from '../../services/firebase/auth.js';
+import { TERMS_VERSION, validatePassword } from '../../services/firebase/auth.js';
 import { landingPath, modeFromLocation } from './loginMode.js';
 
 const TERMS_URL = 'https://www.epkoolitus.ee/tingimused';
+// the accepted version is named next to the box (and stored as users.termsVersion, docs/TERMS_VERSIONS.md)
 const PRIVACY_URL = 'https://www.epkoolitus.ee/privaatsus';
 
 const AUTH_MESSAGES = {
@@ -120,7 +121,7 @@ export default function LoginPage({ initialMode }) {
                 ) : null}
                 <label className="login-terms">
                   <input type="checkbox" name="acceptedTerms" checked={form.acceptedTerms} onChange={set('acceptedTerms')} />
-                  <span>Nõustun <a href={TERMS_URL} target="_blank" rel="noreferrer">kasutustingimustega</a> ja <a href={PRIVACY_URL} target="_blank" rel="noreferrer">privaatsuspoliitikaga</a>.</span>
+                  <span>Nõustun <a href={TERMS_URL} target="_blank" rel="noreferrer">kasutustingimustega</a> (versioon {TERMS_VERSION}) ja <a href={PRIVACY_URL} target="_blank" rel="noreferrer">privaatsuspoliitikaga</a>.</span>
                 </label>
               </>
             ) : null}
