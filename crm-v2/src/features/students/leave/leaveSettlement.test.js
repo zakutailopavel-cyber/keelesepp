@@ -70,6 +70,14 @@ describe('settlementRows', () => {
     expect(row).toMatchObject({ billing: 'monthly', paid: 16, left: 2, amountCents: 6000 });
     expect(row.sources.map((source) => source.invoiceId)).toEqual(['m12', 'm11']);
   });
+
+  it('after „Lõpeta õpe” the lessons credited back are no longer paid (the card shows 0 left)', () => {
+    const plan = { billingMode: 'current', lessonPriceCents: 3000, lessonMinutes: 60 };
+    const invoices = [{ id: 'm12', planMonth: '2026-12', studentId: 'a', plannedUnits: 8, amountCents: 24000, leaveCredits: [{ studentId: 'a', subject: '', lessons: 2, amountCents: 6000 }, { studentId: 'other', lessons: 5 }] }];
+    const held = Array.from({ length: 6 }, (_, index) => ({ studentId: 'a', date: `2026-12-0${index + 1}`, status: 'Toimunud' }));
+    const [row] = settlementRows({ student: card('a'), plan, invoices, lessons: held, lastDay });
+    expect(row).toMatchObject({ paid: 6, left: 0, amountCents: 0 });
+  });
 });
 
 describe('rowItems and settlementPlan', () => {

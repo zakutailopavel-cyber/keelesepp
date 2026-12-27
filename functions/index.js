@@ -2810,6 +2810,8 @@ async function applyLeaveItem({ actor, item, lastDay, reason, requestId }) {
         paymentStatus: isFullyCredited ? "credited" : financialPatch.paymentStatus,
         correctionStatus: isFullyCredited ? "fully_credited" : "partially_credited",
         creditNoteIds: FieldValue.arrayUnion(requestId),
+        // the lessons the credit gave back (a monthly invoice: the card's „Tunde alles” counts them as no longer paid)
+        leaveCredits: FieldValue.arrayUnion({ creditNoteId: requestId, studentId: item.studentId, subject: item.subject || "", lessons: item.studentPackageId ? 0 : (item.lessons || 0), amountCents: item.amountCents }),
         corrections: FieldValue.arrayUnion({ creditNoteId: requestId, creditNoteNum, type: "leave_credit", amountCents: item.amountCents, amount: centsToAmount(item.amountCents), reason, createdAt: nowIso }),
         ...(financialPatch.paidAt ? {} : { paidAt: FieldValue.delete() }),
       };
@@ -2895,6 +2897,28 @@ async function settleStudentLeave({ actor, values, requestId }) {
   const logRef = db.collection("activityLog").doc(`leave-settlement-${mutationId}`);
   const logged = await logRef.get();
   if (logged.exists && logged.data().signature !== signature) throw httpError(409, "requestId already used for a different settlement");
+  // before anything is written: every invoice must be creditable (an FIE or cancelled invoice in the middle would
+  // otherwise leave the first items done) and no card may already be settled by another settlement (a second open of
+  // the wizard would credit the same lessons twice) — `again: true` allows a deliberate second settlement
+  if (!logged.exists) {
+    const invoiceIds = [...new Set(input.items.filter(item => item.amountCents).map(item => item.invoiceId))];
+    const [invoiceSnaps, studentSnaps] = await Promise.all([
+      Promise.all(invoiceIds.map(id => db.collection("invoices").doc(id).get())),
+      Promise.all(input.studentIds.map(id => db.collection("students").doc(id).get())),
+    ]);
+    const asked = new Map();
+    input.items.forEach(item => { if (item.amountCents) asked.set(item.invoiceId, (asked.get(item.invoiceId) || 0) + item.amountCents); });
+    invoiceSnaps.forEach((snap, index) => {
+      const invoice = snap.exists ? snap.data() : null;
+      if (invoice) assertCompanyInvoice(actor, invoice, `FIE arvet ${invoice.num || ""} siin ei krediteerita: tagasta FIE kaudu.`);
+      const blocked = studentLeaveCore.leaveCreditError(invoice, asked.get(invoiceIds[index]));
+      if (blocked) throw httpError(409, blocked);
+    });
+    const settled = studentSnaps.filter(snap => snap.exists && snap.data().studiesEnded?.settlementId && snap.data().studiesEnded.settlementId !== mutationId);
+    if (settled.length && values?.again !== true) {
+      throw httpError(409, `Õpe on juba lõpetatud (${settled.map(snap => snap.data().name || snap.id).join(", ")}, ${settled[0].data().studiesEnded.lastDay}). Uus tasaarveldus ainult teadlikult („Tasaarvelda uuesti”).`);
+    }
+  }
   const items = [];
   for (const item of input.items) {
     items.push(await applyLeaveItem({ actor, item, lastDay: input.lastDay, reason: input.reason, requestId: studentLeaveCore.leaveItemRequestId(mutationId, item.index) }));

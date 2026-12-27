@@ -72,4 +72,23 @@ describe('StudentLeaveWizard', () => {
     expect(await screen.findByText(/3 märkimata tundi — märgi enne kalendris/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edasi' })).toBeDisabled();
   });
+
+  it('a card settled before: the server refuses, „Tasaarvelda uuesti” asks again on purpose', async () => {
+    const api = apis();
+    api.financeApi.settleStudentLeave = vi.fn()
+      .mockRejectedValueOnce(new Error('Õpe on juba lõpetatud (Laps Üks, 2026-12-20).'))
+      .mockResolvedValueOnce({ settlementId: 'y', items: [], credits: [], totalCents: 5000, advanceCents: 0 });
+    render(<StudentLeaveWizard open student={first} user={{ uid: 'admin' }} onClose={() => {}} today="2026-12-24" {...api} />);
+    await screen.findByLabelText('Laps Kaks');
+    fireEvent.click(screen.getByRole('button', { name: 'Edasi' }));
+    await screen.findByText(/E 15:00 · iganädalane/);
+    fireEvent.click(screen.getByRole('button', { name: 'Edasi' }));
+    await screen.findByText('tagastus 50,00');
+    fireEvent.click(screen.getByRole('button', { name: 'Edasi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Koosta krediitarved ja ettemaks' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Tasaarvelda uuesti' }));
+    await waitFor(() => expect(api.financeApi.settleStudentLeave).toHaveBeenCalledTimes(2));
+    expect(api.financeApi.settleStudentLeave.mock.calls[0][0].again).toBe(false);
+    expect(api.financeApi.settleStudentLeave.mock.calls[1][0].again).toBe(true);
+  });
 });

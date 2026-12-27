@@ -22,7 +22,7 @@
 .leave-amount { width: 84px; text-align: right; }
 .leave-debt { color: #dc2626; }
 .leave-problems { margin: 10px 0 0; padding-left: 18px; color: #b45309; font-size: 13px; }
-.leave-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.leave-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
 .leave-ok { color: #1f9d55; font-weight: 600; margin: 8px 0 0; }
 .leave-refund { border: 1px solid var(--color-border, #e3e7ef); border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
 .leave-radio, .leave-check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }

@@ -128,11 +128,11 @@ export default function StudentLeaveWizard({ open, student, user, onClose, onDon
     } catch (caught) { setError(errorText(caught)); } finally { setBusy(''); }
   };
 
-  const settle = async () => {
+  const settle = async (again = false) => {
     setBusy('settle'); setError('');
     try {
       const reasonText = [`Õppe lõpetamine ${shortDate(lastDay)}`, reason.trim()].filter(Boolean).join(': ');
-      const result = await financeApi.settleStudentLeave({ studentIds: cards.map((card) => card.id), lastDay, reason: reasonText, items: plan.items.map(({ invoiceNum: _num, ...item }) => item), requestId });
+      const result = await financeApi.settleStudentLeave({ studentIds: cards.map((card) => card.id), lastDay, reason: reasonText, items: plan.items.map(({ invoiceNum: _num, ...item }) => item), requestId, again });
       setDone((current) => ({ ...current, settlement: result }));
     } catch (caught) { setError(errorText(caught)); } finally { setBusy(''); }
   };
@@ -229,7 +229,7 @@ export default function StudentLeaveWizard({ open, student, user, onClose, onDon
         {plan.items.map((item, index) => <tr key={`${item.studentPackageId}-${item.invoiceId}-${index}`}><td>{firstName(cards.find((card) => card.id === item.studentId)?.name)} · {item.subject}</td><td>{item.invoiceNum || '—'}</td><td className="n">{item.credits || '—'}</td><td className="n">{item.amountCents ? euro(item.amountCents) : '—'}</td></tr>)}
         {!plan.items.length ? <tr><td colSpan={4}>Midagi ei krediteerita.</td></tr> : null}
       </tbody></table>
-      <div className="leave-actions"><Button loading={busy === 'settle'} disabled={Boolean(done.settlement) || !plan.items.length || plan.problems.length > 0} onClick={settle}>{done.settlement ? 'Krediteeritud' : 'Koosta krediitarved ja ettemaks'}</Button></div>
+      <div className="leave-actions"><Button loading={busy === 'settle'} disabled={Boolean(done.settlement) || !plan.items.length || plan.problems.length > 0} onClick={() => settle(false)}>{done.settlement ? 'Krediteeritud' : 'Koosta krediitarved ja ettemaks'}</Button>{/juba lõpetatud/.test(error) && !done.settlement ? <Button variant="secondary" loading={busy === 'settle'} onClick={() => settle(true)}>Tasaarvelda uuesti</Button> : null}</div>
       {done.settlement ? <p className="leave-ok">Krediitarved: {done.settlement.items.filter((item) => item.creditNoteNum).map((item) => item.creditNoteNum).join(', ') || '—'} · ettemaks {euro(done.settlement.advanceCents)} €{done.settlement.items.some((item) => item.credits) ? ` · paketist maha ${done.settlement.items.reduce((n, item) => n + (item.credits || 0), 0)} tundi` : ''}</p> : null}
       {done.settlement && plan.netCents > 0 ? <fieldset className="leave-refund"><legend>Tagastus {euro(Math.min(plan.netCents, done.settlement.advanceCents))} €</legend>
         <label className="leave-radio"><input type="radio" name="leave-refund" checked={refund.mode === 'now'} onChange={() => setRefund((current) => ({ ...current, mode: 'now' }))} /> Tagastasin praegu</label>
