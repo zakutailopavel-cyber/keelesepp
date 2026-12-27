@@ -15,9 +15,20 @@ e-mail digest (another branch) must use the same function.
   counts. Lessons before the start are not changed or deleted — only not counted. The admin sees them under the small
   link „Vanemad (enne 1.11): N” on the page (`?vanemad=1`, the 60 days before the start: `olderWindow`). Changing the
   start is one constant (later possibly an admin setting).
-- **Counted**: a past planned 1:1 occurrence (one-off or weekly series; group lessons never) without a journal record
+- **Counted**: a past planned 1:1 occurrence (one-off or weekly series) without a journal record
   (`findUnmarkedLessons`: a `lessons` record for that schedule id and date, the entry's `lessonEntryId`, or a record of
   that student and teacher at about that time).
+- **Group lessons (2026-12-25, `unmarkedGroupLessons`, kind `'group'`)**: a past planned occurrence of an active group
+  (`groupCalendarEvents`, the teacher of that period) where **not one** member has an attendance mark
+  (`lesson.attendance['<studentId>_<date>']`), an attendance record (`lessons` with `groupId` + `groupLessonId` + date)
+  or an older record of a member with this teacher at about that time. A partly marked lesson is not listed (the member
+  list is today's). Callers pass `groups` (the service reads `groupsService.list`; the calendar badge and
+  „Õpetajate koormus” pass theirs; the dashboard tile/card and `useTodaySignals` do not have groups yet → their number
+  can be lower by the group lessons). The page shows „Grupp · <name>”, „N õpilast”, badge „Grupitund” and one button
+  „Märgi kohalolu” → `/calendar?lesson=<occurrenceId>|<date>` (the attendance sheet); never the 1:1 buttons, never in
+  „Märgi kõik selle päeva tunnid toimunuks”; chip „Grupitunnid”. In „Vajab admini” a group row has only „Ava” (its
+  teacher is changed in Grupid, not on a calendar entry). The weekly e-mail (`teacher-unmarked-digest-core.js`) still
+  counts 1:1 only.
 - **Excluded** (never counted, never shown to a teacher; the admin sees them in „Vajab admini” with the reason):
   | reason | when | fix on the page |
   |---|---|---|
@@ -37,6 +48,29 @@ Loading (`crm-v2/src/services/firebase/unmarkedLessons.js`): the admin reads eve
 schedule, the marks by `date >=`, and the context (`context()`: archived cards, staff accounts, `financialLockedDates`
 from the window start; shared in flight). A teacher reads his own entries and marks (the rules need the `teacherUid`
 filter). The page shows the rows first, then adds the Live Classroom evidence (`withEvidence`).
+
+## Finance gate „Märkimata tunnid: N” (2026-12-25)
+
+A lesson left „Planeeritud” is billed as planned and never corrected (`monthlyBilling.correctionFor` keeps
+`balance.expected` open), so the month's recalculation is wrong. Two admin steps now check first
+(`crm-v2/src/features/finance/UnmarkedGate.jsx`, data `unmarkedLessonsService.forRange({ from, to })` = `markingSplit`
+of that range, 1:1 + groups, no Live evidence; per teacher `unmarkedByTeacher`; decision `unmarkedGateState`):
+
+- **„Sulge kuu”** (`FinancialPeriodPanel`, range = the month, `monthRange`): the dialog lists „Märkimata tunnid: N” per
+  teacher with „Märgi tunnid →” (`/calendar/markimata?opetaja=<name>`; a month before `MARKING_START` → `?vanemad=1`).
+  „Sulge ja lukusta” stays disabled until N = 0, or „Sulgen ikkagi” is ticked with a reason ≥ 5 characters. The check
+  (`unmarkedAuditCheck`: count, groupCount, from, to, checkFailed, teachers [uid, name, count], override,
+  overrideReason — no students) goes as `unmarkedCheck` to `/financial-periods/close`; the server
+  (`functions/period-close-unmarked.js cleanUnmarkedCheck`) refuses N > 0 without the override reason (400) and stores it
+  in `financialPeriodClosures/{id}.unmarkedCheck`, `financialPeriods/{month}.closeUnmarkedCheck` and the
+  `financialAudit` entry (`unmarkedCheck`, `unmarkedOverride`). An older client without the field still closes
+  (`unmarkedCheck: null`). The server does **not** count again (no calendar expansion there).
+- **Kuuarved** (`MonthlyInvoicePanel`, range = the month before + the billing month, `billingCheckRange`): the same box
+  above the footer; „Koosta kõik” / „Koosta ja saada” are disabled until N = 0 or „Koostan ikkagi” + reason; the
+  override writes `activityLog` `finance.unmarked_override` (admin / finance read only) before the first invoice.
+- A failed check (e.g. the accountant cannot read the schedule) counts as unknown: only with the reason.
+- The daily reminder stays the in-CRM one (bell + home banner, `unmarkedLessonsService.reminder`, owner 2026-11-09 „НЕ
+  письмом”); it now includes the teacher's group lessons. No new e-mail or paid service.
 
 ## Marking paths (all write the same record)
 

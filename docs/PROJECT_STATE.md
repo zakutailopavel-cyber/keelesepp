@@ -48,6 +48,66 @@
   paketi raha tagastatakse käsitsi; mitme kaardi ühisarve summa kontrollib server (kogu arve avatud summa); rühmast
   eemaldamine käsitsi; deploy vajab functions + hosting („Deploy complete” enne release'i).
 - Järgmine samm: omanik vaatab maketi ja PR-i; pärast OK emulaatoris läbikäik (pakett + kuuarve + ühisarve) ja siis merge.
+## 2026-12-27 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
+
+- **Main:** `161f82d` (ühendatud 27.12.2026). **Haru:** `agent/terms-text`, PR #1962
+  (ready for review), ühendamata, **avaldamata**. Omanik ütles 27.12 mõlemale tingimuste PR-ile „jah”.
+- Põhjus: perekond nõustus tingimustega registreerimisel 04.11.2026, 24 tunni reegel lisati alles 22.12.2026; leht viitas
+  olematule „õppelepingule”, raha tagastamise tingimus puudus (TäKS § 7 lg 2), lehel polnud versiooni.
+- Tehtud (`tingimused.html`): p 2 — eraldi paberlepingut pole, õppeleping = kontol aktsepteeritud tingimused + kirjalik
+  aja/hinna/mahu kinnitus (VÕS § 9, 11, 37); p 5 „kirjas ka õppelepingus” → „osa õppelepingust”; uus p 6 „Õppimise
+  lõpetamine ja raha tagastamine” (kirjalik teade, kasutamata saldo 14 päeva jooksul samale kontole); p 6–8 → 7–9;
+  üleval rida „Kehtib alates 27.12.2026 · versioon 2026-12-27” (`#versioon`), all varasemate versioonide loend.
+  `sitemap.xml` lastmod 2026-12-27. Vene tingimuste lehte pole (ru/ lingib `/tingimused`).
+- Kontrollid: ainult staatiline HTML, käsitsi üle loetud; teksti hash'i kontrollib PR #1966 test. Koodi ega reegleid ei muudetud.
+- Käsitsi värav: www avaldatakse eraldi vercel CLI-ga; kui avaldamise päev ei ole 27.12.2026, muuda versioonirida,
+  allmärkust ja PR #1966 hetktõmmist (`tools/terms/snapshot.cjs`). Versiooni id = PR #1966 `TERMS_VERSION`.
+- Lahtised küsimused omanikule: äkiline haigus (Info 2027 lubab tasuta, tingimustes pole — omaniku otsus, tingimustesse
+  ei lisatud); 14-päevane taganemisõigus (VÕS § 49) kirjeldamata; vene keeles tingimusi pole.
+- Järgmine samm: koordinaator ühendab PR #1962 → www avaldus vercel CLI-ga.
+## 2026-12-25 — Proovieksam: hindamisjuhendi punktid + „Eksami tulemus” kaart (agent/exam-total, DRAFT)
+
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/exam-total`, draft-PR (vt GitHub).
+- Probleem: proovieksami osad (kirjutamine käsitsi, kuulamine/lugemine automaatselt) liitis õpetaja käsitsi.
+- Tehtud: kontrolliaknas „Hindamine eksami skaalal” (punktid kriteeriumi kaupa iga kirjutamisülesande kohta) →
+  `worksheetAssignments.rubricScores` + `rubricPoints` + `activityLog homework.rubric_scored`
+  (`homeworkService.saveRubricScores`); õpilase kaardil „Tööd” kaart „Eksami tulemus” (sama tund + try + 6 h): osa
+  punktid / max ja %, kokku %, „Ootab hindamist”; osa max = `exampart.data.points`. `rubricMarks` loeb ka `rubricScores`.
+  Ainult töötajad (õpilane/vanem ei näe). Reegleid ega skeemi muutvaid migratsioone pole; `firestore.rules` muutmata.
+- Failid: `homework/examResult.js`, `homework/rubricScores.js`, `homework/SubmissionReviewModal.jsx`,
+  `homework/reviewLayout.css`, `students/ExamResultCard.jsx`, `students/StudentWorksPanel.jsx`,
+  `level-measurement/levelMeasurement.js`, `services/firebase/homework.js`, lab `crm-v2/exam-lab.html` +
+  `src/test/examLab/main.jsx`, testid; leping `docs/EXAM_RESULT.md`; makett + pildid `docs/review/eksami-tulemus-*`.
+- Kontrollid: `npx vitest run src/features/homework src/features/students src/features/level-measurement
+  src/services/firebase/homework.test.js src/services/firebase/homework.phaseTitle.test.js` — 82 faili, 674/674;
+  eslint samadel kaustadel 0 viga (10 vana hoiatust puutumata failides).
+- Piirang: õpilane saab Firestore'ist oma dokumendi toorvälju lugeda (UI ei näita). Kursuse „üks osa = üks tund”
+  eksamid ei grupeeru (lahtine küsimus, `docs/EXAM_RESULT.md` §4).
+- Järgmine samm: omanik vaatab maketti/pilte ja PR-i; OK korral ready for review → release.
+## 2026-12-25 — Märkimata tunnid: grupitunnid + kontroll enne kuu sulgemist ja kuuarveid (agent/unmarked-close)
+
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/unmarked-close`, draft-PR (vt PR-i).
+- Probleem: tunnid jäid nädalateks „Planeeritud”; grupitunde „Märkimata tunnid” ei näinud; kuu sai sulgeda ja arveid
+  koostada märkimata tundidega (arvutus läks plaani järgi).
+- Tehtud: (1) `calendar/unmarkedLessons.js` `unmarkedGroupLessons` — möödunud grupitund, kus ühelgi liikmel pole
+  kohalolu, on märkimata (`kind: 'group'`); teenus loeb grupid, kalendri märk ja „Õpetajate koormus” annavad grupid kaasa;
+  lehel „Märgi kohalolu” → kalendri kohalolu leht, kiip „Grupitunnid”, `?opetaja=`. (2) `finance/UnmarkedGate.jsx` —
+  „Märkimata tunnid: N” õpetajate kaupa „Sulge kuu” aknas ja kuuarvete kohal; edasi ainult N = 0 või „Sulgen / Koostan
+  ikkagi” + põhjus (≥ 5 märki). Sulgemisel läheb kontroll serverisse (`functions/period-close-unmarked.js`,
+  `unmarkedCheck` closure'is, perioodil ja `financialAudit`-is; N > 0 ilma põhjuseta → 400); kuuarvete puhul
+  `activityLog finance.unmarked_override`. (3) Igapäevane meeldetuletus = olemasolev kell + kodu bänner (ilma e-kirjata,
+  omanik 2026-11-09), nüüd koos grupitundidega; uut teenust ei lisatud.
+- Leping: `docs/LESSON_MARKING.md` („Group lessons”, „Finance gate”). Makett: `docs/screenshots/unmarked-close/gate-mockup.png`.
+- Kontrollid: vitest `src/features/calendar src/features/finance src/features/teachers src/services/firebase
+  src/features/dashboard src/features/notifications` — 175 faili, 1203/1203; eslint muudetud failides 0 viga (4 vana
+  hoiatust); functions `node --test period-close-unmarked.test.js` 3/3; `npm test` 653/678 — 25 kukkumist on kõik
+  „Cannot find module” (rewire / pdfkit / firebase-admin / firebase-functions puuduvad lingitud node_modules'is), mitte
+  selle muudatuse tõttu.
+- Piirangud: server ei loe märkimata tunde ise üle (usaldab kliendi kontrolli + nõuab põhjust); nädalakiri loeb ainult
+  1:1; dashboardi kaart/plaat ilma gruppideta; osaliselt märgitud grupitund ei ole nimekirjas.
+- Deploy (omaniku loal): `firebase deploy --only functions:financeApi` (teenindab `/financial-periods/close`) enne
+  saidi release'i; reegleid ei muudetud.
+- Järgmine ohutu samm: omanik vaatab maketti ja PR-i; pärast OK-d functions deploy, siis release.
 ## 2026-12-25 — Pank: üks ülekanne mitme arve eest (agent/bank-multi)
 
 - Probleem (audit, anonüümne): vanem maksab ühe ülekande lapse kohta kahe arve eest (nt 60 € eesti + 48 € inglise keel,

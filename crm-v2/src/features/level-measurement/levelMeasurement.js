@@ -27,7 +27,8 @@ export function measurementSlots(measurements = [], subject) {
 const assignmentDate = (item = {}) => String(item.reviewedAt || item.completedAt || item.assignedAt || item.dueDate || '').slice(0, 10);
 
 // The exam-scale rubric points the teacher gave on the learner's own sheet (block `examrubric`: answers
-// `<blockId>:<criterion index>`, harno.jsx). Only a rubric with every criterion scored counts. The share of its points
+// `<blockId>:<criterion index>`, harno.jsx), or in the check window (assignment `rubricScores`, docs/EXAM_RESULT.md —
+// these win). Only a rubric with every criterion scored counts. The share of its points
 // is drawn next to the measurements: both are „points out of the maximum”.
 export function rubricMarks(assignments = []) {
   const marks = [];
@@ -39,7 +40,8 @@ export function rubricMarks(assignments = []) {
     let complete = false;
     blocks.filter((block) => block.type === 'examrubric').forEach((block) => {
       const criteria = block.data?.criteria || [];
-      const given = criteria.map((_, index) => answers[`${block.id}:${index}`]);
+      const saved = Array.isArray(item?.rubricScores?.[block.id]) ? item.rubricScores[block.id] : null;
+      const given = criteria.map((_, index) => (saved ? saved[index] : answers[`${block.id}:${index}`]));
       if (!criteria.length || given.some((value) => !Number.isFinite(Number(value)) || value === '' || value === undefined || value === null)) return;
       complete = true;
       got += given.reduce((sum, value) => sum + Number(value), 0);

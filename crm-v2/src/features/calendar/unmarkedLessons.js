@@ -5,12 +5,14 @@
 //   window   — from MARKING_START (owner 2026-11-09: „забыть неотмеченные до 1.11 пока”) up to yesterday; today is
 //              never counted. Lessons before the start are not changed or deleted, only not counted (the admin sees
 //              them on the page under „Vanemad (enne 1.11)”).
-//   counted  — a past planned 1:1 lesson (weekly series included) without a journal record (findUnmarkedLessons).
+//   counted  — a past planned 1:1 lesson (weekly series included) without a journal record (findUnmarkedLessons), and
+//              (2026-12-25) a past planned group lesson where not one member has an attendance mark (kind 'group';
+//              marked on the calendar's attendance sheet, never with the 1:1 buttons).
 //   excluded — never shown to a teacher, never counted; the admin sees them under „Vajab admini” with a reason and a
 //              fix (markingSplit / exclusionReason): no teacher on the entry, the teacher's account is closed or gone,
 //              the student is archived, the day is in a closed financial period (financialLockedDates).
 // Pure: no Firebase (services/firebase/unmarkedLessons.js loads). Contract: docs/LESSON_MARKING.md.
-import { occurrencesForDates, shiftDate } from './calendarView.js';
+import { groupCalendarEvents, occurrencesForDates, shiftDate } from './calendarView.js';
 
 // the first day that counts; one constant (docs/LESSON_MARKING.md). Owner: admin-changeable later if needed.
 export const MARKING_START = '2026-11-01';
@@ -62,8 +64,8 @@ export function exclusionReason(item, context = markingContext()) {
  * teacher's view) }. `teacherUid` (a teacher's own view): only entries with exactly that teacher — an entry without a
  * teacher is never shown to a teacher. `context`: see markingContext. Other arguments as findUnmarkedLessons.
  */
-export function markingSplit({ schedule = [], lessons = [], sessions = [], today, teacherUid = '', context, from = MARKING_START, to = '' } = {}) {
-  const all = findUnmarkedLessons({ schedule, lessons, sessions, today, teacherUid, from, to });
+export function markingSplit({ schedule = [], groups = [], lessons = [], sessions = [], today, teacherUid = '', context, from = MARKING_START, to = '' } = {}) {
+  const all = findUnmarkedLessons({ schedule, groups, lessons, sessions, today, teacherUid, from, to });
   const ctx = markingContext(context || {});
   const items = [];
   const adminItems = [];
@@ -166,7 +168,43 @@ function distanceOf(minutesA, dateA, minutesB, dateB) {
 }
 const recordDate = (lesson) => lesson.occurrenceDate || lesson.date || '';
 
-export function findUnmarkedLessons({ schedule = [], lessons = [], sessions = [], today, days = 0, from = MARKING_START, to = '', teacherUid = '' } = {}) {
+// Group lessons (2026-12-25: they stayed „Planeeritud” for weeks and the month's billing could not see them): a past
+// planned occurrence of an active group (groupCalendarEvents, the teacher of that period) where NOT ONE member has an
+// attendance mark (`lesson.attendance['<studentId>_<date>']`) or an attendance record (`lessons` with the group lesson
+// id and that date). A partly marked lesson is not listed: the member list is today's, so a member who joined later
+// would otherwise keep an old lesson open for ever. Marked on the calendar's attendance sheet (`/calendar?lesson=…`).
+export function unmarkedGroupLessons({ groups = [], lessons = [], dates = [], teacherUid = '' } = {}) {
+  if (!groups.length || !dates.length) return [];
+  const first = dates[dates.length - 1] || '';
+  const recorded = new Set();
+  const memberRecords = new Map();
+  lessons.forEach((lesson) => {
+    const date = recordDate(lesson);
+    if (!date || date < first) return;
+    if (lesson.groupId) recorded.add(`${lesson.groupId}:${lesson.groupLessonId || ''}:${date}`);
+    if (lesson.studentId) memberRecords.set(`${lesson.studentId}@${date}`, [...(memberRecords.get(`${lesson.studentId}@${date}`) || []), lesson]);
+  });
+  // an older record without the group ids: a member's record that day with this teacher at about this time (as 1:1)
+  const memberMarked = (item) => {
+    const minutes = absoluteMinutes(item.occurrenceDate, item.time);
+    return item.studentIds.some((studentId) => (memberRecords.get(`${studentId}@${item.occurrenceDate}`) || []).some((record) => {
+      if (record.groupId && record.groupId !== item.groupId) return false;
+      if (!sameTeacher(record.teacherUid, item.teacherUid)) return false;
+      const recordMinutes = absoluteMinutes(recordDate(record), record.time);
+      return recordMinutes === null || minutes === null || Math.abs(recordMinutes - minutes) <= SAME_LESSON_MINUTES;
+    }));
+  };
+  const events = groupCalendarEvents(groups.filter((group) => group && group.active !== false))
+    .filter((event) => !teacherUid || event.teacherUid === teacherUid);
+  return occurrencesForDates(events, dates)
+    .filter((item) => (item.status || 'Planeeritud') === 'Planeeritud' && (item.studentIds || []).length)
+    .filter((item) => !recorded.has(`${item.groupId}:${item.groupLessonId}:${item.occurrenceDate}`)
+      && !item.studentIds.some((studentId) => item.attendance?.[`${studentId}_${item.occurrenceDate}`])
+      && !memberMarked(item))
+    .map(({ attendance: _attendance, ...item }) => ({ ...item, studentId: '', kind: 'group', evidence: null, duplicateOf: null }));
+}
+
+export function findUnmarkedLessons({ schedule = [], groups = [], lessons = [], sessions = [], today, days = 0, from = MARKING_START, to = '', teacherUid = '' } = {}) {
   // `days`: a rolling window (legacy callers); else [from … yesterday]
   const dates = days > 0 ? Array.from({ length: days }, (_, index) => shiftDate(today, -(index + 1))) : markingDates(today, { from, to });
   const first = dates[dates.length - 1] || '';
@@ -233,8 +271,9 @@ export function findUnmarkedLessons({ schedule = [], lessons = [], sessions = []
       return { ...item, kind: 'duplicate', evidence: null, duplicateOf: { source: 'planned', id: plannedTwin.occurrenceId, date: plannedTwin.occurrenceDate, time: plannedTwin.time || '', status: 'Planeeritud', teacher: plannedTwin.teacher || '' } };
     }
     return { ...item, kind: 'teacher', evidence: null, duplicateOf: null };
+  }).concat(unmarkedGroupLessons({ groups, lessons, dates, teacherUid }))
   // oldest first: the teacher works through the list from the top (owner 2026-11-09)
-  }).sort((a, b) => `${a.occurrenceDate} ${a.time}`.localeCompare(`${b.occurrenceDate} ${b.time}`));
+  .sort((a, b) => `${a.occurrenceDate} ${a.time}`.localeCompare(`${b.occurrenceDate} ${b.time}`));
 }
 
 // the calendar's message for a lesson the rules refuse (on an invoice / in a closed period)
@@ -252,6 +291,7 @@ export function summarizeUnmarked(items = []) {
     evidence: items.filter((item) => item.kind === 'evidence').length,
     duplicate: items.filter((item) => item.kind === 'duplicate').length,
     teacher: items.filter((item) => item.kind === 'teacher').length,
+    group: items.filter((item) => item.kind === 'group').length,
   };
 }
 
@@ -287,4 +327,59 @@ export function groupByDay(items = []) {
   const days = new Map();
   items.forEach((item) => days.set(item.occurrenceDate, [...(days.get(item.occurrenceDate) || []), item]));
   return [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, list]) => ({ date, items: list }));
+}
+
+// ── the finance gate (2026-12-25): „Märkimata tunnid: N” before „Sulge kuu” and before the month's invoices ──────────
+// A lesson left „Planeeritud” is billed as planned and never corrected, so the month's recalculation is wrong. Before
+// an admin closes a month (FinancialPeriodPanel) or makes the month's invoices (MonthlyInvoicePanel) the counted
+// unmarked lessons of the period are listed per teacher; going on needs 0 or „… ikkagi” with a reason (audit).
+const MONTH = /^\d{4}-\d{2}$/;
+// „2026-11” → { from: '2026-11-01', to: '2026-11-30' }
+export function monthRange(month) {
+  if (!MONTH.test(String(month || ''))) return null;
+  const [year, number] = month.split('-').map(Number);
+  const last = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` };
+}
+// the invoices of month M correct last month's lessons (monthlyBilling correctionFor) and bill M's: both months count
+export function billingCheckRange(month) {
+  const current = monthRange(month);
+  if (!current) return null;
+  const [year, number] = month.split('-').map(Number);
+  const previous = monthRange(`${number === 1 ? year - 1 : year}-${String(number === 1 ? 12 : number - 1).padStart(2, '0')}`);
+  return { from: previous.from, to: current.to };
+}
+// items of markingSplit → [{ teacherUid, teacher, count, group, oldest }], most lessons first
+export function unmarkedByTeacher(items = []) {
+  const byTeacher = new Map();
+  items.forEach((item) => {
+    const key = item.teacherUid || `name:${item.teacher || ''}`;
+    const row = byTeacher.get(key) || { teacherUid: item.teacherUid || '', teacher: item.teacher || 'Õpetaja määramata', count: 0, group: 0, oldest: '' };
+    row.count += 1;
+    if (item.kind === 'group') row.group += 1;
+    if (!row.oldest || item.occurrenceDate < row.oldest) row.oldest = item.occurrenceDate;
+    byTeacher.set(key, row);
+  });
+  return [...byTeacher.values()].sort((a, b) => b.count - a.count || a.teacher.localeCompare(b.teacher, 'et'));
+}
+// the gate's decision: may the admin go on? → { ok, needsReason }. A failed check counts as unknown: only with a reason.
+export const OVERRIDE_MIN_REASON = 5;
+export function unmarkedGateState({ loading = false, error = '', total = 0, force = false, reason = '' } = {}) {
+  if (loading) return { ok: false, needsReason: false };
+  const needsReason = Boolean(error) || total > 0;
+  if (!needsReason) return { ok: true, needsReason: false };
+  return { ok: force && String(reason || '').trim().length >= OVERRIDE_MIN_REASON, needsReason: true };
+}
+// what the close / the invoice run writes to the audit: counts and teachers only (no student names)
+export function unmarkedAuditCheck({ total = 0, byTeacher = [], from = '', to = '', error = '', force = false, reason = '' } = {}) {
+  const forced = Boolean(force) && (total > 0 || Boolean(error));
+  return {
+    count: Number(total) || 0,
+    groupCount: byTeacher.reduce((sum, row) => sum + (row.group || 0), 0),
+    from, to,
+    checkFailed: Boolean(error),
+    teachers: byTeacher.slice(0, 30).map((row) => ({ teacherUid: row.teacherUid || '', teacher: row.teacher || '', count: row.count })),
+    override: forced,
+    overrideReason: forced ? String(reason || '').trim().slice(0, 500) : '',
+  };
 }

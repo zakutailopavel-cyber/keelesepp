@@ -154,7 +154,7 @@ export function teacherLoad({ teachers = [], students = [], schedule = [], group
   const groupOnly = [...new Set(groups.flatMap((group) => group.students || []))].filter((id) => id && !known.has(id) && !others.some((item) => item.id === id));
   const everyone = [...students, ...others, ...groupOnly.map((id) => ({ id, active: false }))];
   const facts = [...lessonFacts({ from: period.from, to: period.to, today, students: everyone, schedule, groups, lessons }), ...excludedCancellations(schedule, period.from, period.to)];
-  const unmarked = markingSplit({ schedule, lessons, today, context: { staff: teachers, archivedStudentIds: others.map((item) => item.id) } }).items;
+  const unmarked = markingSplit({ schedule, groups, lessons, today, context: { staff: teachers, archivedStudentIds: others.map((item) => item.id) } }).items;
   const events = [...schedule, ...groupCalendarEvents(groups)];
   const reviews = waitingReviews({ submissions, students, teachers, today });
   const availabilityOf = new Map(availability.map((item) => [item.teacherUid || item.id, item]));
