@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import MonthlyInvoicePanel from './MonthlyInvoicePanel.jsx';
 
@@ -16,6 +17,7 @@ const props = () => ({
   lessonRepository: { setBillingWaived: vi.fn().mockResolvedValue({}) },
   onChanged: vi.fn(),
   user: { displayName: 'Admin' },
+  unmarkedRepository: { forRange: vi.fn().mockResolvedValue({ total: 0, byTeacher: [] }), logOverride: vi.fn() },
 });
 
 describe('MonthlyInvoicePanel', () => {
@@ -26,6 +28,7 @@ describe('MonthlyInvoicePanel', () => {
     expect(within(table).getByText('Hind puudub')).toBeInTheDocument();
     expect(screen.getByTestId('due-day-note')).toHaveTextContent('Maksetähtaeg: 10. kuupäev');
     expect(await screen.findByText(/Valitud 1 \/ 1 rida/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /Koosta ja saada/ })).not.toBeDisabled());
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Koosta ja saada/ })); });
     expect(p.invoiceApi.createMonthly).toHaveBeenCalledWith({ studentId: 's1', month: '2031-10', due: '2031-10-10', plannedUnits: 5, correctionUnits: 0, correctionNote: '' });
     expect(p.deliveryApi.send).toHaveBeenCalledWith('inv1');
@@ -55,6 +58,7 @@ describe('MonthlyInvoicePanel', () => {
     expect(within(table).getByText(/tunnipaketiga: Inglise keel/)).toBeInTheDocument();
     expect(within(table).getByText('Arveldusviisid ei sobi')).toBeInTheDocument();
     expect(await screen.findByText(/Valitud 1 \/ 1 rida/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /Koosta kõik/ })).not.toBeDisabled());
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Koosta kõik/ })); });
     expect(p.invoiceApi.createMonthly).toHaveBeenCalledWith(expect.objectContaining({ studentId: 'k1', subject: 'Eesti keel', plannedUnits: 5 }));
     expect(p.invoiceApi.createMonthly).toHaveBeenCalledTimes(1);
@@ -73,6 +77,7 @@ describe('MonthlyInvoicePanel', () => {
     p.invoiceApi = { createMonthly: vi.fn(), createMonthlyCombined: vi.fn().mockResolvedValue({ invoice: { id: 'combined1' } }) };
     render(<MonthlyInvoicePanel {...p} />);
     expect(await screen.findByText(/Valitud 2 \/ 2 rida → 1 arvet/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /Koosta ja saada/ })).not.toBeDisabled());
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Koosta ja saada/ })); });
     expect(p.invoiceApi.createMonthlyCombined).toHaveBeenCalledWith(expect.objectContaining({ month: '2031-10', items: [expect.objectContaining({ studentId: 'en', plannedUnits: 5 }), expect.objectContaining({ studentId: 'et', plannedUnits: 5 })] }));
     expect(p.invoiceApi.createMonthly).not.toHaveBeenCalled();
@@ -131,6 +136,7 @@ describe('MonthlyInvoicePanel', () => {
     render(<MonthlyInvoicePanel {...p} />);
     await screen.findByRole('table', { name: 'Kuuarved 2031-10' });
     await screen.findByText(/Valitud 2 \/ 2 rida/);
+    await waitFor(() => expect(screen.getByRole('button', { name: /Koosta kõik/ })).not.toBeDisabled());
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Koosta kõik/ })); });
     expect(p.invoiceApi.createMonthly).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('alert')).toHaveTextContent('Juba loodud arved (1) jäid alles');
@@ -147,8 +153,40 @@ describe('MonthlyInvoicePanel', () => {
     expect(within(table).getByText('Jaan')).toBeInTheDocument();
     expect(within(table).queryByText('Mari')).not.toBeInTheDocument();
     expect(screen.getByText(/Valitud 1 \/ 1 rida/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /Koosta kõik/ })).not.toBeDisabled());
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Koosta kõik/ })); });
     expect(p.invoiceApi.createMonthly).toHaveBeenCalledTimes(1);
     expect(p.invoiceApi.createMonthly).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's2' }));
+  });
+
+  it('„Märkimata tunnid: N” blocks the invoices until „Koostan ikkagi” + a reason, which goes to the activity log', async () => {
+    const p = props();
+    p.user = { uid: 'a1', displayName: 'Admin' };
+    p.unmarkedRepository = {
+      forRange: vi.fn().mockResolvedValue({ total: 3, byTeacher: [{ teacherUid: 't1', teacher: 'Õpetaja A', count: 3, group: 1, oldest: '2031-09-03' }] }),
+      logOverride: vi.fn().mockResolvedValue({}),
+    };
+    render(<MemoryRouter><MonthlyInvoicePanel {...p} /></MemoryRouter>);
+    const gate = await screen.findByTestId('unmarked-gate');
+    expect(p.unmarkedRepository.forRange).toHaveBeenCalledWith(expect.objectContaining({ from: '2031-09-01', to: '2031-10-31' }));
+    expect(gate).toHaveTextContent('Märkimata tunnid: 3');
+    expect(gate).toHaveTextContent('Õpetaja A3 tundi, neist 1 grupitund · vanim 3.9');
+    expect(within(gate).getByRole('link', { name: /Märgi tunnid/ })).toHaveAttribute('href', '/calendar/markimata?opetaja=%C3%95petaja%20A');
+    expect(screen.getByRole('button', { name: /Koosta kõik/ })).toBeDisabled();
+    fireEvent.click(within(gate).getByLabelText('Koostan ikkagi'));
+    expect(screen.getByRole('button', { name: /Koosta kõik/ })).toBeDisabled();
+    fireEvent.change(within(gate).getByLabelText(/Põhjus, miks/), { target: { value: 'Õpetaja märgib pärast puhkust' } });
+    await waitFor(() => expect(screen.getByRole('button', { name: /Koosta kõik/ })).not.toBeDisabled());
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Koosta kõik/ })); });
+    expect(p.unmarkedRepository.logOverride).toHaveBeenCalledWith(expect.objectContaining({ action: 'monthly_invoices', month: '2031-10', check: expect.objectContaining({ count: 3, groupCount: 1, override: true, overrideReason: 'Õpetaja märgib pärast puhkust' }) }));
+    expect(p.invoiceApi.createMonthly).toHaveBeenCalledTimes(1);
+  });
+
+  it('0 unmarked lessons: a green line and the invoices go without a reason', async () => {
+    const p = props();
+    render(<MonthlyInvoicePanel {...p} />);
+    expect(await screen.findByTestId('unmarked-gate')).toHaveTextContent('Märkimata tunde pole');
+    await waitFor(() => expect(screen.getByRole('button', { name: /Koosta kõik/ })).not.toBeDisabled());
+    expect(p.unmarkedRepository.logOverride).not.toHaveBeenCalled();
   });
 });

@@ -111,6 +111,12 @@ function lessonBalance({ student, plan, invoices, lessons, events, upto, subject
     if (!start) start = month;
   });
   if (!start) return null;
+  // „Lõpeta õpe” (docs/ACCOUNTING.md „Õppe lõpetamine”): lessons credited back to the family are no longer paid
+  invoices.filter((invoice) => invoice.planMonth && invoice.planMonth >= start && invoice.planMonth <= upto).forEach((invoice) => {
+    (invoice.leaveCredits || []).forEach((credit) => {
+      if (credit?.studentId === student.id && (!subject || !credit.subject || credit.subject === subject)) paid -= Number(credit.lessons) || 0;
+    });
+  });
   const dates = [];
   for (let month = start; month <= upto; month = shiftMonth(month, 1)) dates.push(...monthDates(month));
   const own = lessons.filter((lesson) => lesson.studentId === student.id);

@@ -19,6 +19,141 @@
 - Piirangud: grupitunni lohistamisel ja „See ja kõik järgmised” ei küsita; vanad andmed puutumata.
 - Järgmine samm: omaniku „jah” → reeglite deploy (DEPLOY_LEDGER rida) → ühendamine → release.
 
+## 2026-12-27 — „Lõpeta õpe”: emulaatori läbikäik, 3 viga parandatud, PR valmis ülevaatuseks (agent/student-leave, PR #1968)
+
+- Omanik kinnitas 27.12: tagastatakse vahe (üks laps saab tagasi, teine võlgneb), võla arve jääb käsitsi; lapse
+  eemaldamist rühmast ei automatiseerita (jääb ainult nimekirja).
+- Kontrollitud `main`: f3c7fef (2026-12-27), liidetud harusse. PR #1968 ei ole enam draft; agent ei merge'i ega tee deploy'd.
+- Emulaator (auth + firestore + functions, projekt `demo-keelesepp-finance`, ainult võltsandmed) — uus
+  `functions/student-leave-emulator.integration.js` (lisatud `test:emulator` nimekirja):
+  (a) pakett arvega: 4 tundi, 1 peetud → krediitarve `leave_credit` 75 € (KN-…), arve efektiivne 25 €, ülemakse 0,
+  ettemaks 75 € → tagastus 75 € (ettemaks 0); pakett 0, ledger 4 − 1 − 3 = 0 = saldo; kanded: 3000 −25 €, 2500 0,
+  1200 0, 1010 +25 €; (b) kuuarve: 8 makstud, 6 peetud → krediit 60 €, ettemaks 60 €, „Tunde alles” 2 → 0;
+  (c) ühisarve kahele lapsele, lahkub üks: krediit 100 €, ettemaks 100 €, jääva lapse pakett 4 (puutumata), lahkuva 0,
+  jääva kaardil `studiesEnded` puudub; (d) sama päring uuesti → 200 `idempotent: true`, krediitarveid / ettemakse /
+  ledgeri ridu juurde ei tule; uus päring sama kaardi kohta → 409 „juba lõpetatud”; (e) FIE arve → 409, kõrval olev
+  õige rida ka kirjutamata.
+- Leitud ja parandatud vead: 1) FIE (või tühistatud) arve teises reas jättis esimese rea krediitarve kirja → server
+  kontrollib kõik arved ja kaardid enne esimest kirjutist; 2) uus requestId (wizard avati uuesti) oleks samad tunnid
+  teist korda krediteerinud → 409, teadlikult `again: true` (nupp „Tasaarvelda uuesti”); 3) kuuarve kaart näitas
+  tagastatud tunde ikka „alles” → arvel `leaveCredits[{ studentId, subject, lessons, amountCents, creditNoteId }]`,
+  `monthlyBilling.lessonBalance` lahutab need. Testid: emulaator + `leaveSettlement.test.js` + wizard'i test.
+- Kontrollid: vitest `src/features/students src/services/firebase src/features/finance` 178 faili, 1253/1253;
+  eslint 0 viga (14 vana hoiatust, uutes failides 0); `functions npm test` 842/842 (pärast f3c7fef liitmist); emulaator
+  `finance-emulator` + `invoice-issuer-fie-emulator` + `student-leave-emulator` 56/56.
+- Järgmine samm: omaniku merge; siis functions + hosting deploy („Deploy complete” enne release'i) ja üks päris läbikäik.
+
+## 2026-12-25 — Õpilase kaart: „Lõpeta õpe” (pere lahkub) (agent/student-leave, PR #1968)
+
+- Põhjus (2026-12-25, päris juhtum, anonüümne): kolme lapsega pere lahkus; omanik lõpetas käsitsi 6 sarja, arvutas
+  pakettide / kuuarvete järgi makstud ja peetud tunnid lapse ja aine kaupa, tagastuse sai kirja panna ainult ettemaksu kaudu.
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/student-leave`, draft PR #1968; makett
+  `docs/review/lopeta-ope-mockup-2026-12.html` + `.png` (omaniku OK veel puudub — reegel „mockup first”).
+- Tehtud: kaardi nupp „Lõpeta õpe” (admin, aktiivne kaart) → `features/students/leave/StudentLeaveWizard.jsx`
+  (5 sammu: viimane päev + sama maksja kaardid; kalender — sari saab `endDate`, ühekordne tulevane → „Tühistatud”, rühmad
+  ainult nimekirjas; tasaarveldus lapse + aine kaupa, märkimata tunnid peatavad, summa muutmine nõuab põhjust;
+  krediitarved → ettemaks → tagastus (kohe või hiljem pangas); arhiveeri kaardid + lülita kontod välja) ja kokkuvõte
+  perele eesti + vene keeles (kopeeri / prindi, midagi ei saadeta). Reeglid: `leaveSettlement.js`; kalender + activityLog:
+  `services/firebase/studentLeave.js`; `financeApi.settleStudentLeave`, `accountApprovalsService.setAccountDisabled`.
+- Server: `financeApi POST /students/leave/settle` (admin) — `functions/student-leave-core.js` + `index.js`
+  `applyLeaveItem` / `settleStudentLeave`: rea kaupa üks tehing (krediitarve `leave_credit` summa järgi, võib jätta
+  arve ülemakstuks; paketist allesolevad tunnid maha `packageLedger sourceType leave_settlement`; `financialAudit
+  student.leave_item_settled`), siis ülemakse → `payerCredits` (olemasolev `transferInvoiceOverpayment`), activityLog
+  `finance.student_leave_settled`, kaartidele `studiesEnded`. Idempotentne (`<requestId>_i<n>`, `_o<hash>`). FIE arved keelatud.
+  Kanded uusi ei ole: 3000/1200 → 1200/2500 → 2500/1010. Reegleid (`firestore.rules`) ei muudetud.
+- Dokumendid: `docs/ACCOUNTING.md` „Õppe lõpetamine”, `docs/LESSON_TOKENS.md`.
+- Kontrollid: `npx vitest run src/features/students src/services/firebase` 111 faili, 799/799; `src/features/students/leave`
+  2 faili 13/13; eslint (students, services) 0 viga, 7 vana hoiatust; `functions npm test` 834/834 (uus
+  `student-leave-core.test.js` 6/6). Emulaatori ega päris rakenduse läbikäiku ei tehtud.
+- Riskid / piirangud: tagastatakse pere netosumma (tagastused − võlad), võla arve tehakse käsitsi; arveta (kataloogi)
+  paketi raha tagastatakse käsitsi; mitme kaardi ühisarve summa kontrollib server (kogu arve avatud summa); rühmast
+  eemaldamine käsitsi; deploy vajab functions + hosting („Deploy complete” enne release'i).
+- Järgmine samm: omanik vaatab maketi ja PR-i; pärast OK emulaatoris läbikäik (pakett + kuuarve + ühisarve) ja siis merge.
+## 2026-12-27 — Kasutustingimused: õppeleping, raha tagastamine, versioonirida (agent/terms-text)
+
+- **Main:** `161f82d` (ühendatud 27.12.2026). **Haru:** `agent/terms-text`, PR #1962
+  (ready for review), ühendamata, **avaldamata**. Omanik ütles 27.12 mõlemale tingimuste PR-ile „jah”.
+- Põhjus: perekond nõustus tingimustega registreerimisel 04.11.2026, 24 tunni reegel lisati alles 22.12.2026; leht viitas
+  olematule „õppelepingule”, raha tagastamise tingimus puudus (TäKS § 7 lg 2), lehel polnud versiooni.
+- Tehtud (`tingimused.html`): p 2 — eraldi paberlepingut pole, õppeleping = kontol aktsepteeritud tingimused + kirjalik
+  aja/hinna/mahu kinnitus (VÕS § 9, 11, 37); p 5 „kirjas ka õppelepingus” → „osa õppelepingust”; uus p 6 „Õppimise
+  lõpetamine ja raha tagastamine” (kirjalik teade, kasutamata saldo 14 päeva jooksul samale kontole); p 6–8 → 7–9;
+  üleval rida „Kehtib alates 27.12.2026 · versioon 2026-12-27” (`#versioon`), all varasemate versioonide loend.
+  `sitemap.xml` lastmod 2026-12-27. Vene tingimuste lehte pole (ru/ lingib `/tingimused`).
+- Kontrollid: ainult staatiline HTML, käsitsi üle loetud; teksti hash'i kontrollib PR #1966 test. Koodi ega reegleid ei muudetud.
+- Käsitsi värav: www avaldatakse eraldi vercel CLI-ga; kui avaldamise päev ei ole 27.12.2026, muuda versioonirida,
+  allmärkust ja PR #1966 hetktõmmist (`tools/terms/snapshot.cjs`). Versiooni id = PR #1966 `TERMS_VERSION`.
+- Lahtised küsimused omanikule: äkiline haigus (Info 2027 lubab tasuta, tingimustes pole — omaniku otsus, tingimustesse
+  ei lisatud); 14-päevane taganemisõigus (VÕS § 49) kirjeldamata; vene keeles tingimusi pole.
+- Järgmine samm: koordinaator ühendab PR #1962 → www avaldus vercel CLI-ga.
+## 2026-12-25 — Proovieksam: hindamisjuhendi punktid + „Eksami tulemus” kaart (agent/exam-total, DRAFT)
+
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/exam-total`, draft-PR (vt GitHub).
+- Probleem: proovieksami osad (kirjutamine käsitsi, kuulamine/lugemine automaatselt) liitis õpetaja käsitsi.
+- Tehtud: kontrolliaknas „Hindamine eksami skaalal” (punktid kriteeriumi kaupa iga kirjutamisülesande kohta) →
+  `worksheetAssignments.rubricScores` + `rubricPoints` + `activityLog homework.rubric_scored`
+  (`homeworkService.saveRubricScores`); õpilase kaardil „Tööd” kaart „Eksami tulemus” (sama tund + try + 6 h): osa
+  punktid / max ja %, kokku %, „Ootab hindamist”; osa max = `exampart.data.points`. `rubricMarks` loeb ka `rubricScores`.
+  Ainult töötajad (õpilane/vanem ei näe). Reegleid ega skeemi muutvaid migratsioone pole; `firestore.rules` muutmata.
+- Failid: `homework/examResult.js`, `homework/rubricScores.js`, `homework/SubmissionReviewModal.jsx`,
+  `homework/reviewLayout.css`, `students/ExamResultCard.jsx`, `students/StudentWorksPanel.jsx`,
+  `level-measurement/levelMeasurement.js`, `services/firebase/homework.js`, lab `crm-v2/exam-lab.html` +
+  `src/test/examLab/main.jsx`, testid; leping `docs/EXAM_RESULT.md`; makett + pildid `docs/review/eksami-tulemus-*`.
+- Kontrollid: `npx vitest run src/features/homework src/features/students src/features/level-measurement
+  src/services/firebase/homework.test.js src/services/firebase/homework.phaseTitle.test.js` — 82 faili, 674/674;
+  eslint samadel kaustadel 0 viga (10 vana hoiatust puutumata failides).
+- Piirang: õpilane saab Firestore'ist oma dokumendi toorvälju lugeda (UI ei näita). Kursuse „üks osa = üks tund”
+  eksamid ei grupeeru (lahtine küsimus, `docs/EXAM_RESULT.md` §4).
+- Järgmine samm: omanik vaatab maketti/pilte ja PR-i; OK korral ready for review → release.
+## 2026-12-25 — Märkimata tunnid: grupitunnid + kontroll enne kuu sulgemist ja kuuarveid (agent/unmarked-close)
+
+- Kontrollitud `main`: 0ef33ef (2026-12-25). Haru `agent/unmarked-close`, draft-PR (vt PR-i).
+- Probleem: tunnid jäid nädalateks „Planeeritud”; grupitunde „Märkimata tunnid” ei näinud; kuu sai sulgeda ja arveid
+  koostada märkimata tundidega (arvutus läks plaani järgi).
+- Tehtud: (1) `calendar/unmarkedLessons.js` `unmarkedGroupLessons` — möödunud grupitund, kus ühelgi liikmel pole
+  kohalolu, on märkimata (`kind: 'group'`); teenus loeb grupid, kalendri märk ja „Õpetajate koormus” annavad grupid kaasa;
+  lehel „Märgi kohalolu” → kalendri kohalolu leht, kiip „Grupitunnid”, `?opetaja=`. (2) `finance/UnmarkedGate.jsx` —
+  „Märkimata tunnid: N” õpetajate kaupa „Sulge kuu” aknas ja kuuarvete kohal; edasi ainult N = 0 või „Sulgen / Koostan
+  ikkagi” + põhjus (≥ 5 märki). Sulgemisel läheb kontroll serverisse (`functions/period-close-unmarked.js`,
+  `unmarkedCheck` closure'is, perioodil ja `financialAudit`-is; N > 0 ilma põhjuseta → 400); kuuarvete puhul
+  `activityLog finance.unmarked_override`. (3) Igapäevane meeldetuletus = olemasolev kell + kodu bänner (ilma e-kirjata,
+  omanik 2026-11-09), nüüd koos grupitundidega; uut teenust ei lisatud.
+- Leping: `docs/LESSON_MARKING.md` („Group lessons”, „Finance gate”). Makett: `docs/screenshots/unmarked-close/gate-mockup.png`.
+- Kontrollid: vitest `src/features/calendar src/features/finance src/features/teachers src/services/firebase
+  src/features/dashboard src/features/notifications` — 175 faili, 1203/1203; eslint muudetud failides 0 viga (4 vana
+  hoiatust); functions `node --test period-close-unmarked.test.js` 3/3; `npm test` 653/678 — 25 kukkumist on kõik
+  „Cannot find module” (rewire / pdfkit / firebase-admin / firebase-functions puuduvad lingitud node_modules'is), mitte
+  selle muudatuse tõttu.
+- Piirangud: server ei loe märkimata tunde ise üle (usaldab kliendi kontrolli + nõuab põhjust); nädalakiri loeb ainult
+  1:1; dashboardi kaart/plaat ilma gruppideta; osaliselt märgitud grupitund ei ole nimekirjas.
+- Deploy (omaniku loal): `firebase deploy --only functions:financeApi` (teenindab `/financial-periods/close`) enne
+  saidi release'i; reegleid ei muudetud.
+- Järgmine ohutu samm: omanik vaatab maketti ja PR-i; pärast OK-d functions deploy, siis release.
+## 2026-12-25 — Pank: üks ülekanne mitme arve eest (agent/bank-multi)
+
+- Probleem (audit, anonüümne): vanem maksab ühe ülekande lapse kohta kahe arve eest (nt 60 € eesti + 48 € inglise keel,
+  selgitus „A <Perenimi> inglise ja eesti keel, dets”, arvenumbriteta). `matchLine` otsis maksja ajaloost ainult ÜHT
+  avatud arvet sama summaga → rida jäi `none`, arved suleti käsitsi, pank ja arved jäid sidumata.
+- Tehtud: `functions/bank-statement-core.js` samm 7 `payerCombinationMatch` (pärast samme 1–6): maksja õpilased
+  (`payerStudentIds`: sama konto / nimi `payerMemory`-s, arve maksja / vanem, lapse perenimi + eesnimi / initsiaal
+  selgituses), nende avatud arvete VÕI käsitsi sisestatud (sidumata, mitte sularaha, −7…+45 päeva) maksete 1–4 liikmeline
+  kombinatsioon täpselt summaga (`sumCombinations`). Üks kombinatsioon või üks selgelt parim (nimi / aine selgituses,
+  `mentionOf`) → soovitus (`likely`, mitte kunagi automaatselt): uued maksed arvetele (`kind: allocate`, `multi: true`)
+  või „seo olemasolevate maksetega” (`kind: payments`, `linkExisting: true`, uusi makseid ei tehta). Mitu →
+  `kind: choose` + `options` (kuni 6). `bank-statement.js` `confirmLine`: `choose` ilma valikuta → 400; valik tuleb
+  olemasoleva `choice.paymentIds` / `choice.allocations` kaudu (serveri kontrollid samad). UI `BankBooksPanel.jsx`:
+  „Kinnita vasted” näitab variante nupuga „Vali”, `linkExisting` real nupp „Seo olemasolevate maksetega”.
+- Andmeskeem: `bankStatementLines.match` uued väljad `multi`, `linkExisting`, `options[]`, uus `kind: "choose"`.
+  `firestore.rules`, indeksid ja muud lepingud muutmata.
+- Kontrollid: `node --test bank-statement-core.test.js accounting-bank-books.test.js` 39/39 (8 uut testi);
+  `npx vitest run src/features/accounting` 13 faili, 137/137; eslint (crm-v2) 0 viga. Kogu `functions` `node --test`
+  658/683 — 25 kukuvad ainult puuduva `functions/node_modules` tõttu (`pdfkit` jm), mitte selle muudatuse pärast.
+  `functions`-il ei ole eslint-konfiguratsiooni (eslint ei käivitu). Viimati kontrollitud `main`: 0ef33ef, 2026-12-25.
+- Piirangud: segajuht (üks arve käsitsi makstud + teine avatud samas ülekandes) jääb käsitsi „Seo arve/maksega”;
+  rohkem kui 4 arvet või >14 kandidaati maksja kohta ei otsita. Prodis ei käivitatud midagi; olemasolevad avatud read
+  saavad uue soovituse alles pärast deploy'd + „Otsi vasteid uuesti”.
+- Järgmine ohutu samm: pärast merge'i ja deploy'd raamatupidaja vajutab „Pank” → „Otsi vasteid uuesti” ja vaatab
+  „Kinnita vasted” read üle.
 ## 2026-12-25 — 24 tunni reegel CRM-is + „Kes tühistas?” (agent/late-cancel)
 
 - Kontrollitud `main`: `0ef33ef` (2026-12-25). Haru `agent/late-cancel`, PR vt GitHub (pealkiri „24 tunni reegel…”).

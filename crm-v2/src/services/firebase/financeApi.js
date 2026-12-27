@@ -449,10 +449,12 @@ export const financeApi = {
       requestId: financeRequestId(`period_export_${month}`),
     });
   },
-  closeFinancialPeriod(month, reason) {
+  // unmarkedCheck (2026-12-25): the close dialog's „Märkimata tunnid” check (counts + teachers, the override reason)
+  closeFinancialPeriod(month, reason, unmarkedCheck = null) {
     return post("/financial-periods/close", {
       month,
       reason,
+      ...(unmarkedCheck ? { unmarkedCheck } : {}),
       requestId: financeRequestId(`period_close_${month}`),
     });
   },
@@ -472,6 +474,12 @@ export const financeApi = {
       note: note || "",
       requestId: financeRequestId("credit_apply"),
     });
+  },
+  // „Lõpeta õpe” (docs/ACCOUNTING.md „Õppe lõpetamine”): credit notes for the unused lessons, package lessons taken off,
+  // the overpayment → the payer's advance. requestId comes from the wizard, so a retry repeats nothing.
+  // again: a deliberate second settlement of a card already settled (the server refuses it otherwise)
+  settleStudentLeave({ studentIds, lastDay, reason, items, requestId, again = false }) {
+    return post("/students/leave/settle", { studentIds, lastDay, reason, items, requestId, ...(again ? { again: true } : {}) });
   },
   refundPayerCredit(creditId, refund) {
     return post("/payer-credits/refund", {

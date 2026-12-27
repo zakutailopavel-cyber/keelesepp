@@ -436,8 +436,8 @@ export default function FinancePage({
     financeRepository.reviewFinancialPeriod(month);
   const generateFinancialPeriodExport = (month) =>
     financeRepository.generateFinancialPeriodExport(month);
-  const closeFinancialPeriod = (month, reason) =>
-    financeRepository.closeFinancialPeriod(month, reason);
+  const closeFinancialPeriod = (month, reason, unmarkedCheck) =>
+    financeRepository.closeFinancialPeriod(month, reason, unmarkedCheck);
   const createFinancialPeriodCorrection = (values) =>
     financeRepository.createFinancialPeriodCorrection(values);
   const applyPayerCredit = (creditId, invoiceId, amount, note) =>

@@ -77,6 +77,60 @@ Lesson package invoices („Tunnipakett”, `billingMode: lesson_tokens_v1`) are
 invoice date). The lessons bought, held, left and owed are not bookkeeping entries: they live in `studentPackages`,
 `packageLedger` and `lessonPackageStates` (docs/LESSON_TOKENS.md). The package never changes the invoice.
 
+## Õppe lõpetamine — „Lõpeta õpe” (owner 2026-12-25, draft PR agent/student-leave)
+
+A family leaves (a real case 2026-12-25: three children, six weekly series, packages and monthly invoices counted by
+hand, the refund only through a payer credit). Student card → „Lõpeta õpe” (admin, active card;
+`crm-v2/src/features/students/leave/StudentLeaveWizard.jsx`, rules in `leaveSettlement.js`). Nothing is deleted and
+nothing is sent to the family; every step writes on its own button and can be repeated.
+
+1. **Viimane päev** + the cards of the same payer (`monthlyBilling.payerKey`, the shown card always, others ticked).
+2. **Kalender**: a weekly series still running after the last day gets `endDate = lastDay` (+ `seriesEndedAt`,
+   `seriesEndedBy`, `seriesEndedPreviousEndDate`, `seriesEndedReason: 'Õppe lõpetamine'`, as „Lõpeta sari”); a series
+   starting later and a one-off lesson after the last day become „Tühistatud”. Group lessons are only listed (the child
+   leaves the group on the group page). activityLog `students.leave_schedule_ended`.
+3. **Tasaarveldus** per child + subject: packages (Tunnipakett) — makstud = bought, Toimunud / Puudus_eta / Puudus_p
+   counted from the first package, alles = balance − owed lessons, refund = lessons left × the package's lesson price
+   (`lessonPriceCents`, else amount / lessons), owed lessons = debt at the card's price; monthly invoices — the card's
+   balance (`studentLessonBalances`: paid units − held) × the subject price. Unmarked calendar lessons up to the last
+   day stop the wizard („märgi enne”). Every amount can be changed; a changed amount needs a reason (≥ 10 characters).
+   A subject billed after the lessons („Tegelikud tunnid”) is shown with 0 (its lessons are invoiced as usual).
+4. **Tagastus**: `financeApi POST /students/leave/settle { studentIds, lastDay, reason, items[{ invoiceId, studentId,
+   subject, studentPackageId, credits, lessons, amountCents }], requestId }` (admin; `functions/student-leave-core.js`,
+   `index.js settleStudentLeave` / `applyLeaveItem`). Per item, in one transaction (idempotent by `<requestId>_i<n>`,
+   its `financialAudit` document `student.leave_item_settled`):
+   - a **credit note** (`creditNotes`, type `leave_credit`, next KN number, one line „Õppe lõpetamine dd.mm.yyyy: N
+     kasutamata tundi (aine)”) for `amountCents` ≤ what the invoice can still credit; the invoice gets
+     `creditedAmountCents` / `effectiveAmountCents`, `correctionStatus partially_credited | fully_credited`,
+     `corrections[]`, `creditNoteIds`. Unlike `/invoices/credit-lesson-line` it may leave the invoice overpaid —
+     that is the money to return. A credited token invoice is allowed here because its package loses the same lessons;
+   - the package's lessons left are taken off (`packageLedger` `<requestId>_i<n>`, `entryType manual_debit`,
+     `sourceType leave_settlement`; the package gets `leftStudiesAt`), also when no money comes back.
+   Then every credited invoice that is now overpaid → `transferInvoiceOverpayment` (request id
+   `<requestId>_o<hash(invoiceId)>`) → `payerCredits` (the existing overpayment route). An unpaid invoice is only
+   lowered. One activityLog `finance.student_leave_settled` (`leave-settlement-<requestId>`, admin / finance read) and the
+   cards get `studiesEnded { lastDay, settlementId, at, by }`. FIE invoices are refused (refund through the FIE).
+   The refund: „Tagastasin praegu” → the existing `/payer-credits/refund` for the family's net amount (refunds − debts),
+   date, bank / cash, reference; „Tagastan pangas hiljem” leaves the advance open — the refund is recorded later from
+   Ettemaksud or by linking the bank line. A debt of another child stays: the rest of the advance can pay its invoice.
+5. **Kaardid ja kontod**: archive (`students.setPersonActive(false)`) and switch logins off (`staffOperationsApi
+   /accounts/status`, `account.disabled`) — the cards' own logins and parent logins without another active child.
+   activityLog `students.leave_closed`.
+
+Entries (automatic, nothing new): credit note 3000 / 1200 (its date) → overpayment to advance 1200 / 2500 → refund
+2500 / 1010 or 1000 (refund date). The text for the family (Estonian + Russian) is copied or printed („Prindi / PDF”),
+never sent. Mockup: `docs/review/lopeta-ope-mockup-2026-12.png`.
+
+Owner 2026-12-27: the family's net amount is refunded (one child's refund minus another's debt); the debt invoice
+stays manual; a child is not removed from a group automatically. Guards (found in the emulator run 2026-12-27): before
+anything is written the server checks every invoice (FIE, cancelled, more than it can credit → 409, nothing written)
+and refuses a card that already has `studiesEnded` from another settlement (409 „juba lõpetatud”; `again: true` =
+„Tasaarvelda uuesti” for a deliberate second one). A credited invoice keeps `leaveCredits[{ creditNoteId, studentId,
+subject, lessons, amountCents }]` (lessons only for a monthly invoice); the card's „Tunde alles”
+(`monthlyBilling.lessonBalance`) subtracts them. Emulator test: `functions/student-leave-emulator.integration.js`
+(package, monthly invoice, shared invoice with one child leaving, idempotency, FIE refused; the automatic entries net
+to 3000 = the lessons held, 2500 = 0, 1200 = 0).
+
 ## Päevaraamat and käibeandmik (crm-v2/src/features/accounting)
 
 Layout of the owner's template (a Päevaraamat export of the accounting software) with the accountant's notes
@@ -646,6 +700,19 @@ account LHV EE917700771011885682** is the source of the books' money.
      pays under their own name). `bank-statement-core.js` `payerNameMatches`, `paymentsForAmount`;
    - the payer (account or name) paid for a child before and one open invoice has exactly this balance, or the payer's
      name is on exactly one open invoice with exactly this balance → new payment (**likely**).
+   - **one transfer for several invoices** (audit 2026-12-25: a parent pays 60 € Estonian + 48 € English of one child in
+     one transfer, „A Näidis inglise ja eesti keel, dets”, no numbers; `payerCombinationMatch`): the payer's students
+     (`payerStudentIds`: the account or name paid for them before, the payer is the invoice's payer / parent, or the
+     child's surname + first name / initial is in the explanation) → a combination of **1–4** of their open invoices, or
+     of their payments typed by hand (unlinked, not cash, 7 days before … **45 days after** the money — the invoices were
+     closed by hand), adding up to exactly the line. One combination, or one clearly best by the names / subjects written
+     in the explanation (`mentionOf`: first name + surname > initial + surname > one word; subject „eesti”, „inglise”,
+     „english”, „англ” …) → suggestion (**likely**, never executed at import): new payments on the invoices
+     (`kind: allocate`, `multi: true`) or **„Seo olemasolevate maksetega”** (`kind: payments`, `linkExisting: true`: the
+     hand-typed payments get the bank line, nothing new is created — no double counting). Several → `kind: choose` with
+     up to 6 `options` (label + `paymentIds` or `allocations`), existing payments first; „Kinnita vasted” shows them with
+     „Vali”, which sends the usual `choice` (checked like any manual choice); `confirm` without a choice → 400. Not
+     handled: one invoice paid by hand + one open in the same transfer (use „Seo arve/maksega”), more than 4 invoices.
    Only **sure** matches are executed at import. **Likely** ones go to „Kinnita vasted”: „Kinnita” (one click) or „Pole
    see” (the line goes to „Ilma dokumendita read”). „Otsi vasteid uuesti” runs the matcher on every open line (after
    new invoices or payments).
@@ -952,7 +1019,7 @@ was for. Staff only — never printed (PDF), never e-mailed, never shown to the 
   `status` (`unpaid` | `paid` | `voided`), `documents[]`, `entryId`, `entryNumber`.
 - `meta/accountingCounter_<year>.next`: the next number of a year.
 - financeApi (admin and finance): `/accounting/invoices/exclude`, `/accounting/invoices/include`.
-- financeApi (admin only): `/invoices/credit-full`, `/invoices/correct` (documents above), `/accounting/sync`,
+- financeApi (admin only): `/invoices/credit-full`, `/invoices/correct` (documents above), `/students/leave/settle` („Õppe lõpetamine”), `/accounting/sync`,
   `/accounting/entries`, `/accounting/entries/reverse`, `/accounting/entries/update`, `/accounting/entries/delete`,
   `/accounting/entries/replace-account`, `/accounting/entries/documents` (a source document; allowed in a closed period),
   `/accounting/lock`, `/accounting/opening`, `/accounting/accounts`, `/accounting/partners`, `/accounting/partners/import`,
