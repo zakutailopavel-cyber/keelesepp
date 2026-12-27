@@ -15,6 +15,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { getFirebaseClient, requireFirebaseClient } from './client.js';
 import { presenceService } from './presence.js';
 import { normalizeRoles } from '../../utils/roles.js';
+import { CURRENT_TERMS_VERSION } from '../../features/terms/termsVersions.js';
 
 export class AccountAccessError extends Error {
   constructor(message = 'Konto profiilile puudub ligipääs. Võta ühendust administraatoriga.') {
@@ -32,7 +33,8 @@ function accountAccessError(error) {
 
 // Self-registration (same profile shape as the legacy CRM, see haldus.html `register`).
 // Teachers and administrators are created by an administrator, never here.
-export const TERMS_VERSION = '2025-08-10';
+// the version of tingimused.html the user accepts (one source: features/terms/termsVersions.js, docs/TERMS_VERSIONS.md)
+export const TERMS_VERSION = CURRENT_TERMS_VERSION;
 export const TEST_SESSION_KEY = 'keelesepp.testStudentSession';
 export function testSessionName() { try { return globalThis.sessionStorage?.getItem(TEST_SESSION_KEY) || ''; } catch { return ''; } }
 export function clearTestSession() { try { globalThis.sessionStorage?.removeItem(TEST_SESSION_KEY); } catch { /* storage blocked */ } }
