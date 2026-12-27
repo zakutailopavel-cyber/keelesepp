@@ -95,6 +95,27 @@ function LinkDialog({ line, waitingPayments, busy, onClose, onLink }) {
   </Modal>;
 }
 
+// one transfer for several invoices (audit 2026-12-25): the matcher found several combinations of the payer's children's
+// invoices or hand-typed payments with exactly the line's sum — the person picks one; the server checks it like any
+// manual choice (sum, not linked elsewhere, not cash)
+function ChooseOptions({ line, busy, onPick }) {
+  return <ul className="bank-books__options" aria-label={`Variandid ${line.id}`}>
+    {(line.match?.options || []).map((option, index) => <li key={index}>
+      <span>{option.label}</span>
+      <Button variant="secondary" loading={busy === `pick-${line.id}-${index}`} disabled={Boolean(busy)} onClick={() => onPick(line, option, index)}>Vali</Button>
+    </li>)}
+  </ul>;
+}
+
+const matchTarget = (match = {}) => {
+  if (match.kind === 'choose') return `${match.options?.length || 0} varianti`;
+  if (match.allocations?.length) return match.allocations.map((a) => `${a.invoiceNum || 'arve'} ${euro(a.amountCents)} €`).join(' + ');
+  if (match.paymentIds?.length) return match.linkExisting ? `seo olemasolevate maksetega (${match.paymentIds.length})` : `${match.paymentIds.length} sisestatud makse`;
+  if (match.purchaseInvoiceId) return 'ostuarve makse';
+  if (match.refundId) return 'tagastus';
+  return '';
+};
+
 export default function BankBooksPanel({ repository, entries = [], accounts = [], readOnly = false, waiting = null, onBooksChanged }) {
   const state = useAsyncData(() => repository.loadBank(), [repository]);
   const fileInput = useRef(null);
@@ -135,6 +156,11 @@ export default function BankBooksPanel({ repository, entries = [], accounts = []
     await run('import', () => repository.importBankStatement(text, file.name), (r) => `${file.name}: ${r.lines} rida (${r.imported} uut, ${r.duplicates} juba olemas) · seotud ${r.matched} · kinnitada ${r.review} · reegliga ${r.categorized} · ilma dokumendita ${r.unmatched}${r.errors?.length ? ` · ${r.errors.length} märkust` : ''}`);
   };
   const confirm = (line) => run(`confirm-${line.id}`, () => repository.confirmBankLine(line.id), 'Vaste kinnitatud: makse on CRM-is panga kuupäevaga.');
+  const pick = (line, option, index) => run(
+    `pick-${line.id}-${index}`,
+    () => repository.confirmBankLine(line.id, option.paymentIds?.length ? { paymentIds: option.paymentIds } : { allocations: option.allocations }),
+    option.paymentIds?.length ? 'Pangarida seotud olemasolevate maksetega: uusi makseid ei tehtud.' : 'Vaste kinnitatud: arvetele on makse panga kuupäevaga.',
+  );
   const dismiss = (line) => run(`dismiss-${line.id}`, () => repository.dismissBankLine(line.id), 'Soovitus tagasi lükatud; vali rea kategooria.');
   const categorize = (line, values) => run(`cat-${line.id}`, () => repository.categorizeBankLine(line.id, values), (r) => `Kirjendatud kontole ${values.account}${r.rule ? `; reegel salvestatud${r.appliedToOthers ? `, rakendati veel ${r.appliedToOthers} reale` : ''}` : ''}.`);
   const uncategorize = async () => {
@@ -205,15 +231,17 @@ export default function BankBooksPanel({ repository, entries = [], accounts = []
         <thead><tr><th>Kuupäev</th><th>Maksja</th><th className="num">Summa</th><th>Selgitus</th><th>Soovitus</th><th /></tr></thead>
         <tbody>{reviewLines.map((line) => {
           const [label, tone] = CONFIDENCE[line.match?.confidence] || CONFIDENCE.manual;
-          const target = line.match?.allocations?.length ? line.match.allocations.map((a) => `${a.invoiceNum || 'arve'} ${euro(a.amountCents)} €`).join(', ') : line.match?.paymentIds?.length ? `${line.match.paymentIds.length} sisestatud makse` : line.match?.purchaseInvoiceId ? 'ostuarve makse' : line.match?.refundId ? 'tagastus' : '';
+          const target = matchTarget(line.match);
+          const choose = line.match?.kind === 'choose';
           return <tr key={line.id}>
             <td>{dmy(line.date)}</td>
             <td><strong>{line.counterpartyName || '—'}</strong></td>
             <td className="num">{signedEuro(line)}</td>
             <td><small>{line.explanation || '—'}</small></td>
-            <td><Badge tone={tone}>{label}</Badge> {target}<br /><small className="field__hint">{line.match?.reason}{line.match?.error ? ` · ${line.match.error}` : ''}</small></td>
+            <td><Badge tone={tone}>{choose ? 'Vali' : label}</Badge> {target}<br /><small className="field__hint">{line.match?.reason}{line.match?.error ? ` · ${line.match.error}` : ''}</small>
+              {choose && !readOnly ? <ChooseOptions line={line} busy={busy} onPick={pick} /> : null}</td>
             <td>{readOnly ? null : <span className="bank-books__buttons">
-              <Button loading={busy === `confirm-${line.id}`} onClick={() => confirm(line)}><CheckCircle2 size={16} /> Kinnita</Button>
+              {choose ? null : <Button loading={busy === `confirm-${line.id}`} onClick={() => confirm(line)}><CheckCircle2 size={16} /> {line.match?.linkExisting ? 'Seo olemasolevate maksetega' : 'Kinnita'}</Button>}
               <Button variant="secondary" loading={busy === `dismiss-${line.id}`} onClick={() => dismiss(line)}>Pole see</Button>
               {line.direction !== 'D' ? <Button variant="secondary" onClick={() => setLinkLine(line)}><Link2 size={16} /> Seo arve/maksega</Button> : null}
             </span>}</td>

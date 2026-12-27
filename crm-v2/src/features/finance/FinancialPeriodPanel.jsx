@@ -33,6 +33,8 @@ import {
   previousIsoMonth,
 } from "./financialPeriod.js";
 import "./financialPeriod.css";
+import UnmarkedGate from "./UnmarkedGate.jsx";
+import { monthRange } from "../calendar/unmarkedLessons.js";
 
 const money = (value) =>
   new Intl.NumberFormat("et-EE", { style: "currency", currency: "EUR" }).format(
@@ -99,6 +101,7 @@ export default function FinancialPeriodPanel({
   onClose,
   onCorrection,
   onReload,
+  unmarkedRepository,
 }) {
   const [month, setMonth] = useState(previousIsoMonth);
   const [snapshot, setSnapshot] = useState(null);
@@ -110,6 +113,8 @@ export default function FinancialPeriodPanel({
   const [closing, setClosing] = useState(false);
   const [closeDialog, setCloseDialog] = useState(false);
   const [closeReason, setCloseReason] = useState("");
+  // „Märkimata tunnid: N” (2026-12-25): the close needs 0 unmarked lessons or „Sulgen ikkagi” + a reason
+  const [unmarked, setUnmarked] = useState({ ok: false, check: null });
   const [correctionDialog, setCorrectionDialog] = useState(false);
   const [correction, setCorrection] = useState({
     effectiveDate: today(),
@@ -186,10 +191,16 @@ export default function FinancialPeriodPanel({
       setError("Lisa kuu sulgemise põhjus või kinnitusmärkus.");
       return;
     }
+    if (!unmarked.ok) {
+      setError(
+        "Kuus on märkimata tunde: märgi need või vali „Sulgen ikkagi” ja kirjuta põhjus.",
+      );
+      return;
+    }
     setClosing(true);
     setError("");
     try {
-      await onClose(month, closeReason.trim());
+      await onClose(month, closeReason.trim(), unmarked.check);
       setCloseDialog(false);
       setCloseReason("");
       setSuccess(`${financialPeriodLabel(month)} on suletud ja lukustatud.`);
@@ -592,7 +603,12 @@ export default function FinancialPeriodPanel({
             >
               Loobu
             </Button>
-            <Button type="submit" form="period-close-form" loading={closing}>
+            <Button
+              type="submit"
+              form="period-close-form"
+              loading={closing}
+              disabled={!unmarked.ok}
+            >
               <LockKeyhole size={16} /> Sulge ja lukusta
             </Button>
           </>
@@ -612,6 +628,16 @@ export default function FinancialPeriodPanel({
             <p className="form-error" role="alert">
               {error}
             </p>
+          ) : null}
+          {closeDialog && monthRange(month) ? (
+            <UnmarkedGate
+              from={monthRange(month).from}
+              to={monthRange(month).to}
+              periodLabel={financialPeriodLabel(month)}
+              overrideLabel="Sulgen ikkagi"
+              {...(unmarkedRepository ? { repository: unmarkedRepository } : {})}
+              onChange={setUnmarked}
+            />
           ) : null}
           <label className="textarea-field">
             <span>Sulgemise märkus *</span>

@@ -4049,11 +4049,15 @@ function periodDates(month) {
   return Array.from({ length: count }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`);
 }
 
-async function closeFinancialPeriod({ actor, month, reason, requestId }) {
+async function closeFinancialPeriod({ actor, month, reason, requestId, unmarkedCheck }) {
   const closeMonth = validIsoMonth(month);
   const mutationId = cleanRequestId(requestId);
   const cleanReason = cleanText(reason, 500);
   if (!cleanReason) throw httpError(400, "Close reason required");
+  // „Märkimata tunnid: N” of the close dialog (2026-12-25, functions/period-close-unmarked.js): kept with the closure and
+  // in the audit; unmarked lessons need the admin's override reason
+  const unmarked = require("./period-close-unmarked").cleanUnmarkedCheck(unmarkedCheck);
+  if (unmarked.error) throw httpError(400, unmarked.error);
   const closureRef = db.collection("financialPeriodClosures").doc(mutationId);
   const periodRef = db.collection("financialPeriods").doc(closeMonth);
   const auditRef = db.collection("financialAudit").doc(mutationId);
@@ -4089,6 +4093,7 @@ async function closeFinancialPeriod({ actor, month, reason, requestId }) {
       closedAt: nowIso,
       closedBy: actorData,
       requestId: mutationId,
+      unmarkedCheck: unmarked.check,
     };
     transaction.create(closureRef, closure);
     transaction.set(periodRef, {
@@ -4103,6 +4108,7 @@ async function closeFinancialPeriod({ actor, month, reason, requestId }) {
       openingBalances: closure.openingBalances,
       closingBalances: closure.closingBalances,
       closeSummary: projection.summary,
+      closeUnmarkedCheck: unmarked.check,
       updatedAt: nowIso,
     }, { merge: true });
     periodDates(closeMonth).forEach(date => transaction.create(db.collection("financialLockedDates").doc(date), {
@@ -4124,6 +4130,8 @@ async function closeFinancialPeriod({ actor, month, reason, requestId }) {
       openingBalances: closure.openingBalances,
       closingBalances: closure.closingBalances,
       summary: closure.summary,
+      unmarkedCheck: unmarked.check,
+      unmarkedOverride: Boolean(unmarked.check?.override),
       actor: actorData,
       reason: cleanReason,
       createdAt: nowIso,
@@ -12076,6 +12084,7 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
         month: req.body?.month,
         reason: req.body?.reason,
         requestId: req.body?.requestId,
+        unmarkedCheck: req.body?.unmarkedCheck,
       });
       res.status(result.idempotent ? 200 : 201).json(result);
       return;
