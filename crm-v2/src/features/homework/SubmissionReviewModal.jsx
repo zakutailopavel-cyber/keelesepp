@@ -15,6 +15,7 @@ import { paperMeasured, paperStartGrades } from './paperWork.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { addFixesToErrors } from './fixesToErrors.js';
 import TimeReport from './TimeReport.jsx';
+import { rubricSummary, withRubricAnswers } from './rubricScores.js';
 
 
 function AnswerList({ answers }) {
@@ -35,10 +36,40 @@ function PaperParts({ data }) {
   );
 }
 
+// „Hindamine eksami skaalal” (docs/EXAM_RESULT.md): the teacher's points per criterion of every writing task on the sheet
+// (blocks `examrubric`). Staff only; saved on the assignment (`rubricScores`), they make the part's points in the
+// student's „Eksami tulemus” card. The learner never sees them.
+function RubricScoring({ summary, saving, dirty, note, onPick, onSave }) {
+  return (
+    <section className="review-rubric" aria-label="Hindamine eksami skaalal">
+      <h3>Hindamine eksami skaalal</h3>
+      <p className="form-hint">Punkte näevad ainult õpetajad. Need lähevad õpilase kaardil „Eksami tulemuse” alla.</p>
+      {summary.tasks.map((task) => (
+        <div className="review-rubric__task" key={task.blockId}>
+          <strong>{task.label}</strong>
+          {task.criteria.map((criterion, index) => (
+            <div className="review-rubric__criterion" key={index}>
+              <span>{criterion.name}{criterion.hint ? <small>{criterion.hint}</small> : null}</span>
+              <span className="review-rubric__points" role="group" aria-label={`${task.label}: ${criterion.name}`}>
+                {Array.from({ length: criterion.max + 1 }, (_, point) => (
+                  <button type="button" key={point} className={task.given[index] === point ? 'is-on' : ''} aria-pressed={task.given[index] === point} aria-label={`${criterion.name}: ${point} punkti`} onClick={() => onPick(task.blockId, index, task.given[index] === point ? null : point)}>{point}</button>
+                ))}
+              </span>
+            </div>
+          ))}
+          <p className="review-rubric__sum"><span>Kokku</span><b>{task.complete ? task.points : '—'} / {task.max} p</b></p>
+        </div>
+      ))}
+      {summary.tasks.length > 1 ? <p className="review-rubric__sum review-rubric__sum--all"><span>Kõik ülesanded</span><b>{summary.points} / {summary.max} p{summary.complete ? '' : ` · hindamata ${summary.tasks.length - summary.scored}`}</b></p> : null}
+      <div className="review-rubric__actions"><Button variant="secondary" loading={saving} disabled={!dirty} onClick={onSave}>Salvesta punktid</Button><small>{note || 'Salvestub ka „Saada tagasiside” vajutamisel.'}</small></div>
+    </section>
+  );
+}
+
 // A submitted work, checked in one large window: the student's sheet with answers on the left, everything the teacher
 // decides on the right — grade, skill grades (they move the student's skill map in „Areng”) and the comment.
 // `onSavedNext` (staff queue): „Saada ja järgmine” opens the next work waiting for a review.
-export default function SubmissionReviewModal({ submission, staff, repository, user, skillMap = null, onClose, onSaved, onSavedNext, wordsService = studentWordsService }) {
+export default function SubmissionReviewModal({ submission, staff, repository, user, skillMap = null, onClose, onSaved, onSavedNext, onRubricSaved, wordsService = studentWordsService }) {
   const [current, setCurrent] = useState(submission);
   // an unreviewed auto-checked work starts with the grade the automatic check suggests
   const autoGrade = submission.reviewStatus === 'reviewed' ? null : suggestedGrade(submission.percentage);
@@ -59,12 +90,45 @@ export default function SubmissionReviewModal({ submission, staff, repository, u
       .catch(() => setErrorsNote('„Minu vigadesse” ei saanud lisada.'));
   };
 
+  // the exam rubric's points (staff only): taken from the saved `rubricScores`, or from points given on the live sheet
+  const canScoreRubric = Boolean(staff && worksheetDoc && repository.saveRubricScores);
+  const [rubricScores, setRubricScores] = useState(() => {
+    const start = rubricSummary(worksheetDoc, submission.source?.rubricScores, submission.answers);
+    return Object.fromEntries(start.tasks.map((task) => [task.blockId, task.given]));
+  });
+  const rubric = canScoreRubric ? rubricSummary(worksheetDoc, rubricScores) : null;
+  const [rubricDirty, setRubricDirty] = useState(false);
+  const [rubricSaving, setRubricSaving] = useState(false);
+  const [rubricNote, setRubricNote] = useState('');
+  const pickRubric = (blockId, index, value) => {
+    setRubricScores((scores) => { const given = [...(scores[blockId] || [])]; given[index] = value; return { ...scores, [blockId]: given }; });
+    setRubricDirty(true);
+    setRubricNote('');
+  };
+  const saveRubric = async () => {
+    setRubricSaving(true);
+    try {
+      const saved = await repository.saveRubricScores({ submission: current, rubricScores, user });
+      setCurrent((value) => ({ ...value, source: { ...value.source, ...saved } }));
+      setRubricDirty(false);
+      setRubricNote(`Salvestatud: ${saved.rubricPoints.points} / ${saved.rubricPoints.max} p${saved.rubricPoints.complete ? '' : ' (kõik kriteeriumid pole veel hinnatud)'}.`);
+      onRubricSaved?.(saved);
+      return true;
+    } catch (saveError) {
+      setRubricNote(saveError.message || 'Punkte ei saanud salvestada.');
+      return false;
+    } finally {
+      setRubricSaving(false);
+    }
+  };
+
   const saveAnnotations = async (annotations) => {
     const saved = await repository.saveSubmissionAnnotations({ submission: current, annotations, user });
     setCurrent((value) => ({ ...value, annotations: saved }));
     return saved;
   };
   const save = async (next = false) => {
+    if (rubric?.tasks.length && rubricDirty && !(await saveRubric())) return;
     setSaving(true); setError('');
     try {
       const result = await repository.reviewSubmission({ submission: current, ...review, user, ...(skillMap ? { skillGrades: grades } : {}) });
@@ -84,7 +148,7 @@ export default function SubmissionReviewModal({ submission, staff, repository, u
           {/* a learner came for the teacher's words: they stand first, also on a phone */}
           {!staff && current.reviewStatus === 'reviewed' ? <section className="returned-feedback"><div><MessageSquare size={20} /><strong>Õpetaja tagasiside</strong>{current.teacherGrade ? <Badge tone="success">Hinne {current.teacherGrade}</Badge> : null}</div><p>{current.teacherFeedback || 'Õpetaja jättis tööle hinde ilma kommentaarita.'}</p><small>{current.reviewedByName ? `${current.reviewedByName} · ` : ''}{formatDate(current.reviewedAt)}</small></section> : null}
           {paper ? <PaperParts data={current.source} /> : worksheetDoc?.blocks?.length
-            ? <DocWorksheetSubmissionPreview worksheetDoc={worksheetDoc} answers={current.answers || {}} annotations={current.annotations || []} editable={staff} answerKey={staff} explain={!staff} onAnnotationsChange={saveAnnotations} />
+            ? <DocWorksheetSubmissionPreview worksheetDoc={worksheetDoc} answers={rubric?.tasks.length ? withRubricAnswers(current.answers || {}, rubricScores) : current.answers || {}} annotations={current.annotations || []} editable={staff} answerKey={staff} explain={!staff} onAnnotationsChange={saveAnnotations} />
             : <>
               {current.submissionKind === 'worksheet' ? <section><h3>{staff ? 'Tööleht vastustega' : 'Vastused'}</h3><VisualWorksheetSubmissionPreview files={current.source?.files || []} answers={current.answers || {}} /></section> : null}
               <section><h3>{staff ? 'Õpilase vastused' : 'Vastused'}</h3><AnswerList answers={current.answers} /></section>
@@ -105,6 +169,7 @@ export default function SubmissionReviewModal({ submission, staff, repository, u
                 : <div className="submission-errors">{current.errorLog.map((item, index) => <p key={index}>{readableValue(item)}</p>)}</div>}
             </section>
           ) : null}
+          {rubric?.tasks.length ? <RubricScoring summary={rubric} saving={rubricSaving} dirty={rubricDirty} note={rubricNote} onPick={pickRubric} onSave={saveRubric} /> : null}
           {staff ? (
             <>
               <section className="submission-feedback">
