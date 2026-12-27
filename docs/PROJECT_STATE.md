@@ -2,7 +2,7 @@
 
 - Omanik kinnitas 27.12: tagastatakse vahe (üks laps saab tagasi, teine võlgneb), võla arve jääb käsitsi; lapse
   eemaldamist rühmast ei automatiseerita (jääb ainult nimekirja).
-- Kontrollitud `main`: 161f82d (2026-12-27), liidetud harusse. PR #1968 ei ole enam draft; agent ei merge'i ega tee deploy'd.
+- Kontrollitud `main`: f3c7fef (2026-12-27), liidetud harusse. PR #1968 ei ole enam draft; agent ei merge'i ega tee deploy'd.
 - Emulaator (auth + firestore + functions, projekt `demo-keelesepp-finance`, ainult võltsandmed) — uus
   `functions/student-leave-emulator.integration.js` (lisatud `test:emulator` nimekirja):
   (a) pakett arvega: 4 tundi, 1 peetud → krediitarve `leave_credit` 75 € (KN-…), arve efektiivne 25 €, ülemakse 0,
@@ -18,7 +18,7 @@
   tagastatud tunde ikka „alles” → arvel `leaveCredits[{ studentId, subject, lessons, amountCents, creditNoteId }]`,
   `monthlyBilling.lessonBalance` lahutab need. Testid: emulaator + `leaveSettlement.test.js` + wizard'i test.
 - Kontrollid: vitest `src/features/students src/services/firebase src/features/finance` 178 faili, 1253/1253;
-  eslint 0 viga (14 vana hoiatust, uutes failides 0); `functions npm test` 834/834; emulaator
+  eslint 0 viga (14 vana hoiatust, uutes failides 0); `functions npm test` 842/842 (pärast f3c7fef liitmist); emulaator
   `finance-emulator` + `invoice-issuer-fie-emulator` + `student-leave-emulator` 56/56.
 - Järgmine samm: omaniku merge; siis functions + hosting deploy („Deploy complete” enne release'i) ja üks päris läbikäik.
 
