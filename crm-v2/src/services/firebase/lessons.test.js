@@ -67,6 +67,18 @@ describe('lessonsService accounting', () => {
     expect(firestore.batch.set.mock.calls[0][1]).not.toHaveProperty('noticeHours');
   });
 
+  it('a hand-marked absence is the student\'s; a mark changed to an absence too, back to held clears it', async () => {
+    const event = { id: 'schedule-1', occurrenceDate: '2026-08-04', studentId: 'student-1' };
+    await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { status: 'Puudus_p' });
+    expect(firestore.batch.set.mock.calls[0][1]).toMatchObject({ status: 'Puudus_p', cancelledBy: 'student' });
+    firestore.batch.update.mockClear();
+    const record = { id: 'lesson-1', studentId: 'student-1', status: 'Toimunud', accountingSource: 'crm_v2' };
+    await lessonsService.changeMark(record, 'Puudus_eta', { uid: 'teacher-1' });
+    expect(firestore.batch.update.mock.calls[0][1]).toMatchObject({ status: 'Puudus_eta', cancelledBy: 'student' });
+    await lessonsService.changeMark({ ...record, status: 'Puudus_eta', cancelledBy: 'student' }, 'Toimunud', { uid: 'teacher-1' });
+    expect(firestore.batch.update.mock.calls[1][1]).toMatchObject({ status: 'Toimunud', cancelledBy: null });
+  });
+
   it('does not duplicate an existing occurrence record and flags it as marked before (T6: no undo of it)', async () => {
     firestore.getDoc.mockResolvedValue({ exists: () => true, id: 'existing', data: () => ({ studentId: 'student-1', status: 'Toimunud' }) });
     const result = await lessonsService.completeFromSchedule({ id: 'schedule-1', occurrenceDate: '2026-08-04', studentId: 'student-1' }, { uid: 'teacher-1' });

@@ -128,6 +128,28 @@ Every mark is `lessons/schedule_<scheduleId>_<date>_<studentId>` with `accountin
    worksheet topic and the note (`updateDetails`). A teacher who marks by hand later gets `alreadyMarked` from
    `completeFromSchedule` (same id) — never a second record; a wrong auto mark is changed / removed in the calendar.
 
+## 24-hour rule, „Kes tühistas?” and who asked for a move (#1963, `agent/late-cancel-2`)
+
+Published rule (tingimused §5, since 22.12.2026): a notice ≥ 24 h before the lesson → `Puudus_p` (not charged); later
+or none → `Puudus_eta` (charged). Code: `crm-v2/src/features/calendar/lessonCancellation.js`.
+
+- **„Ei saa tulla?” notice of absence** (`ChangeRequestsPanel`, `CalendarPage.absentChangeRequest`): hours are computed
+  when the teacher decides, from `createdAtServer` (Firestore server time; the rules accept it only `== request.time`),
+  else the device `createdAt`, else the stored `late` flag (`requestNotice`). Late → `Puudus_eta`; the admin only may
+  „Erand: ei arvesta tasu” with a reason → `billingWaived: true` + `billingWaivedReason|By|At` on the record.
+- **Absence records** (`lessons`): `cancelledBy` (`'student' | 'teacher' | 'school'`) and `noticeHours` when known. A
+  hand-marked „Puudus” (`completeFromSchedule`, `changeMark` to an absence) is `cancelledBy: 'student'` without a
+  question (an absence is the student's; marking stays one tap). Back to „Toimunud” clears it (`null`).
+- **„Tühista tund”** (one-off, one date of a series, a group date): required „Kes tühistas?” (`ConfirmHost.askChoice`).
+  One-off `schedule`: `cancelledBy`, `noticeHours`, `cancelledAt`, `cancelledByUid`. Series date:
+  `schedule.cancellations.<date>` with the same fields. Group date: the group lesson's `cancellations.<date>`. Undo
+  clears them. Under 24 h the question reminds that a student's late cancellation is „Puudus, ei teatanud”.
+- **Moves**: accepting a student's proposed time stores `movedBy: 'student'`, `movedNoticeHours` (from the request),
+  `movedAt`, `movedByUid` on the moved lesson (one-off entry, or the new one-off copy of a series date). A calendar
+  drag of a 1:1 lesson within the last 24 h before it (`moveNeedsWho`, not past lessons, not groups, not „all following”)
+  asks „Kes palus tõsta?” in the move dialog and stores the same fields. Earlier planning drags ask nothing.
+- Old records are never rewritten; the fields are simply missing (unknown).
+
 ## The topic a mark writes (2026-12-10, `docs/SYSTEM_MAP.md` fix 4)
 
 Before: of 315 marks in a month 142 had a course lesson, 65 only a text, 108 no topic — the calendar's one-tap button
@@ -166,3 +188,5 @@ guess would open words the learner has not had; the dry-run must be checked by t
 - `financialLockedDates`: read by staff (was admin only) — teachers' lists leave a closed day out.
 - `liveLessonInvitations` create: optional `scheduleId` (string ≤ 200) and `occurrenceDate` (`YYYY-MM-DD`).
 - `liveLessonInvitations` update: `endMark` (`'held' | 'skip'`) only together with `accepted → closed`.
+- `lessonChangeRequests` create: optional `createdAtServer`, only `== request.time` (2026-12-27; deploy the rules
+  before the site, the new client always sends it).

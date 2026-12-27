@@ -1,3 +1,24 @@
+## 2026-12-27 — 24 tunni reegel, osa 2: serveri aeg + „Kes tühistas?” kõikjal (agent/late-cancel-2)
+
+- Kontrollitud `main`: `161f82d` (2026-12-25; #1963 ühendatud ja välja lastud). Haru `agent/late-cancel-2`, PR vt GitHub.
+- Tehtud:
+  - „Ei saa tulla?” palvele kirjutab klient `createdAtServer: serverTimestamp()`; `firestore.rules` lubab välja ainult
+    `== request.time` (valikuline, vanad kliendid töötavad edasi). `requestNotice` eelistab `createdAtServer`-it.
+  - Tunni tõstmine: õpilase pakutud aja kinnitamine salvestab `movedBy: 'student'`, `movedNoticeHours`, `movedAt`,
+    `movedByUid`; kalendris lohistamine viimase 24 h jooksul enne tundi küsib „Kes palus tõsta?” (kohustuslik).
+  - Grupitunni tühistamine küsib „Kes tühistas?” → grupitunni `cancellations.<kuupäev>`.
+  - Käsitsi „Puudus” (`completeFromSchedule`, `changeMark`) → `cancelledBy: 'student'` automaatselt, ilma küsimuseta
+    (puudumine on alati õpilase oma; märkimine jääb üheks puuteks). Tagasi „Toimunud” → `cancelledBy: null`.
+  - Kirjeldus: `docs/LESSON_MARKING.md` „24-hour rule, „Kes tühistas?” and who asked for a move”.
+- Kontrollid: `cd crm-v2 && npx vitest run src/features/calendar src/features/finance src/services/firebase
+  src/components/ui` — 165 faili, 1138/1138; ainult `src/features/calendar src/features/finance` — 106 faili, 788/788; eslint 0 viga. Emulaator (JDK 21):
+  `lesson-change-emulator.integration.js` 1/1 roheline; ilma uue reeglireata kukub (kontrollitud). Reeglid kompileeruvad
+  rules-size-probe-c1939a-s; suurus lävendiga: main 122 täitematchi, uus 121 (≈ +0…170 B, ≈ 235 KB / 256 KB).
+- Deploy järjekord: **enne reeglid** (`firebase deploy --only firestore:rules`), siis sait — uus klient saadab alati
+  `createdAtServer`, vanad reeglid lükkaksid palve tagasi.
+- Piirangud: grupitunni lohistamisel ja „See ja kõik järgmised” ei küsita; vanad andmed puutumata.
+- Järgmine samm: omaniku „jah” → reeglite deploy (DEPLOY_LEDGER rida) → ühendamine → release.
+
 ## 2026-12-27 — „Lõpeta õpe”: emulaatori läbikäik, 3 viga parandatud, PR valmis ülevaatuseks (agent/student-leave, PR #1968)
 
 - Omanik kinnitas 27.12: tagastatakse vahe (üks laps saab tagasi, teine võlgneb), võla arve jääb käsitsi; lapse
