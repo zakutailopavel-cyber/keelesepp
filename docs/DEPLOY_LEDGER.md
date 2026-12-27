@@ -30,7 +30,8 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-22 16:34 UTC | `5fc6a41` (#1945 Räägi teemad: `tutorSessions` / `tutorTurns` lubavad uusi teemasid (pere, paev, kodu, kohvik)). Fresh origin/main, „Deploy complete”. NB: release gate lasi #1945 väljalaske enne seda deploy'd läbi (vt #1938). |
+| Firestore rules (`firestore.rules`) | 2026-12-27 00:4x UTC | `1cfff54` (#1970 `lessonChangeRequests.createdAtServer == request.time`, valikuline). Fresh origin/main, „Deploy complete”. |
+| Firestore rules, previous deploy | 2026-12-22 16:34 UTC | `5fc6a41` (#1945 Räägi teemad: `tutorSessions` / `tutorTurns` lubavad uusi teemasid (pere, paev, kodu, kohvik)). Fresh origin/main, „Deploy complete”. NB: release gate lasi #1945 väljalaske enne seda deploy'd läbi (vt #1938). |
 | Firestore rules, previous deploy | 2026-12-22 14:08 UTC | `1b51df1` (#1921 Räägi piloot: `raagiPilot/{studentId}`, `tutorSessions/{id}`, `tutorTurns/{id}`, `raagiWorker/{id}`; admin ilma kaardita `staff-<uid>`). Fresh origin/main, „Deploy complete”. |
 | Firestore rules, previous deploy | 2026-12-22 12:22 UTC | `2441a82` (#1919 proovimoodul: roll `trial`, `trialLearners/{uid}` (+ `sheets`, `talks`), `trialConfig/flag` (kirjutab ainult omanik) ja `trialConfig/testers`; #1941 puuduvad andmed: `studentPrivate/{id}` ainult admin/omanik, `familyContacts` admin loeb + lisab, muuta/kustutada ei saa). Fresh origin/main, „Deploy complete”. NB: release gate lasi #1941 väljalaske enne seda deploy'd läbi (vt #1938). |
 | Firestore rules, previous deploy | 2026-12-21 20:27 UTC | `69323d8` (#1881 Vea ring: new `practiceErrors/{id}` + #1880 Kõnevigade märgistus: new `speechLabels/{id}`, staff only; nothing else changed; owner's „Да, сливай конечно” 2026-12-21). From fresh `origin/main` after both merges; emulator tests green in CI; compiled in rules-size-probe-c1939a (≈224.9 KB of 256 KB); „Deploy complete”. |
@@ -93,6 +94,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| `financeApi`, `staffOperationsApi`, `recordTermsOnRegistration` (new) | 2026-12-27 00:5x UTC | `707d1a5` (#1964 pank ↔ mitu arvet, #1965 kuu sulgemise kontroll, #1968 „Lõpeta õpe”, #1966/#1971 tingimuste versioonid). Fresh origin/main, „Deploy complete” |
 | `invoiceApi`, `financeApi`, `sendInvoicePaymentReminders` | 2026-12-23 07:38 UTC | `c528a78` (#1949: arvete maksetähtaeg jälle 10. kuupäev, ka alates 2027-01). From a clean checkout of `origin/main`, „Deploy complete” |
 | `autoMarkLiveLesson` | 2026-12-22 22:15 UTC | `a15ea4f` (#1947: Live Classroomi automaatne märkimine — 20 min reegel, tunnid väljaspool kalendrit, taasühendused üheks sessiooniks). |
 | (none — no runtime change) | 2026-12-22 16:34 UTC | `5fc6a41` (#1945 muutis ainult `functions/raagi-tutor-rules-emulator.integration.js`). |
