@@ -121,6 +121,16 @@ Entries (automatic, nothing new): credit note 3000 / 1200 (its date) → overpay
 2500 / 1010 or 1000 (refund date). The text for the family (Estonian + Russian) is copied or printed („Prindi / PDF”),
 never sent. Mockup: `docs/review/lopeta-ope-mockup-2026-12.png`.
 
+Owner 2026-12-27: the family's net amount is refunded (one child's refund minus another's debt); the debt invoice
+stays manual; a child is not removed from a group automatically. Guards (found in the emulator run 2026-12-27): before
+anything is written the server checks every invoice (FIE, cancelled, more than it can credit → 409, nothing written)
+and refuses a card that already has `studiesEnded` from another settlement (409 „juba lõpetatud”; `again: true` =
+„Tasaarvelda uuesti” for a deliberate second one). A credited invoice keeps `leaveCredits[{ creditNoteId, studentId,
+subject, lessons, amountCents }]` (lessons only for a monthly invoice); the card's „Tunde alles”
+(`monthlyBilling.lessonBalance`) subtracts them. Emulator test: `functions/student-leave-emulator.integration.js`
+(package, monthly invoice, shared invoice with one child leaving, idempotency, FIE refused; the automatic entries net
+to 3000 = the lessons held, 2500 = 0, 1200 = 0).
+
 ## Päevaraamat and käibeandmik (crm-v2/src/features/accounting)
 
 Layout of the owner's template (a Päevaraamat export of the accounting software) with the accountant's notes

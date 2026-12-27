@@ -1,4 +1,28 @@
-## 2026-12-25 — Õpilase kaart: „Lõpeta õpe” (pere lahkub) (agent/student-leave, draft PR)
+## 2026-12-27 — „Lõpeta õpe”: emulaatori läbikäik, 3 viga parandatud, PR valmis ülevaatuseks (agent/student-leave, PR #1968)
+
+- Omanik kinnitas 27.12: tagastatakse vahe (üks laps saab tagasi, teine võlgneb), võla arve jääb käsitsi; lapse
+  eemaldamist rühmast ei automatiseerita (jääb ainult nimekirja).
+- Kontrollitud `main`: 161f82d (2026-12-27), liidetud harusse. PR #1968 ei ole enam draft; agent ei merge'i ega tee deploy'd.
+- Emulaator (auth + firestore + functions, projekt `demo-keelesepp-finance`, ainult võltsandmed) — uus
+  `functions/student-leave-emulator.integration.js` (lisatud `test:emulator` nimekirja):
+  (a) pakett arvega: 4 tundi, 1 peetud → krediitarve `leave_credit` 75 € (KN-…), arve efektiivne 25 €, ülemakse 0,
+  ettemaks 75 € → tagastus 75 € (ettemaks 0); pakett 0, ledger 4 − 1 − 3 = 0 = saldo; kanded: 3000 −25 €, 2500 0,
+  1200 0, 1010 +25 €; (b) kuuarve: 8 makstud, 6 peetud → krediit 60 €, ettemaks 60 €, „Tunde alles” 2 → 0;
+  (c) ühisarve kahele lapsele, lahkub üks: krediit 100 €, ettemaks 100 €, jääva lapse pakett 4 (puutumata), lahkuva 0,
+  jääva kaardil `studiesEnded` puudub; (d) sama päring uuesti → 200 `idempotent: true`, krediitarveid / ettemakse /
+  ledgeri ridu juurde ei tule; uus päring sama kaardi kohta → 409 „juba lõpetatud”; (e) FIE arve → 409, kõrval olev
+  õige rida ka kirjutamata.
+- Leitud ja parandatud vead: 1) FIE (või tühistatud) arve teises reas jättis esimese rea krediitarve kirja → server
+  kontrollib kõik arved ja kaardid enne esimest kirjutist; 2) uus requestId (wizard avati uuesti) oleks samad tunnid
+  teist korda krediteerinud → 409, teadlikult `again: true` (nupp „Tasaarvelda uuesti”); 3) kuuarve kaart näitas
+  tagastatud tunde ikka „alles” → arvel `leaveCredits[{ studentId, subject, lessons, amountCents, creditNoteId }]`,
+  `monthlyBilling.lessonBalance` lahutab need. Testid: emulaator + `leaveSettlement.test.js` + wizard'i test.
+- Kontrollid: vitest `src/features/students src/services/firebase src/features/finance` 178 faili, 1253/1253;
+  eslint 0 viga (14 vana hoiatust, uutes failides 0); `functions npm test` 834/834; emulaator
+  `finance-emulator` + `invoice-issuer-fie-emulator` + `student-leave-emulator` 56/56.
+- Järgmine samm: omaniku merge; siis functions + hosting deploy („Deploy complete” enne release'i) ja üks päris läbikäik.
+
+## 2026-12-25 — Õpilase kaart: „Lõpeta õpe” (pere lahkub) (agent/student-leave, PR #1968)
 
 - Põhjus (2026-12-25, päris juhtum, anonüümne): kolme lapsega pere lahkus; omanik lõpetas käsitsi 6 sarja, arvutas
   pakettide / kuuarvete järgi makstud ja peetud tunnid lapse ja aine kaupa, tagastuse sai kirja panna ainult ettemaksu kaudu.

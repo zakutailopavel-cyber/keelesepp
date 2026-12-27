@@ -163,6 +163,9 @@ linked automatically (no invoice reference is stored).
 - A credited token invoice cannot be cancelled (correct the package: financeApi `/student-packages/adjust`).
 - „Lõpeta õpe” (docs/ACCOUNTING.md „Õppe lõpetamine”): the lessons left are taken off with a `packageLedger` entry
   `sourceType: leave_settlement`, and the source invoice (also a credited one) gets a `leave_credit` credit note for their amount.
+  The ledger then sums to the package balance (0): grant − lessons held − leave_settlement (emulator 2026-12-27). On a
+  shared invoice („Ühine tunnipakett”) only the leaving child's package `tokens_<invoiceId>_<line>` loses its lessons;
+  the other child's package stays. A second settlement of the same card is refused unless `again: true`.
 
 ## Individual / group packages (team 2026-11-18)
 
