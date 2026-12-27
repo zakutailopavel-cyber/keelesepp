@@ -110,7 +110,7 @@ describe('findUnmarkedLessons (a rolling 60-day window here, to test the evidenc
   });
 
   it('summarizeUnmarked counts by suggestion', () => {
-    expect(summarizeUnmarked([{ kind: 'evidence' }, { kind: 'teacher' }, { kind: 'teacher' }, { kind: 'duplicate' }])).toEqual({ total: 4, evidence: 1, duplicate: 1, teacher: 2 });
+    expect(summarizeUnmarked([{ kind: 'evidence' }, { kind: 'teacher' }, { kind: 'teacher' }, { kind: 'duplicate' }])).toEqual({ total: 4, evidence: 1, duplicate: 1, teacher: 2, group: 0 });
   });
 
   it('a lesson refused by the rules shows the calendar\'s message', () => {

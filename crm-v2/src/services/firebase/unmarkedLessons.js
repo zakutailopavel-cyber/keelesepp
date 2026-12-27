@@ -1,13 +1,14 @@
-import { collection, documentId, getDocs, query, where } from 'firebase/firestore';
+import { addDoc, collection, documentId, getDocs, query, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 import { lessonsService, normalizeLesson } from './lessons.js';
 import { markHeldWithTopic } from './markTopic.js';
 import { normalizeScheduleEvent, scheduleService } from './schedule.js';
 import { shareInFlight } from './shareInFlight.js';
+import { groupsService } from './groups.js';
 import { studentsService } from './students.js';
 import { teachersService } from './teachers.js';
 import { toIsoDate, shiftDate } from '../../features/calendar/calendarView.js';
-import { MARKING_START, findUnmarkedLessons, liveSessions, markingSplit, olderWindow, summarizeUnmarked, unmarkedReminder } from '../../features/calendar/unmarkedLessons.js';
+import { MARKING_START, findUnmarkedLessons, liveSessions, markingSplit, olderWindow, summarizeUnmarked, unmarkedByTeacher, unmarkedReminder } from '../../features/calendar/unmarkedLessons.js';
 
 // „Märkimata tunnid”: loads the calendar, the lesson marks, the context of the exclusions (archived cards, staff
 // accounts, closed financial days) and, for the page, the Live Classroom's summaries and recordings, and hands them to
@@ -73,6 +74,13 @@ async function readLockedDates(from) {
 
 const optional = (read, fallback) => Promise.resolve().then(read).catch(() => fallback);
 
+// the active groups (their lessons and attendance live on the group doc): an admin all, a teacher the groups he teaches
+// or taught (groupsService.list filters in memory). Not fatal: without groups only the 1:1 lessons count, as before.
+function readGroups({ isAdmin, user }) {
+  return optional(() => groupsService.list(isAdmin ? {} : { teacherUid: user?.uid || '', teacherName: user?.displayName || '', includeFormer: true }), [])
+    .then((groups) => (Array.isArray(groups) ? groups : groups?.items || []));
+}
+
 export const unmarkedLessonsService = {
   // the exclusions' context (markingContext): shared by the page, the calendar, the dashboard and the badge
   context({ user, isAdmin = false, from = MARKING_START } = {}) {
@@ -96,23 +104,56 @@ export const unmarkedLessonsService = {
     // an admin reads from the start of the „Vanemad” window once, so the small „Vanemad (enne 1.11)” count costs no
     // second read
     const readFrom = isAdmin ? olderWindow().from : window.from;
-    const [schedule, lessons, sessions, context] = await Promise.all([
+    const [schedule, groups, lessons, sessions, context] = await Promise.all([
       readSchedule({ isAdmin, uid, from: readFrom }),
+      readGroups({ isAdmin, user }),
       readLessons({ isAdmin, uid, from: readFrom }),
       withEvidence ? readSessions({ isAdmin, uid, from: window.from }) : Promise.resolve([]),
       unmarkedLessonsService.context({ user, isAdmin, from: readFrom }),
     ]);
-    const split = markingSplit({ schedule, lessons, sessions, today, teacherUid: isAdmin ? '' : uid, context, ...window });
-    const olderCount = isAdmin && !older ? findUnmarkedLessons({ schedule, lessons, today, ...olderWindow() }).length : 0;
-    return { ...split, schedule, olderCount, lessons, context };
+    const split = markingSplit({ schedule, groups, lessons, sessions, today, teacherUid: isAdmin ? '' : uid, context, ...window });
+    const olderCount = isAdmin && !older ? findUnmarkedLessons({ schedule, groups, lessons, today, ...olderWindow() }).length : 0;
+    return { ...split, schedule, groups, olderCount, lessons, context };
   },
   // the Live Classroom evidence added to rows already on screen (the page loads in two steps)
   async withEvidence({ user, isAdmin = false, today = toIsoDate(), loaded, older = false }) {
     const uid = user?.uid || '';
     const window = older && isAdmin ? olderWindow() : { from: MARKING_START, to: '' };
     const sessions = await readSessions({ isAdmin, uid, from: window.from });
-    const split = markingSplit({ schedule: loaded.schedule, lessons: loaded.lessons, sessions, today, teacherUid: isAdmin ? '' : uid, context: loaded.context, ...window });
+    const split = markingSplit({ schedule: loaded.schedule, groups: loaded.groups || [], lessons: loaded.lessons, sessions, today, teacherUid: isAdmin ? '' : uid, context: loaded.context, ...window });
     return { ...loaded, ...split };
+  },
+  // the finance gate (2026-12-25, „Märkimata tunnid: N” before „Sulge kuu” and the month's invoices): every teacher's
+  // counted unmarked lessons of [from … to] (to clipped at yesterday), 1:1 and group, without the Live evidence (it
+  // changes the kind, not the set). Admin only. A month before MARKING_START is checked too (from = its first day).
+  // → { items, adminItems, byTeacher, total, from, to }
+  async forRange({ user, from, to, today = toIsoDate() } = {}) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(to || '')) throw new Error('Vale periood.');
+    const [schedule, groups, lessons, context] = await Promise.all([
+      readSchedule({ isAdmin: true, uid: user?.uid || '', from }),
+      readGroups({ isAdmin: true, user }),
+      readLessons({ isAdmin: true, uid: user?.uid || '', from }),
+      unmarkedLessonsService.context({ user, isAdmin: true, from }),
+    ]);
+    const split = markingSplit({ schedule, groups, lessons, today, context, from, to });
+    return { ...split, byTeacher: unmarkedByTeacher(split.items), total: split.items.length, from, to };
+  },
+  // „Koostan ikkagi” on the month's invoices: the admin's reason + the counts go to the activity log (finance.* — read by
+  // admin / finance only). The period close sends the same check to the server's own audit (financialAudit).
+  async logOverride({ user, action = 'monthly_invoices', month = '', check } = {}) {
+    if (!user?.uid || !check?.override) return null;
+    const { db } = requireFirebaseClient();
+    const createdAt = new Date().toISOString();
+    return addDoc(collection(db, 'activityLog'), {
+      type: 'finance.unmarked_override',
+      label: `Märkimata tunnid: ${check.count} — ${action === 'monthly_invoices' ? 'kuuarved' : action} koostati ikkagi`,
+      byUid: user.uid,
+      byName: user.displayName || user.email || 'Administraator',
+      byRole: 'admin',
+      createdAt,
+      date: createdAt.slice(0, 10),
+      meta: { action, month, ...check },
+    });
   },
   // the numbers only (nav badge, morning digest); without evidence the split is not known, so only `total` counts
   async count({ user, isAdmin = false, today = toIsoDate(), withEvidence = false } = {}) {

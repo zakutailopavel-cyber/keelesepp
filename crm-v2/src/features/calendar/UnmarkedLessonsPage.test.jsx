@@ -244,4 +244,20 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
     await screen.findByText(/Ott/);
     expect(screen.queryByRole('button', { name: /sularahas/ })).not.toBeInTheDocument();
   });
+
+  it('a group lesson (2026-12-25) opens the attendance sheet, never the 1:1 buttons; ?opetaja= picks the teacher', async () => {
+    const groupItem = { id: 'group:g1:l1', isGroup: true, groupId: 'g1', studentId: '', studentIds: ['s1', 's2', 's3'], studentName: 'Grupp A', teacherUid: 't2', teacher: 'Bert', time: '15:00', duration: 90, recurring: true, status: 'Planeeritud', occurrenceDate: '2026-11-03', occurrenceId: 'group:g1:l1:2026-11-03', kind: 'group', evidence: null, duplicateOf: null };
+    const second = { ...items[0], id: 'e', studentName: 'Eva', occurrenceDate: '2026-11-03', occurrenceId: 'e:2026-11-03', teacher: 'Bert', teacherUid: 't2' };
+    const repository = repo({ load: vi.fn(async () => loaded({ items: [...items, groupItem, second] })) });
+    renderPage(repository, ['admin'], '/calendar/markimata?opetaja=Bert');
+    const row = (await screen.findByText(/Grupp · Grupp A/)).closest('li');
+    expect(row).toHaveTextContent('3 õpilast');
+    expect(within(row).getByText('Grupitund')).toBeInTheDocument();
+    expect(within(row).getByRole('link', { name: 'Märgi kohalolu' })).toHaveAttribute('href', `/calendar?lesson=${encodeURIComponent('group:g1:l1:2026-11-03|2026-11-03')}`);
+    expect(within(row).queryByRole('button', { name: /Toimus/ })).toBeNull();
+    // only Bert's rows; the day's „Märgi kõik” never takes the group lesson (one 1:1 lesson left → no bulk button)
+    expect(screen.queryByText(/Mia/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Märgi kõik selle päeva/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Grupitunnid/ })).toHaveTextContent('1');
+  });
 });
