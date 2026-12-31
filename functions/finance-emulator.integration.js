@@ -3107,6 +3107,52 @@ test("lesson tokens: an invoice for N lessons, credited after payment, consumed 
   assert.deepEqual(ledger, ["grant", "lesson_consumption", "lesson_consumption", "lesson_consumption", "lesson_restoration", "lesson_restoration"]);
 });
 
+test("lesson tokens: lessons before the first package are not lost (owed at once; the month; long group ids)", async () => {
+  requireSafeEmulatorEnvironment();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const adminToken = await createAdminToken();
+  await db.collection("users").doc(tokenUid(adminToken)).set({ roles: ["admin"], role: "admin", email: "zakutailo.pavel@gmail.com" }, { merge: true });
+  const post = (fn, path, body) => fetch(`http://${FUNCTIONS_EMULATOR}/${PROJECT_ID}/us-central1/${fn}${path}`, {
+    method: "POST", headers: { Authorization: `Bearer ${adminToken}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }).then(async (response) => ({ status: response.status, body: await response.json() }));
+  const card = async (studentId, billingMode) => {
+    await db.collection("students").doc(studentId).set({ name: "Esimese Paketi Õpilane", subject: "Eesti keel", active: true, parentName: "Ema", parentEmail: "esimene@example.com" });
+    await db.collection("studentRevenuePlans").doc(studentId).set({ studentId, lessonPriceCents: 2000, lessonMinutes: 60, weeklyLessons: 1, billingMode, currency: "EUR", active: true });
+  };
+  const held = (id, studentId, date, extra = {}) => db.collection("lessons").doc(id).set({ studentId, studentName: "Esimese Paketi Õpilane", date, status: "Toimunud", teacherUid: "t1", accountingSource: "crm_v2", ...extra });
+  const buy = async (studentId, requestId, date) => {
+    const created = await post("manualInvoiceApi", "/create-tokens", { studentId, lessons: 5, due: "2031-12-31", requestId });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    await db.collection("invoices").doc(requestId).set({ date, status: "Makstud", paymentStatus: "paid", paidAmountCents: 10000, balanceDueCents: 0 }, { merge: true });
+    const credited = await post("financeApi", "/invoices/tokens/credit", { invoiceId: requestId });
+    assert.equal(credited.status, 201, JSON.stringify(credited.body));
+    return credited.body;
+  };
+  const stateOf = async (id) => (await db.collection("lessonPackageStates").doc(id).get()).data()?.status;
+
+  // a card on packages without a package: the lesson is owed at once, whatever month the invoice comes
+  await card("first-owed", "package");
+  await held("first-owed-1", "first-owed", "2031-08-20");
+  for (let i = 0; i < 60 && await stateOf("first-owed-1") !== "needs_attention"; i += 1) await new Promise((resolve) => setTimeout(resolve, 250));
+  assert.equal(await stateOf("first-owed-1"), "needs_attention");
+  assert.equal((await buy("first-owed", "first-owed-invoice", "2031-10-05")).backlog.consumed, 1);
+
+  // a card on monthly invoices moves to packages: the lessons of the invoice's month count, the month before does not;
+  // two group lessons whose ids differ only after 120 characters are both taken
+  await card("first-month", "current");
+  const group = (date) => `group_${"g".repeat(20)}_${"e".repeat(36)}_${date}_first-month`;
+  await held("first-month-old", "first-month", "2031-09-28");
+  await held(group("2031-10-02"), "first-month", "2031-10-02", { groupId: "g" });
+  await held(group("2031-10-03"), "first-month", "2031-10-03", { groupId: "g" });
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  assert.equal(await stateOf(group("2031-10-02")), undefined, "a monthly card owes nothing");
+  const bought = await buy("first-month", `first-month-invoice-${"x".repeat(30)}`, "2031-10-05");
+  assert.equal(bought.studentPackage.issuedAt, "2031-10-01");
+  assert.equal(bought.backlog.consumed, 2);
+  assert.equal(await stateOf("first-month-old"), undefined);
+});
+
 test("lesson tokens: a lesson held after the package is used up is owed; the next paid package pays it first", async () => {
   requireSafeEmulatorEnvironment();
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });

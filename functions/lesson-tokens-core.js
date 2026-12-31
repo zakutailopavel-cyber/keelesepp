@@ -6,6 +6,7 @@
 // Pure helpers; the routes are manualInvoiceApi /create-tokens and financeApi /invoices/tokens/credit, the lesson
 // trigger is syncLessonTokens in index.js.
 
+const crypto = require('crypto');
 const { subjectName, enrollmentsOf } = require('./student-enrollments-core');
 
 const clean = (value, max = 300) => String(value || '').trim().slice(0, max);
@@ -226,6 +227,40 @@ function tokenBacklogLessonIds({ lessons = [], issuedAt = '', owedLessonIds = []
     .map((lesson) => lesson.id);
 }
 
+// ---- Lessons must not get lost before the first package (Oleksiy 2026-12-31) ----
+// 1. A card on packages („Tunnipakett”) that has no package yet owes its held lessons at once; the first paid package
+//    pays them. Only lessons from this day on: older lessons were settled by the invoices of that time.
+const OWED_WITHOUT_PACKAGE_FROM = '2027-01-01';
+// billingMode: the lesson's own subject's mode (subject-billing-core planForSubjectBilling)
+function owedWithoutPackage(lesson = {}, billingMode = '') {
+  return billingMode === 'package' && String(lesson.date || '') >= OWED_WITHOUT_PACKAGE_FROM;
+}
+
+// 2. The FIRST package of a card (of its subject and format) is valid from the first day of the invoice's month, so it
+//    also takes the lessons held that month before the invoice was made. Later packages keep the invoice date (lessons in
+//    between are owed). When another invoice of the card belongs to the same month (a monthly plan or a manual charge),
+//    those lessons may already be paid by it: then the invoice date stays and the administrator decides on the card.
+// packages: the card's other packages; invoices: the card's other invoices
+function firstPackageValidFrom({ issuedAt = '', subject = '', format = '', packages = [], invoices = [] } = {}) {
+  const month = String(issuedAt || '').slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(month)) return issuedAt;
+  const key = tokenSubjectKey(subject);
+  const covers = (item) => groupFormat(item.tokenFormat) === groupFormat(format)
+    && (!key || !packageSubjectKey(item) || packageSubjectKey(item) === key);
+  if (packages.some((item) => item && covers(item))) return issuedAt;
+  const billedElsewhere = invoices.some((invoice) => invoice && !isTokenInvoice(invoice)
+    && !['Tühistatud', 'Krediteeritud'].includes(invoice.status)
+    && String(invoice.planMonth || invoice.date || '').slice(0, 7) === month);
+  return billedElsewhere ? issuedAt : `${month}-01`;
+}
+
+// the request id of one backlog lesson. Group lesson ids are long: cut to 120 characters two Sundays of one group got
+// the SAME id and the second lesson was skipped as a repeated request (bug found 2026-12-31), so the end is a hash.
+function tokenBacklogRequestId(packageId, lessonId) {
+  const hash = crypto.createHash('sha256').update(`${packageId}|${lessonId}`).digest('hex').slice(0, 40);
+  return `tokens-backlog-${String(packageId || '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 60)}-${hash}`;
+}
+
 // ---- A package for one subject (Oleksiy 2026-11-03: „при составлении туннипакета нет возможности выбрать курс”) ----
 // A card may study several subjects, each at its own price (studentRevenuePlans.subjectPrices). A package invoice names
 // one subject; its package then pays only that subject's lessons. Packages without a subject (all made before) stay one
@@ -293,4 +328,4 @@ function packageTiersForLesson(packages = [], subjectKey = '') {
   return [own, shared].filter((tier) => tier.length);
 }
 
-module.exports = { tokenPartPackageId, isCombinedTokenInvoice, tokenInvoiceParts, combinedTokenInput, tokenSubjectKey, cardSubjects, tokenInvoiceSubject, lessonSubject, packageSubjectKey, hasSubjectPackages, packageTiersForLesson, TOKEN_MINUTES, TOKENS_PER_LESSON, lessonTokenCost, tokenUnitMinutes, OWED_LESSONS_TAKE_NEXT_PACKAGE, isTokenPackage, packageForOwedLesson, tokenBacklogLessonIds, tokenInvoiceInput, tokenInvoiceLines, isTokenInvoice, invoicePaid, creditBlocker, tokenPackageId, tokenPackageRecord, lessonTakesToken };
+module.exports = { OWED_WITHOUT_PACKAGE_FROM, owedWithoutPackage, firstPackageValidFrom, tokenBacklogRequestId, tokenPartPackageId, isCombinedTokenInvoice, tokenInvoiceParts, combinedTokenInput, tokenSubjectKey, cardSubjects, tokenInvoiceSubject, lessonSubject, packageSubjectKey, hasSubjectPackages, packageTiersForLesson, TOKEN_MINUTES, TOKENS_PER_LESSON, lessonTokenCost, tokenUnitMinutes, OWED_LESSONS_TAKE_NEXT_PACKAGE, isTokenPackage, packageForOwedLesson, tokenBacklogLessonIds, tokenInvoiceInput, tokenInvoiceLines, isTokenInvoice, invoicePaid, creditBlocker, tokenPackageId, tokenPackageRecord, lessonTakesToken };

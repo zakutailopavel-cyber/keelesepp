@@ -142,6 +142,34 @@ export function tokenAccount({ packages = [], owed = [] } = {}) {
   };
 }
 
+// Held lessons no package took although the card was already on packages that month: they were held before the first
+// package was made (Oleksiy 2026-12-31). From the first day of the first package's month; lessons that took or owe a
+// credit, are on another invoice, waived, paid in cash or belong to a subject / format without a package are left out.
+const NOT_FOR_PACKAGE = new Set(['invoiced', 'free', 'written_off', 'school_covered']);
+export function uncountedLessons({ lessons = [], packages = [], ledger = [], owed = [], plan = null } = {}) {
+  const counted = packages.filter((item) => COUNTED.has(item?.status) && item.issuedAt);
+  if (!counted.length) return [];
+  const taken = new Set(owed.map((item) => item.lessonId || item.id));
+  // the ledger is newest first: the newest movement of a lesson says whether it holds a credit now
+  const seen = new Set();
+  ledger.forEach((entry) => {
+    if (!entry.lessonId || seen.has(entry.lessonId)) return;
+    seen.add(entry.lessonId);
+    if (entry.entryType === 'lesson_consumption') taken.add(entry.lessonId);
+  });
+  const covers = (item, lesson) => {
+    const key = tokenSubjectKey(lesson.subject);
+    return (!key || !tokenSubjectKey(item.tokenSubject) || tokenSubjectKey(item.tokenSubject) === key) && (!isGroupPackage(item) || Boolean(lesson.groupId));
+  };
+  return lessons.filter((lesson) => {
+    if (!lesson?.id || taken.has(lesson.id)) return false;
+    if (lesson.status !== 'Toimunud' && !(lesson.status === 'Puudus_eta' && plan?.chargeNoShow !== false && !lesson.billingWaived)) return false;
+    if (String(lesson.invoiceId || '').trim() || NOT_FOR_PACKAGE.has(lesson.billingStatus) || lesson.cashPaid?.receiptId) return false;
+    const own = counted.filter((item) => covers(item, lesson)).map((item) => item.issuedAt).sort();
+    return own.length > 0 && String(lesson.date || '') >= `${own[0].slice(0, 7)}-01`;
+  }).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}
+
 // the one line the student / parent reads
 export function tokenLine(account) {
   if (!account || !account.rows.length) return '';

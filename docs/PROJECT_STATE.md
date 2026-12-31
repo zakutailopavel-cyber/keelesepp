@@ -1,3 +1,19 @@
+## 2026-12-31 — Tunnipakett: käsitsi parandus ja kaduma läinud tunnid (agent/token-correction)
+
+- **Main:** `a5c6b68` (27.12.2026). **Haru:** `agent/token-correction`, PR avatud, ühendamata, deploy'mata.
+- Eesmärk: ükski peetud tund ei jää tunnipaketist võtmata; admin saab pakettide tunde käsitsi parandada.
+- Tehtud (server): esimene pakett kehtib arve kuu 1. päevast; tunnipaketiga kaardi tund läheb kohe võlga ka ilma paketita
+  (tunnid alates 01.01.2027); parandatud viga, kus „Lisa tunnid” jättis sama grupi teise tunni vahele (päringu id lõigati
+  120 märgini). CRM: õpilase kaart → Finantsid → „Paranda” ja „Paketist võtmata tunnid”; „Lisa tunnid” ütleb, mitu peetud
+  tundi kohe maha võeti. Leping: `docs/LESSON_TOKENS.md`. Reegleid ega andmeskeemi ei muudetud.
+- Kontrollid: `node --test` (lesson-tokens-core, direction-format-core, combined-token-invoice) 37/37; vitest students +
+  finance 938/938; eslint puudutatud failidel 0 viga. Emulaatoritest lisatud, jookseb CI-s.
+- Riskid: varasemate tundide andmeid PR ei muuda (parandus eraldi, omaniku loaga). Kaart, mille aine arveldus on
+  „Tunnipakett”, aga paketti pole, näitab alates 2027 võlga.
+- Deploy: `functions:financeApi,functions:syncLessonTokens` enne CRM-i avaldamist.
+- Järgmine samm: omaniku „jah” → ühendada, deploy, siis parandada 2026. a tunnid.
+
+
 ## 2026-12-27 — Kasutustingimuste versioonid, nõustumiste logi, kinnituskiri (agent/terms-versions)
 
 - **Main:** `161f82d` (ühendatud 27.12.2026). **Haru:** `agent/terms-versions` (põhineb `agent/terms-text`-il / PR #1962),

@@ -315,11 +315,13 @@ export default function FinanceMonthPage({
   const creditTokens = async (invoice) => {
     setActionBusy(`tokens-${invoice.id}`); setError('');
     try {
-      const { studentPackage, studentPackages } = await financeRepository.creditInvoiceTokens(invoice.id);
+      const { studentPackage, studentPackages, backlog } = await financeRepository.creditInvoiceTokens(invoice.id);
+      // lessons already held (owed, or held this month before the invoice) are taken at once: say how many
+      const takenNow = Number(backlog?.consumed) > 0 ? ` Juba peetud tunde võeti kohe maha: ${backlog.consumed}.` : '';
       // a combined invoice: every line went to its own card
       announce(studentPackages?.length
-        ? `Lisati ${studentPackages.reduce((sum, item) => sum + (Number(item.grantedCredits) || 0), 0)} tundi: ${studentPackages.map((item) => `${item.studentName || 'Õpilane'}${item.tokenSubject ? ` (${item.tokenSubject})` : ''} ${item.grantedCredits}`).join(', ')}.`
-        : `${invoice.studentName || 'Õpilane'}: lisati ${studentPackage?.grantedCredits ?? invoice.tokenCredits} tundi.`);
+        ? `Lisati ${studentPackages.reduce((sum, item) => sum + (Number(item.grantedCredits) || 0), 0)} tundi: ${studentPackages.map((item) => `${item.studentName || 'Õpilane'}${item.tokenSubject ? ` (${item.tokenSubject})` : ''} ${item.grantedCredits}`).join(', ')}.${takenNow}`
+        : `${invoice.studentName || 'Õpilane'}: lisati ${studentPackage?.grantedCredits ?? invoice.tokenCredits} tundi.${takenNow}`);
       await state.reload();
     } catch (caught) { setError(caught.message || 'Tunde ei saanud lisada.'); } finally { setActionBusy(''); }
   };
