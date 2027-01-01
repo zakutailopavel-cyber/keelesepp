@@ -231,9 +231,10 @@ function tokenBacklogLessonIds({ lessons = [], issuedAt = '', owedLessonIds = []
 // 1. A card on packages („Tunnipakett”) that has no package yet owes its held lessons at once; the first paid package
 //    pays them. Only lessons from this day on: older lessons were settled by the invoices of that time.
 const OWED_WITHOUT_PACKAGE_FROM = '2027-01-01';
-// billingMode: the lesson's own subject's mode (subject-billing-core planForSubjectBilling)
-function owedWithoutPackage(lesson = {}, billingMode = '') {
-  return billingMode === 'package' && String(lesson.date || '') >= OWED_WITHOUT_PACKAGE_FROM;
+// plan: as the lesson's own subject is billed (subject-billing-core planForSubjectBilling). „Maksab otse omanikule”
+// (paysOwnerDirectly) pays per lesson without an invoice: nothing would ever close such a debt, so none is made.
+function owedWithoutPackage(lesson = {}, plan = {}) {
+  return Boolean(plan) && plan.billingMode === 'package' && plan.paysOwnerDirectly !== true && String(lesson.date || '') >= OWED_WITHOUT_PACKAGE_FROM;
 }
 
 // 2. The FIRST package of a card (of its subject and format) is valid from the first day of the invoice's month, so it

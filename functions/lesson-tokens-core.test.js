@@ -181,10 +181,11 @@ test('a month already billed by another invoice is not taken from the package', 
 });
 
 test('a package card without a package owes its lessons from 2027 on; monthly cards never do', () => {
-  assert.equal(owedWithoutPackage({ date: '2027-01-02' }, 'package'), true);
-  assert.equal(owedWithoutPackage({ date: '2026-12-31' }, 'package'), false);
-  assert.equal(owedWithoutPackage({ date: '2027-01-02' }, 'current'), false);
-  assert.equal(owedWithoutPackage({}, 'package'), false);
+  assert.equal(owedWithoutPackage({ date: '2027-01-02' }, { billingMode: 'package' }), true);
+  assert.equal(owedWithoutPackage({ date: '2026-12-31' }, { billingMode: 'package' }), false);
+  assert.equal(owedWithoutPackage({ date: '2027-01-02' }, { billingMode: 'current' }), false);
+  assert.equal(owedWithoutPackage({}, { billingMode: 'package' }), false);
+  assert.equal(owedWithoutPackage({ date: '2027-01-02' }, { billingMode: 'package', paysOwnerDirectly: true }), false, 'pays the owner per lesson, no invoice');
 });
 
 test('every backlog lesson has its own request id, also with long group lesson ids', () => {

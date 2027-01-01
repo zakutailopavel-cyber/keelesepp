@@ -1343,7 +1343,7 @@ async function syncLessonPackageConsumption({
       // packages takes exactly as before. formatFallback: a group lesson paid from an individual package (no group one).
       const { tiers: ownTiers, fallback: formatFallback } = packageTiersForFormat(packages, tokenSubjectKey(subject), lessonFormat(lesson));
       // a subject billed by packages that has none yet owes its lessons (owedWithoutPackage), it does not skip them
-      const tiers = ownTiers || (owedWithoutPackage(lesson, plan.billingMode) ? [] : null);
+      const tiers = ownTiers || (owedWithoutPackage(lesson, plan) ? [] : null);
       if (!tiers) {
         // the card's packages are all for other subjects: this subject is not on packages (nothing taken, nothing owed)
         const result = {
@@ -14490,7 +14490,7 @@ exports.syncLessonTokens = functions.firestore
             const card = cardSnap.exists ? cardSnap.data() : {};
             plan = planForSubjectBilling(plan, lessonSubject(after, card), mainSubject(card));
           }
-          if (!owedWithoutPackage(after, plan.billingMode)) return null;
+          if (!owedWithoutPackage(after, plan)) return null;
         }
       }
       const first = await syncLessonPackageConsumption({ actor: LESSON_TOKENS_ACTOR, lessonId, requestId: `lesson-tokens-${context.eventId}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120) });
