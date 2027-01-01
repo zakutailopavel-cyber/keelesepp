@@ -3404,6 +3404,9 @@ test("lesson tokens: one package invoice for a family, a package per line on its
   await db.collection("lessons").doc("family-jaan-math-1").set({ studentId: "family-jaan", studentName: "Jaan Pere", date: "2031-11-05", status: "Toimunud", teacherUid: "t-math", teacher: "Liza", accountingSource: "crm_v2" });
   await db.collection("invoices").doc(invoiceId).set({ date: "2031-11-04" }, { merge: true });
 
+  // both cards are billed by packages: the lessons are owed until the package comes (2026-12-31)
+  for (const id of ["family-mari-1", "family-jaan-math-1"]) await waitFor(async () => (await db.collection("lessonPackageStates").doc(id).get()).data()?.status, (s) => s === "needs_attention", `${id} owed`);
+
   // 2. partly paid: nothing is credited
   await db.collection("invoices").doc(invoiceId).set({ paidAmountCents: 10000, balanceDueCents: invoice.amountCents - 10000 }, { merge: true });
   const early = await post("financeApi", "/invoices/tokens/credit", { invoiceId });

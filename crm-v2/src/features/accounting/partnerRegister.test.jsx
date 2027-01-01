@@ -8,6 +8,9 @@ import { cardPartner, partnerMatches, resolvePartner } from './journalGrid.js';
 import { filterRegister, missingPresets, otherImportPreview, parseOtherPaste, partnerCards, registerRows } from './partnerRegister.js';
 import { clipboardRows } from './journalGrid.js';
 
+// a fixed day: on 1 January the entries of this January are still in the future and the page does not show them
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') });
+
 // Partnerid — ostjad, tarnijad ja muud (the accountant 2026-11-19: „Партнёров нет в бухгалтерии, есть только tarnijad”,
 // docs/ACCOUNTING.md „Partnerid”). Grid rows: OA 1 header 0, lines 1–2; PR 1 header 3, lines 4–5. Partner column 4.
 const year = new Date().getFullYear();

@@ -3,6 +3,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import AccountingPage from './AccountingPage.jsx';
 
+// a fixed day: on 1 January the entries of this January are still in the future and the page does not show them
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') });
+
 // The accountant 2026-11-19: „К старым проводкам не привязать поставщиков, они же партнеры.” Real (sanitised)
 // production entries: an old manual entry imported 2026-10-23 (no updatedAt, no history, documentType „other”), the
 // opening entry and an automatic entry, with the real suppliers.

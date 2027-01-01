@@ -86,7 +86,7 @@ test('a cancelled monthly invoice can be replaced with a new numbered revision',
     assert.equal(result.idempotent, false);
     assert.equal(result.invoice.id, 'monthly_s1_2026-10-r2');
     assert.equal(result.invoice.monthRevision, 2);
-    assert.equal(result.invoice.num, 'KS-2026-085');
+    assert.equal(result.invoice.num, `KS-${result.invoice.date.slice(0, 4)}-085`); // the year of the invoice date
     assert.equal(writes[0].target.id, 'monthly_s1_2026-10-r2');
   } finally { restore(); }
 });
