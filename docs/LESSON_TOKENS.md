@@ -224,6 +224,8 @@ invoice date, and a card without a package recorded nothing. Now:
   per subject with `subjectBilling`) is owed (`lessonPackageStates` `needs_attention`) also when the card has no package
   yet; the first paid package pays it. Only lessons from `OWED_WITHOUT_PACKAGE_FROM` = 2027-01-01
   (`lesson-tokens-core.js owedWithoutPackage`, trigger `syncLessonTokens`). Cards on monthly invoices are unchanged.
+  The same for a subject (or format) without its own package on a card billed by packages: owed, not skipped. A subject
+  billed monthly has to say so in `subjectBilling`.
 - **First package = from the first day of the invoice's month** (`firstPackageValidFrom`): the first package of a card,
   per subject and format, gets `issuedAt` = YYYY-MM-01. Later packages keep the invoice date. When another invoice of the
   card (monthly plan or manual charge, not cancelled) belongs to the same month, the invoice date stays — those lessons may
