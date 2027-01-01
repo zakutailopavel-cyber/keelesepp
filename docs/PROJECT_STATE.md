@@ -1,3 +1,15 @@
+## 2027-01-01 — Tunnipaketi parandus väljas, vanad tunnid parandatud (agent/ledger-0101)
+
+- **Main:** `b200e90` (#1974 ühendatud). Functions `financeApi`, `syncLessonTokens` deploy'tud samast commit'ist (2027-01-01 12:05 UTC); CRM
+  avaldatakse selle PR-i järel. Omanik 01.01: „Да, делай все”.
+- Andmed (varukoopia omaniku Macis): paketist võtmata jäänud tunnid (nov–dets 2026) võeti paketist sama serverikoodiga —
+  18 tundi 15 kaardil, neist 2 läksid võlga (paketis ei olnud piisavalt); 6 kaarti, mille arveldus käis juba pakettidega,
+  said arvelduseks „Tunnipakett”. Suletud kaarte ei puudutatud.
+- Testid: raamatupidamise ja arvenumbri testid ei sõltu enam aastast ega 1. jaanuarist.
+- Lahtine: omaniku otsus, kas ülejäänud kuuarvega kaardid lähevad pakettidele (paljud maksavad ilma arveta, neil ei saaks
+  võlg kunagi kaetud). Detsembri tunnid tasutakse enne üleviimist.
+- Järgmine ohutu samm: kontrollida CRM-is ühe õpilase kaardil „Paranda” ja „Paketist võtmata tunnid” nähtavust.
+
 ## 2026-12-31 — Tunnipakett: käsitsi parandus ja kaduma läinud tunnid (agent/token-correction)
 
 - **Main:** `a5c6b68` (27.12.2026). **Haru:** `agent/token-correction`, PR avatud, ühendamata, deploy'mata.

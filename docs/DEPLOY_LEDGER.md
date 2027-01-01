@@ -94,6 +94,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| `financeApi`, `syncLessonTokens` | 2027-01-01 12:05 UTC | `b200e90` (#1974: esimene tunnipakett kehtib arve kuu 1. päevast, tund läheb kohe võlga ka ilma paketita alates 2027-01-01, grupitundide vahelejätmise viga parandatud). Fresh origin/main, „Deploy complete” |
 | `financeApi`, `staffOperationsApi`, `recordTermsOnRegistration` (new) | 2026-12-27 00:5x UTC | `707d1a5` (#1964 pank ↔ mitu arvet, #1965 kuu sulgemise kontroll, #1968 „Lõpeta õpe”, #1966/#1971 tingimuste versioonid). Fresh origin/main, „Deploy complete” |
 | `invoiceApi`, `financeApi`, `sendInvoicePaymentReminders` | 2026-12-23 07:38 UTC | `c528a78` (#1949: arvete maksetähtaeg jälle 10. kuupäev, ka alates 2027-01). From a clean checkout of `origin/main`, „Deploy complete” |
 | `autoMarkLiveLesson` | 2026-12-22 22:15 UTC | `a15ea4f` (#1947: Live Classroomi automaatne märkimine — 20 min reegel, tunnid väljaspool kalendrit, taasühendused üheks sessiooniks). |
