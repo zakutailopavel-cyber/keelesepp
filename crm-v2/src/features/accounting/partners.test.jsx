@@ -5,6 +5,9 @@ import AccountingPage from './AccountingPage.jsx';
 import { journalWorkbook, partnersWorkbook } from './accountingExcel.js';
 import { journalReport, ledger, linesText, partnerKey, partnerReport } from './accountingReports.js';
 
+// a fixed day: on 1 January the entries of this January are still in the future and the page does not show them
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') });
+
 // Partners on entry lines (the accountant 2026-10-24: „Поставщиков сначала, и привяжи их к проводкам”,
 // docs/ACCOUNTING.md „Partnerid”). Grid rows: OA 1 header 0, lines 1–2; PR 1 header 3, lines 4–5.
 // Columns: Konto 0, Kuupäev 1, Dokument 2, Kirjeldus 3, Partner 4, Deebet 5, Kreedit 6.

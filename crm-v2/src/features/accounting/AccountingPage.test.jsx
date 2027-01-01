@@ -5,6 +5,9 @@ import AccountingPage from './AccountingPage.jsx';
 import { journalWorkbook, trialBalanceWorkbook } from './accountingExcel.js';
 import { COMPANY, journalReport, trialBalance } from './accountingReports.js';
 
+// a fixed day: on 1 January the entries of this January are still in the future and the page does not show them
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') });
+
 const year = new Date().getFullYear();
 const accounts = [
   { code: '1010', name: 'Pangakonto', type: 'asset', reportLine: 'Raha' },

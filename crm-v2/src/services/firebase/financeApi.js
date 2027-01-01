@@ -323,6 +323,14 @@ export const financeApi = {
   creditInvoiceTokens(invoiceId) {
     return post("/invoices/tokens/credit", { invoiceId });
   },
+  // „Paranda” on the student card: lessons added to or taken from one package by hand (admin; ledger + audit)
+  adjustStudentPackage({ studentPackageId, creditsDelta, reason, requestId }) {
+    return post("/student-packages/adjust", { studentPackageId, creditsDelta, reason, requestId: requestId || financeRequestId("token_correction") });
+  },
+  // a held lesson no package took: the same server step an ordinary mark goes through
+  takeLessonFromPackage(lessonId, requestId = financeRequestId("lesson_package")) {
+    return post("/lessons/package-consumption/sync", { lessonId, requestId });
+  },
   recordPayment(invoiceId, payment) {
     return post("/payments", {
       invoiceId,

@@ -359,7 +359,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
           <BillingSettingsCard student={student} plan={state.plan} canEdit={canAssignTeacher} studentApi={studentApi} planApi={planApi}
             onSave={async (values) => { const plan = await planApi.save(student, values, currentUser, state.plan); setState((current) => ({ ...current, plan })); }} />
           <LessonBalanceCard student={student} plan={state.plan} invoices={state.invoices} lessons={state.lessons} />
-          <LessonTokensCard student={student} {...(tokensApi ? { service: tokensApi } : {})} />
+          <LessonTokensCard student={student} canEdit={canAssignTeacher} lessons={state.lessons} plan={state.plan} {...(tokensApi ? { service: tokensApi } : {})} />
           <StudentInvoiceIssuerCard student={student} />
           <StudentFinancePanel student={student} invoices={state.invoices} />
         </> : null}

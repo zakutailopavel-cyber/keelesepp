@@ -3075,6 +3075,8 @@ test("lesson tokens: an invoice for N lessons, credited after payment, consumed 
 
   // a lesson held while the payment was on its way: the package covers it when it is credited
   await db.collection("lessons").doc("tokens-lesson-0").set({ studentId, studentName: "Paketi Õpilane", date: "2031-09-30", status: "Toimunud", teacherUid: "t1", accountingSource: "crm_v2" });
+  // the card is billed by packages, so the lesson is owed at once (2026-12-31); wait for it, so the credit below pays it
+  await waitFor(async () => (await db.collection("lessonPackageStates").doc("tokens-lesson-0").get()).data()?.status, (s) => s === "needs_attention", "lesson before the first package owed");
   // 3. paid (as a recorded payment leaves it) → the administrator confirms → 9 credits, once
   await db.collection("invoices").doc("tokens-invoice-0001").set({ status: "Makstud", paymentStatus: "paid", paidAmountCents: 18000, balanceDueCents: 0 }, { merge: true });
   const credited = await post("financeApi", "/invoices/tokens/credit", { invoiceId: "tokens-invoice-0001" });
@@ -3105,6 +3107,52 @@ test("lesson tokens: an invoice for N lessons, credited after payment, consumed 
   // 6. the ledger has the grant, three consumptions and two restorations
   const ledger = (await db.collection("packageLedger").where("studentPackageId", "==", "tokens_tokens-invoice-0001").get()).docs.map((doc) => doc.data().entryType).sort();
   assert.deepEqual(ledger, ["grant", "lesson_consumption", "lesson_consumption", "lesson_consumption", "lesson_restoration", "lesson_restoration"]);
+});
+
+test("lesson tokens: lessons before the first package are not lost (owed at once; the month; long group ids)", async () => {
+  requireSafeEmulatorEnvironment();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const adminToken = await createAdminToken();
+  await db.collection("users").doc(tokenUid(adminToken)).set({ roles: ["admin"], role: "admin", email: "zakutailo.pavel@gmail.com" }, { merge: true });
+  const post = (fn, path, body) => fetch(`http://${FUNCTIONS_EMULATOR}/${PROJECT_ID}/us-central1/${fn}${path}`, {
+    method: "POST", headers: { Authorization: `Bearer ${adminToken}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }).then(async (response) => ({ status: response.status, body: await response.json() }));
+  const card = async (studentId, billingMode) => {
+    await db.collection("students").doc(studentId).set({ name: "Esimese Paketi Õpilane", subject: "Eesti keel", active: true, parentName: "Ema", parentEmail: "esimene@example.com" });
+    await db.collection("studentRevenuePlans").doc(studentId).set({ studentId, lessonPriceCents: 2000, lessonMinutes: 60, weeklyLessons: 1, billingMode, currency: "EUR", active: true });
+  };
+  const held = (id, studentId, date, extra = {}) => db.collection("lessons").doc(id).set({ studentId, studentName: "Esimese Paketi Õpilane", date, status: "Toimunud", teacherUid: "t1", accountingSource: "crm_v2", ...extra });
+  const buy = async (studentId, requestId, date) => {
+    const created = await post("manualInvoiceApi", "/create-tokens", { studentId, lessons: 5, due: "2031-12-31", requestId });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    await db.collection("invoices").doc(requestId).set({ date, status: "Makstud", paymentStatus: "paid", paidAmountCents: 10000, balanceDueCents: 0 }, { merge: true });
+    const credited = await post("financeApi", "/invoices/tokens/credit", { invoiceId: requestId });
+    assert.equal(credited.status, 201, JSON.stringify(credited.body));
+    return credited.body;
+  };
+  const stateOf = async (id) => (await db.collection("lessonPackageStates").doc(id).get()).data()?.status;
+
+  // a card on packages without a package: the lesson is owed at once, whatever month the invoice comes
+  await card("first-owed", "package");
+  await held("first-owed-1", "first-owed", "2031-08-20");
+  for (let i = 0; i < 60 && await stateOf("first-owed-1") !== "needs_attention"; i += 1) await new Promise((resolve) => setTimeout(resolve, 250));
+  assert.equal(await stateOf("first-owed-1"), "needs_attention");
+  assert.equal((await buy("first-owed", "first-owed-invoice", "2031-10-05")).backlog.consumed, 1);
+
+  // a card on monthly invoices moves to packages: the lessons of the invoice's month count, the month before does not;
+  // two group lessons whose ids differ only after 120 characters are both taken
+  await card("first-month", "current");
+  const group = (date) => `group_${"g".repeat(20)}_${"e".repeat(36)}_${date}_first-month`;
+  await held("first-month-old", "first-month", "2031-09-28");
+  await held(group("2031-10-02"), "first-month", "2031-10-02", { groupId: "g" });
+  await held(group("2031-10-03"), "first-month", "2031-10-03", { groupId: "g" });
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  assert.equal(await stateOf(group("2031-10-02")), undefined, "a monthly card owes nothing");
+  const bought = await buy("first-month", `first-month-invoice-${"x".repeat(30)}`, "2031-10-05");
+  assert.equal(bought.studentPackage.issuedAt, "2031-10-01");
+  assert.equal(bought.backlog.consumed, 2);
+  assert.equal(await stateOf("first-month-old"), undefined);
 });
 
 test("lesson tokens: a lesson held after the package is used up is owed; the next paid package pays it first", async () => {
@@ -3226,13 +3274,17 @@ test("lesson tokens: a package for one subject pays only that subject's lessons 
 
   const stateOf = async (lessonId) => (await db.collection("lessonPackageStates").doc(lessonId).get()).data()?.status;
   const held = (id, date, extra) => db.collection("lessons").doc(id).set({ studentId, studentName: "Kahe Aine Õpilane", date, status: "Toimunud", accountingSource: "crm_v2", ...extra });
-  // a maths lesson (by its teacher) takes a credit; an Estonian lesson takes nothing and owes nothing
+  // a maths lesson (by its teacher) takes a credit; an Estonian lesson never takes the maths credits: the card is billed
+  // by packages, so it is owed (2026-12-31); once Estonian is billed by monthly invoice it takes and owes nothing
   await held("tokens-subject-math-1", "2031-11-03", { teacherUid: "t-math", teacher: "Liza" });
   await waitFor(() => stateOf("tokens-subject-math-1"), (s) => s === "consumed", "maths lesson consumed");
   await held("tokens-subject-est-1", "2031-11-04", { teacherUid: "t-est", teacher: "Pavel", subject: "Eesti keel" });
+  await waitFor(() => stateOf("tokens-subject-est-1"), (s) => s === "needs_attention", "Estonian lesson without its own package owed");
+  await db.collection("studentRevenuePlans").doc(studentId).set({ billingMode: "current", subjectBilling: { Matemaatika: { billingMode: "package" } } }, { merge: true });
+  await held("tokens-subject-est-2", "2031-11-05", { teacherUid: "t-est", teacher: "Pavel", subject: "Eesti keel" });
   await new Promise((resolve) => setTimeout(resolve, 2000));
-  assert.notEqual(await stateOf("tokens-subject-est-1"), "consumed");
-  assert.notEqual(await stateOf("tokens-subject-est-1"), "needs_attention");
+  assert.notEqual(await stateOf("tokens-subject-est-2"), "consumed");
+  assert.notEqual(await stateOf("tokens-subject-est-2"), "needs_attention");
   assert.equal((await packageRef.get()).data().balanceCredits, 3);
 });
 
@@ -3351,6 +3403,9 @@ test("lesson tokens: one package invoice for a family, a package per line on its
   await db.collection("lessons").doc("family-mari-1").set({ studentId: "family-mari", studentName: "Mari Pere", date: "2031-11-05", status: "Toimunud", teacherUid: "t-est", accountingSource: "crm_v2" });
   await db.collection("lessons").doc("family-jaan-math-1").set({ studentId: "family-jaan", studentName: "Jaan Pere", date: "2031-11-05", status: "Toimunud", teacherUid: "t-math", teacher: "Liza", accountingSource: "crm_v2" });
   await db.collection("invoices").doc(invoiceId).set({ date: "2031-11-04" }, { merge: true });
+
+  // both cards are billed by packages: the lessons are owed until the package comes (2026-12-31)
+  for (const id of ["family-mari-1", "family-jaan-math-1"]) await waitFor(async () => (await db.collection("lessonPackageStates").doc(id).get()).data()?.status, (s) => s === "needs_attention", `${id} owed`);
 
   // 2. partly paid: nothing is credited
   await db.collection("invoices").doc(invoiceId).set({ paidAmountCents: 10000, balanceDueCents: invoice.amountCents - 10000 }, { merge: true });

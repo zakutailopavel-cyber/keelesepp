@@ -158,3 +158,41 @@ test('a lesson takes credits by the paid lesson length when that is over an hour
   assert.deepEqual([45, 60, 90, 120, 180].map((duration) => lessonTokenCost({ duration }, { lessonMinutes: 45 })), [1, 1, 1, 2, 3]);
   assert.deepEqual([60, 120].map((duration) => lessonTokenCost({ duration }, { lessonMinutes: 60 })), [1, 2]);
 });
+
+// Oleksiy 2026-12-31: a lesson held on the 2nd, the package invoice made on the 5th — the lesson was never taken.
+const { firstPackageValidFrom, owedWithoutPackage, tokenBacklogRequestId } = require('./lesson-tokens-core');
+
+test('the first package is valid from the first day of the invoice month, later ones from the invoice date', () => {
+  const first = { issuedAt: '2027-01-05', subject: 'Eesti keel' };
+  assert.equal(firstPackageValidFrom(first), '2027-01-01');
+  assert.equal(firstPackageValidFrom({ ...first, packages: [{ tokenSubject: 'Eesti keel', status: 'depleted' }] }), '2027-01-05', 'a later package');
+  assert.equal(firstPackageValidFrom({ ...first, packages: [{}] }), '2027-01-05', 'a shared package already covered the subject');
+  assert.equal(firstPackageValidFrom({ ...first, packages: [{ tokenSubject: 'Inglise keel' }] }), '2027-01-01', 'the first of this subject');
+  assert.equal(firstPackageValidFrom({ ...first, format: 'group', packages: [{ tokenSubject: 'Eesti keel' }] }), '2027-01-01', 'the first group package');
+});
+
+test('a month already billed by another invoice is not taken from the package', () => {
+  const at = (invoice) => firstPackageValidFrom({ issuedAt: '2027-01-05', subject: 'Eesti keel', invoices: [invoice] });
+  assert.equal(at({ billingMode: 'monthly_plan_v1', planMonth: '2027-01', date: '2026-12-28', status: 'Makstud' }), '2027-01-05');
+  assert.equal(at({ billingMode: 'manual_charge_v1', date: '2027-01-03', status: 'Ootel' }), '2027-01-05');
+  assert.equal(at({ billingMode: 'manual_charge_v1', date: '2027-01-03', status: 'Tühistatud' }), '2027-01-01');
+  assert.equal(at({ billingMode: 'monthly_plan_v1', planMonth: '2026-12', date: '2027-01-02', status: 'Makstud' }), '2027-01-01', 'an invoice for the month before');
+  assert.equal(at({ billingMode: 'lesson_tokens_v1', date: '2027-01-02', status: 'Ootel' }), '2027-01-01', 'another package invoice');
+});
+
+test('a package card without a package owes its lessons from 2027 on; monthly cards never do', () => {
+  assert.equal(owedWithoutPackage({ date: '2027-01-02' }, { billingMode: 'package' }), true);
+  assert.equal(owedWithoutPackage({ date: '2026-12-31' }, { billingMode: 'package' }), false);
+  assert.equal(owedWithoutPackage({ date: '2027-01-02' }, { billingMode: 'current' }), false);
+  assert.equal(owedWithoutPackage({}, { billingMode: 'package' }), false);
+  assert.equal(owedWithoutPackage({ date: '2027-01-02' }, { billingMode: 'package', paysOwnerDirectly: true }), false, 'pays the owner per lesson, no invoice');
+});
+
+test('every backlog lesson has its own request id, also with long group lesson ids', () => {
+  const pkg = `tokens_manual_invoice-${'a'.repeat(36)}`;
+  const id = (date) => `group_${'g'.repeat(20)}_${'e'.repeat(36)}_${date}_${'s'.repeat(20)}`;
+  const one = tokenBacklogRequestId(pkg, id('2026-12-06'));
+  assert.notEqual(one, tokenBacklogRequestId(pkg, id('2026-12-13')));
+  assert.equal(one, tokenBacklogRequestId(pkg, id('2026-12-06')), 'stable: a repeat is the same request');
+  assert.match(one, /^[A-Za-z0-9_-]{8,120}$/);
+});

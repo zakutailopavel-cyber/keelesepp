@@ -3,6 +3,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AccountingPage from './AccountingPage.jsx';
 
+// a fixed day: on 1 January the entries of this January are still in the future and the page does not show them
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') });
+
 // The päevaraamat as a spreadsheet (docs/ACCOUNTING.md „Päevaraamat kui tabel”). Rows in the default order:
 // MA 1 header 0, its lines 1–2; PR 1 header 3, its lines 4–5. Columns: Konto 0, Kuupäev 1, Dokument 2, Kirjeldus 3,
 // Partner 4, Deebet 5, Kreedit 6.

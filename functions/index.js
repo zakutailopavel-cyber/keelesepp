@@ -25,7 +25,7 @@ const nodemailer = require("nodemailer");
 const { runInvoiceReminderBatch } = require("./invoice-reminder-batch-core");
 const { hasSubjectBilling, planForSubjectBilling } = require("./subject-billing-core");
 const { mainSubject } = require("./student-enrollments-core");
-const { lessonTakesToken, lessonTokenCost, creditBlocker, tokenPackageId, tokenPackageRecord, tokenInvoiceParts, isCombinedTokenInvoice, isTokenInvoice, packageForOwedLesson, tokenBacklogLessonIds, tokenSubjectKey, lessonSubject } = require("./lesson-tokens-core");
+const { lessonTakesToken, lessonTokenCost, creditBlocker, tokenPackageId, tokenPackageRecord, tokenInvoiceParts, isCombinedTokenInvoice, isTokenInvoice, packageForOwedLesson, tokenBacklogLessonIds, tokenSubjectKey, lessonSubject, owedWithoutPackage, firstPackageValidFrom, tokenBacklogRequestId } = require("./lesson-tokens-core");
 const { lessonFormat, packageTiersForFormat } = require("./direction-format-core");
 const crypto = require("crypto");
 const {
@@ -1093,11 +1093,25 @@ async function creditInvoiceTokens({ actor, invoiceId }) {
     const studentSnaps = await Promise.all(studentIds.map(id => transaction.get(db.collection("students").doc(id))));
     if (studentSnaps.some(snap => !snap.exists)) throw httpError(404, "Student not found");
     const cards = new Map(studentSnaps.map(snap => [snap.id, snap.data()]));
-    // valid from the invoice date: lessons held while the payment was on its way are covered too
+    // valid from the invoice date: lessons held while the payment was on its way are covered too (a first package: from
+    // the first day of that month, firstPackageValidFrom)
     const issuedAt = String(invoice.date || appToday(nowIso)).slice(0, 10);
+    // the first package of a card also covers the lessons of the invoice's month held before the invoice (2026-12-31)
+    const history = new Map(await Promise.all(studentIds.map(async id => {
+      const [packagesSnap, invoicesSnap, sharedSnap] = await Promise.all([
+        transaction.get(db.collection("studentPackages").where("studentId", "==", id)),
+        transaction.get(db.collection("invoices").where("studentId", "==", id)),
+        transaction.get(db.collection("invoices").where("studentIds", "array-contains", id)),
+      ]);
+      return [id, {
+        packages: packagesSnap.docs.map(doc => doc.data()),
+        invoices: [...invoicesSnap.docs, ...sharedSnap.docs].filter(doc => doc.id !== cleanInvoiceId).map(doc => doc.data()),
+      }];
+    })));
     const studentPackages = parts.map(part => {
       const packageId = part.packageId;
-      const studentPackage = tokenPackageRecord({ invoice, invoiceId: cleanInvoiceId, student: cards.get(String(part.studentId)), issuedAt, nowIso, actor: actorData, ...(combined ? { part } : {}) });
+      const validFrom = firstPackageValidFrom({ issuedAt, subject: part.subject, format: part.format, ...history.get(String(part.studentId)) });
+      const studentPackage = tokenPackageRecord({ invoice, invoiceId: cleanInvoiceId, student: cards.get(String(part.studentId)), issuedAt: validFrom, nowIso, actor: actorData, ...(combined ? { part } : {}) });
       const credits = studentPackage.grantedCredits;
       transaction.create(db.collection("studentPackages").doc(packageId), studentPackage);
       transaction.create(db.collection("packageLedger").doc(packageId), {
@@ -1159,7 +1173,7 @@ async function consumeTokenBacklog(studentPackage) {
   for (const lessonId of lessonIds) {
     if (states.get(lessonId)?.status === "consumed") continue;
     try {
-      const outcome = await syncLessonPackageConsumption({ actor: LESSON_TOKENS_ACTOR, lessonId, requestId: `tokens-backlog-${studentPackage.id}-${lessonId}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120) });
+      const outcome = await syncLessonPackageConsumption({ actor: LESSON_TOKENS_ACTOR, lessonId, requestId: tokenBacklogRequestId(studentPackage.id, lessonId) });
       if (outcome.status === "consumed" && outcome.changed) consumed += 1;
     } catch (error) {
       console.error(`Lesson tokens backlog failed for ${lessonId}:`, error.message);
@@ -1327,7 +1341,9 @@ async function syncLessonPackageConsumption({
       // individual / group (2026-11-18, direction-format-core packageTiersForFormat): with a group package on the card a
       // group lesson takes its subject's group packages and an individual lesson never does; a card without group
       // packages takes exactly as before. formatFallback: a group lesson paid from an individual package (no group one).
-      const { tiers, fallback: formatFallback } = packageTiersForFormat(packages, tokenSubjectKey(subject), lessonFormat(lesson));
+      const { tiers: ownTiers, fallback: formatFallback } = packageTiersForFormat(packages, tokenSubjectKey(subject), lessonFormat(lesson));
+      // a subject billed by packages that has none yet owes its lessons (owedWithoutPackage), it does not skip them
+      const tiers = ownTiers || (owedWithoutPackage(lesson, plan) ? [] : null);
       if (!tiers) {
         // the card's packages are all for other subjects: this subject is not on packages (nothing taken, nothing owed)
         const result = {
@@ -14464,7 +14480,18 @@ exports.syncLessonTokens = functions.firestore
         const studentId = String(after?.studentId || "").trim();
         if (!after || !studentId) return null;
         const packages = await db.collection("studentPackages").where("studentId", "==", studentId).limit(1).get();
-        if (packages.empty) return null;
+        // no package yet: a card billed by packages owes the lesson at once and the first paid package pays it (Oleksiy
+        // 2026-12-31); a card billed by monthly invoice has nothing to do with packages, as before
+        if (packages.empty) {
+          const planSnap = await db.collection("studentRevenuePlans").doc(studentId).get();
+          let plan = planSnap.exists ? planSnap.data() : {};
+          if (hasSubjectBilling(plan)) {
+            const cardSnap = await db.collection("students").doc(studentId).get();
+            const card = cardSnap.exists ? cardSnap.data() : {};
+            plan = planForSubjectBilling(plan, lessonSubject(after, card), mainSubject(card));
+          }
+          if (!owedWithoutPackage(after, plan)) return null;
+        }
       }
       const first = await syncLessonPackageConsumption({ actor: LESSON_TOKENS_ACTOR, lessonId, requestId: `lesson-tokens-${context.eventId}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120) });
       // a restore of a lesson that still exists (its length changed): take the credits again with the new length

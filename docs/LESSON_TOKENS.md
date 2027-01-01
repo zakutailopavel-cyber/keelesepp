@@ -214,3 +214,26 @@ a package per line, partial payment refused, backlog per card), `finance-emulato
 package invoice for a family …”: mixed payer 409, invoice, partial payment refused, credit → 3 packages + 3 grants + 3
 audits + backlog per card, second click idempotent, a later lesson takes from its own line, credited invoice not
 cancelled), `crm-v2/src/features/finance/TokenInvoiceDialog.combined.test.jsx`.
+
+## Lessons before the first package, manual correction (2026-12-31)
+
+A lesson held on the 2nd was lost when the package invoice was made on the 5th: a package was valid only from the
+invoice date, and a card without a package recorded nothing. Now:
+
+- **Owed at once.** A held (or charged no-show) lesson of a card whose billing is „Tunnipakett” (`billingMode: package`,
+  per subject with `subjectBilling`) is owed (`lessonPackageStates` `needs_attention`) also when the card has no package
+  yet; the first paid package pays it. Only lessons from `OWED_WITHOUT_PACKAGE_FROM` = 2027-01-01
+  (`lesson-tokens-core.js owedWithoutPackage`, trigger `syncLessonTokens`). Cards on monthly invoices are unchanged.
+  The same for a subject (or format) without its own package on a card billed by packages: owed, not skipped. A subject
+  billed monthly has to say so in `subjectBilling`. A card „Maksab otse omanikule” (`paysOwnerDirectly`) without a
+  package owes nothing: it pays per lesson without an invoice.
+- **First package = from the first day of the invoice's month** (`firstPackageValidFrom`): the first package of a card,
+  per subject and format, gets `issuedAt` = YYYY-MM-01. Later packages keep the invoice date. When another invoice of the
+  card (monthly plan or manual charge, not cancelled) belongs to the same month, the invoice date stays — those lessons may
+  be paid by it — and the administrator decides on the card.
+- **Bug fixed:** the backlog request id was cut to 120 characters, so two lessons of one group got the same id and the
+  second was skipped. Now `tokenBacklogRequestId` ends with a hash.
+- **Manual correction** (student card → Finantsid → Tunnipakett, administrator only, `TokenCorrection.jsx`): „Paranda” adds
+  or removes lessons of a package with a required reason (`/student-packages/adjust`: ledger `manual_credit` /
+  `manual_debit` + audit, never below zero). „Paketist võtmata tunnid” lists held lessons since the first package's month
+  that no package took; „Võta paketist” runs `/lessons/package-consumption/sync` for that lesson.
